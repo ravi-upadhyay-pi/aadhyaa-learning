@@ -15,11 +15,11 @@ prelude = bundled
 
 [external_cell_rules_blood]
 git_origin = https://github.com/ravi-upadhyay-pi/rules-blood.git
-commit_hash = 685da39fa1cd189bf378b5caf3cfaf274e2d31e1
+commit_hash = 350de508440de5854485274b4a4b99aaf3a8ff76
 
 [external_cell_rules_rolldown]
 git_origin = https://github.com/ravi-upadhyay-pi/rules-rolldown.git
-commit_hash = c047a6671ab9dffa1b528b3482bb69e8de83f8ef
+commit_hash = a566f2142fde2b05ef8dd704c72a2fcea3e5504c
 
 # The Buck2 prelude refers to these names.
 [cell_aliases]

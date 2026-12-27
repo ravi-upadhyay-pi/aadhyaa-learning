@@ -1,0 +1,61 @@
+.layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 80;
+}
+
+.piece {
+  position: absolute;
+  top: -12%;
+  display: block;
+}
+
+.squares {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  box-shadow: 0 2px 5px rgba(18, 30, 52, 0.2);
+}
+
+.stars {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff8d1 0%, #ffd046 65%, #e58d1a 100%);
+  box-shadow: 0 2px 6px rgba(48, 25, 8, 0.25);
+}
+
+.once {
+  animation: confettiOnce 0.95s ease-out forwards;
+}
+
+.loop {
+  animation: confettiLoop 2.4s ease-in infinite;
+}
+
+@keyframes confettiOnce {
+  0% {
+    transform: translateY(0) translateX(0) rotate(0deg) scale(0.9);
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(92vh) translateX(var(--drift, 0px)) rotate(320deg) scale(0.7);
+    opacity: 0;
+  }
+}
+
+@keyframes confettiLoop {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(115vh) rotate(360deg);
+    opacity: 0.2;
+  }
+}

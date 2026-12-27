@@ -1,4 +1,4 @@
-import type { Component } from "solid-js";
+import { Match, Switch, type Component } from "solid-js";
 
 export const HomeIcon: Component = () => (
   <svg viewBox="0 0 48 48" aria-hidden="true" class="th-svg-icon">
@@ -67,64 +67,58 @@ export const CrankWheelSvg: Component = () => (
   </svg>
 );
 
-export const ChoiceBadgeSvg: Component<{ name: string }> = (props) => {
-  switch (props.name) {
-    case "badge_good":
-      return (
-        <svg viewBox="0 0 64 64" aria-hidden="true" class="th-choice-badge-svg">
-          <circle cx="32" cy="32" r="28" fill="#46b978" stroke="#fffdf5" stroke-width="4" />
-          <path d="M19 33l9 9 18-19" fill="none" stroke="#fffdf5" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-      );
-    case "badge_not_good":
-      return (
-        <svg viewBox="0 0 64 64" aria-hidden="true" class="th-choice-badge-svg">
-          <circle cx="32" cy="32" r="28" fill="#f09c38" stroke="#fffdf5" stroke-width="4" />
-          <path d="M22 36v-13a3 3 0 0 1 6 0v7m0-11a3 3 0 0 1 6 0v11m0-9a3 3 0 0 1 6 0v10m0-6a3 3 0 0 1 6 0v10c0 8-5 13-13 13h-3c-6 0-11-4-11-11v-5a3 3 0 0 1 3-3z" fill="#fffdf5" stroke="#8a4b08" stroke-width="2.4" stroke-linejoin="round" />
-        </svg>
-      );
-    case "badge_heart_safe":
-      return (
-        <svg viewBox="0 0 64 64" aria-hidden="true" class="th-choice-badge-svg">
-          <circle cx="32" cy="32" r="28" fill="#ff748b" stroke="#fffdf5" stroke-width="4" />
-          <path d="M32 47C21 39 16 32 16 25a9 9 0 0 1 16-5.5A9 9 0 0 1 48 25c0 7-5 14-16 22z" fill="#fffdf5" />
-        </svg>
-      );
-    case "badge_grumpy_cloud":
-      return (
-        <svg viewBox="0 0 64 64" aria-hidden="true" class="th-choice-badge-svg">
-          <circle cx="32" cy="32" r="28" fill="#7c8ea6" stroke="#fffdf5" stroke-width="4" />
-          <path d="M20 41h25a8 8 0 0 0 1-15.9A11 11 0 0 0 25 22a9 9 0 0 0-5 19z" fill="#e6eef7" stroke="#42536a" stroke-width="2.5" />
-          <path d="M28 45l-3 7m11-7l-3 7" stroke="#b9d6f2" stroke-width="3.2" stroke-linecap="round" />
-        </svg>
-      );
-    case "emo_happy":
-      return (
-        <svg viewBox="0 0 64 64" aria-hidden="true" class="th-choice-badge-svg">
-          <circle cx="32" cy="32" r="28" fill="#ffd44f" stroke="#fffdf5" stroke-width="4" />
-          <circle cx="23" cy="27" r="3.6" fill="#5b3a22" />
-          <circle cx="41" cy="27" r="3.6" fill="#5b3a22" />
-          <path d="M21 37c3 7 19 7 22 0" fill="none" stroke="#5b3a22" stroke-width="4.2" stroke-linecap="round" />
-        </svg>
-      );
-    case "emo_sad":
-      return (
-        <svg viewBox="0 0 64 64" aria-hidden="true" class="th-choice-badge-svg">
-          <circle cx="32" cy="32" r="28" fill="#7bb8e8" stroke="#fffdf5" stroke-width="4" />
-          <circle cx="23" cy="28" r="3.5" fill="#3a4c63" />
-          <circle cx="41" cy="28" r="3.5" fill="#3a4c63" />
-          <path d="M22 43c4-6 16-6 20 0" fill="none" stroke="#3a4c63" stroke-width="4" stroke-linecap="round" />
-          <path d="M44 33c2 3 2 6 0 6s-2-3 0-6z" fill="#e5f6ff" />
-        </svg>
-      );
-    default:
-      return (
-        <svg viewBox="0 0 64 64" aria-hidden="true" class="th-choice-badge-svg">
-          <circle cx="32" cy="32" r="28" fill="#b49be8" stroke="#fffdf5" stroke-width="4" />
-          <circle cx="23" cy="28" r="3.5" fill="#463569" />
-          <circle cx="41" cy="28" r="3.5" fill="#463569" />
-          <path d="M22 41c4-3 7 3 10 0s6 3 10 0" fill="none" stroke="#463569" stroke-width="4" stroke-linecap="round" />
-        </svg>
-      );
-  }
-};
+export const ChoiceBadgeSvg: Component<{ name: string }> = (props) => (
+  <Switch
+    fallback={
+      <svg viewBox="0 0 64 64" aria-hidden="true" class="th-choice-badge-svg">
+        <circle cx="32" cy="32" r="28" fill="#b49be8" stroke="#fffdf5" stroke-width="4" />
+        <circle cx="23" cy="28" r="3.5" fill="#463569" />
+        <circle cx="41" cy="28" r="3.5" fill="#463569" />
+        <path d="M22 41c4-3 7 3 10 0s6 3 10 0" fill="none" stroke="#463569" stroke-width="4" stroke-linecap="round" />
+      </svg>
+    }
+  >
+    <Match when={props.name === "badge_good"}>
+      <svg viewBox="0 0 64 64" aria-hidden="true" class="th-choice-badge-svg">
+        <circle cx="32" cy="32" r="28" fill="#46b978" stroke="#fffdf5" stroke-width="4" />
+        <path d="M19 33l9 9 18-19" fill="none" stroke="#fffdf5" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </Match>
+    <Match when={props.name === "badge_not_good"}>
+      <svg viewBox="0 0 64 64" aria-hidden="true" class="th-choice-badge-svg">
+        <circle cx="32" cy="32" r="28" fill="#f09c38" stroke="#fffdf5" stroke-width="4" />
+        <path d="M22 36v-13a3 3 0 0 1 6 0v7m0-11a3 3 0 0 1 6 0v11m0-9a3 3 0 0 1 6 0v10m0-6a3 3 0 0 1 6 0v10c0 8-5 13-13 13h-3c-6 0-11-4-11-11v-5a3 3 0 0 1 3-3z" fill="#fffdf5" stroke="#8a4b08" stroke-width="2.4" stroke-linejoin="round" />
+      </svg>
+    </Match>
+    <Match when={props.name === "badge_heart_safe"}>
+      <svg viewBox="0 0 64 64" aria-hidden="true" class="th-choice-badge-svg">
+        <circle cx="32" cy="32" r="28" fill="#ff748b" stroke="#fffdf5" stroke-width="4" />
+        <path d="M32 47C21 39 16 32 16 25a9 9 0 0 1 16-5.5A9 9 0 0 1 48 25c0 7-5 14-16 22z" fill="#fffdf5" />
+      </svg>
+    </Match>
+    <Match when={props.name === "badge_grumpy_cloud"}>
+      <svg viewBox="0 0 64 64" aria-hidden="true" class="th-choice-badge-svg">
+        <circle cx="32" cy="32" r="28" fill="#7c8ea6" stroke="#fffdf5" stroke-width="4" />
+        <path d="M20 41h25a8 8 0 0 0 1-15.9A11 11 0 0 0 25 22a9 9 0 0 0-5 19z" fill="#e6eef7" stroke="#42536a" stroke-width="2.5" />
+        <path d="M28 45l-3 7m11-7l-3 7" stroke="#b9d6f2" stroke-width="3.2" stroke-linecap="round" />
+      </svg>
+    </Match>
+    <Match when={props.name === "emo_happy"}>
+      <svg viewBox="0 0 64 64" aria-hidden="true" class="th-choice-badge-svg">
+        <circle cx="32" cy="32" r="28" fill="#ffd44f" stroke="#fffdf5" stroke-width="4" />
+        <circle cx="23" cy="27" r="3.6" fill="#5b3a22" />
+        <circle cx="41" cy="27" r="3.6" fill="#5b3a22" />
+        <path d="M21 37c3 7 19 7 22 0" fill="none" stroke="#5b3a22" stroke-width="4.2" stroke-linecap="round" />
+      </svg>
+    </Match>
+    <Match when={props.name === "emo_sad"}>
+      <svg viewBox="0 0 64 64" aria-hidden="true" class="th-choice-badge-svg">
+        <circle cx="32" cy="32" r="28" fill="#7bb8e8" stroke="#fffdf5" stroke-width="4" />
+        <circle cx="23" cy="28" r="3.5" fill="#3a4c63" />
+        <circle cx="41" cy="28" r="3.5" fill="#3a4c63" />
+        <path d="M22 43c4-6 16-6 20 0" fill="none" stroke="#3a4c63" stroke-width="4" stroke-linecap="round" />
+        <path d="M44 33c2 3 2 6 0 6s-2-3 0-6z" fill="#e5f6ff" />
+      </svg>
+    </Match>
+  </Switch>
+);

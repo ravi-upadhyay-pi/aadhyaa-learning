@@ -1,4 +1,4 @@
-import { For, Show, createSignal, onCleanup, type Component } from "solid-js";
+import { For, Show, createSignal, onSettled, type Component } from "solid-js";
 import { backdropAssetPath, propAssetPath, puppetAssetPath, puppetImageByName } from "../model/engine";
 import type { PropCue, PuppetCue, TheaterPhase, WordLang, WordPopDef } from "../model/types";
 
@@ -31,7 +31,7 @@ export interface StageProps {
 export const Stage: Component<StageProps> = (props) => {
   const [bouncedId, setBouncedId] = createSignal<string | null>(null);
   let bounceTimer: number | null = null;
-  onCleanup(() => {
+  onSettled(() => () => {
     if (bounceTimer !== null) window.clearTimeout(bounceTimer);
   });
 
@@ -108,13 +108,15 @@ export const Stage: Component<StageProps> = (props) => {
               return (
                 <button
                   type="button"
-                  class="th-puppet-rig"
-                  classList={{
-                    "th-puppet-rig--upstage": puppet.track === "upstage",
-                    "th-puppet-rig--speaking": isSpeaking(),
-                    "th-puppet-rig--bounced": isBounced(),
-                    [`th-motion--${puppet.motion}`]: true,
-                  }}
+                  class={[
+                    "th-puppet-rig",
+                    `th-motion--${puppet.motion}`,
+                    {
+                      "th-puppet-rig--upstage": puppet.track === "upstage",
+                      "th-puppet-rig--speaking": isSpeaking(),
+                      "th-puppet-rig--bounced": isBounced(),
+                    },
+                  ]}
                   style={{ left: slotLeft(puppet.slot) }}
                   data-puppet={puppet.id}
                   data-expr={puppet.expr ?? "happy"}
@@ -122,8 +124,7 @@ export const Stage: Component<StageProps> = (props) => {
                   onClick={() => handlePuppetTap(puppet.id)}
                 >
                   <div
-                    class="th-puppet-body"
-                    classList={{ "th-flip-left": puppet.facing === "left" }}
+                    class={["th-puppet-body", { "th-flip-left": puppet.facing === "left" }]}
                   >
                     <img
                       class="th-puppet-img"
@@ -192,13 +193,11 @@ export const Stage: Component<StageProps> = (props) => {
         </div>
 
         <div
-          class="th-curtain th-curtain--left"
-          classList={{ "th-curtain--open": props.curtainOpen }}
+          class={["th-curtain", "th-curtain--left", { "th-curtain--open": props.curtainOpen }]}
           aria-hidden="true"
         />
         <div
-          class="th-curtain th-curtain--right"
-          classList={{ "th-curtain--open": props.curtainOpen }}
+          class={["th-curtain", "th-curtain--right", { "th-curtain--open": props.curtainOpen }]}
           aria-hidden="true"
         />
       </div>
@@ -207,11 +206,13 @@ export const Stage: Component<StageProps> = (props) => {
 
       <button
         type="button"
-        class="th-barnaby-box"
-        classList={{
-          "th-barnaby-box--visible": showBarnabyBox(),
-          "th-barnaby-box--speaking": props.activeSpeaker === "barnaby",
-        }}
+        class={[
+          "th-barnaby-box",
+          {
+            "th-barnaby-box--visible": showBarnabyBox(),
+            "th-barnaby-box--speaking": props.activeSpeaker === "barnaby",
+          },
+        ]}
         data-testid="barnaby-host"
         aria-label="Hear Barnaby again"
         onClick={() => props.onTapBarnaby()}

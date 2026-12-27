@@ -23,8 +23,7 @@ export const RewindCrank: Component<RewindCrankProps> = (props) => {
     <div class="th-rewind-overlay">
       <button
         type="button"
-        class="th-rewind-btn"
-        classList={{ "th-rewind-btn--spinning": spinning() }}
+        class={["th-rewind-btn", { "th-rewind-btn--spinning": spinning() }]}
         data-testid="rewind-crank"
         aria-label="Turn the cardboard rewind crank"
         onClick={handleClick}

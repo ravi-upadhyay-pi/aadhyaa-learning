@@ -19,11 +19,13 @@ export const ChoiceTray: Component<ChoiceTrayProps> = (props) => (
         const isLit = () => props.highlightedId === choice.id;
         return (
           <div
-            class="th-choice-wrap"
-            classList={{
-              "th-choice-wrap--tried": isTried(),
-              "th-choice-wrap--lit": isLit(),
-            }}
+            class={[
+              "th-choice-wrap",
+              {
+                "th-choice-wrap--tried": isTried(),
+                "th-choice-wrap--lit": isLit(),
+              },
+            ]}
           >
             <button
               type="button"
@@ -46,8 +48,7 @@ export const ChoiceTray: Component<ChoiceTrayProps> = (props) => (
                 <Show when={choice.art.prop}>
                   {(prop) => (
                     <img
-                      class="th-choice-prop"
-                      classList={{ "th-choice-prop--solo": !choice.art.puppet }}
+                      class={["th-choice-prop", { "th-choice-prop--solo": !choice.art.puppet }]}
                       src={propAssetPath(prop())}
                       alt=""
                       draggable={false}

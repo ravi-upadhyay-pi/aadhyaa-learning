@@ -36,7 +36,7 @@ solid_lib(
     typecheck = True,
     deps = [
         ":ui",
-        "@third_party//npm/solid-js:solid-js",
+        "@third_party//npm/scopes/solidjs/web:web",
     ],
 )
 
@@ -83,6 +83,7 @@ solid_test(
     env = "happy-dom",
     deps = [
         ":ui",
+        "@third_party//npm/scopes/solidjs/web:web",
         "@third_party//npm/solid-js:solid-js",
     ],
 )
@@ -94,6 +95,7 @@ solid_test(
     static_files = STATIC_FILES,
     deps = [
         ":ui",
+        "@third_party//npm/scopes/solidjs/web:web",
         "@third_party//npm/solid-js:solid-js",
     ],
 )

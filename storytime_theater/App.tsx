@@ -1,5 +1,5 @@
 import "./styles/theater.css";
-import { Show, createEffect, createSignal, onCleanup, onMount, type Component } from "solid-js";
+import { Show, createEffect, createSignal, onSettled, type Component } from "solid-js";
 import { TheaterAudio } from "./audio/sound";
 import { ChoiceTray } from "./components/ChoiceTray";
 import { CurtainCall } from "./components/CurtainCall";
@@ -74,12 +74,15 @@ export const TheaterApp: Component<TheaterAppProps> = (props) => {
     }
   };
 
-  createEffect(() => {
-    audio.setEnabled(prefs().sound);
-    savePrefs(prefs());
-  });
+  createEffect(
+    () => prefs(),
+    (next) => {
+      audio.setEnabled(next.sound);
+      savePrefs(next);
+    },
+  );
 
-  onMount(() => {
+  onSettled(() => {
     if (!props.audio) void audio.loadManifest();
     if (!catalog()) {
       fetch("./stories/catalog.json")
@@ -118,11 +121,11 @@ export const TheaterApp: Component<TheaterAppProps> = (props) => {
       }
     };
     window.addEventListener("keydown", onKey);
-    onCleanup(() => {
+    return () => {
       clearTimers();
       audio.stopSpeech();
       window.removeEventListener("keydown", onKey);
-    });
+    };
   });
 
   const speakNode = (cur: TheaterSession): void => {

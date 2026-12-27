@@ -1,0 +1,29 @@
+load("@rolldown_plugin_solid//:defs.bzl", "solid_lib", "solid_test")
+
+solid_lib(
+    name = "ui",
+    srcs = glob(["*.tsx", "*.ts", "*.css"]),
+    exports = {
+        ".": "index.ts",
+        "./tokens.css": "tokens.css",
+    },
+    module_name = "@aadhyaa/ui",
+    prebundle = True,
+    typecheck = True,
+    visibility = ["PUBLIC"],
+    deps = [
+        "@third_party//npm/scopes/solidjs/web:web",
+        "@third_party//npm/solid-js:solid-js",
+    ],
+)
+
+solid_test(
+    name = "ui_test",
+    srcs = ["tests/ui.test.tsx"],
+    env = "happy-dom",
+    deps = [
+        ":ui",
+        "@third_party//npm/scopes/solidjs/testing-library:testing-library",
+        "@third_party//npm/solid-js:solid-js",
+    ],
+)

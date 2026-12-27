@@ -1,0 +1,85 @@
+.card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.square {
+  aspect-ratio: 1 / 1;
+}
+
+.landscape {
+  aspect-ratio: 4 / 3;
+}
+
+.interactive {
+  border-radius: var(--ui-radius-md);
+  border: 4px solid var(--ui-cream);
+  background: radial-gradient(circle at 50% 35%, #fffdf7 0%, #fae7c3 100%);
+  box-shadow: 0 7px 0 var(--card-accent, var(--ui-kraft-dark)), var(--ui-shadow-warm);
+  transition: transform 0.16s cubic-bezier(0.3, 1.5, 0.5, 1), box-shadow 0.16s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .interactive:hover {
+    transform: translateY(-4px) scale(1.02);
+  }
+}
+
+.interactive:active {
+  transform: translateY(3px) scale(0.97);
+  box-shadow: 0 2px 0 var(--card-accent, var(--ui-kraft-dark)), 0 6px 12px rgba(61, 35, 14, 0.22);
+}
+
+.artWrap {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.imgContain {
+  width: 92%;
+  height: 92%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+
+.imgCover {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.caption {
+  width: 100%;
+  flex: none;
+  padding: 4px 10px 6px;
+  text-align: center;
+  font-size: clamp(13px, 1.3vw, 17px);
+  font-weight: 900;
+  line-height: 1.15;
+  color: var(--ui-ink-warm);
+  background: rgba(255, 253, 245, 0.92);
+}

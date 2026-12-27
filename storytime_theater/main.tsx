@@ -1,4 +1,4 @@
-import { render } from "solid-js/web";
+import { render } from "@solidjs/web";
 import { TheaterApp } from "./App";
 
 const root = document.getElementById("root");

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createComponent } from "solid-js";
-import { render } from "solid-js/web";
+import { createComponent, flush } from "solid-js";
+import { render } from "@solidjs/web";
 import { TheaterApp } from "@aadhyaa/storytime_ui";
 import { TheaterAudio } from "../audio/sound";
 import type { StoryCatalog, StoryDef } from "../model/types";
@@ -101,32 +101,42 @@ test("TheaterApp renders WordPop, caption-free choices, Rewind Crank, and Curtai
 
   // Advance to Pause
   (root.querySelector('[data-testid="next-btn"]') as HTMLButtonElement).click();
+  flush();
   const choiceTray = root.querySelector('[data-testid="choice-tray"]');
   assert.ok(choiceTray, "choice tray should render");
   assert.equal(choiceTray.textContent?.trim(), "", "choice cards must stay 100% caption-free");
 
   // Pick tricky choice -> uhoh -> advance -> Rewind Crank
   (root.querySelector('[data-testid="choice-tricky"]') as HTMLButtonElement).click();
+  flush();
   (root.querySelector('[data-testid="next-btn"]') as HTMLButtonElement).click();
+  flush();
   const crank = root.querySelector('[data-testid="rewind-crank"]') as HTMLButtonElement;
   assert.ok(crank, "rewind crank should appear");
   crank.click();
+  flush();
 
   await new Promise((r) => setTimeout(r, 700));
+  flush();
 
   // Back at pause; pick wise choice -> reply -> Curtain Call
   (root.querySelector('[data-testid="choice-wise"]') as HTMLButtonElement).click();
+  flush();
   (root.querySelector('[data-testid="next-btn"]') as HTMLButtonElement).click();
+  flush();
   assert.ok(root.querySelector('[data-testid="curtain-call"]'), "curtain call should appear");
 
   // Return to shelf -> story card shows and Kannada word-lang toggle cycles cleanly
   (root.querySelector('[data-testid="back-to-shelf"]') as HTMLButtonElement).click();
+  flush();
   assert.ok(root.querySelector('[data-testid="story-shelf"]'), "shelf should appear");
   const langBtn = root.querySelector('[data-testid="word-lang-toggle"]') as HTMLButtonElement;
   assert.equal(langBtn.textContent, "EN");
   langBtn.click();
+  flush();
   assert.equal(langBtn.textContent, "EN + ಕ");
   langBtn.click();
+  flush();
   assert.equal(langBtn.textContent, "ಕನ್ನಡ");
 
   dispose();

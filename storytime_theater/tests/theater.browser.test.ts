@@ -1,5 +1,5 @@
-import { createComponent } from "solid-js";
-import { render } from "solid-js/web";
+import { createComponent, flush } from "solid-js";
+import { render } from "@solidjs/web";
 import { TheaterApp } from "@aadhyaa/storytime_ui";
 
 async function waitFor<T>(fn: () => T | null | undefined, label: string): Promise<T> {
@@ -25,6 +25,7 @@ async function run(): Promise<void> {
 
   // Open Story 1 (Milo and the Striped Tiger!)
   card.click();
+  flush();
   const nextBtn = await waitFor(
     () => root.querySelector('[data-testid="next-btn"]') as HTMLButtonElement | null,
     "story beat next button",
@@ -42,15 +43,20 @@ async function run(): Promise<void> {
 
   // Advance to Pause 1 (judge) -> pick wise -> advance to Beat s2_a -> verify TIGER! WordPop
   nextBtn.click();
+  flush();
   (await waitFor(() => root.querySelector('[data-testid="next-btn"]') as HTMLButtonElement, "s1_b")).click();
+  flush();
   (await waitFor(() => root.querySelector('[data-testid="next-btn"]') as HTMLButtonElement, "p1")).click();
+  flush();
 
   const choiceNotGood = await waitFor(
     () => root.querySelector('[data-testid="choice-not_good"]') as HTMLButtonElement | null,
     "pause 1 choice",
   );
   choiceNotGood.click();
+  flush();
   (await waitFor(() => root.querySelector('[data-testid="next-btn"]') as HTMLButtonElement, "reply next")).click();
+  flush();
 
   const wordPop = await waitFor(
     () => root.querySelector('[data-testid="word-pop"]'),

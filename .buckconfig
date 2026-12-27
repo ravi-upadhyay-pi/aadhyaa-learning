@@ -27,11 +27,11 @@ commit_hash = bd81d08c07c7a8149c79c73443161c6ea7b853ad
 
 [external_cell_third_party]
 git_origin = https://github.com/ravi-upadhyay-pi/third-party.git
-commit_hash = 7140c0182e2b026a73932b547896a25f31247b20
+commit_hash = 487a529255f20003de3903d1d460e669093fa562
 
 [external_cell_rolldown_plugin_solid]
 git_origin = https://github.com/ravi-upadhyay-pi/rolldown-plugin-solid.git
-commit_hash = 15687f9eae6bf83ca0c421692ef2f18193219b3d
+commit_hash = f874421187c16e036e931540b2dd38d7fe46a851
 
 # The Buck2 prelude refers to these names.
 [cell_aliases]

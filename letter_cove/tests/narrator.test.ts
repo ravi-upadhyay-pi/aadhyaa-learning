@@ -74,3 +74,11 @@ step(REQ.diff, 2);
 step(REQ.words, 0);
 step(REQ.helpTap, 0);
 assert.ok(captions.length > 0 && !captions.some((text) => /\bcat\b/i.test(text)), `Hard caption leaked cat: ${captions}`);
+
+// Story Spotter speaks every target heart word (e.g. both 'and' and 'is' in "Dog and Pig").
+spoken.length = 0;
+step(REQ.story, 1);
+const storyPrompt = spoken.find(({ kind }) => kind === 'prompt');
+assert.ok(storyPrompt, 'expected Story Spotter prompt');
+const spokenWords = (storyPrompt.parts as { word?: string }[]).flatMap(({ word }) => (word ? [word] : []));
+assert.deepEqual(spokenWords, ['and', 'is']);

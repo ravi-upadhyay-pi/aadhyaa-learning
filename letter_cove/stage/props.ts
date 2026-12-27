@@ -9,19 +9,22 @@ export function showBook(element: HTMLImageElement, { layout }: SceneState): voi
   if (!layout) return;
   const { book, page } = layout;
   element.hidden = !book.isShown;
-  if (!book.isShown) return;
-  if (!element.getAttribute('src')) element.src = BOOK_IMAGE;
-  const rectKey = `${book.x.toFixed(1)},${book.y.toFixed(1)},${book.width.toFixed(1)},${book.height.toFixed(1)}`;
-  if (rectKey !== lastBookRect) {
-    lastBookRect = rectKey;
-    placeElement(element, { x: book.x, y: book.y, width: book.width, height: book.height });
+  if (book.isShown) {
+    if (!element.getAttribute('src')) element.src = BOOK_IMAGE;
+    const rectKey = `${book.x.toFixed(1)},${book.y.toFixed(1)},${book.width.toFixed(1)},${book.height.toFixed(1)}`;
+    if (rectKey !== lastBookRect) {
+      lastBookRect = rectKey;
+      placeElement(element, { x: book.x, y: book.y, width: book.width, height: book.height });
+    }
   }
-  setCssVars(document.documentElement.style, {
-    '--book-cx': `${page.x.toFixed(1)}px`,
-    '--book-cy': `${page.y.toFixed(1)}px`,
-    '--book-page-w': `${page.width.toFixed(1)}px`,
-    '--book-page-h': `${page.height.toFixed(1)}px`,
-  });
+  if (page.width > 0) {
+    setCssVars(document.documentElement.style, {
+      '--book-cx': `${page.x.toFixed(1)}px`,
+      '--book-cy': `${page.y.toFixed(1)}px`,
+      '--book-page-w': `${page.width.toFixed(1)}px`,
+      '--book-page-h': `${page.height.toFixed(1)}px`,
+    });
+  }
 }
 
 const SUBTRACT = 1;

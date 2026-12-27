@@ -151,6 +151,15 @@ function captionFor(parts: NarrationPart[]): string {
 /** Puts a pause between parts. */
 const spaced = (parts: NarrationPart[], gap: number): NarrationPart[] => parts.flatMap((part, i) => (i === 0 ? [part] : [{ gap }, part]));
 
+/** Speaks every target heart word clearly without double "and and" phrasing. */
+function targetWordParts(words: readonly string[]): NarrationPart[] {
+  return words.flatMap((word, i): NarrationPart[] => (
+    i === 0
+      ? [{ say: 'Tap every' }, { gap: 140 }, { word }]
+      : [{ gap: 200 }, { say: 'and tap every' }, { gap: 140 }, { word }]
+  ));
+}
+
 type NarrationHandler = (narrator: Narrator, a: number, b: number, c: number) => void;
 
 const NARRATION: Record<number, NarrationHandler> = {
@@ -364,7 +373,7 @@ const NARRATION: Record<number, NarrationHandler> = {
     const gap: NarrationPart = { gap: isRepeat ? 0 : 200 };
     if (!isReading) {
       const words = wordsToSpot(STORIES[id], narrator.read('storyTargetMask'));
-      narrator.say('prompt', [gap, { say: 'Tap every' }, { gap: 140 }, { word: words[0] }], {
+      narrator.say('prompt', [gap, ...targetWordParts(words)], {
         caption: `Tap every '${words.join("' & '")}'!`,
       });
       return;
@@ -702,8 +711,14 @@ function coachLineForMode(narrator: Narrator, mode: number, tier: number): { par
   if (mode === MODE.story) {
     if (narrator.read('storyPass') === 0) {
       const story = STORIES[narrator.read('storyId')];
-      const words = story ? wordsToSpot(story, narrator.read('storyTargetMask')).join(' and ') : 'the sight word';
-      return { parts: [{ say: `Tap every ${words} in the story!` }] };
+      const words = story ? wordsToSpot(story, narrator.read('storyTargetMask')) : [];
+      if (words.length > 0) {
+        return {
+          parts: [...targetWordParts(words), { gap: 120 }, { say: 'in the story!' }],
+          caption: `Tap every '${words.join("' & '")}' in the story!`,
+        };
+      }
+      return { parts: [{ say: 'Tap every sight word in the story!' }] };
     }
     return { parts: [{ say: 'Tap any word to hear it! Then tap the picture that matches the story!' }] };
   }

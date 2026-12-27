@@ -46,28 +46,6 @@
       </svg>
       <span>Books</span>
     </button>
-    <div class="stat-pill" id="streak-pill" data-testid="streak-pill" aria-label="Stars earned: 0">
-      <svg class="stat-ico" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M12 2.4l2.85 5.78 6.38.93-4.61 4.5 1.09 6.35L12 16.96l-5.71 3 1.09-6.35-4.61-4.5 6.38-.93z" fill="#ffc23d" stroke="#b5700f" stroke-width="1.7" stroke-linejoin="round"/>
-      </svg>
-      <span id="streak-val">0</span>
-    </div>
-    <button type="button" class="knob" id="mute" data-testid="mute" aria-label="Sound" aria-pressed="false" data-action="toggleSwitch" data-value="muted">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#5b3a22" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M4 9.6v4.8h3.4L12 18.2V5.8L7.4 9.6z" fill="#5b3a22"/>
-        <path class="on" d="M15.4 9.2a4 4 0 0 1 0 5.6M18 6.6a7.6 7.6 0 0 1 0 10.8"/>
-        <path class="off" d="M16 9.5l5 5M21 9.5l-5 5" stroke="#e8503a"/>
-      </svg>
-    </button>
-    <button type="button" id="parent-gate-btn" data-testid="parent-gate" title="Hold 2 seconds for Grown-Up Harbor" aria-label="Grown-Up Harbor, hold 2 seconds">
-      <svg class="gate-ring-svg" viewBox="0 0 44 44" aria-hidden="true">
-        <circle class="gate-ring-fg" id="gate-ring-fg" cx="22" cy="22" r="20"/>
-      </svg>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="3.2"/>
-        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-      </svg>
-    </button>
   </div>
 
   <div id="hunt-tray" class="lower-tray" data-testid="hunt-tray" role="group" aria-label="Picture cards"></div>
@@ -90,16 +68,6 @@
       <div class="archive-list" id="archive-list"></div>
     </div>
   </aside>
-</div>
-
-<div class="modal-overlay" id="parent-gate-overlay" hidden>
-  <div id="parent-gate-modal" data-testid="parent-gate-modal" role="dialog" aria-modal="true" aria-labelledby="gate-title">
-    <h2 id="gate-title">Grown-Up Check</h2>
-    <div class="gate-q" id="gate-q"></div>
-    <div class="gate-choices" id="gate-choices"></div>
-    <p class="gate-msg" id="gate-msg" aria-live="polite"></p>
-    <button type="button" class="gate-cancel" id="gate-cancel" data-testid="gate-cancel" data-action="closeDialogs">Back to Game</button>
-  </div>
 </div>
 
 <div class="modal-overlay" id="parent-drawer-overlay" hidden>
@@ -235,6 +203,13 @@
         <button type="button" class="menu-books-btn" id="menu-books" data-testid="menu-books" data-action="openStories">
           <span>&#128214;</span>
           <span>Books</span>
+        </button>
+        <button type="button" class="menu-sound-btn" id="mute" data-testid="mute" aria-label="Sound" title="Sound" aria-pressed="false" data-action="toggleSwitch" data-value="muted">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#5b3a22" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 9.6v4.8h3.4L12 18.2V5.8L7.4 9.6z" fill="#5b3a22"/>
+            <path class="on" d="M15.4 9.2a4 4 0 0 1 0 5.6M18 6.6a7.6 7.6 0 0 1 0 10.8"/>
+            <path class="off" d="M16 9.5l5 5M21 9.5l-5 5" stroke="#e8503a"/>
+          </svg>
         </button>
         <button type="button" class="menu-settings-btn" id="menu-settings" data-testid="menu-settings" aria-label="Settings" title="Settings" data-action="openSettings">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

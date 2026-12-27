@@ -4,7 +4,6 @@ import { STORY_PROBLEMS } from '../shared/stories.ts';
 import { Board } from './board.ts';
 import { type NewsItem, flyStar, showNews } from './celebrations.ts';
 import { byId, setContent } from './page.ts';
-import { ParentCheck } from './parent_check.ts';
 import { listenForPresses } from './presses.ts';
 import { showPrompt } from './prompt.ts';
 import { levelButtons, showSettings } from './settings.ts';
@@ -49,14 +48,12 @@ export class Hud {
   private captionTimer: ReturnType<typeof setTimeout> | undefined;
   board: Board;
   story: StoryPage;
-  private parentCheck: ParentCheck;
   private switches: Switches;
 
   /** `game` holds what the buttons ask of the game, and `sounds` which sounds are on. */
   constructor(game: HudGameActions, sounds: Record<SoundSwitchName, boolean>) {
     this.board = new Board();
     this.story = new StoryPage();
-    this.parentCheck = new ParentCheck();
     this.switches = new Switches(sounds, game.setSound);
     setContent(byId('stage-override-bar'), levelButtons(8, 'setReadingStage', 'stageOverride'));
     setContent(byId('math-override-bar'), levelButtons(10, 'setMathSkill', 'mathOverride'));
@@ -107,9 +104,6 @@ export class Hud {
         game.openStory(id);
       },
       openSettings: () => this.openSettings(),
-      answerParentCheck: (answer: number) => {
-        if (this.parentCheck.check(answer)) this.openSettings();
-      },
       closeDialogs: () => this.closeDialogs(),
       toggleSwitch: (name: HudSwitchName) => this.switches.toggle(name),
       askToReset: () => {
@@ -137,8 +131,6 @@ export class Hud {
     document.body.dataset.biome = String(biome);
 
     byId('archive-btn').classList.toggle('show', mode === MODE.home);
-    byId('streak-val').textContent = String(state.streak);
-    byId('streak-pill').setAttribute('aria-label', `Stars earned: ${state.streak}`);
     byId('menu-critters-lbl').textContent = `My Critters (${hatched}/${CRITTERS})`;
 
     showPrompt(state);

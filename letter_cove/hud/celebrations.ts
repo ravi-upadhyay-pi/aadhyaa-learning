@@ -11,27 +11,30 @@ export interface NewsItem {
   subtitle: string;
 }
 
-/** Sends a star from a point on the page to the star counter. Answers without help earn a big one. */
+/** Sends a celebratory star rising in an arc on a right answer. Answers without help earn a big one. */
 export async function flyStar([startX, startY]: [number, number], { isBig, onArrive }: { isBig: boolean; onArrive: () => void }): Promise<void> {
-  const counter = byId('streak-pill');
-  const box = counter.getBoundingClientRect();
-  const [endX, endY] = [box.x + box.width / 2, box.y + box.height / 2];
+  const endX = window.innerWidth * 0.5;
+  const endY = Math.max(48, startY - 220);
   const topX = (startX + endX) / 2 + (startX < endX ? -40 : 40);
-  const topY = Math.min(startY, endY) - 110;
+  const topY = Math.min(startY, endY) - 90;
 
   const star = document.createElement('div');
   star.className = `flying-star ${isBig ? 'big' : ''}`;
   star.innerHTML = STAR;
   document.body.append(star);
   const path = Array.from({ length: 21 }, (_, i) => {
-    const t = 1 - (1 - i / 20) ** 3;
+    const progress = i / 20;
+    const t = 1 - (1 - progress) ** 3;
     const along = (start: number, top: number, end: number): number => (1 - t) ** 2 * start + 2 * (1 - t) * t * top + t * t * end;
-    const size = 0.9 + 0.35 * Math.sin((i / 20) * Math.PI);
-    return { transform: `translate(${along(startX, topX, endX)}px, ${along(startY, topY, endY)}px) scale(${size}) rotate(${i * 11}deg)` };
+    const size = 0.9 + 0.4 * Math.sin(progress * Math.PI);
+    const opacity = progress > 0.78 ? (1 - progress) / 0.22 : 1;
+    return {
+      transform: `translate(${along(startX, topX, endX)}px, ${along(startY, topY, endY)}px) scale(${size}) rotate(${i * 11}deg)`,
+      opacity,
+    };
   });
   await star.animate(path, STAR_FLIGHT_MS).finished;
   star.remove();
-  animate(counter, 'pop', 280);
   onArrive();
 }
 

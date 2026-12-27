@@ -2,6 +2,7 @@
 import { type CoveState, MODE, PHASE } from '../shared/bridge.ts';
 import { scenePicture } from '../shared/pictures.ts';
 import { STORIES, STORY_PROBLEMS, wordsToSpot } from '../shared/stories.ts';
+import { lettersOnly } from '../shared/words.ts';
 import { animate, byId, hasBit, setContent, setShown } from './page.ts';
 
 export class StoryPage {
@@ -16,6 +17,7 @@ export class StoryPage {
     const isShown = state.mode === MODE.story || isMathStory;
     const page = byId('story-banner');
     setShown(page, isShown);
+    page.classList.toggle('is-reading', !isMathStory && state.storyPass > 0);
     if (isShown) setContent(page, isMathStory ? mathStory(state, this.spokenPlace) : story(state, this.spokenPlace));
   }
 
@@ -34,10 +36,27 @@ export class StoryPage {
 }
 
 function story({ storyId, storyPass, storyTargetMask, storyFoundMask, phase }: CoveState, spokenPlace: number): string {
-  const { lines, scenes, correctScene } = STORIES[storyId];
-  const words = wordsToSpot(STORIES[storyId], storyTargetMask).map((word) => `'${word}'`).join(' & ');
+  const entry = STORIES[storyId];
+  const { title, lines, scenes, correctScene } = entry;
+  const flatWords = lines.flat();
+  const targetWords = wordsToSpot(entry, storyTargetMask);
   const isReading = storyPass > 0;
   const isSolved = phase === PHASE.cheer || phase === PHASE.hatch;
+
+  const targetChips = targetWords.map((target) => {
+    let total = 0;
+    let found = 0;
+    for (let i = 0; i < flatWords.length; i++) {
+      if (!hasBit(storyTargetMask, i)) continue;
+      if (lettersOnly(flatWords[i]) !== target) continue;
+      total++;
+      if (hasBit(storyFoundMask, i)) found++;
+    }
+    const isDone = total > 0 && found === total;
+    return `<button type="button" class="story-target-chip ${isDone ? 'is-done' : ''}" data-action="hear" data-value="${target}"
+      data-testid="story-target-${target}" aria-label="Hear target word ${target}">${isDone ? '\u2713' : '\u2764'} ${target}</button>`;
+  }).join('');
+
   const text = wordRows(lines, (word, place) => {
     const isFound = hasBit(storyTargetMask & storyFoundMask, place);
     return `<button type="button" class="story-pill ${isFound ? 'target-spotted' : ''} ${place === spokenPlace ? 'active-decode' : ''}"
@@ -48,7 +67,12 @@ function story({ storyId, storyPass, storyTargetMask, storyFoundMask, phase }: C
       data-testid="story-scene-${i}" aria-label="Scene option ${i + 1}: ${label}"><img src="${scenePicture(picture)}" alt=""></button>`);
 
   return `
-    ${isReading ? '' : `<div class="story-head-bar"><span class="story-target-card">\u2764 ${words}</span></div>`}
+    <div class="story-head-bar">
+      <span class="story-title-badge">\u{1F4D6} ${title}</span>
+      ${isReading
+        ? '<span class="story-pass-badge">Pick the picture!</span>'
+        : `<div class="story-targets" role="group" aria-label="Words to spot"><span class="story-find-label">Tap every</span>${targetChips}</div>`}
+    </div>
     ${text}
     ${isReading ? `<div class="story-scenes-row" role="group" aria-label="Choose the matching picture">${pictures.join('')}</div>` : ''}`;
 }

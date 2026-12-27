@@ -11,10 +11,12 @@ await waitFor('the stage backdrop', () =>
   performance.getEntriesByType('resource').some((entry) => entry.name.includes('/img/stage_reef/')),
 );
 
-// Clutter bars and legacy UI elements are deleted.
-for (const removed of ['child-dock', 'chapter-beads', 'critters-pill', 'audio-popover', 'audio-pop-btn', 'prompt', 'menu-resume']) {
+// Clutter bars and legacy UI elements are deleted; Sound & Settings live in the Home menu only.
+for (const removed of ['child-dock', 'chapter-beads', 'critters-pill', 'audio-popover', 'audio-pop-btn', 'prompt', 'menu-resume', 'streak-pill', 'parent-gate-btn']) {
   check(document.getElementById(removed) === null, `removed element #${removed} still exists`);
 }
+check(document.getElementById('cover')!.contains(document.getElementById('mute')), '#mute should live inside the Home menu');
+check(document.getElementById('cover')!.contains(document.getElementById('menu-settings')), '#menu-settings should live inside the Home menu');
 const homeRect = document.getElementById('home-btn')!.getBoundingClientRect();
 check(homeRect.width >= 52 && homeRect.height >= 52, `#home-btn too small: ${homeRect.width}x${homeRect.height}`);
 

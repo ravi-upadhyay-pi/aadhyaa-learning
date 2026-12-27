@@ -1,27 +1,21 @@
 name: Postsubmit
-
 on:
   push:
     branches: [main]
-
 permissions:
   contents: write
-
 concurrency:
   group: pages
   cancel-in-progress: true
-
 jobs:
   buck2:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-
-      - name: Install Buck2 and configure wasm-ld
+      - name: Install Buck2
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends zstd
@@ -31,11 +25,6 @@ jobs:
           chmod +x "$HOME/.local/bin/buck2"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           "$HOME/.local/bin/buck2" --version
-          WASM_LD="$(rustc --print sysroot)/lib/rustlib/x86_64-unknown-linux-gnu/bin/gcc-ld/wasm-ld"
-          if [ -x "$WASM_LD" ]; then
-            printf '[blood]\nwasm_ld = %s\n' "$WASM_LD" > .buckconfig.local
-          fi
-
       - name: Build site and run tests
         env:
           ROLLDOWN_BROWSER: google-chrome
@@ -47,13 +36,11 @@ jobs:
           mkdir -p /tmp/pages_site
           cp -RL "$OUT/." /tmp/pages_site/
           touch /tmp/pages_site/.nojekyll
-
       - uses: actions/upload-artifact@v4
         with:
           name: github-pages-site
           path: /tmp/pages_site
           include-hidden-files: true
-
   deploy-pages:
     needs: buck2
     runs-on: ubuntu-latest
@@ -62,7 +49,6 @@ jobs:
         with:
           name: github-pages-site
           path: /tmp/pages_site
-
       - name: Deploy to gh-pages
         run: |
           cd /tmp/pages_site

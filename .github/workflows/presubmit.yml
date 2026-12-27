@@ -1,19 +1,15 @@
 name: Presubmit
-
 on:
   pull_request:
-
 jobs:
   buck2:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-
-      - name: Install Buck2 and configure wasm-ld
+      - name: Install Buck2
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends zstd
@@ -23,11 +19,6 @@ jobs:
           chmod +x "$HOME/.local/bin/buck2"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           "$HOME/.local/bin/buck2" --version
-          WASM_LD="$(rustc --print sysroot)/lib/rustlib/x86_64-unknown-linux-gnu/bin/gcc-ld/wasm-ld"
-          if [ -x "$WASM_LD" ]; then
-            printf '[blood]\nwasm_ld = %s\n' "$WASM_LD" > .buckconfig.local
-          fi
-
       - name: Build and test with Buck2
         env:
           ROLLDOWN_BROWSER: google-chrome

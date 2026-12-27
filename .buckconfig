@@ -16,15 +16,15 @@ prelude = bundled
 
 [external_cell_rules_rolldown]
 git_origin = https://github.com/ravi-upadhyay-pi/rules-rolldown.git
-commit_hash = bd81d08c07c7a8149c79c73443161c6ea7b853ad
+commit_hash = a6695752d0b307a7e66a0fe51e42f6ed199952c3
 
 [external_cell_third_party]
 git_origin = https://github.com/ravi-upadhyay-pi/third-party.git
-commit_hash = 487a529255f20003de3903d1d460e669093fa562
+commit_hash = ec27b4d560261226e823b99189f038c60cc09b75
 
 [external_cell_rolldown_plugin_solid]
 git_origin = https://github.com/ravi-upadhyay-pi/rolldown-plugin-solid.git
-commit_hash = f874421187c16e036e931540b2dd38d7fe46a851
+commit_hash = 8db1373829467b967df636df367e0c1e8eb4888d
 
 # The Buck2 prelude refers to these names.
 [cell_aliases]

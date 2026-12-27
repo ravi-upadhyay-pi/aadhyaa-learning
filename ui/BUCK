@@ -1,6 +1,7 @@
-load("@rolldown_plugin_solid//:defs.bzl", "solid_lib", "solid_test")
+load("@rolldown_plugin_solid//:defs.bzl", "SOLID_CLI", "SOLID_TS_OPTIONS", "solid_plugin")
+load("@rules_rolldown//:defs.bzl", "rolldown_lib", "rolldown_test")
 
-solid_lib(
+rolldown_lib(
     name = "ui",
     srcs = glob([
         "*.tsx",
@@ -8,13 +9,15 @@ solid_lib(
         "*.css",
         "fonts/*.woff2",
     ]),
+    cli = SOLID_CLI,
     exports = {
         ".": "index.ts",
         "./tokens.css": "tokens.css",
     },
     module_name = "@aadhyaa/ui",
+    plugins = [solid_plugin()],
     prebundle = True,
-    typecheck = True,
+    typecheck = SOLID_TS_OPTIONS,
     visibility = ["PUBLIC"],
     deps = [
         "@third_party//npm/scopes/solidjs/web:web",
@@ -22,14 +25,17 @@ solid_lib(
     ],
 )
 
-solid_test(
+rolldown_test(
     name = "ui_test",
     srcs = ["tests/ui.test.tsx"],
+    cli = SOLID_CLI,
     env = "happy-dom",
+    plugins = [solid_plugin()],
     deps = [
         ":ui",
         "//core:core",
         "@third_party//npm/scopes/solidjs/testing-library:testing-library",
+        "@third_party//npm/scopes/solidjs/web:web",
         "@third_party//npm/solid-js:solid-js",
     ],
 )

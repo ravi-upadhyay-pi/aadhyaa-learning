@@ -1,5 +1,5 @@
-load("@rolldown_plugin_solid//:defs.bzl", "solid_lib", "solid_test")
-load("@rules_rolldown//:defs.bzl", "rolldown_lib")
+load("@rolldown_plugin_solid//:defs.bzl", "SOLID_CLI", "SOLID_TS_OPTIONS", "solid_plugin")
+load("@rules_rolldown//:defs.bzl", "rolldown_lib", "rolldown_test")
 load("//:site.bzl", "asset_dir")
 
 rolldown_lib(
@@ -21,7 +21,7 @@ rolldown_lib(
     ],
 )
 
-solid_lib(
+rolldown_lib(
     name = "ui",
     srcs = glob([
         "components/*.tsx",
@@ -35,10 +35,12 @@ solid_lib(
         "App.module.css",
         "index.ts",
     ],
+    cli = SOLID_CLI,
     exports = {".": "index.ts"},
     module_name = "@aadhyaa/storytime_ui",
+    plugins = [solid_plugin()],
     prebundle = True,
-    typecheck = True,
+    typecheck = SOLID_TS_OPTIONS,
     visibility = ["PUBLIC"],
     deps = [
         ":audio",
@@ -66,7 +68,7 @@ TEST_STATIC_FILES = {file: file for file in ASSET_SRCS} | {
     "tts": "//tts:assets",
 }
 
-solid_test(
+rolldown_test(
     name = "engine_test",
     srcs = ["tests/engine.test.ts"],
     associates = [":model"],
@@ -75,11 +77,13 @@ solid_test(
     deps = ["//core:core"],
 )
 
-solid_test(
+rolldown_test(
     name = "ui_dom_test",
     srcs = ["tests/theater.test.tsx"],
     associates = [":audio", ":model"],
+    cli = SOLID_CLI,
     env = "happy-dom",
+    plugins = [solid_plugin()],
     deps = [
         ":ui",
         "//core:core",
@@ -89,10 +93,12 @@ solid_test(
     ],
 )
 
-solid_test(
+rolldown_test(
     name = "browser_test",
     srcs = ["tests/theater.browser.test.tsx"],
+    cli = SOLID_CLI,
     env = "browser",
+    plugins = [solid_plugin()],
     static_files = TEST_STATIC_FILES,
     deps = [
         ":ui",

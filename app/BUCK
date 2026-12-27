@@ -1,7 +1,8 @@
-load("@rolldown_plugin_solid//:defs.bzl", "solid_bundle", "solid_dev", "solid_lib", "solid_test")
+load("@rolldown_plugin_solid//:defs.bzl", "SOLID_CLI", "SOLID_TS_OPTIONS", "solid_plugin")
+load("@rules_rolldown//:defs.bzl", "rolldown_bundle", "rolldown_dev", "rolldown_lib", "rolldown_test")
 load("//:site.bzl", "OLDEST_BROWSER")
 
-solid_lib(
+rolldown_lib(
     name = "ui",
     srcs = [
         "App.tsx",
@@ -11,14 +12,16 @@ solid_lib(
         "router.ts",
         "storage.ts",
     ],
+    cli = SOLID_CLI,
     exports = {
         ".": "App.tsx",
         "./router": "router.ts",
         "./storage": "storage.ts",
     },
     module_name = "@aadhyaa/app",
+    plugins = [solid_plugin()],
     prebundle = True,
-    typecheck = True,
+    typecheck = SOLID_TS_OPTIONS,
     visibility = ["PUBLIC"],
     deps = [
         "//core:core",
@@ -30,11 +33,13 @@ solid_lib(
     ],
 )
 
-solid_lib(
+rolldown_lib(
     name = "web",
     srcs = ["main.tsx"],
+    cli = SOLID_CLI,
     exports = {".": "main.tsx"},
-    typecheck = True,
+    plugins = [solid_plugin()],
+    typecheck = SOLID_TS_OPTIONS,
     visibility = ["PUBLIC"],
     deps = [
         ":ui",
@@ -51,8 +56,9 @@ STATIC_FILES = {
     "tts": "//tts:assets",
 }
 
-solid_bundle(
+rolldown_bundle(
     name = "app",
+    cli = SOLID_CLI,
     entries = {"app": ":web"},
     minify = True,
     static_files = STATIC_FILES,
@@ -61,17 +67,20 @@ solid_bundle(
 )
 
 # buck2 run //app:dev
-solid_dev(
+rolldown_dev(
     name = "dev",
+    cli = SOLID_CLI,
     entries = {"app": ":web"},
     static_files = STATIC_FILES,
     target = OLDEST_BROWSER,
 )
 
-solid_test(
+rolldown_test(
     name = "ui_dom_test",
     srcs = ["tests/app.dom.test.tsx"],
+    cli = SOLID_CLI,
     env = "happy-dom",
+    plugins = [solid_plugin()],
     deps = [
         ":ui",
         "//core:core",
@@ -82,10 +91,12 @@ solid_test(
     ],
 )
 
-solid_test(
+rolldown_test(
     name = "browser_test",
     srcs = ["tests/app.browser.test.tsx"],
+    cli = SOLID_CLI,
     env = "browser",
+    plugins = [solid_plugin()],
     static_files = STATIC_FILES,
     deps = [
         ":ui",

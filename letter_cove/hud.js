@@ -1470,13 +1470,12 @@ export function createHud(actions = {}) {
 
     const pads = seq.map((val, i) => {
       if (i === missIdx && !solved) {
-        return `<div class="stone-pad missing-slot" data-testid="pattern-missing"><span class="tile-q" style="font-size:1.1rem">?</span></div>`;
+        return `<div class="stone-pad missing-slot" data-testid="pattern-missing"><span class="tile-q">?</span></div>`;
       }
       const numVal = val >= 100 ? val - 100 : val;
       if (pKind >= 5) {
-        const gSize = pKind === 5 ? 2 : pKind === 6 ? 5 : 10;
-        const gCount = Math.max(1, Math.min(5, Math.round(numVal / gSize) || (i + 1)));
-        const dotCount = pKind === 5 ? Math.min(10, gCount * 2) : gCount;
+        // Counting by 2s shows every item; by 5s and 10s, one flower or pod stands for each group.
+        const dotCount = pKind === 5 ? numVal : numVal / (pKind === 6 ? 5 : 10);
         const dotCls = pKind === 5 ? 'stone-dot' : pKind === 6 ? 'stone-dot flower' : 'stone-dot pod';
         const dots = `<div class="stone-dots">${Array.from({ length: dotCount }, () => `<span class="${dotCls}"></span>`).join('')}</div>`;
         return `<div class="stone-pad" data-testid="pattern-pad-${i}">${dots}<span class="stone-num">${numVal}</span></div>`;
@@ -1484,8 +1483,8 @@ export function createHud(actions = {}) {
       if (pKind === 4) {
         const rodN = Math.max(1, Math.min(10, numVal));
         const col = ROD_HEX[rodN - 1];
-        const segs = Array.from({ length: rodN }, () => `<span style="width:.34rem;height:.28rem;border-radius:2px;background:${col};border:1px solid rgba(91,58,34,.45)"></span>`).join('');
-        return `<div class="stone-pad" data-testid="pattern-pad-${i}"><div class="stone-dots" style="flex-direction:column-reverse;gap:1px;max-height:2.1rem;flex-wrap:wrap">${segs}</div><span class="stone-num">${numVal}</span></div>`;
+        const segs = `<span class="stone-block" style="background:${col}"></span>`.repeat(rodN);
+        return `<div class="stone-pad" data-testid="pattern-pad-${i}"><div class="stone-dots by-five">${segs}</div><span class="stone-num">${numVal}</span></div>`;
       }
       const iconIdx = (((theme + numVal) % 5) + 5) % 5;
       const iconName = VALLEY_ICON_NAMES[iconIdx];

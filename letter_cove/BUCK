@@ -65,6 +65,17 @@ rolldown_lib(
     deps = [":shared"],
 )
 
+# Pure TypeScript game engine and curriculum rules.
+rolldown_lib(
+    name = "engine",
+    srcs = glob(["engine/*.ts"]),
+    typecheck = True,
+    deps = [
+        ":shared",
+        ":sound",
+    ],
+)
+
 # What buttons ask for, what the game says, and saved progress.
 rolldown_lib(
     name = "game",
@@ -121,11 +132,23 @@ rolldown_dev(
 )
 
 rolldown_test(
+    name = "engine_test",
+    srcs = ["tests/engine.test.ts"],
+    associates = [
+        ":engine",
+        ":shared",
+        ":sound",
+    ],
+    env = "node",
+)
+
+rolldown_test(
     name = "web_test",
     srcs = glob(
         ["tests/*.ts"],
         exclude = [
             "tests/*.browser.test.ts",
+            "tests/engine.test.ts",
             "tests/start_game.ts",
         ],
     ),

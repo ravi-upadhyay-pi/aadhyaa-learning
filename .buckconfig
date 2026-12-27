@@ -5,12 +5,16 @@ aadhyaa_learning = .
 toolchains = toolchains
 rules_blood = rules_blood
 rules_rolldown = rules_rolldown
+third_party = third_party
+rolldown_plugin_solid = rolldown_plugin_solid
 prelude = prelude
 none = none
 
 [external_cells]
 rules_blood = git
 rules_rolldown = git
+third_party = git
+rolldown_plugin_solid = git
 prelude = bundled
 
 [external_cell_rules_blood]
@@ -19,7 +23,15 @@ commit_hash = 19cc2a1603fc26c10d49ba0ccd5197b87aca8820
 
 [external_cell_rules_rolldown]
 git_origin = https://github.com/ravi-upadhyay-pi/rules-rolldown.git
-commit_hash = d7a368bf54e3dcddea57efe2b9e245a83e35691f
+commit_hash = bd81d08c07c7a8149c79c73443161c6ea7b853ad
+
+[external_cell_third_party]
+git_origin = https://github.com/ravi-upadhyay-pi/third-party.git
+commit_hash = 7140c0182e2b026a73932b547896a25f31247b20
+
+[external_cell_rolldown_plugin_solid]
+git_origin = https://github.com/ravi-upadhyay-pi/rolldown-plugin-solid.git
+commit_hash = 15687f9eae6bf83ca0c421692ef2f18193219b3d
 
 # The Buck2 prelude refers to these names.
 [cell_aliases]
@@ -31,7 +43,7 @@ fbcode_macros = none
 buck = none
 
 [parser]
-target_platform_detector_spec = target:aadhyaa_learning//...->prelude//platforms:default
+target_platform_detector_spec = target:aadhyaa_learning//...->prelude//platforms:default target:rules_rolldown//...->prelude//platforms:default target:third_party//...->prelude//platforms:default target:rolldown_plugin_solid//...->prelude//platforms:default
 
 [build]
 execution_platforms = prelude//platforms:default

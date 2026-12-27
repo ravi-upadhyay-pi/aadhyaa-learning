@@ -1535,10 +1535,13 @@
     pointer-events: none;
   }
   .s25-dinos-row.is-sidekick { left: 82%; top: 56%; }
+  /* Starts to the right of Barnaby's jeep, with dinos sized so that every one of them fits. */
+  .s25-dinos-row.is-count { left: 28%; right: 16%; transform: translateY(-50%); }
+  .is-count .s25-baby-dino { width: min(clamp(56px, 5.4vw, 120px), calc(46vw / var(--columns) - .35vw)); }
   .s25-dino-group {
-    display: flex; align-items: flex-end; gap: clamp(2px, 0.35vw, 8px);
+    display: grid; gap: clamp(2px, 0.35vw, 8px);
     padding: clamp(6px, 0.6vw, 12px) clamp(10px, 1vw, 20px);
-    border-radius: 999px;
+    border-radius: clamp(28px, 3.4vw, 64px);
     background: rgba(255, 248, 228, 0.56);
     border: 2px solid rgba(255, 253, 245, 0.8);
     box-shadow: 0 6px 18px rgba(72, 42, 16, 0.16);

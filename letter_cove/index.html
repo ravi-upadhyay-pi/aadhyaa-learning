@@ -641,9 +641,9 @@
   .seesaw-badge.fewer { background: #1f9a92; color: #fffdf8; border: 1.5px solid #14716b; }
   .seesaw-wrap { display: flex; align-items: center; gap: .8rem; }
   .seesaw-btn {
-    min-width: 112px; min-height: 74px; padding: .4rem .76rem;
+    min-width: clamp(96px, 8vw, 150px); padding: clamp(6px, .6vw, 12px) clamp(10px, .9vw, 18px);
     border-radius: 1.05rem;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .22rem;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(4px, .4vw, 8px);
     background: linear-gradient(180deg, var(--cream-hi), #ffebc5);
     border: .2rem solid #fff;
     box-shadow: 0 .24rem 0 #8a5329, 0 .5rem .9rem rgba(20, 60, 80, .22);
@@ -660,12 +660,9 @@
   }
   .seesaw-btn:hover { transform: translateY(-.14rem) scale(1.04); }
   .seesaw-btn:active { transform: translateY(.12rem) scale(.96); }
-  .gem-dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; max-width: 5.8rem; }
-  .gem-dot {
-    width: .72rem; height: .72rem; border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #ffe69a, #e08a0b);
-    border: 1px solid #8c4d04;
-  }
+  .dino-tray { display: grid; justify-content: center; gap: clamp(3px, .35vw, 8px); }
+  .tray-dino { display: block; width: clamp(44px, 3.7vw, 68px); height: auto; }
+  .tray-label { font-size: clamp(20px, 1.9vw, 36px); line-height: 1; }
   .seesaw-beam {
     display: flex; flex-direction: column; align-items: center; gap: .12rem;
     min-width: 3.4rem; color: #fffaf0; font-size: .78rem; font-weight: 900;
@@ -1537,9 +1534,6 @@
     display: flex; align-items: flex-end; justify-content: center; gap: clamp(8px, 1.1vw, 22px);
     pointer-events: none;
   }
-  .s25-dinos-row.is-pair {
-    width: min(56vw, 960px); justify-content: space-between; top: 56%; left: 53%;
-  }
   .s25-dinos-row.is-sidekick { left: 82%; top: 56%; }
   .s25-dino-group {
     display: flex; align-items: flex-end; gap: clamp(2px, 0.35vw, 8px);
@@ -1562,7 +1556,6 @@
     filter: drop-shadow(0 6px 8px rgba(56, 34, 14, 0.32));
     animation: dinoBob 2.2s ease-in-out var(--d, 0s) infinite;
   }
-  .s25-baby-dino.flipped { transform: scaleX(-1); animation: none; }
   .s25-baby-dino.leaving { opacity: 0.58; filter: saturate(0.75) drop-shadow(0 5px 7px rgba(56, 34, 14, 0.22)); }
   @keyframes dinoBob { 50% { transform: translateY(-7px) rotate(1.5deg); } }
 
@@ -2005,10 +1998,6 @@
   body.stage-25d-active .cut-wedge-btn {
     min-width: clamp(64px, 5.4vw, 114px); min-height: clamp(54px, 4.4vw, 88px);
     font-size: clamp(14px, 1.2vw, 24px);
-  }
-  body.stage-25d-active .seesaw-btn {
-    min-width: clamp(124px, 11vw, 230px); min-height: clamp(82px, 7vw, 148px);
-    font-size: clamp(15px, 1.25vw, 26px);
   }
   body.stage-25d-active .seesaw-cue { font-size: clamp(14px, 1.18vw, 24px); }
   body.stage-25d-active .stone-pad {

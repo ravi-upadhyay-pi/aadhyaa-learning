@@ -1,4 +1,4 @@
-import { MODE, WORLD } from './bridge.js';
+import { MODE, REQ, WORLD } from './bridge.js';
 
 const check = (condition, message) => {
   if (!condition) throw new Error(message);
@@ -77,6 +77,16 @@ for (const [name, wanted] of [
   await waitFor(`${name} to start`, () => mode() === wanted);
   const [frame, drawn] = [game.cove.U[WORLD.frame], game.frames];
   await waitFor(`${name} to run`, () => game.cove.U[WORLD.frame] > frame + 10 && game.frames > drawn);
+}
+
+// Each compare tray holds one dino, big enough to count, for every one it stands for.
+const COMPARE_TRAYS = 2;
+game.ask(REQ.dino, COMPARE_TRAYS);
+await waitFor('the compare trays', () => document.querySelector('[data-testid="seesaw-1"] img')?.complete);
+for (const [tray, count] of [['seesaw-0', WORLD.dinoLeft], ['seesaw-1', WORLD.dinoRight]]) {
+  const dinos = [...document.querySelectorAll(`[data-testid="${tray}"] img`)];
+  check(dinos.length === game.cove.U[count], `${tray} shows ${dinos.length} dinos`);
+  check(dinos.every((dino) => dino.getBoundingClientRect().height >= 40), `${tray} has tiny dinos`);
 }
 
 check(problems.length === 0, problems.join('\n'));

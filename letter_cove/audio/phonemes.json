@@ -1,5 +1,5 @@
 {
-  "comment": "Gemini TTS (Aoede) voice recordings for Letter Cove phonics, words, numbers, and phrases; missing entries fall back to browser speechSynthesis or Web Audio synth.",
+  "comment": "Voice recordings for phonics, words, numbers, and phrases. Missing entries fall back to browser speech or a synthesized sound.",
   "clips": {
     "a": "p_a.mp3",
     "b": "p_b.mp3",

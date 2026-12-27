@@ -1,7 +1,9 @@
-import { For, type Component } from "solid-js";
+import { For } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { HelperAvatar, HomeIcon, IconButton, SpeakerIcon, StarIcon } from "@aadhyaa/ui";
 import { backdropAssetPath, propAssetPath, puppetImageByName } from "../model/engine";
 import type { CatalogStory, WordLang } from "../model/types";
-import { HomeIcon, SpeakerIcon, StarStickerIcon } from "./Icons";
+import styles from "./StoryShelf.module.css";
 
 export interface StoryShelfProps {
   stories: CatalogStory[];
@@ -20,90 +22,90 @@ const LANG_LABEL: Record<WordLang, string> = {
   both: "EN + ಕ",
 };
 
-export const StoryShelf: Component<StoryShelfProps> = (props) => (
-  <div class="th-shelf-page" data-testid="story-shelf">
-    <header class="th-shelf-bar">
-      <a class="th-icon-btn" href="../" aria-label="Back to Aadhyaa Learning">
-        <HomeIcon />
-      </a>
-      <button
-        type="button"
-        class="th-shelf-host-btn"
-        data-testid="shelf-barnaby"
-        aria-label="Hear Barnaby welcome"
-        onClick={() => props.onTapBarnaby()}
-      >
-        <img src={puppetImageByName("barnaby")} alt="" draggable={false} />
-      </button>
-      <div class="th-shelf-controls">
-        <button
-          type="button"
-          class="th-lang-btn"
-          data-testid="word-lang-toggle"
-          aria-label="Switch word pop language"
-          onClick={() => props.onCycleWordLang()}
-        >
-          {LANG_LABEL[props.wordLang]}
-        </button>
-        <button
-          type="button"
-          class="th-icon-btn"
-          data-testid="sound-toggle"
-          aria-label={props.sound ? "Mute sound" : "Enable sound"}
-          onClick={() => props.onToggleSound()}
-        >
-          <SpeakerIcon muted={!props.sound} />
-        </button>
-      </div>
-    </header>
-
-    <main class="th-shelf-grid" aria-label="Storybook shelf">
-      <For each={props.stories}>
-        {(story) => (
+export function StoryShelf(props: StoryShelfProps): JSX.Element {
+  return (
+    <div class={styles.page} data-testid="story-shelf">
+      <header class={styles.bar}>
+        <IconButton href="../" aria-label="Back to Aadhyaa Learning">
+          <HomeIcon />
+        </IconButton>
+        <HelperAvatar
+          placement="header"
+          src={puppetImageByName("barnaby")}
+          label="Hear Barnaby welcome"
+          testId="shelf-barnaby"
+          onTap={() => props.onTapBarnaby()}
+        />
+        <div class={styles.controls}>
           <button
             type="button"
-            class="th-story-card"
-            style={{ "--card-accent": story.theme_color }}
-            data-testid={`story-card-${story.id}`}
-            aria-label={story.title}
-            onClick={() => props.onPickStory(story)}
+            class={styles.langBtn}
+            data-testid="word-lang-toggle"
+            aria-label="Switch word pop language"
+            onClick={() => props.onCycleWordLang()}
           >
-            <div class="th-story-poster">
-              <img
-                class="th-story-bg"
-                src={backdropAssetPath(story.backdrop)}
-                alt=""
-                loading="lazy"
-                draggable={false}
-              />
-              <img
-                class="th-story-co"
-                src={puppetImageByName(story.co_puppet)}
-                alt=""
-                loading="lazy"
-                draggable={false}
-              />
-              <img
-                class="th-story-hero"
-                src={puppetImageByName(story.hero_puppet)}
-                alt=""
-                loading="lazy"
-                draggable={false}
-              />
-              <img
-                class="th-story-prop"
-                src={propAssetPath(story.prop_icon)}
-                alt=""
-                loading="lazy"
-                draggable={false}
-              />
-              <div class="th-story-star">
-                <StarStickerIcon filled={Boolean(props.stars[story.id])} />
-              </div>
-            </div>
+            {LANG_LABEL[props.wordLang]}
           </button>
-        )}
-      </For>
-    </main>
-  </div>
-);
+          <IconButton
+            testId="sound-toggle"
+            aria-label={props.sound ? "Mute sound" : "Enable sound"}
+            onClick={() => props.onToggleSound()}
+          >
+            <SpeakerIcon muted={!props.sound} />
+          </IconButton>
+        </div>
+      </header>
+      <main class={styles.grid} aria-label="Storybook shelf">
+        <For each={props.stories}>
+          {(story) => {
+            const earned = () => Boolean(props.stars[story.id]);
+            return (
+              <button
+                type="button"
+                class={styles.card}
+                style={{ "--card-accent": story.theme_color }}
+                data-testid={`story-card-${story.id}`}
+                aria-label={story.title}
+                onClick={() => props.onPickStory(story)}
+              >
+                <div class={styles.poster}>
+                  <img
+                    class={styles.bg}
+                    src={backdropAssetPath(story.backdrop)}
+                    alt=""
+                    loading="lazy"
+                    draggable={false}
+                  />
+                  <img
+                    class={styles.co}
+                    src={puppetImageByName(story.co_puppet)}
+                    alt=""
+                    loading="lazy"
+                    draggable={false}
+                  />
+                  <img
+                    class={styles.hero}
+                    src={puppetImageByName(story.hero_puppet)}
+                    alt=""
+                    loading="lazy"
+                    draggable={false}
+                  />
+                  <img
+                    class={styles.prop}
+                    src={propAssetPath(story.prop_icon)}
+                    alt=""
+                    loading="lazy"
+                    draggable={false}
+                  />
+                  <div class={[styles.star, { [styles.starEarned]: earned() }]}>
+                    <StarIcon filled={earned()} />
+                  </div>
+                </div>
+              </button>
+            );
+          }}
+        </For>
+      </main>
+    </div>
+  );
+}

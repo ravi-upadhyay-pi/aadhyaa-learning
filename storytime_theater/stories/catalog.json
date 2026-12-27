@@ -3,87 +3,115 @@
   "host": "barnaby",
   "puppet_reactions": {
     "barnaby": "Hi Aadhyaa! Tap the glowing arrow or a picture card to keep our puppet show going!",
-    "milo": "Baa-haa! Hi Aadhyaa! I'm Milo the little goat!",
-    "kiki": "Hop, hop! Hi Aadhyaa! I'm Kiki Bunny!",
-    "piku": "Toot-toot! Hi Aadhyaa! I'm Piku Elephant!",
-    "mama_ellie": "Warm trunk hugs, Aadhyaa! Stay safe and have fun!",
-    "toto": "Quack-quack! Hi Aadhyaa! I'm little Toto!",
-    "babu": "Hello friend! Want to help us with the story?",
-    "nani": "Hoo-hoo! Look closely and use your wise heart, Aadhyaa!",
-    "stripes": "Giggle-roar! I'm Stripes! I just love sweet melons!",
-    "rocco": "Hi Aadhyaa! I'm Rocco the spiky hedgehog!",
-    "zuzu": "Hee-hee! I'm Zuzu Raccoon!"
+    "milo": "Baa-haa! Hi Aadhyaa! I'm Milo the little goat—ready for an adventure?",
+    "kiki": "Hop, hop! Hi Aadhyaa! I'm Kiki Bunny! Let's use our brave, kind hearts!",
+    "piku": "Toot-toot! Hi Aadhyaa! I'm Piku Elephant! Want to splash in puddles with me?",
+    "mama_ellie": "Warm trunk hugs, Aadhyaa! Amma is always here to keep you safe and happy!",
+    "toto": "Quack-quack! Hi Aadhyaa! I'm little Toto Duckling—I love painting and stars!",
+    "babu": "Ho-ho! Hello Aadhyaa! I'm Babu Bear! Let's pack a lantern and explore!",
+    "nani": "Hoo-hoo! Look closely and listen with your wise heart, Aadhyaa!",
+    "stripes": "Giggle-roar! I'm Stripes! I'm a friendly tiger cub who loves sweet melons!",
+    "rocco": "Sniff-sniff! Hi Aadhyaa! I'm Rocco the spiky hedgehog—let's follow clues together!",
+    "zuzu": "Hee-hee! I'm Zuzu Raccoon! I'm learning how much more fun kind games are!"
+  },
+  "prop_reactions": {
+    "prop_lantern": "Flicker-glow! A warm golden lantern lights up the twilight path!",
+    "prop_treasure_map": "Crinkle-crinkle! Follow the dotted trail to discover a big surprise!",
+    "prop_melon_basket": "Yum-yum! Sweet, juicy melons fresh from sunny Mango Hill!",
+    "prop_mango_pie": "Mmm! Warm golden mango pie—smells delicious!",
+    "prop_red_wagon": "Rumble-roll! Squeaky shiny wheels ready for the Meadow Fair!",
+    "prop_berry_basket": "Plump, sweet strawberries packed for sharing with friends!",
+    "prop_butterfly_pebble": "Flutter-flutter! A sparkly blue butterfly resting on a smooth creek pebble!",
+    "prop_cozy_towel": "So soft and fluffy—just right for drying wet elephant ears!",
+    "prop_sun_painting": "Bright golden sunshine painted with big proud brush strokes!",
+    "prop_splashed_painting": "Splish-splat! A big blue paint splash—maybe it can become a bright sky!",
+    "prop_rainbow_painting": "Whoa! Red, orange, yellow, green, blue—a dazzling teamwork rainbow!",
+    "prop_red_ball": "Boing, boing! A bouncy red star ball meant for kind games together!",
+    "prop_teacup_whole": "Clink-clink! Amma's favorite blue teacup, shiny and ready for warm tea!",
+    "prop_teacup_cracked": "Oopsie-clink! A tiny crack—remember, people matter way more than teacups!",
+    "prop_blocks_tumbled": "Clatter-clonk! Tumbled wooden blocks just waiting for a brave second try!",
+    "prop_blocks_castle": "Ta-da! A tall, sturdy wooden castle built with patience and teamwork!"
   },
   "stories": [
     {
       "id": "milo_tiger",
-      "title": "Milo and the Striped Tiger!",
+      "title": "Milo & the Lantern on Tiger Hill",
       "theme_color": "#E67E22",
-      "backdrop": "bg_hillside",
+      "backdrop": "bg_twilight_hill",
       "hero_puppet": "milo",
       "co_puppet": "stripes",
-      "prop_icon": "prop_melon_basket",
-      "spoken_title": "Milo and the Striped Tiger! A puppet show about telling the truth!"
+      "prop_icon": "prop_lantern",
+      "spoken_title": "Milo and the Lantern on Tiger Hill! A twilight puppet adventure about telling the truth and earning back trust!"
     },
     {
       "id": "kiki_wagon",
-      "title": "Kiki's Wobbly Wagon Ride",
+      "title": "Kiki's Big Fair Day",
       "theme_color": "#D94436",
       "backdrop": "bg_meadow_path",
       "hero_puppet": "kiki",
       "co_puppet": "toto",
       "prop_icon": "prop_red_wagon",
-      "spoken_title": "Kiki's Wobbly Wagon Ride! A puppet show about using your own good head!"
+      "spoken_title": "Kiki's Big Fair Day! A joyful puppet show about knowing when to rest and sharing the fun together!"
     },
     {
       "id": "piku_stones",
-      "title": "Piku and the Slippery Stones",
+      "title": "Piku & the Whispering Stream",
       "theme_color": "#1F9A92",
       "backdrop": "bg_brook",
       "hero_puppet": "piku",
       "co_puppet": "mama_ellie",
       "prop_icon": "prop_butterfly_pebble",
-      "spoken_title": "Piku and the Slippery Stones! A puppet show about listening to Mama and Papa!"
+      "spoken_title": "Piku and the Whispering Stream! A rainy-day adventure about listening to Amma and finding glowing fireflies!"
     },
     {
       "id": "toto_painting",
-      "title": "Toto's Splashed Painting",
+      "title": "Toto's Rainbow Mural",
       "theme_color": "#E0A422",
-      "backdrop": "bg_park",
+      "backdrop": "bg_treehouse",
       "hero_puppet": "toto",
       "co_puppet": "rocco",
       "prop_icon": "prop_rainbow_painting",
-      "spoken_title": "Toto's Splashed Painting! A puppet show about being kind and saying sorry!"
+      "spoken_title": "Toto's Rainbow Mural! A colorful puppet show about forgiving clumsy accidents and painting magic as a team!"
     },
     {
       "id": "kiki_brave_no",
-      "title": "Kiki's Brave No!",
+      "title": "Kiki's Brave Voice at the Treehouse",
       "theme_color": "#8E57B5",
-      "backdrop": "bg_park",
+      "backdrop": "bg_treehouse",
       "hero_puppet": "kiki",
       "co_puppet": "zuzu",
       "prop_icon": "prop_red_ball",
-      "spoken_title": "Kiki's Brave No! A puppet show about saying no to mean games and picking safe friends!"
+      "spoken_title": "Kiki's Brave Voice at the Treehouse! A story about saying a calm, brave No to mean dares and choosing kind friends!"
     },
     {
       "id": "piku_teacup",
-      "title": "Piku's Cracked Teacup",
+      "title": "Piku & Amma's Favorite Teacup",
       "theme_color": "#4CA3D9",
-      "backdrop": "bg_porch",
+      "backdrop": "bg_cozy_kitchen",
       "hero_puppet": "piku",
       "co_puppet": "mama_ellie",
       "prop_icon": "prop_teacup_whole",
-      "spoken_title": "Piku's Cracked Teacup! A puppet show about being honest when you make a mistake!"
+      "spoken_title": "Piku and Amma's Favorite Teacup! A cozy kitchen story about being brave and honest after an accident!"
     },
     {
       "id": "toto_tower",
-      "title": "Toto's Tall Block Tower",
+      "title": "Toto's Starry Campout",
       "theme_color": "#58B368",
-      "backdrop": "bg_porch",
+      "backdrop": "bg_starry_camp",
       "hero_puppet": "toto",
       "co_puppet": "kiki",
       "prop_icon": "prop_blocks_castle",
-      "spoken_title": "Toto's Tall Block Tower! A puppet show about patience and trying again!"
+      "spoken_title": "Toto's Starry Campout! A big-hearted adventure about trying again and discovering friendly crickets under the stars!"
+    },
+    {
+      "id": "rocco_treasure_map",
+      "title": "Rocco's Mystery Map to the Treehouse",
+      "theme_color": "#2B9EB3",
+      "backdrop": "bg_treehouse",
+      "hero_puppet": "rocco",
+      "co_puppet": "milo",
+      "prop_icon": "prop_treasure_map",
+      "spoken_title": "Rocco's Mystery Map to the Treehouse! A playful treasure hunt about curiosity, waiting for friends, and sharing a surprise picnic!"
     }
   ]
 }

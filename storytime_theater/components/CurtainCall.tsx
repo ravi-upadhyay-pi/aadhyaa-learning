@@ -1,52 +1,41 @@
-import { For, type Component } from "solid-js";
-import { HomeIcon, ReplayIcon, StarStickerIcon } from "./Icons";
+import type { JSX } from "@solidjs/web";
+import { ConfettiBurst, HomeIcon, IconButton, ReplayIcon, StarIcon } from "@aadhyaa/ui";
+import styles from "./CurtainCall.module.css";
 
 export interface CurtainCallProps {
   onReplay: () => void;
   onShelf: () => void;
 }
 
-const CONFETTI = Array.from({ length: 14 }, (_, idx) => idx);
-
-export const CurtainCall: Component<CurtainCallProps> = (props) => (
-  <div class="th-curtain-call" data-testid="curtain-call">
-    <div class="th-confetti-layer" aria-hidden="true">
-      <For each={CONFETTI}>
-        {(i) => (
-          <span
-            class="th-confetti-star"
-            style={{
-              left: `${6 + ((i * 7) % 88)}%`,
-              "animation-delay": `${(i % 5) * 0.16}s`,
-            }}
-          />
-        )}
-      </For>
-    </div>
-    <div class="th-curtain-badge">
-      <div class="th-big-star">
-        <StarStickerIcon filled />
-      </div>
-      <div class="th-curtain-actions">
-        <button
-          type="button"
-          class="th-action-pill th-action-pill--replay"
-          data-testid="replay-story"
-          aria-label="Play story again"
-          onClick={() => props.onReplay()}
-        >
-          <ReplayIcon />
-        </button>
-        <button
-          type="button"
-          class="th-action-pill th-action-pill--shelf"
-          data-testid="back-to-shelf"
-          aria-label="Back to Story Shelf"
-          onClick={() => props.onShelf()}
-        >
-          <HomeIcon />
-        </button>
+export function CurtainCall(props: CurtainCallProps): JSX.Element {
+  return (
+    <div class={styles.overlay} data-testid="curtain-call">
+      <ConfettiBurst active shape="stars" count={14} loop />
+      <div class={styles.badge}>
+        <div class={styles.bigStar}>
+          <StarIcon filled />
+        </div>
+        <div class={styles.actions}>
+          <IconButton
+            size="lg"
+            tone="teal"
+            testId="replay-story"
+            aria-label="Play story again"
+            onClick={() => props.onReplay()}
+          >
+            <ReplayIcon />
+          </IconButton>
+          <IconButton
+            size="lg"
+            tone="coral"
+            testId="back-to-shelf"
+            aria-label="Back to Story Shelf"
+            onClick={() => props.onShelf()}
+          >
+            <HomeIcon />
+          </IconButton>
+        </div>
       </div>
     </div>
-  </div>
-);
+  );
+}

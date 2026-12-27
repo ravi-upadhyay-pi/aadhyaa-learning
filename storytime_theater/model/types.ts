@@ -24,6 +24,7 @@ export type FoleyKind =
   | "starCollect"
   | "applauseClap";
 
+export type Atmosphere = "sunbeams" | "petals" | "raindrops" | "fireflies" | "stars";
 export type WordLang = "en" | "kn" | "both";
 export type WordPopStyle = "burst" | "splash" | "sparkle";
 export type PauseKind = "judge" | "empathy" | "predict" | "decide";
@@ -44,6 +45,7 @@ export interface StoryCatalog {
   schema_version: number;
   host: string;
   puppet_reactions: Record<string, string>;
+  prop_reactions?: Record<string, string>;
   stories: CatalogStory[];
 }
 
@@ -74,6 +76,7 @@ export interface BeatNode {
   kind: "beat";
   transition?: "curtain_open";
   backdrop?: string;
+  atmosphere?: Atmosphere;
   speaker: string;
   sfx?: FoleyKind;
   audio_key?: string;
@@ -137,6 +140,7 @@ export interface StoryDef {
 
 export interface StageSnapshot {
   backdrop: string;
+  atmosphere: Atmosphere;
   puppets: PuppetCue[];
   props: PropCue[];
 }
@@ -154,6 +158,7 @@ export interface TheaterSession {
   phase: TheaterPhase;
   nodeId: string;
   backdrop: string;
+  atmosphere: Atmosphere;
   puppets: PuppetCue[];
   props: PropCue[];
   activeSpeaker: string;

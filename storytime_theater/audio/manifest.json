@@ -1,6 +1,5 @@
 {
   "clips": {
-    "words/word_tiger_en": "audio/words/word_tiger_en.mp3",
-    "stories/milo_tiger/p1_prompt": "audio/stories/milo_tiger/p1_prompt.mp3"
+    "words/word_tiger_en": "audio/words/word_tiger_en.mp3"
   }
 }

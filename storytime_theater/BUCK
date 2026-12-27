@@ -17,7 +17,16 @@ solid_lib(
 
 solid_lib(
     name = "ui",
-    srcs = glob(["components/*.tsx", "fonts/*.woff2"]) + ["App.tsx", "styles/theater.css"],
+    srcs = glob([
+        "components/*.tsx",
+        "components/*.module.css",
+        "controller/*.ts",
+        "fonts/*.woff2",
+    ]) + [
+        "App.tsx",
+        "App.module.css",
+        "styles/fonts.css",
+    ],
     exports = {".": "App.tsx"},
     module_name = "@aadhyaa/storytime_ui",
     prebundle = True,
@@ -25,6 +34,8 @@ solid_lib(
     deps = [
         ":audio",
         ":model",
+        "//ui:ui",
+        "@third_party//npm/scopes/solidjs/web:web",
         "@third_party//npm/solid-js:solid-js",
     ],
 )
@@ -78,11 +89,12 @@ solid_test(
 
 solid_test(
     name = "ui_dom_test",
-    srcs = ["tests/theater.test.ts"],
+    srcs = ["tests/theater.test.tsx"],
     associates = [":audio", ":model"],
     env = "happy-dom",
     deps = [
         ":ui",
+        "@third_party//npm/scopes/solidjs/testing-library:testing-library",
         "@third_party//npm/scopes/solidjs/web:web",
         "@third_party//npm/solid-js:solid-js",
     ],
@@ -90,11 +102,12 @@ solid_test(
 
 solid_test(
     name = "browser_test",
-    srcs = ["tests/theater.browser.test.ts"],
+    srcs = ["tests/theater.browser.test.tsx"],
     env = "browser",
     static_files = STATIC_FILES,
     deps = [
         ":ui",
+        "@third_party//npm/scopes/solidjs/testing-library:testing-library",
         "@third_party//npm/scopes/solidjs/web:web",
         "@third_party//npm/solid-js:solid-js",
     ],

@@ -1,4 +1,5 @@
 import type {
+  Atmosphere,
   BeatNode,
   ChoiceDef,
   PauseNode,
@@ -8,6 +9,7 @@ import type {
 } from "./types";
 
 const WORRIED_VARIANTS = new Set(["milo", "kiki", "piku", "toto"]);
+const DEFAULT_ATMOSPHERE: Atmosphere = "sunbeams";
 
 export function puppetAssetPath(puppet: Pick<PuppetCue, "id" | "expr">): string {
   const useWorried = puppet.expr === "worried" && WORRIED_VARIANTS.has(puppet.id);
@@ -66,13 +68,11 @@ export function validateStory(story: StoryDef): string[] {
           if (!choice.reply) {
             errors.push(`${story.id}/${id}/${choice.id}: hint_retry needs reply`);
           }
+        } else if (!choice.next || !story.nodes[choice.next]) {
+          errors.push(`${story.id}/${id}/${choice.id}: invalid next node`);
         } else {
-          if (!choice.next || !story.nodes[choice.next]) {
-            errors.push(`${story.id}/${id}/${choice.id}: invalid next node`);
-          } else {
-            hasAdvance = true;
-            queue.push(choice.next);
-          }
+          hasAdvance = true;
+          queue.push(choice.next);
         }
       }
       if (!hasAdvance) {
@@ -97,6 +97,7 @@ export function createSession(story: StoryDef): TheaterSession {
       phase: "beat",
       nodeId: story.entry,
       backdrop: entry.backdrop ?? story.preload.backdrops[0] ?? "bg_hillside",
+      atmosphere: entry.atmosphere ?? DEFAULT_ATMOSPHERE,
       puppets: [],
       props: [],
       activeSpeaker: "barnaby",
@@ -118,36 +119,11 @@ export function createSession(story: StoryDef): TheaterSession {
   );
 }
 
-function enterBeat(
-  session: TheaterSession,
-  nodeId: string,
-  node: BeatNode,
-  isUhOh: boolean,
-): TheaterSession {
-  return {
-    ...session,
-    phase: isUhOh ? "uhoh" : "beat",
-    nodeId,
-    backdrop: node.backdrop ?? session.backdrop,
-    puppets: node.stage.puppets,
-    props: node.stage.props ?? session.props,
-    activeSpeaker: node.speaker,
-    wordPop: node.word_pop ?? null,
-    curtainOpen: true,
-    pendingNextNodeId: node.next ?? null,
-    pendingRewindPauseId: node.rewind_to ?? null,
-    pendingRewindPrompt: node.rewind_prompt ?? "",
-    replyText: "",
-    replyAudioKey: undefined,
-    beatSeq: session.beatSeq + 1,
-  };
-}
-
 export function enterNode(session: TheaterSession, nodeId: string): TheaterSession {
   const node = session.story.nodes[nodeId];
   if (!node) return session;
   if (node.kind === "beat") {
-    return enterBeat(session, nodeId, node, Boolean(node.rewind_to));
+    return enterBeat(session, nodeId, node, Boolean(node.rewind_to) || session.phase === "uhoh");
   }
   if (node.kind === "pause") {
     return {
@@ -158,6 +134,7 @@ export function enterNode(session: TheaterSession, nodeId: string): TheaterSessi
       wordPop: null,
       prePauseSnapshot: {
         backdrop: session.backdrop,
+        atmosphere: session.atmosphere,
         puppets: session.puppets,
         props: session.props,
       },
@@ -179,10 +156,10 @@ export function enterNode(session: TheaterSession, nodeId: string): TheaterSessi
 }
 
 export function advanceSession(session: TheaterSession): TheaterSession {
-  if (session.phase === "beat" && session.pendingNextNodeId) {
-    return enterNode(session, session.pendingNextNodeId);
-  }
-  if (session.phase === "reply" && session.pendingNextNodeId) {
+  if (
+    (session.phase === "beat" || session.phase === "reply" || session.phase === "uhoh") &&
+    session.pendingNextNodeId
+  ) {
     return enterNode(session, session.pendingNextNodeId);
   }
   if (session.phase === "uhoh" && session.pendingRewindPauseId) {
@@ -204,11 +181,9 @@ export function pickChoice(
   if (!node || node.kind !== "pause") return null;
   const choice = node.choices.find((c) => c.id === choiceId);
   if (!choice) return null;
-
   const prevTried = session.triedByPause[session.nodeId] ?? [];
   const nextTried = prevTried.includes(choiceId) ? prevTried : [...prevTried, choiceId];
   const triedByPause = { ...session.triedByPause, [session.nodeId]: nextTried };
-
   if (choice.outcome === "tricky_rewind" && choice.uhoh_node) {
     const uhoh = session.story.nodes[choice.uhoh_node];
     if (uhoh && uhoh.kind === "beat") {
@@ -258,6 +233,7 @@ export function completeRewind(session: TheaterSession): TheaterSession {
     phase: "pause",
     nodeId: pauseId,
     backdrop: snap?.backdrop ?? session.backdrop,
+    atmosphere: snap?.atmosphere ?? session.atmosphere,
     puppets: snap?.puppets ?? session.puppets,
     props: snap?.props ?? session.props,
     activeSpeaker: "barnaby",
@@ -271,9 +247,48 @@ export function completeRewind(session: TheaterSession): TheaterSession {
 
 export function storyProgress(session: TheaterSession): { current: number; total: number } {
   const keys = Object.keys(session.story.nodes).filter((id) => {
-    const n = session.story.nodes[id];
-    return !(n.kind === "beat" && n.rewind_to);
+    const node = session.story.nodes[id];
+    return !id.includes("_uhoh_") && !(node.kind === "beat" && node.rewind_to);
   });
-  const idx = keys.indexOf(session.nodeId);
+  const idx = keys.indexOf(mainNodeIdForProgress(session));
   return { current: idx < 0 ? keys.length : idx + 1, total: keys.length };
+}
+
+function enterBeat(
+  session: TheaterSession,
+  nodeId: string,
+  node: BeatNode,
+  isUhOh: boolean,
+): TheaterSession {
+  return {
+    ...session,
+    phase: isUhOh ? "uhoh" : "beat",
+    nodeId,
+    backdrop: node.backdrop ?? session.backdrop,
+    atmosphere: node.atmosphere ?? session.atmosphere,
+    puppets: node.stage.puppets,
+    props: node.stage.props ?? session.props,
+    activeSpeaker: node.speaker,
+    wordPop: node.word_pop ?? null,
+    curtainOpen: true,
+    pendingNextNodeId: node.next ?? null,
+    pendingRewindPauseId: node.rewind_to ?? null,
+    pendingRewindPrompt: node.rewind_prompt ?? "",
+    replyText: "",
+    replyAudioKey: undefined,
+    beatSeq: session.beatSeq + 1,
+  };
+}
+
+function mainNodeIdForProgress(session: TheaterSession): string {
+  if (session.pendingRewindPauseId) return session.pendingRewindPauseId;
+  let cursor = session.nodeId;
+  for (let hops = 0; hops < 6; hops++) {
+    const node = session.story.nodes[cursor];
+    if (!node || node.kind !== "beat") return cursor;
+    if (node.rewind_to) return node.rewind_to;
+    if (!cursor.includes("_uhoh_") || !node.next) return cursor;
+    cursor = node.next;
+  }
+  return session.nodeId;
 }

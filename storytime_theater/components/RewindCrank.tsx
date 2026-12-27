@@ -1,35 +1,43 @@
-import { createSignal, type Component } from "solid-js";
-import { CrankWheelSvg } from "./Icons";
+import { createEffect, createSignal } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { CrankWheelSvg } from "@aadhyaa/ui";
+import styles from "./RewindCrank.module.css";
 
 export interface RewindCrankProps {
   onSpinDone: () => void;
   onSpinStart: () => void;
 }
 
-export const RewindCrank: Component<RewindCrankProps> = (props) => {
+export function RewindCrank(props: RewindCrankProps): JSX.Element {
   const [spinning, setSpinning] = createSignal(false);
-
+  createEffect(
+    () => spinning(),
+    (isSpinning) => {
+      if (!isSpinning) return;
+      const id = window.setTimeout(() => {
+        setSpinning(false);
+        props.onSpinDone();
+      }, 620);
+      return () => window.clearTimeout(id);
+    },
+  );
   const handleClick = (): void => {
     if (spinning()) return;
     setSpinning(true);
     props.onSpinStart();
-    window.setTimeout(() => {
-      setSpinning(false);
-      props.onSpinDone();
-    }, 620);
   };
-
   return (
-    <div class="th-rewind-overlay">
+    <div class={styles.overlay}>
       <button
         type="button"
-        class={["th-rewind-btn", { "th-rewind-btn--spinning": spinning() }]}
+        class={[styles.btn, { [styles.spinning]: spinning() }]}
         data-testid="rewind-crank"
+        data-spinning={spinning() ? "true" : undefined}
         aria-label="Turn the cardboard rewind crank"
         onClick={handleClick}
       >
-        <CrankWheelSvg />
+        <CrankWheelSvg class={styles.wheel} />
       </button>
     </div>
   );
-};
+}

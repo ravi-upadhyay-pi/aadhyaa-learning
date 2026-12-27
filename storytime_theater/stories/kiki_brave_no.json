@@ -1,18 +1,21 @@
 {
   "schema_version": 1,
   "id": "kiki_brave_no",
-  "title": "Kiki's Brave No!",
+  "title": "Kiki's Brave Voice at the Treehouse",
   "preload": {
     "backdrops": [
-      "bg_park"
+      "bg_park",
+      "bg_treehouse",
+      "bg_porch"
     ],
     "puppets": [
       "barnaby",
       "kiki",
       "kiki_worried",
-      "piku",
-      "piku_worried",
+      "toto",
+      "toto_worried",
       "zuzu",
+      "piku",
       "mama_ellie"
     ],
     "props": [
@@ -25,89 +28,64 @@
       "kind": "beat",
       "transition": "curtain_open",
       "backdrop": "bg_park",
+      "atmosphere": "sunbeams",
       "speaker": "barnaby",
-      "audio_key": "stories/kiki_brave_no/open",
-      "text": "Hooray, Aadhyaa! Today Kiki Bunny learns how to stay away from mean games and use her calm, brave NO!",
+      "text": "Hooray, Aadhyaa! Today Kiki Bunny travels from the sunny park up to the leafy treehouse—and practices using her calm, brave voice!",
       "stage": {
         "props": [
           {
             "id": "prop_red_ball",
-            "slot": 1
+            "slot": 2
           }
         ],
         "puppets": [
           {
-            "id": "piku",
+            "id": "toto",
             "slot": 0,
             "motion": "enter_pop",
             "facing": "right"
           },
           {
             "id": "kiki",
-            "slot": 2,
+            "slot": 1,
             "motion": "enter_pop",
-            "facing": "left"
+            "facing": "right"
           }
         ]
       },
-      "next": "s1_a"
+      "next": "s1_park_play"
     },
-    "s1_a": {
+    "s1_park_play": {
       "kind": "beat",
+      "backdrop": "bg_park",
+      "atmosphere": "sunbeams",
       "speaker": "narrator",
       "sfx": "puppetHop",
-      "audio_key": "stories/kiki_brave_no/s1_a",
-      "text": "At the sunny park, Kiki Bunny and Piku Elephant are giggling and rolling their bright red star ball back and forth!",
-      "stage": {
-        "props": [
-          {
-            "id": "prop_red_ball",
-            "slot": 1
-          }
-        ],
-        "puppets": [
-          {
-            "id": "piku",
-            "slot": 0,
-            "motion": "hop_happy",
-            "facing": "right"
-          },
-          {
-            "id": "kiki",
-            "slot": 2,
-            "motion": "hop_happy",
-            "facing": "left"
-          }
-        ]
+      "text": "Boing, boing! In the sunny park, Kiki and little Toto Duckling giggle and bounce Toto's favorite red star ball—until Zuzu Raccoon beckons Kiki up to the treehouse!",
+      "word_pop": {
+        "text": "BALL!",
+        "kn": "ಚೆಂಡು!",
+        "style": "burst",
+        "slot": 2
       },
-      "next": "s2_a"
-    },
-    "s2_a": {
-      "kind": "beat",
-      "speaker": "zuzu",
-      "sfx": "cardboardFlip",
-      "audio_key": "stories/kiki_brave_no/s2_a",
-      "text": "Bossy Zuzu Raccoon swoops in and whispers to Kiki: Hey! Let's hide Piku's ball and tell him he can't play with us! Come on—be cool!",
       "stage": {
         "props": [
           {
             "id": "prop_red_ball",
-            "slot": 1
+            "slot": 2
           }
         ],
         "puppets": [
           {
-            "id": "piku",
+            "id": "toto",
             "slot": 0,
-            "expr": "worried",
-            "motion": "tilt_surprised",
+            "motion": "hop_happy",
             "facing": "right"
           },
           {
             "id": "kiki",
-            "slot": 2,
-            "expr": "worried",
-            "motion": "tilt_surprised",
+            "slot": 1,
+            "motion": "hop_happy",
             "facing": "right"
           },
           {
@@ -118,13 +96,50 @@
           }
         ]
       },
+      "next": "s2_treehouse_dare"
+    },
+    "s2_treehouse_dare": {
+      "kind": "beat",
+      "backdrop": "bg_treehouse",
+      "atmosphere": "petals",
+      "speaker": "zuzu",
+      "sfx": "cardboardFlip",
+      "text": "Up in the leafy treehouse, Zuzu scoops up Toto's red ball and whispers a dare: Psst, Kiki! Let's hide Toto's ball up here and tell him he's too little to climb!",
+      "word_pop": {
+        "text": "TREEHOUSE!",
+        "kn": "ಮರ!",
+        "style": "sparkle",
+        "slot": 1
+      },
+      "stage": {
+        "props": [
+          {
+            "id": "prop_red_ball",
+            "slot": 2
+          }
+        ],
+        "puppets": [
+          {
+            "id": "kiki",
+            "slot": 1,
+            "expr": "worried",
+            "motion": "tilt_surprised",
+            "facing": "right"
+          },
+          {
+            "id": "zuzu",
+            "slot": 3,
+            "motion": "talk_bob",
+            "facing": "left"
+          }
+        ]
+      },
       "next": "p1_judge"
     },
     "p1_judge": {
       "kind": "pause",
       "pause_kind": "judge",
-      "prompt": "Whoa! Zuzu wants Kiki to leave Piku out and hide his ball. Is joining a mean game a good choice, or a not-so-good choice?",
-      "audio_key": "stories/kiki_brave_no/p1_prompt",
+      "prompt": "Whoa, Aadhyaa! Zuzu is daring Kiki to hide Toto's favorite ball up in the treehouse and leave Toto out. Good choice, or not-so-good choice?",
       "choices": [
         {
           "id": "not_good",
@@ -134,9 +149,8 @@
             "badge": "badge_not_good",
             "puppet": "zuzu"
           },
-          "reply": "So smart, Aadhyaa! Leaving friends out and hiding their toys is mean—and real friends never ask you to be mean!",
-          "reply_audio_key": "stories/kiki_brave_no/p1_wise",
-          "next": "p2_empathy"
+          "reply": "You spotted that right away, Aadhyaa! True friends never dare you to hide someone's toy or leave them out!",
+          "next": "s2_peek_down"
         },
         {
           "id": "good",
@@ -146,106 +160,160 @@
             "badge": "badge_good",
             "prop": "prop_red_ball"
           },
-          "reply": "Sometimes bossy kids call mean games cool—but hiding a friend's toy really hurts their feelings.",
-          "reply_audio_key": "stories/kiki_brave_no/p1_guide",
-          "next": "p2_empathy"
+          "reply": "Sometimes dares sound sneaky and exciting—let's peek out the treehouse window at little Toto and see how it really feels.",
+          "next": "s2_peek_down"
         }
       ]
     },
-    "p2_empathy": {
-      "kind": "pause",
-      "pause_kind": "empathy",
-      "prompt": "Think about Piku! How would Piku feel if someone hid his ball and told him he couldn't play?",
-      "audio_key": "stories/kiki_brave_no/p2_prompt",
-      "choices": [
-        {
-          "id": "sad",
-          "outcome": "wise",
-          "spoken": "Left out and sad.",
-          "art": {
-            "badge": "emo_sad",
-            "puppet": "piku_worried"
-          },
-          "reply": "Yes! Being left out feels lonely and sad. Kiki doesn't want to make Piku feel that way!",
-          "reply_audio_key": "stories/kiki_brave_no/p2_match",
-          "next": "p3_decide"
-        },
-        {
-          "id": "happy",
-          "outcome": "hint_retry",
-          "spoken": "Super cheerful!",
-          "art": {
-            "badge": "emo_happy",
-            "puppet": "piku"
-          },
-          "reply": "Imagine if someone hid your favorite ball—that would feel left out and sad! Tap that face!",
-          "reply_audio_key": "stories/kiki_brave_no/p2_hint"
-        }
-      ]
-    },
-    "p3_decide": {
-      "kind": "pause",
-      "pause_kind": "decide",
-      "prompt": "Zuzu is still pushing Kiki to be mean! What is the bravest, safest thing Kiki can do?",
-      "audio_key": "stories/kiki_brave_no/p3_prompt",
-      "choices": [
-        {
-          "id": "join_zuzu",
-          "outcome": "tricky_rewind",
-          "spoken": "Go along with Zuzu so Zuzu won't get grumpy.",
-          "art": {
-            "badge": "badge_not_good",
-            "puppet": "zuzu"
-          },
-          "uhoh_node": "s3_uhoh_join"
-        },
-        {
-          "id": "yell_back",
-          "outcome": "tricky_rewind",
-          "spoken": "Push Zuzu back and shout!",
-          "art": {
-            "badge": "badge_grumpy_cloud",
-            "puppet": "kiki_worried"
-          },
-          "uhoh_node": "s3_uhoh_yell"
-        },
-        {
-          "id": "brave_no",
-          "outcome": "wise",
-          "spoken": "Say a calm, firm NO thank you, and walk back to kind friends and Mama Ellie!",
-          "art": {
-            "badge": "badge_good",
-            "puppet": "kiki",
-            "prop": "prop_red_ball"
-          },
-          "reply": "BRAVO! Saying a calm, firm NO and walking away to safe, kind friends is true bravery!",
-          "reply_audio_key": "stories/kiki_brave_no/p3_wise",
-          "next": "s4_a"
-        }
-      ]
-    },
-    "s3_uhoh_join": {
+    "s2_peek_down": {
       "kind": "beat",
+      "backdrop": "bg_park",
+      "atmosphere": "sunbeams",
       "speaker": "narrator",
-      "sfx": "softBonk",
-      "audio_key": "stories/kiki_brave_no/s3_uhoh_join",
-      "text": "Uh-oh! Kiki goes along to avoid trouble—now Piku is sad all alone, and Kiki feels yucky in her tummy too.",
+      "sfx": "stickSlide",
+      "text": "Kiki peeks down to the sunny grass below. Little Toto searches behind every bush with droopy wings: Quack... where did my red star ball go?",
       "stage": {
         "props": [],
         "puppets": [
           {
-            "id": "piku",
-            "slot": 0,
+            "id": "toto",
+            "slot": 1,
             "expr": "worried",
             "motion": "droop_sad",
             "facing": "right"
           },
           {
             "id": "kiki",
-            "slot": 2,
+            "track": "upstage",
+            "slot": 3,
+            "expr": "worried",
+            "motion": "idle_breathe",
+            "facing": "left"
+          }
+        ]
+      },
+      "next": "p2_empathy"
+    },
+    "p2_empathy": {
+      "kind": "pause",
+      "pause_kind": "empathy",
+      "prompt": "Look at little Toto searching the park all by himself with sad wings. How does Toto feel when his ball is hidden?",
+      "choices": [
+        {
+          "id": "lonely_sad",
+          "outcome": "wise",
+          "spoken": "Lonely and sad.",
+          "art": {
+            "badge": "emo_sad",
+            "puppet": "toto_worried"
+          },
+          "reply": "Yes, Aadhyaa! Being left out and losing your favorite toy feels lonely and sad. Kiki turns right back around inside the treehouse!",
+          "next": "s3_treehouse_push"
+        },
+        {
+          "id": "excited",
+          "outcome": "hint_retry",
+          "spoken": "Super excited!",
+          "art": {
+            "badge": "emo_happy",
+            "puppet": "toto"
+          },
+          "reply": "Look at Toto's sad little beak—having your toy hidden feels lonely and sad! Tap that sad face!"
+        }
+      ]
+    },
+    "s3_treehouse_push": {
+      "kind": "beat",
+      "backdrop": "bg_treehouse",
+      "atmosphere": "petals",
+      "speaker": "zuzu",
+      "sfx": "stickSlide",
+      "text": "Back inside the leafy treehouse, Zuzu waves Toto's red ball right in front of Kiki: Come on, Kiki! Hide it with me or you can't be in my treehouse club!",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_red_ball",
+            "slot": 2
+          }
+        ],
+        "puppets": [
+          {
+            "id": "kiki",
+            "slot": 1,
+            "expr": "worried",
+            "motion": "wobble_uhoh",
+            "facing": "right"
+          },
+          {
+            "id": "zuzu",
+            "slot": 3,
+            "motion": "talk_bob",
+            "facing": "left"
+          }
+        ]
+      },
+      "next": "p3_decide"
+    },
+    "p3_decide": {
+      "kind": "pause",
+      "pause_kind": "decide",
+      "prompt": "Zuzu is pushing Kiki to join the mean dare right now! What is the bravest choice for Kiki?",
+      "choices": [
+        {
+          "id": "join_dare",
+          "outcome": "tricky_rewind",
+          "spoken": "Go along with Zuzu's dare and hide the ball.",
+          "art": {
+            "badge": "badge_not_good",
+            "puppet": "zuzu"
+          },
+          "uhoh_node": "s3_uhoh_join_1"
+        },
+        {
+          "id": "shout_push",
+          "outcome": "tricky_rewind",
+          "spoken": "Shout angrily and yank the ball roughly!",
+          "art": {
+            "badge": "badge_grumpy_cloud",
+            "puppet": "kiki_worried"
+          },
+          "uhoh_node": "s3_uhoh_shout_1"
+        },
+        {
+          "id": "brave_no",
+          "outcome": "wise",
+          "spoken": "Use a calm, brave voice: No, that's not kind! And return Toto's ball!",
+          "art": {
+            "badge": "badge_heart_safe",
+            "puppet": "kiki",
+            "prop": "prop_red_ball"
+          },
+          "reply": "BRAVO, Aadhyaa! Using a calm, strong voice to say No to mean games is true courage!",
+          "next": "s4_brave_voice"
+        }
+      ]
+    },
+    "s3_uhoh_join_1": {
+      "kind": "beat",
+      "backdrop": "bg_treehouse",
+      "atmosphere": "petals",
+      "speaker": "narrator",
+      "sfx": "stickSlide",
+      "text": "Uh-oh! Kiki tucks Toto's red ball behind a treehouse pillow just so Zuzu won't act grumpy.",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_red_ball",
+            "slot": 2
+          }
+        ],
+        "puppets": [
+          {
+            "id": "kiki",
+            "slot": 1,
             "expr": "worried",
             "motion": "droop_sad",
-            "facing": "left"
+            "facing": "right"
           },
           {
             "id": "zuzu",
@@ -255,33 +323,55 @@
           }
         ]
       },
-      "rewind_to": "p3_decide",
-      "rewind_prompt": "Going along with mean games feels yucky! Tap our cardboard crank so Kiki can be brave!"
+      "next": "s3_uhoh_join_2"
     },
-    "s3_uhoh_yell": {
+    "s3_uhoh_join_2": {
       "kind": "beat",
+      "backdrop": "bg_park",
+      "atmosphere": "sunbeams",
       "speaker": "narrator",
       "sfx": "softBonk",
-      "audio_key": "stories/kiki_brave_no/s3_uhoh_yell",
-      "text": "Uh-oh! Pushing and shouting just starts a bigger storm—that's not safe for anyone!",
+      "text": "Down in the park, Toto wipes a tiny tear—and Kiki's bunny tummy feels super heavy and yucky inside. Going along with a mean dare doesn't feel fun at all!",
       "stage": {
-        "props": [
-          {
-            "id": "prop_red_ball",
-            "slot": 1
-          }
-        ],
+        "props": [],
         "puppets": [
           {
-            "id": "piku",
+            "id": "toto",
             "slot": 0,
             "expr": "worried",
-            "motion": "tilt_surprised",
+            "motion": "droop_sad",
             "facing": "right"
           },
           {
             "id": "kiki",
             "slot": 2,
+            "expr": "worried",
+            "motion": "droop_sad",
+            "facing": "left"
+          }
+        ]
+      },
+      "rewind_to": "p3_decide",
+      "rewind_prompt": "Hiding a friend's toy felt yucky inside! Spin our cardboard crank so Kiki can use her brave voice!"
+    },
+    "s3_uhoh_shout_1": {
+      "kind": "beat",
+      "backdrop": "bg_treehouse",
+      "atmosphere": "petals",
+      "speaker": "kiki",
+      "sfx": "softBonk",
+      "text": "Uh-oh! Kiki shouts loudly and tugs the ball roughly out of Zuzu's paws—BONK!",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_red_ball",
+            "slot": 2
+          }
+        ],
+        "puppets": [
+          {
+            "id": "kiki",
+            "slot": 1,
             "expr": "worried",
             "motion": "wobble_uhoh",
             "facing": "right"
@@ -294,82 +384,249 @@
           }
         ]
       },
-      "rewind_to": "p3_decide",
-      "rewind_prompt": "We don't need to shout or push to stay safe! Tap our cardboard crank and try a calm, brave NO!"
+      "next": "s3_uhoh_shout_2"
     },
-    "s4_a": {
+    "s3_uhoh_shout_2": {
       "kind": "beat",
+      "backdrop": "bg_treehouse",
+      "atmosphere": "petals",
+      "speaker": "narrator",
+      "sfx": "softBonk",
+      "text": "The ball ricochets off the wooden wall and starts a big grumpy storm up in the treehouse—yelling and grabbing isn't safe!",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_red_ball",
+            "slot": 0
+          }
+        ],
+        "puppets": [
+          {
+            "id": "kiki",
+            "slot": 1,
+            "expr": "worried",
+            "motion": "droop_sad",
+            "facing": "right"
+          },
+          {
+            "id": "zuzu",
+            "slot": 3,
+            "motion": "tilt_surprised",
+            "facing": "left"
+          }
+        ]
+      },
+      "rewind_to": "p3_decide",
+      "rewind_prompt": "We don't need to shout or grab to stay brave! Spin our cardboard crank and try Kiki's calm, firm voice!"
+    },
+    "s4_brave_voice": {
+      "kind": "beat",
+      "backdrop": "bg_treehouse",
+      "atmosphere": "petals",
       "speaker": "kiki",
       "sfx": "chimeWarm",
-      "audio_key": "stories/kiki_brave_no/s4_a",
-      "text": "Kiki stands tall and speaks clearly: No, thank you, Zuzu! I don't play mean games! Then she walks right back to Piku and Mama Ellie.",
+      "text": "Kiki stands tall and speaks calmly: No, Zuzu! That's not kind! I don't hide friends' toys. I'm taking Toto's red ball right back down!",
       "word_pop": {
-        "text": "BRAVE NO!",
-        "kn": "ಗೆಳೆಯ!",
+        "text": "BRAVE!",
+        "kn": "ಧೈರ್ಯ!",
         "style": "sparkle",
-        "slot": 2,
-        "audio_en": "words/word_brave_no_en",
-        "audio_kn": "words/word_friend_kn"
+        "slot": 1
       },
       "stage": {
         "props": [
           {
             "id": "prop_red_ball",
-            "slot": 1
+            "slot": 2
           }
         ],
         "puppets": [
           {
-            "id": "piku",
-            "slot": 0,
-            "motion": "hop_happy",
-            "facing": "right"
-          },
-          {
             "id": "kiki",
-            "slot": 2,
+            "slot": 1,
             "motion": "firm_stand",
             "facing": "right"
           },
           {
             "id": "zuzu",
             "slot": 3,
-            "motion": "exit_drop",
-            "facing": "right"
+            "motion": "tilt_surprised",
+            "facing": "left"
           }
         ]
       },
-      "next": "s5_a"
+      "next": "s4_return_ball"
     },
-    "s5_a": {
+    "s4_return_ball": {
       "kind": "beat",
-      "speaker": "mama_ellie",
-      "sfx": "starCollect",
-      "audio_key": "stories/kiki_brave_no/s5_a",
-      "text": "Mama Ellie beams proudly: What a brave boundary, Kiki! Kiki and Piku laugh and bounce the red star ball together all afternoon!",
-      "word_pop": {
-        "text": "SAFE FRIENDS!",
-        "kn": "ಗೆಳೆಯ!",
-        "style": "sparkle",
-        "slot": 1,
-        "audio_kn": "words/word_friend_kn"
-      },
+      "backdrop": "bg_park",
+      "atmosphere": "sunbeams",
+      "speaker": "toto",
+      "sfx": "puppetHop",
+      "text": "Kiki hops down to the park and rolls the shiny red ball right to Toto! Quack-hooray! Thank you for being my true friend, Kiki!",
       "stage": {
         "props": [
           {
             "id": "prop_red_ball",
-            "slot": 1
+            "slot": 2
           }
         ],
         "puppets": [
           {
-            "id": "piku",
+            "id": "toto",
             "slot": 0,
             "motion": "hop_happy",
             "facing": "right"
           },
           {
             "id": "kiki",
+            "slot": 1,
+            "motion": "hop_happy",
+            "facing": "left"
+          }
+        ]
+      },
+      "next": "p4_predict"
+    },
+    "p4_predict": {
+      "kind": "pause",
+      "pause_kind": "predict",
+      "prompt": "Kiki and Toto walk over to Mama Ellie's sunny porch where Piku is waiting! Zuzu peeks quietly from the edge looking shy. What do you think happens if Zuzu decides to play kindly?",
+      "choices": [
+        {
+          "id": "play_kind",
+          "outcome": "wise",
+          "spoken": "Everyone can share fair catch games together!",
+          "art": {
+            "badge": "badge_good",
+            "puppet": "piku",
+            "prop": "prop_red_ball"
+          },
+          "reply": "Yes! Kind rules make room for everyone who wants to play nicely! Let's head to the porch!",
+          "next": "s5_branch_welcome"
+        },
+        {
+          "id": "stay_bossy",
+          "outcome": "guide",
+          "spoken": "Zuzu stays bossy and plays alone.",
+          "art": {
+            "badge": "badge_not_good",
+            "puppet": "zuzu"
+          },
+          "reply": "Good thinking too—if someone stays bossy, we stick with safe friends! Let's see what happens on the sunny porch!",
+          "next": "s5_branch_boundary"
+        }
+      ]
+    },
+    "s5_branch_welcome": {
+      "kind": "beat",
+      "backdrop": "bg_porch",
+      "atmosphere": "sunbeams",
+      "speaker": "zuzu",
+      "sfx": "chimeWarm",
+      "text": "On the sunny porch, Zuzu says shyly: Sorry, Toto—hiding your ball wasn't cool. May I play fair catch? Kiki smiles: Yes, whenever we use kind words and kind hands!",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_red_ball",
+            "slot": 2
+          }
+        ],
+        "puppets": [
+          {
+            "id": "toto",
+            "slot": 0,
+            "motion": "hop_happy",
+            "facing": "right"
+          },
+          {
+            "id": "kiki",
+            "slot": 1,
+            "motion": "talk_bob",
+            "facing": "right"
+          },
+          {
+            "id": "zuzu",
+            "slot": 3,
+            "motion": "firm_stand",
+            "facing": "left"
+          }
+        ]
+      },
+      "next": "s6_porch_celebrate"
+    },
+    "s5_branch_boundary": {
+      "kind": "beat",
+      "backdrop": "bg_porch",
+      "atmosphere": "sunbeams",
+      "speaker": "mama_ellie",
+      "sfx": "chimeWarm",
+      "text": "Mama Ellie gives Kiki a proud hug on the porch: Choosing kind friends is always brave! Watching everyone laugh together, Zuzu waves shyly and asks to try playing nicely too!",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_red_ball",
+            "slot": 2
+          }
+        ],
+        "puppets": [
+          {
+            "id": "mama_ellie",
+            "slot": 0,
+            "motion": "hop_happy",
+            "facing": "right"
+          },
+          {
+            "id": "kiki",
+            "slot": 1,
+            "motion": "hop_happy",
+            "facing": "right"
+          },
+          {
+            "id": "zuzu",
+            "slot": 3,
+            "motion": "enter_pop",
+            "facing": "left"
+          }
+        ]
+      },
+      "next": "s6_porch_celebrate"
+    },
+    "s6_porch_celebrate": {
+      "kind": "beat",
+      "backdrop": "bg_porch",
+      "atmosphere": "petals",
+      "speaker": "narrator",
+      "sfx": "starCollect",
+      "text": "Boing, laugh, catch! Kiki, Toto, Piku, and Mama Ellie celebrate on the sunny porch—because true friends lift each other up with kindness!",
+      "word_pop": {
+        "text": "FRIENDS!",
+        "kn": "ಗೆಳೆಯರು!",
+        "style": "sparkle",
+        "slot": 2
+      },
+      "stage": {
+        "props": [
+          {
+            "id": "prop_red_ball",
+            "slot": 2
+          }
+        ],
+        "puppets": [
+          {
+            "id": "toto",
+            "slot": 0,
+            "motion": "hop_happy",
+            "facing": "right"
+          },
+          {
+            "id": "kiki",
+            "slot": 1,
+            "motion": "hop_happy",
+            "facing": "right"
+          },
+          {
+            "id": "piku",
+            "track": "upstage",
             "slot": 2,
             "motion": "hop_happy",
             "facing": "left"
@@ -377,7 +634,7 @@
           {
             "id": "mama_ellie",
             "slot": 3,
-            "motion": "enter_pop",
+            "motion": "hop_happy",
             "facing": "left"
           }
         ]
@@ -387,8 +644,7 @@
     "curtain_call": {
       "kind": "curtain_call",
       "sfx": "applauseClap",
-      "audio_key": "stories/kiki_brave_no/curtain_call",
-      "takeaway_rhyme": "Superstar, Aadhyaa! Remember: Real friends are kind—it's always brave to say No thank you and walk to safe friends!"
+      "takeaway_rhyme": "Superstar, Aadhyaa! Remember: Real friends are gentle and kind—a calm, brave No keeps mean games behind!"
     }
   }
 }

@@ -1,7 +1,9 @@
-import { For, Show, type Component } from "solid-js";
+import { For, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { ChoiceBadgeSvg, ChoiceTile, IconButton, SpeakerIcon, type ChoiceState } from "@aadhyaa/ui";
 import { propAssetPath, puppetImageByName } from "../model/engine";
 import type { ChoiceDef } from "../model/types";
-import { ChoiceBadgeSvg, SpeakerIcon } from "./Icons";
+import styles from "./ChoiceTray.module.css";
 
 export interface ChoiceTrayProps {
   choices: ChoiceDef[];
@@ -11,73 +13,69 @@ export interface ChoiceTrayProps {
   onHearChoice: (choice: ChoiceDef) => void;
 }
 
-export const ChoiceTray: Component<ChoiceTrayProps> = (props) => (
-  <div class="th-choice-tray" data-testid="choice-tray" role="group" aria-label="Story choices">
-    <For each={props.choices}>
-      {(choice) => {
-        const isTried = () => props.triedIds.includes(choice.id);
-        const isLit = () => props.highlightedId === choice.id;
-        return (
-          <div
-            class={[
-              "th-choice-wrap",
-              {
-                "th-choice-wrap--tried": isTried(),
-                "th-choice-wrap--lit": isLit(),
-              },
-            ]}
-          >
-            <button
-              type="button"
-              class="th-choice-card"
-              data-testid={`choice-${choice.id}`}
-              aria-label={choice.spoken}
-              onClick={() => props.onPick(choice)}
-            >
-              <div class="th-choice-art">
-                <Show when={choice.art.puppet}>
-                  {(puppet) => (
-                    <img
-                      class="th-choice-puppet"
-                      src={puppetImageByName(puppet())}
-                      alt=""
-                      draggable={false}
-                    />
-                  )}
-                </Show>
-                <Show when={choice.art.prop}>
-                  {(prop) => (
-                    <img
-                      class={["th-choice-prop", { "th-choice-prop--solo": !choice.art.puppet }]}
-                      src={propAssetPath(prop())}
-                      alt=""
-                      draggable={false}
-                    />
-                  )}
-                </Show>
-                <Show when={choice.art.badge}>
-                  {(badge) => (
-                    <div class="th-choice-badge">
-                      <ChoiceBadgeSvg name={badge()} />
-                    </div>
-                  )}
-                </Show>
-              </div>
-            </button>
-            <button
-              type="button"
-              class="th-choice-ear"
-              aria-label={`Hear choice: ${choice.spoken}`}
-              onClick={(event) => {
-                event.stopPropagation();
-                props.onHearChoice(choice);
-              }}
-            >
-              <SpeakerIcon />
-            </button>
-          </div>
-        );
-      }}
-    </For>
-  </div>
-);
+export function ChoiceTray(props: ChoiceTrayProps): JSX.Element {
+  return (
+    <div class={styles.tray} data-testid="choice-tray" role="group" aria-label="Story choices">
+      <For each={props.choices}>
+        {(choice) => {
+          const isTried = () => props.triedIds.includes(choice.id);
+          const isLit = () => props.highlightedId === choice.id;
+          const tileState = (): ChoiceState => (isLit() ? "hint" : isTried() ? "placed" : "idle");
+          return (
+            <div class={[styles.wrap, { [styles.lit]: isLit() }]}>
+              <ChoiceTile
+                variant="card"
+                state={tileState()}
+                class={styles.card}
+                testId={`choice-${choice.id}`}
+                aria-label={choice.spoken}
+                onSelect={() => props.onPick(choice)}
+              >
+                <div class={styles.art}>
+                  <Show when={choice.art.puppet}>
+                    {(puppet) => (
+                      <img
+                        class={styles.puppet}
+                        src={puppetImageByName(puppet())}
+                        alt=""
+                        draggable={false}
+                      />
+                    )}
+                  </Show>
+                  <Show when={choice.art.prop}>
+                    {(prop) => (
+                      <img
+                        class={[styles.prop, { [styles.propSolo]: !choice.art.puppet }]}
+                        src={propAssetPath(prop())}
+                        alt=""
+                        draggable={false}
+                      />
+                    )}
+                  </Show>
+                  <Show when={choice.art.badge}>
+                    {(badge) => (
+                      <div class={styles.badge}>
+                        <ChoiceBadgeSvg name={badge()} />
+                      </div>
+                    )}
+                  </Show>
+                </div>
+              </ChoiceTile>
+              <IconButton
+                size="sm"
+                class={styles.ear}
+                aria-label={`Hear choice: ${choice.spoken}`}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  props.onHearChoice(choice);
+                }}
+              >
+                <SpeakerIcon />
+              </IconButton>
+            </div>
+          );
+        }}
+      </For>
+    </div>
+  );
+}

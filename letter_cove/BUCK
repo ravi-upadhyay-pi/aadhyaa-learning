@@ -1,11 +1,13 @@
-load("@rolldown_plugin_solid//:defs.bzl", "solid_bundle", "solid_dev", "solid_lib", "solid_test")
+load("@rolldown_plugin_solid//:defs.bzl", "solid_lib", "solid_test")
 load("@rules_rolldown//:defs.bzl", "rolldown_lib", "rolldown_test")
+load("//:site.bzl", "asset_dir")
 
 # Shared word lists, stories, glyphs, pictures, and world ids.
 rolldown_lib(
     name = "shared",
     srcs = glob(["shared/*.ts"]),
     typecheck = True,
+    visibility = ["PUBLIC"],
 )
 
 # Recorded voices, synthesized digraphs, and world ambience.
@@ -13,6 +15,7 @@ rolldown_lib(
     name = "sound",
     srcs = glob(["sound/*.ts"]),
     typecheck = True,
+    visibility = ["PUBLIC"],
     deps = [
         ":shared",
         "//core:core",
@@ -24,6 +27,7 @@ rolldown_lib(
     name = "engine",
     srcs = glob(["engine/*.ts"]),
     typecheck = True,
+    visibility = ["PUBLIC"],
     deps = [
         ":shared",
         ":sound",
@@ -39,16 +43,19 @@ solid_lib(
         "boards/*.ts",
         "boards/*.module.css",
         "components/*.tsx",
+        "components/*.ts",
         "components/*.module.css",
         "controller/*.ts",
     ]) + [
         "App.tsx",
         "App.module.css",
+        "index.ts",
     ],
-    exports = {".": "App.tsx"},
+    exports = {".": "index.ts"},
     module_name = "@aadhyaa/letter_cove_ui",
     prebundle = True,
     typecheck = True,
+    visibility = ["PUBLIC"],
     deps = [
         ":engine",
         ":shared",
@@ -60,53 +67,21 @@ solid_lib(
     ],
 )
 
-solid_lib(
-    name = "web",
-    srcs = ["main.tsx"],
-    exports = {".": "main.tsx"},
-    typecheck = True,
-    deps = [
-        ":ui",
-        "@third_party//npm/scopes/solidjs/web:web",
-    ],
-)
+ASSET_SRCS = glob([
+    "audio/*.json",
+    "audio/**/*.mp3",
+    "img/**/*.webp",
+])
 
-# The last Safari for older iPads. Regular expressions are not translated for it.
-OLDEST_BROWSER = "safari15.6"
-
-STATIC_FILES = {
-    "apple-touch-icon.png": "apple-touch-icon.png",
-    "index.html": "index.html",
-    "manifest.json": "manifest.json",
-} | {
-    file: file
-    for file in glob([
-        "audio/**",
-        "img/**/*.webp",
-    ])
-}
-
-# Standalone dev and browser tests mount `//tts:assets` at `./tts/`; `//:site` serves it once at `/tts/`.
-DEV_STATIC_FILES = STATIC_FILES | {
-    "tts": "//tts:assets",
-}
-
-solid_bundle(
-    name = "app",
-    entries = {"app": ":web"},
-    minify = True,
-    static_files = STATIC_FILES,
-    target = OLDEST_BROWSER,
+asset_dir(
+    name = "assets",
+    srcs = ASSET_SRCS,
     visibility = ["PUBLIC"],
 )
 
-# buck2 run //letter_cove:dev
-solid_dev(
-    name = "dev",
-    entries = {"app": ":web"},
-    static_files = DEV_STATIC_FILES,
-    target = OLDEST_BROWSER,
-)
+TEST_STATIC_FILES = {file: file for file in ASSET_SRCS} | {
+    "tts": "//tts:assets",
+}
 
 rolldown_test(
     name = "engine_test",
@@ -131,7 +106,7 @@ rolldown_test(
         ":sound",
     ],
     env = "browser",
-    static_files = DEV_STATIC_FILES,
+    static_files = TEST_STATIC_FILES,
     deps = ["//core:core"],
 )
 
@@ -153,7 +128,7 @@ solid_test(
     name = "browser_test",
     srcs = ["tests/cove.browser.test.tsx"],
     env = "browser",
-    static_files = DEV_STATIC_FILES,
+    static_files = TEST_STATIC_FILES,
     deps = [
         ":ui",
         "//core:core",

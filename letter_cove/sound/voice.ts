@@ -6,14 +6,15 @@ import {
   ClipBank,
   VoiceQueue,
   mesmTts,
+  playBuffer,
   speakWithFallback,
-  startBuffer,
   waitAbortable,
   warmupWebSpeech,
   type MesmTtsClient,
   type Mixer,
   type VoiceKind,
 } from "@aadhyaa/core";
+import { DEFAULT_COVE_ASSET_BASE, coveAsset } from "../shared/assets";
 import { playLetterSound } from "./letter_sounds";
 
 export interface VoicePart {
@@ -34,6 +35,11 @@ export interface VoiceLine {
   lockMs?: number;
 }
 
+export interface VoiceOptions {
+  tts?: MesmTtsClient;
+  assetBase?: string;
+}
+
 const FADE_SECONDS = 0.035;
 const BLEND_SECONDS = 1.1;
 // Stop consonants must be trimmed short so "b" does not ring into "buh".
@@ -46,12 +52,13 @@ export class Voice {
   private clips: Pick<ClipBank, "get">;
   private readonly queue: VoiceQueue<VoicePart[]>;
 
-  constructor(mixer: Mixer, tts: MesmTtsClient = mesmTts) {
+  constructor(mixer: Mixer, options: VoiceOptions = {}) {
     this.mixer = mixer;
-    this.tts = tts;
+    this.tts = options.tts ?? mesmTts;
+    const base = options.assetBase ?? DEFAULT_COVE_ASSET_BASE;
     this.clips = new ClipBank({
-      manifestUrl: "./audio/phonemes.json",
-      baseUrl: "./audio/",
+      manifestUrl: coveAsset("audio/phonemes.json", base),
+      baseUrl: `${coveAsset("audio", base)}/`,
       transform: shortenStopSound,
     });
     this.queue = new VoiceQueue<VoicePart[]>((parts, signal) => this.speakLine(parts, signal), {
@@ -107,7 +114,7 @@ export class Voice {
       const recorded = clipName ? await this.getClip(clipName) : null;
       if (signal.aborted) return;
       if (recorded) {
-        await waitAbortable(this.playClip(recorded, output) * 1000, signal);
+        await playBuffer(this.mixer.context!, output, recorded, { signal });
         return;
       }
       if (say) await this.speakFallback(say, { speed: 0.96, rate: 0.9, pitch: 1.1 }, output, signal);
@@ -122,7 +129,7 @@ export class Voice {
   private async speakClip(name: string, text: string, output: AudioNode, signal: AbortSignal): Promise<void> {
     const clip = await this.getClip(name);
     if (signal.aborted) return;
-    if (clip) await waitAbortable(this.playClip(clip, output) * 1000, signal);
+    if (clip) await playBuffer(this.mixer.context!, output, clip, { signal });
     else await this.speakFallback(text, { speed: 0.92, rate: 0.82, pitch: 1.16 }, output, signal);
   }
 
@@ -143,14 +150,6 @@ export class Voice {
     });
   }
 
-  private playClip(
-    clip: AudioBuffer,
-    output: AudioNode,
-    { level = 1, seconds = clip.duration }: { level?: number; seconds?: number } = {},
-  ): number {
-    return startBuffer(this.mixer.context!, output, clip, { gain: level, seconds }).duration;
-  }
-
   private async speakSound(
     sound: string,
     { level }: { level?: number },
@@ -159,7 +158,11 @@ export class Voice {
   ): Promise<void> {
     const clip = await this.clipOf(sound);
     if (signal.aborted) return;
-    const seconds = clip ? this.playClip(clip, output, { level }) : playLetterSound(this.mixer, output, sound, { level });
+    if (clip) {
+      await playBuffer(this.mixer.context!, output, clip, { gain: level, signal });
+      return;
+    }
+    const seconds = playLetterSound(this.mixer, output, sound, { level });
     await waitAbortable(seconds * 1000, signal);
   }
 
@@ -184,7 +187,7 @@ export class Voice {
     const step = BLEND_SECONDS / sounds.length;
     for (const [i, clip] of clips.entries()) {
       if (signal.aborted) return;
-      if (clip) this.playClip(clip, output, { seconds: step + 0.06 });
+      if (clip) void playBuffer(this.mixer.context!, output, clip, { seconds: step + 0.06, signal });
       else playLetterSound(this.mixer, output, sounds[i], { stretch: 0.8 });
       await waitAbortable(step * 1000, signal);
     }

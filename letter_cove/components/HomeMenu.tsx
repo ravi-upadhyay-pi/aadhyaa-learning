@@ -1,8 +1,10 @@
 import { For } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { GearIcon, HelperAvatar, HomeIcon, IconButton, PictureCard, SpeakerIcon } from "@aadhyaa/ui";
-import { ACTIVITIES } from "../engine/curriculum";
+import { ACTIVITIES, activityPreviewImage } from "../engine/curriculum";
 import type { ActivityId, ActivityMeta } from "../engine/types";
+import { coveAsset } from "../shared/assets";
+import { useCoveAssetBase } from "./AssetBaseContext";
 import styles from "./HomeMenu.module.css";
 
 export interface HomeMenuProps {
@@ -18,6 +20,7 @@ const MATH_ACTIVITIES = ACTIVITIES.filter((item) => item.category === "math");
 
 /** Twelve-activity Home Picker (Reading 6 + Math 6) with Sound & Settings controls. */
 export function HomeMenu(props: HomeMenuProps): JSX.Element {
+  const assetBase = useCoveAssetBase();
   const renderSection = (title: string, items: readonly ActivityMeta[]): JSX.Element => (
     <section class={styles.section} aria-label={title}>
       <h2 class={styles.sectionTitle}>{title}</h2>
@@ -25,7 +28,7 @@ export function HomeMenu(props: HomeMenuProps): JSX.Element {
         <For each={items}>
           {(item) => (
             <PictureCard
-              src={item.previewImage}
+              src={activityPreviewImage(item, assetBase)}
               fit={item.id === "story" ? "cover" : "contain"}
               aspect="landscape"
               accent={item.accent}
@@ -42,7 +45,7 @@ export function HomeMenu(props: HomeMenuProps): JSX.Element {
   );
   return (
     <div class={styles.home} data-testid="cove-home">
-      <img class={styles.backdrop} src="./img/stage_sanctuary/bg_sanctuary.webp" alt="" draggable={false} />
+      <img class={styles.backdrop} src={coveAsset("img/stage_sanctuary/bg_sanctuary.webp", assetBase)} alt="" draggable={false} />
       <div class={styles.scrim} aria-hidden="true" />
       <header class={styles.topBar}>
         <div class={styles.brandGroup}>
@@ -51,7 +54,7 @@ export function HomeMenu(props: HomeMenuProps): JSX.Element {
           </IconButton>
           <HelperAvatar
             placement="header"
-            src="./img/stage_village/hero_barnaby_village.webp"
+            src={coveAsset("img/stage_village/hero_barnaby_village.webp", assetBase)}
             label="Tap Barnaby for help"
             testId="home-barnaby"
             onTap={() => props.onTapBarnaby()}

@@ -9,9 +9,15 @@ import { STORIES } from "../shared/stories";
 import { CRITTER_WORDS } from "../shared/words";
 import styles from "./ParentModal.module.css";
 
+export type ParentWordLang = "en" | "kn" | "both";
+
 export interface ParentModalProps {
   progress: ProgressState;
   switches: SoundSwitches;
+  storyStarsCount?: number;
+  totalTheaterStories?: number;
+  wordLang?: ParentWordLang;
+  onSelectWordLang?: (lang: ParentWordLang) => void;
   onUpdateSettings: (patch: SettingsPatch) => void;
   onToggleSwitch: (name: SwitchName) => void;
   onResetProgress: () => void;
@@ -22,6 +28,12 @@ const AUDIO_CHANNELS: readonly { key: SwitchName; label: string }[] = [
   { key: "voice", label: "Voice" },
   { key: "sfx", label: "Effects" },
   { key: "music", label: "Ambient" },
+];
+
+const WORD_LANG_OPTIONS: readonly { value: ParentWordLang; label: string }[] = [
+  { value: "en", label: "EN" },
+  { value: "both", label: "EN + ಕ" },
+  { value: "kn", label: "ಕನ್ನಡ" },
 ];
 
 const AGE_PRESETS: readonly { value: AgePreset; label: string }[] = [
@@ -37,7 +49,7 @@ const DIFFICULTIES: readonly { value: Difficulty; label: string }[] = [
   { value: 2, label: "Hard" },
 ];
 
-/** Parent settings dialog for audio channels, level presets, overrides, and progress reset. */
+/** Unified parent settings dialog for audio channels, Storytime language, level presets, and progress reset. */
 export function ParentModal(props: ParentModalProps): JSX.Element {
   const [confirmingReset, setConfirmingReset] = createSignal(false);
   const handleConfirmReset = (): void => {
@@ -75,6 +87,11 @@ export function ParentModal(props: ParentModalProps): JSX.Element {
             <span class={styles.statPill} data-testid="stat-stars">Stars: {props.progress.stars}</span>
             <span class={styles.statPill} data-testid="stat-critters">Critters: {props.progress.hatchedCritters.length}/{CRITTER_WORDS.length}</span>
             <span class={styles.statPill} data-testid="stat-stories">Stories: {props.progress.completedStories.length}/{STORIES.length}</span>
+            <Show when={props.storyStarsCount !== undefined}>
+              <span class={styles.statPill} data-testid="stat-storytime-stars">
+                Storybooks: {props.storyStarsCount}/{props.totalTheaterStories ?? 8}
+              </span>
+            </Show>
           </div>
           <div class={styles.group}>
             <h3 class={styles.groupTitle}>Audio Channels</h3>
@@ -94,6 +111,26 @@ export function ParentModal(props: ParentModalProps): JSX.Element {
               </For>
             </div>
           </div>
+          <Show when={props.wordLang !== undefined && props.onSelectWordLang}>
+            <div class={styles.group}>
+              <h3 class={styles.groupTitle}>Story Word-Pop Language</h3>
+              <div class={styles.chipRow}>
+                <For each={WORD_LANG_OPTIONS}>
+                  {(option) => (
+                    <button
+                      type="button"
+                      class={styles.chip}
+                      aria-pressed={pressedAttr(props.wordLang === option.value)}
+                      data-testid={`parent-lang-${option.value}`}
+                      onClick={() => props.onSelectWordLang?.(option.value)}
+                    >
+                      {option.label}
+                    </button>
+                  )}
+                </For>
+              </div>
+            </div>
+          </Show>
           <div class={styles.group}>
             <h3 class={styles.groupTitle}>Age Preset</h3>
             <div class={styles.chipRow}>

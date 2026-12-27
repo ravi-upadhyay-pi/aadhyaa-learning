@@ -1,3 +1,4 @@
+import { DEFAULT_COVE_ASSET_BASE, coveAsset } from "../shared/assets.ts";
 import { CRITTER_WORDS, HEART_WORDS, WORD_BANK, splitSounds } from "../shared/words.ts";
 import type { ActivityMeta, AgePreset, Difficulty, ProgressState } from "./types.ts";
 
@@ -32,7 +33,7 @@ export const ACTIVITIES: readonly ActivityMeta[] = [
     category: "reading",
     world: "reef",
     accent: "#16a394",
-    previewImage: "./img/words/sun.webp",
+    previewImage: "img/words/sun.webp",
     helpCharacter: "Barnaby in his submarine",
   },
   {
@@ -41,7 +42,7 @@ export const ACTIVITIES: readonly ActivityMeta[] = [
     category: "reading",
     world: "city",
     accent: "#e85d4a",
-    previewImage: "./img/words/cat.webp",
+    previewImage: "img/words/cat.webp",
     helpCharacter: "Conductor Barnaby",
   },
   {
@@ -50,7 +51,7 @@ export const ACTIVITIES: readonly ActivityMeta[] = [
     category: "reading",
     world: "city",
     accent: "#f59e0b",
-    previewImage: "./img/words/hat.webp",
+    previewImage: "img/words/hat.webp",
     helpCharacter: "Conductor Barnaby",
   },
   {
@@ -59,7 +60,7 @@ export const ACTIVITIES: readonly ActivityMeta[] = [
     category: "reading",
     world: "city",
     accent: "#3b82f6",
-    previewImage: "./img/words/dog.webp",
+    previewImage: "img/words/dog.webp",
     helpCharacter: "Conductor Barnaby",
   },
   {
@@ -68,7 +69,7 @@ export const ACTIVITIES: readonly ActivityMeta[] = [
     category: "reading",
     world: "village",
     accent: "#ec4899",
-    previewImage: "./img/words/heart.webp",
+    previewImage: "img/words/heart.webp",
     helpCharacter: "Storyteller Barnaby",
   },
   {
@@ -77,7 +78,7 @@ export const ACTIVITIES: readonly ActivityMeta[] = [
     category: "reading",
     world: "village",
     accent: "#8b5cf6",
-    previewImage: "./img/scenes/cat_mat_meadow.webp",
+    previewImage: "img/scenes/cat_mat_meadow.webp",
     helpCharacter: "Storyteller Barnaby",
   },
   {
@@ -86,7 +87,7 @@ export const ACTIVITIES: readonly ActivityMeta[] = [
     category: "math",
     world: "moon",
     accent: "#6366f1",
-    previewImage: "./img/words/star.webp",
+    previewImage: "img/words/star.webp",
     helpCharacter: "Astronaut Barnaby",
   },
   {
@@ -95,7 +96,7 @@ export const ACTIVITIES: readonly ActivityMeta[] = [
     category: "math",
     world: "moon",
     accent: "#0ea5e9",
-    previewImage: "./img/words/rocket.webp",
+    previewImage: "img/words/rocket.webp",
     helpCharacter: "Astronaut Barnaby",
   },
   {
@@ -104,7 +105,7 @@ export const ACTIVITIES: readonly ActivityMeta[] = [
     category: "math",
     world: "dino",
     accent: "#22a06b",
-    previewImage: "./img/stage_dino/prop_baby_dino.webp",
+    previewImage: "img/stage_dino/prop_baby_dino.webp",
     helpCharacter: "Explorer Barnaby",
   },
   {
@@ -113,7 +114,7 @@ export const ACTIVITIES: readonly ActivityMeta[] = [
     category: "math",
     world: "dino",
     accent: "#d97706",
-    previewImage: "./img/stage_dino/prop_dino_wagon.webp",
+    previewImage: "img/stage_dino/prop_dino_wagon.webp",
     helpCharacter: "Explorer Barnaby",
   },
   {
@@ -122,7 +123,7 @@ export const ACTIVITIES: readonly ActivityMeta[] = [
     category: "math",
     world: "reef",
     accent: "#0891b2",
-    previewImage: "./img/stage_reef/prop_clownfish.webp",
+    previewImage: "img/stage_reef/prop_clownfish.webp",
     helpCharacter: "Barnaby in his submarine",
   },
   {
@@ -131,7 +132,7 @@ export const ACTIVITIES: readonly ActivityMeta[] = [
     category: "math",
     world: "village",
     accent: "#10b981",
-    previewImage: "./img/words/frog.webp",
+    previewImage: "img/words/frog.webp",
     helpCharacter: "Storyteller Barnaby",
   },
 ];
@@ -139,6 +140,10 @@ export const ACTIVITIES: readonly ActivityMeta[] = [
 export const ACTIVITY_BY_ID: Record<string, ActivityMeta> = Object.fromEntries(
   ACTIVITIES.map((item) => [item.id, item]),
 );
+
+export function activityPreviewImage(meta: ActivityMeta, base = DEFAULT_COVE_ASSET_BASE): string {
+  return coveAsset(meta.previewImage, base);
+}
 
 /** Synthetic-phonics letter teaching order (keeps confusable b/d and p/q separated). */
 export const TEACH_ORDER: readonly string[] = [

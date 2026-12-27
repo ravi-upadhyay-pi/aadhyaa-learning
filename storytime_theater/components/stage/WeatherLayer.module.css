@@ -187,3 +187,13 @@
     opacity: 0.98;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .band {
+    transition-duration: 0.01ms;
+  }
+
+  .band > * {
+    animation: none;
+  }
+}

@@ -30,7 +30,6 @@ export type CloudMood = "none" | "fluffy" | "rain";
 
 export type FoleyKind =
   | "curtainSwoosh"
-  | "stickSlide"
   | "cardboardFlip"
   | "crankRewind"
   | "puppetHop"

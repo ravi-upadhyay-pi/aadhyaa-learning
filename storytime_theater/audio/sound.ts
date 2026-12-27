@@ -7,9 +7,11 @@ import {
   normalizeSpeechKey,
   playBuffer,
   speakWithFallback,
+  warmupWebSpeech,
   type ClipManifest,
   type MesmTtsClient,
 } from "@aadhyaa/core";
+import { DEFAULT_STORY_ASSET_BASE, storyAsset } from "../model/engine";
 import type { FoleyKind } from "../model/types";
 
 export { normalizeSpeechKey };
@@ -43,16 +45,36 @@ export interface SpeechRequest {
   onDone?: () => void;
 }
 
+export interface TheaterAudioOptions {
+  mixer?: Mixer;
+  effects?: Effects;
+  tts?: MesmTtsClient;
+  assetBase?: string;
+}
+
 export class TheaterAudio {
-  private readonly mixer = new Mixer();
-  private readonly effects = new Effects(this.mixer);
-  private readonly clips = new ClipBank({ manifestUrl: "./audio/manifest.json", baseUrl: "./" });
+  readonly mixer: Mixer;
+  private readonly effects: Effects;
+  private readonly clips: ClipBank;
   private readonly tts: MesmTtsClient;
   private activeAbort: AbortController | null = null;
   private token = 0;
 
-  constructor(tts: MesmTtsClient = mesmTts) {
-    this.tts = tts;
+  constructor(options: TheaterAudioOptions = {}) {
+    this.mixer = options.mixer ?? new Mixer();
+    this.effects = options.effects ?? new Effects(this.mixer);
+    const base = (options.assetBase ?? DEFAULT_STORY_ASSET_BASE).replace(/\/+$/, "") || ".";
+    this.clips = new ClipBank({
+      manifestUrl: storyAsset("audio/manifest.json", base),
+      baseUrl: `${base}/`,
+    });
+    this.tts = options.tts ?? mesmTts;
+  }
+
+  unlock(): AudioContext | null {
+    const ctx = this.mixer.unlock();
+    warmupWebSpeech();
+    return ctx;
   }
 
   setEnabled(enabled: boolean): void {
@@ -85,7 +107,7 @@ export class TheaterAudio {
   speak(req: SpeechRequest): void {
     this.stopSpeech();
     const myToken = this.token;
-    if (this.mixer.switches.muted || !req.text.trim()) {
+    if (this.mixer.switches.muted || !this.mixer.switches.voice || !req.text.trim()) {
       req.onDone?.();
       return;
     }
@@ -95,48 +117,14 @@ export class TheaterAudio {
   }
 
   playFoley(kind: FoleyKind): void {
-    if (this.mixer.switches.muted) return;
-    this.mixer.unlock();
-    switch (kind) {
-      case "curtainSwoosh":
-        this.effects.curtainSwoosh();
-        return;
-      case "stickSlide":
-        this.effects.stickSlide();
-        return;
-      case "cardboardFlip":
-        this.effects.cardboardFlip();
-        return;
-      case "crankRewind":
-        this.effects.crankRewind();
-        return;
-      case "puppetHop":
-        this.effects.puppetHop();
-        return;
-      case "softBonk":
-        this.effects.softBonk();
-        return;
-      case "splash":
-        this.effects.splash(1);
-        return;
-      case "splat":
-        this.effects.splat();
-        return;
-      case "chimeWarm":
-        this.effects.chimeWarm();
-        return;
-      case "starCollect":
-        this.effects.starCollect();
-        return;
-      case "applauseClap":
-        this.effects.applauseClap();
-        return;
-    }
+    if (this.mixer.switches.muted || !this.mixer.switches.sfx) return;
+    this.unlock();
+    this.effects[kind]();
   }
 
   private async runSpeak(req: SpeechRequest, myToken: number, controller: AbortController): Promise<void> {
     try {
-      const ctx = this.mixer.unlock();
+      const ctx = this.unlock();
       if (ctx && typeof ctx.decodeAudioData === "function") {
         const buffer = await this.clips.get(ctx, req);
         if (this.token !== myToken || controller.signal.aborted) return;

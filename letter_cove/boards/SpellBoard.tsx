@@ -1,6 +1,7 @@
 import { For, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { ChoiceTile, PictureCard, resolveChoiceState } from "@aadhyaa/ui";
+import { useCoveAssetBase } from "../components/AssetBaseContext";
 import { SoundGlyph } from "../components/Glyph";
 import type { SpellRound } from "../engine/types";
 import { wordPicture } from "../shared/pictures";
@@ -9,12 +10,13 @@ import type { BoardProps, ReadingBoardCallbacks } from "./types";
 
 /** Word-building train board where untapped letter tiles never disappear on wrong taps. */
 export function SpellBoard(props: BoardProps<SpellRound, ReadingBoardCallbacks>): JSX.Element {
+  const assetBase = useCoveAssetBase();
   const expectedSound = () => props.round.sounds[props.round.filledCount];
   return (
     <div class={layout.board} data-testid="board-spell">
       <div class={layout.wordStage}>
         <PictureCard
-          src={wordPicture(props.round.word)}
+          src={wordPicture(props.round.word, assetBase)}
           alt={props.round.word}
           fit="contain"
           aspect="square"

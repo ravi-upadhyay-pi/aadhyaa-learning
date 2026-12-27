@@ -8,7 +8,7 @@ const WORLDS: readonly WorldId[] = ["reef", "city", "village", "moon", "dino", "
 const failures: string[] = [];
 addEventListener("unhandledrejection", (event) => failures.push(String(event.reason)));
 
-const sound = new Sound();
+const sound = new Sound({ assetBase: "." });
 sound.unlock();
 
 // Unlock on subsequent taps resumes a suspended AudioContext (e.g. after iPad sleep).
@@ -31,7 +31,6 @@ for (const world of WORLDS) sound.update(world);
 const { effects } = sound;
 effects.harp(3, 6);
 effects.marimba(4);
-effects.hoverTick(0, "a tile");
 effects.bubblePop(2);
 effects.splash(0.7);
 for (const name of [
@@ -43,17 +42,12 @@ for (const name of [
   "crankRewind",
   "curtainSwoosh",
   "eggCrack",
-  "eggWobble",
   "fanfare",
   "pageTurn",
   "puppetHop",
-  "seesawCreak",
   "softBonk",
   "splat",
-  "stamp",
   "starCollect",
-  "steamChug",
-  "stickSlide",
   "tapPop",
   "whistle",
   "woodTap",

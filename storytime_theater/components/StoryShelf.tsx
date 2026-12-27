@@ -1,8 +1,10 @@
 import { For } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { HelperAvatar, HomeIcon, IconButton, SpeakerIcon, StarIcon } from "@aadhyaa/ui";
-import { backdropAssetPath, propAssetPath, puppetImageByName } from "../model/engine";
+import { HelperAvatar, HomeIcon, IconButton, SpeakerIcon } from "@aadhyaa/ui";
+import { puppetImageByName } from "../model/engine";
 import type { CatalogStory, WordLang } from "../model/types";
+import { StoryCard } from "./StoryCard";
+import { useStoryAssetBase } from "./stage/AssetBaseContext";
 import styles from "./StoryShelf.module.css";
 
 export interface StoryShelfProps {
@@ -23,6 +25,7 @@ const LANG_LABEL: Record<WordLang, string> = {
 };
 
 export function StoryShelf(props: StoryShelfProps): JSX.Element {
+  const assetBase = useStoryAssetBase();
   return (
     <div class={styles.page} data-testid="story-shelf">
       <header class={styles.bar}>
@@ -31,7 +34,7 @@ export function StoryShelf(props: StoryShelfProps): JSX.Element {
         </IconButton>
         <HelperAvatar
           placement="header"
-          src={puppetImageByName("barnaby")}
+          src={puppetImageByName("barnaby", assetBase)}
           label="Hear Barnaby welcome"
           testId="shelf-barnaby"
           onTap={() => props.onTapBarnaby()}
@@ -57,53 +60,14 @@ export function StoryShelf(props: StoryShelfProps): JSX.Element {
       </header>
       <main class={styles.grid} aria-label="Storybook shelf">
         <For each={props.stories}>
-          {(story) => {
-            const earned = () => Boolean(props.stars[story.id]);
-            return (
-              <button
-                type="button"
-                class={styles.card}
-                style={{ "--card-accent": story.theme_color }}
-                data-testid={`story-card-${story.id}`}
-                aria-label={story.title}
-                onClick={() => props.onPickStory(story)}
-              >
-                <div class={styles.poster}>
-                  <img
-                    class={styles.bg}
-                    src={backdropAssetPath(story.backdrop)}
-                    alt=""
-                    loading="lazy"
-                    draggable={false}
-                  />
-                  <img
-                    class={styles.co}
-                    src={puppetImageByName(story.co_puppet)}
-                    alt=""
-                    loading="lazy"
-                    draggable={false}
-                  />
-                  <img
-                    class={styles.hero}
-                    src={puppetImageByName(story.hero_puppet)}
-                    alt=""
-                    loading="lazy"
-                    draggable={false}
-                  />
-                  <img
-                    class={styles.prop}
-                    src={propAssetPath(story.prop_icon)}
-                    alt=""
-                    loading="lazy"
-                    draggable={false}
-                  />
-                  <div class={[styles.star, { [styles.starEarned]: earned() }]}>
-                    <StarIcon filled={earned()} />
-                  </div>
-                </div>
-              </button>
-            );
-          }}
+          {(story) => (
+            <StoryCard
+              story={story}
+              earned={Boolean(props.stars[story.id])}
+              class={styles.shelfCard}
+              onPick={(picked) => props.onPickStory(picked)}
+            />
+          )}
         </For>
       </main>
     </div>

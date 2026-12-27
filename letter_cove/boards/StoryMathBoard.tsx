@@ -1,5 +1,6 @@
-import { For, createMemo } from "solid-js";
+import { For, Repeat } from "solid-js";
 import type { JSX } from "@solidjs/web";
+import { useCoveAssetBase } from "../components/AssetBaseContext";
 import { NumberChoiceRow } from "../components/NumberChoiceRow";
 import type { StoryMathRound } from "../engine/types";
 import { wordPicture } from "../shared/pictures";
@@ -9,11 +10,8 @@ import type { BoardProps, MathBoardCallbacks } from "./types";
 
 /** Visual story-math board pairing grouped animal pictures with a concise 2-line prompt. */
 export function StoryMathBoard(props: BoardProps<StoryMathRound, MathBoardCallbacks>): JSX.Element {
-  const countA = createMemo(() => props.round.a);
-  const countB = createMemo(() => props.round.b);
-  const groupA = createMemo(() => Array.from({ length: countA() }, (_, idx) => idx));
-  const groupB = createMemo(() => Array.from({ length: countB() }, (_, idx) => idx));
-  const animalSrc = () => wordPicture(props.round.noun);
+  const assetBase = useCoveAssetBase();
+  const animalSrc = () => wordPicture(props.round.noun, assetBase);
   return (
     <div class={layout.board} data-testid="board-story-math">
       <button
@@ -25,9 +23,9 @@ export function StoryMathBoard(props: BoardProps<StoryMathRound, MathBoardCallba
       >
         <div class={styles.visualRow}>
           <div class={styles.animalGroup}>
-            <For each={groupA()}>
+            <Repeat count={props.round.a}>
               {() => <img class={styles.animalImg} src={animalSrc()} alt="" draggable={false} />}
-            </For>
+            </Repeat>
           </div>
           <span
             class={styles.opBadge}
@@ -37,9 +35,9 @@ export function StoryMathBoard(props: BoardProps<StoryMathRound, MathBoardCallba
             {props.round.isSub ? "−" : "+"}
           </span>
           <div class={[styles.animalGroup, { [styles.leavingGroup]: props.round.isSub }]}>
-            <For each={groupB()}>
+            <Repeat count={props.round.b}>
               {() => <img class={styles.animalImg} src={animalSrc()} alt="" draggable={false} />}
-            </For>
+            </Repeat>
           </div>
         </div>
         <div class={styles.textBlock}>

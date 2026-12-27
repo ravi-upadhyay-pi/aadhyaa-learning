@@ -1,5 +1,6 @@
 import { For } from "solid-js";
 import type { JSX } from "@solidjs/web";
+import { isIndoorBackdrop } from "../../model/stageDiff";
 import type { CloudMood, TimeOfDay } from "../../model/types";
 import styles from "./SkyCelestialLayer.module.css";
 
@@ -67,10 +68,8 @@ const CLOUD_SPECS: readonly CloudSpec[] = [
   { top: "23%", width: "178px", height: "50px", delay: "-14s", dur: "62s" },
 ];
 
-const INDOOR_BACKDROPS = new Set(["bg_cozy_kitchen"]);
-
 export function SkyCelestialLayer(props: SkyCelestialLayerProps): JSX.Element {
-  const isIndoor = (): boolean => INDOOR_BACKDROPS.has(props.backdrop);
+  const isIndoor = (): boolean => isIndoorBackdrop(props.backdrop);
   const sunStyle = (): JSX.CSSProperties =>
     celestialStyle(SUN_ARC[props.timeOfDay], isIndoor() ? 0 : 1);
   const moonStyle = (): JSX.CSSProperties =>

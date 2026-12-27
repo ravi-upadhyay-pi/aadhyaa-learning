@@ -1,6 +1,7 @@
 import { For, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { ChoiceTile, PictureCard, resolveChoiceState } from "@aadhyaa/ui";
+import { useCoveAssetBase } from "../components/AssetBaseContext";
 import { SoundGlyph } from "../components/Glyph";
 import type { MissingRound } from "../engine/types";
 import { wordPicture } from "../shared/pictures";
@@ -9,11 +10,12 @@ import type { BoardProps, ReadingBoardCallbacks } from "./types";
 
 /** Missing-letter board reusing shared BoardLayout train slots and wood ChoiceTiles. */
 export function MissingBoard(props: BoardProps<MissingRound, ReadingBoardCallbacks>): JSX.Element {
+  const assetBase = useCoveAssetBase();
   return (
     <div class={layout.board} data-testid="board-missing">
       <div class={layout.wordStage}>
         <PictureCard
-          src={wordPicture(props.round.word)}
+          src={wordPicture(props.round.word, assetBase)}
           alt={props.round.word}
           fit="contain"
           aspect="square"

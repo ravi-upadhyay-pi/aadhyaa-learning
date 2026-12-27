@@ -16,11 +16,12 @@ export function useTimedValue<T>(
     () => entry(),
     (active) => {
       if (!active) return;
-      const id = window.setTimeout(() => {
-        setEntry((cur) => (cur?.seq === active.seq ? null : cur));
+      const id = globalThis.setTimeout(() => {
+        if (entry()?.seq !== active.seq) return;
+        setEntry(null);
         onExpire?.();
       }, durationMs);
-      return () => window.clearTimeout(id);
+      return () => globalThis.clearTimeout(id);
     },
   );
   const trigger = (value: T): void => {

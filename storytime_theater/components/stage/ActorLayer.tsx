@@ -4,6 +4,7 @@ import { TapSparkles } from "@aadhyaa/ui";
 import { puppetAssetPath } from "../../model/engine";
 import { diffActors, type RenderedActor } from "../../model/stageDiff";
 import type { PuppetCue, RestingMotion, TravelGait } from "../../model/types";
+import { useStoryAssetBase } from "./AssetBaseContext";
 import { usePersistentEntities } from "./usePersistentEntities";
 import styles from "./ActorLayer.module.css";
 
@@ -36,6 +37,7 @@ const MOTION_CLASS: Record<RestingMotion, string> = {
 };
 
 export function ActorLayer(props: ActorLayerProps): JSX.Element {
+  const assetBase = useStoryAssetBase();
   const actors = usePersistentEntities(() => props.puppets, diffActors);
   return (
     <div class={styles.layer}>
@@ -88,7 +90,7 @@ export function ActorLayer(props: ActorLayerProps): JSX.Element {
                 >
                   <img
                     class={styles.actorImg}
-                    src={puppetAssetPath({ id, expr: actor().expr })}
+                    src={puppetAssetPath({ id, expr: actor().expr }, assetBase)}
                     alt=""
                     draggable={false}
                   />

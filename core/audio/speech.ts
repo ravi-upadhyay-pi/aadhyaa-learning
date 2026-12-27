@@ -1,5 +1,5 @@
 /** Unified neural-WASM-then-Web-Speech fallback engine with cancel-settle and safety timeouts. */
-import { mesmTts, type MesmTtsClient } from "@aadhyaa/tts";
+import { mesmTts, type MesmTtsClient } from "./mesmTts";
 
 export interface FallbackSpeechOptions {
   context?: AudioContext | null;

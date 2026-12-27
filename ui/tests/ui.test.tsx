@@ -178,6 +178,35 @@ await testUi("useTimedHooks_triggered_holdStateUntilExpiry", async () => {
   assert(expired === 1, `expected 1 expiry callback, got ${expired}`);
 });
 
+await testUi("useTimedValue_rapidRetrigger_invokesOnExpireOnlyForLatestTrigger", async () => {
+  // Arrange: mount harness with 40ms timeout
+  let expired = 0;
+  let trigger!: (v: string) => void;
+  function Harness() {
+    const [val, fireVal] = useTimedValue<string>(40, () => expired++);
+    trigger = fireVal;
+    return <div data-testid="retrigger" data-val={val() ?? ""} />;
+  }
+  render(() => <Harness />);
+
+  // Act: trigger twice within the window
+  trigger("first");
+  flush();
+  await new Promise((r) => setTimeout(r, 20));
+  trigger("second");
+  flush();
+  await new Promise((r) => setTimeout(r, 28));
+  flush();
+
+  // Assert: first expiry was suppressed while second is still active, then expires once
+  assert(expired === 0, `expected 0 expiries while second trigger is active, got ${expired}`);
+  assert(screen.getByTestId("retrigger").getAttribute("data-val") === "second", "expected second value active");
+  await new Promise((r) => setTimeout(r, 35));
+  flush();
+  assert(expired === 1, `expected exactly 1 expiry after second trigger finishes, got ${expired}`);
+  assert(screen.getByTestId("retrigger").getAttribute("data-val") === "", "expected cleared after expiry");
+});
+
 await testUi("ChoiceTile_resolveChoiceState_prioritizesPlacedSolvedWrongHint", () => {
   // Arrange + Act + Assert: verify state precedence
   assert(

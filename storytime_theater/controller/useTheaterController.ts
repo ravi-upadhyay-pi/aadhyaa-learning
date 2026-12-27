@@ -1,6 +1,7 @@
-import { createEffect, createMemo, createSignal, onSettled } from "solid-js";
+import { createEffect, createMemo, createSignal, onSettled, untrack } from "solid-js";
 import { TheaterAudio, type SpeechRequest } from "../audio/sound";
 import {
+  DEFAULT_STORY_ASSET_BASE,
   advanceSession,
   backdropAssetPath,
   collectStoryAssets,
@@ -9,6 +10,7 @@ import {
   pickChoice,
   propAssetPath,
   puppetImageByName,
+  storyAsset,
   storyProgress,
 } from "../model/engine";
 import { loadPrefs, savePrefs } from "../model/storage";
@@ -41,8 +43,17 @@ export interface TheaterTiming {
 export interface TheaterAppProps {
   initialCatalog?: StoryCatalog;
   initialStory?: StoryDef;
+  storyId?: string;
   audio?: TheaterAudioPort;
   timing?: TheaterTiming;
+  assetBase?: string;
+  soundEnabled?: () => boolean;
+  wordLang?: () => WordLang;
+  stars?: () => Record<string, boolean>;
+  onEarnStar?: (storyId: string) => void;
+  onToggleSound?: () => void;
+  onCycleWordLang?: () => void;
+  onExitStory?: () => void;
 }
 
 export type { SpeechRequest };
@@ -92,12 +103,26 @@ const PROP_FOLEY: Partial<Record<string, FoleyKind>> = {
 
 /** Orchestrates theater session state, audio playback, timers, URL deep-links, and keyboard shortcuts. */
 export function useTheaterController(props: TheaterAppProps): TheaterController {
-  const audio: TheaterAudioPort = props.audio ?? new TheaterAudio();
-  const mutedBeatDwellMs = props.timing?.mutedBeatDwellMs ?? DEFAULT_MUTED_BEAT_DWELL_MS;
-  const [prefs, setPrefs] = createSignal(loadPrefs());
-  const [catalog, setCatalog] = createSignal<StoryCatalog | null>(props.initialCatalog ?? null);
+  const assetBase = untrack(() => props.assetBase) ?? DEFAULT_STORY_ASSET_BASE;
+  const audio: TheaterAudioPort = untrack(() => props.audio) ?? new TheaterAudio({ assetBase });
+  const mutedBeatDwellMs =
+    untrack(() => props.timing?.mutedBeatDwellMs) ?? DEFAULT_MUTED_BEAT_DWELL_MS;
+  const isControlledPrefs = untrack(() => Boolean(props.soundEnabled || props.wordLang || props.stars));
+  const [localPrefs, setLocalPrefs] = createSignal(loadPrefs());
+  const soundEnabled = (): boolean => (props.soundEnabled ? props.soundEnabled() : localPrefs().sound);
+  const wordLang = (): WordLang => (props.wordLang ? props.wordLang() : localPrefs().wordLang);
+  const stars = (): Record<string, boolean> => (props.stars ? props.stars() : localPrefs().stars);
+  const prefs = (): TheaterPrefs => ({
+    sound: soundEnabled(),
+    wordLang: wordLang(),
+    stars: stars(),
+  });
+  const [catalog, setCatalog] = createSignal<StoryCatalog | null>(
+    untrack(() => props.initialCatalog) ?? null,
+  );
+  const initialStory = untrack(() => props.initialStory);
   const [session, setSession] = createSignal<TheaterSession | null>(
-    props.initialStory ? createSession(props.initialStory) : null,
+    initialStory ? createSession(initialStory) : null,
   );
   const [beatSpoken, setBeatSpoken] = createSignal(false);
   const [highlightedChoice, setHighlightedChoice] = createSignal<string | null>(null);
@@ -123,8 +148,45 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
   const autoAdvanceDelay = (muted: boolean): number =>
     props.timing?.autoAdvanceMs ??
     (muted ? DEFAULT_MUTED_AUTO_ADVANCE_MS : DEFAULT_SPOKEN_AUTO_ADVANCE_MS);
+  const scheduleUhohAdvance = (myCascade: number, muted: boolean): void => {
+    autoTimer = window.setTimeout(() => {
+      if (cascadeToken !== myCascade) return;
+      const latest = session();
+      if (!latest || latest.phase !== "uhoh") return;
+      const nextSession = advanceSession(latest);
+      setSession(nextSession);
+      speakNode(nextSession);
+    }, autoAdvanceDelay(muted));
+  };
+  const scheduleReplyAdvance = (myCascade: number, muted: boolean): void => {
+    autoTimer = window.setTimeout(() => {
+      if (cascadeToken !== myCascade) return;
+      const latest = session();
+      if (latest && latest.phase === "reply") next();
+    }, autoAdvanceDelay(muted));
+  };
+  const finishInterruptedPhase = (cur: TheaterSession, myCascade: number, muted: boolean): void => {
+    if (cur.phase === "beat") setBeatSpoken(true);
+    else if (cur.phase === "uhoh") scheduleUhohAdvance(myCascade, muted);
+    else if (cur.phase === "reply") scheduleReplyAdvance(myCascade, muted);
+  };
+  const speakReaction = (req: Omit<SpeechRequest, "onDone">): void => {
+    const cur = session();
+    clearTimers();
+    const myCascade = ++cascadeToken;
+    const muted = !soundEnabled();
+    audio.speak({
+      ...req,
+      onDone: () => {
+        if (cascadeToken !== myCascade || !cur) return;
+        const latest = session();
+        if (!latest || latest.phase !== cur.phase || latest.nodeId !== cur.nodeId) return;
+        finishInterruptedPhase(latest, myCascade, muted);
+      },
+    });
+  };
   const readChoiceCascade = (choices: ChoiceDef[], index: number, myCascade: number): void => {
-    if (cascadeToken !== myCascade || !prefs().sound || index >= choices.length) {
+    if (cascadeToken !== myCascade || !soundEnabled() || index >= choices.length) {
       setHighlightedChoice(null);
       return;
     }
@@ -134,7 +196,7 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
       text: choice.spoken,
       speaker: "barnaby",
       onDone: () => {
-        if (cascadeToken !== myCascade || !prefs().sound) return;
+        if (cascadeToken !== myCascade || !soundEnabled()) return;
         autoTimer = window.setTimeout(
           () => readChoiceCascade(choices, index + 1, myCascade),
           CHOICE_CASCADE_GAP_MS,
@@ -146,7 +208,7 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
     clearTimers();
     setBeatSpoken(false);
     const myCascade = ++cascadeToken;
-    const muted = !prefs().sound;
+    const muted = !soundEnabled();
     if (cur.phase === "beat") {
       if (cur.node.transition === "curtain_open") audio.playFoley("curtainSwoosh");
       else if (cur.node.sfx) audio.playFoley(cur.node.sfx);
@@ -168,18 +230,8 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
     }
     if (cur.phase === "uhoh") {
       if (cur.node.sfx) audio.playFoley(cur.node.sfx);
-      const scheduleAdvance = (): void => {
-        autoTimer = window.setTimeout(() => {
-          if (cascadeToken !== myCascade) return;
-          const latest = session();
-          if (!latest || latest.phase !== "uhoh") return;
-          const nextSession = advanceSession(latest);
-          setSession(nextSession);
-          speakNode(nextSession);
-        }, autoAdvanceDelay(muted));
-      };
       if (muted) {
-        scheduleAdvance();
+        scheduleUhohAdvance(myCascade, true);
         return;
       }
       audio.speak({
@@ -187,7 +239,7 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
         speaker: cur.node.speaker,
         audioKey: cur.node.audio_key,
         onDone: () => {
-          if (cascadeToken === myCascade) scheduleAdvance();
+          if (cascadeToken === myCascade) scheduleUhohAdvance(myCascade, false);
         },
       });
       return;
@@ -199,7 +251,7 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
         speaker: "barnaby",
         audioKey: cur.node.audio_key,
         onDone: () => {
-          if (cascadeToken !== myCascade || !prefs().sound) return;
+          if (cascadeToken !== myCascade || !soundEnabled()) return;
           readChoiceCascade(cur.node.choices, 0, myCascade);
         },
       });
@@ -207,15 +259,8 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
     }
     if (cur.phase === "reply") {
       audio.playFoley(cur.replyWasWise ? "chimeWarm" : "puppetHop");
-      const scheduleAdvance = (): void => {
-        autoTimer = window.setTimeout(() => {
-          if (cascadeToken !== myCascade) return;
-          const latest = session();
-          if (latest && latest.phase === "reply") next();
-        }, autoAdvanceDelay(muted));
-      };
       if (muted) {
-        scheduleAdvance();
+        scheduleReplyAdvance(myCascade, true);
         return;
       }
       audio.speak({
@@ -223,7 +268,7 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
         speaker: "barnaby",
         audioKey: cur.replyAudioKey,
         onDone: () => {
-          if (cascadeToken === myCascade) scheduleAdvance();
+          if (cascadeToken === myCascade) scheduleReplyAdvance(myCascade, false);
         },
       });
       return;
@@ -240,7 +285,10 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
       return;
     }
     audio.playFoley(cur.node.sfx ?? "applauseClap");
-    setPrefs((p) => ({ ...p, stars: { ...p.stars, [cur.story.id]: true } }));
+    if (!stars()[cur.story.id]) {
+      if (props.onEarnStar) props.onEarnStar(cur.story.id);
+      else setLocalPrefs((p) => ({ ...p, stars: { ...p.stars, [cur.story.id]: true } }));
+    }
     if (muted) return;
     audio.speak({
       text: cur.node.takeaway_rhyme,
@@ -249,38 +297,51 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
     });
   };
   createEffect(
-    () => prefs(),
+    () => localPrefs(),
     (nextPrefs, prevPrefs) => {
+      if (isControlledPrefs) return;
       if (prevPrefs !== undefined || !props.audio) audio.setEnabled(nextPrefs.sound);
-      if (prevPrefs !== undefined) {
-        savePrefs(nextPrefs);
-        if (prevPrefs.sound !== nextPrefs.sound) {
-          const cur = session();
-          if (cur && cur.phase === "beat" && !beatSpoken()) speakNode(cur);
-        }
-      }
+      if (prevPrefs !== undefined) savePrefs(nextPrefs);
     },
   );
-  const openStory = async (item: CatalogStory): Promise<void> => {
-    if (loadingStoryId() === item.id) return;
+  createEffect(
+    () => soundEnabled(),
+    (nextSound, prevSound) => {
+      if (prevSound === undefined || nextSound === prevSound) return;
+      if (!nextSound) audio.stopSpeech();
+      untrack(() => {
+        const cur = session();
+        if (cur && ((cur.phase === "beat" && !beatSpoken()) || cur.phase === "uhoh" || cur.phase === "reply")) {
+          speakNode(cur);
+        }
+      });
+    },
+  );
+  const openStoryById = async (storyId: string): Promise<void> => {
+    if (loadingStoryId() === storyId) return;
     cancelStoryLoad();
     const myToken = ++storyLoadToken;
     const controller = new AbortController();
     storyLoadAbort = controller;
-    setLoadingStoryId(item.id);
+    setLoadingStoryId(storyId);
     clearTimers();
     audio.stopSpeech();
     try {
-      const resp = await fetch(`./stories/${item.id}.json`, { signal: controller.signal });
-      if (!resp.ok) return;
+      const resp = await fetch(storyAsset(`stories/${storyId}.json`, assetBase), {
+        signal: controller.signal,
+      });
+      if (!resp.ok) {
+        if (props.onExitStory && !controller.signal.aborted) props.onExitStory();
+        return;
+      }
       const story = (await resp.json()) as StoryDef;
       if (storyLoadToken !== myToken || controller.signal.aborted) return;
-      preloadStoryImages(story);
+      preloadStoryImages(story, assetBase);
       const nextSession = createSession(story);
       setSession(nextSession);
       speakNode(nextSession);
     } catch {
-      // Aborted or offline fetch; stay safely on the story shelf.
+      if (props.onExitStory && !controller.signal.aborted) props.onExitStory();
     } finally {
       if (storyLoadToken === myToken) {
         storyLoadAbort = null;
@@ -288,6 +349,7 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
       }
     }
   };
+  const openStory = (item: CatalogStory): Promise<void> => openStoryById(item.id);
   const goToShelf = (): void => {
     cancelStoryLoad();
     clearTimers();
@@ -295,6 +357,7 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
     audio.stopSpeech();
     audio.playFoley("curtainSwoosh");
     setSession(null);
+    props.onExitStory?.();
   };
   const next = (): void => {
     const cur = session();
@@ -315,7 +378,7 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
     setSession(result.session);
     if (result.choice.outcome === "hint_retry") {
       audio.playFoley("softBonk");
-      if (!prefs().sound) return;
+      if (!soundEnabled()) return;
       audio.speak({
         text: result.choice.reply ?? "",
         speaker: "barnaby",
@@ -329,7 +392,7 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
     clearTimers();
     setHighlightedChoice(choice.id);
     audio.playFoley("puppetHop");
-    if (!prefs().sound) {
+    if (!soundEnabled()) {
       autoTimer = window.setTimeout(
         () => setHighlightedChoice((cur) => (cur === choice.id ? null : cur)),
         600,
@@ -355,17 +418,17 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
   const tapPuppet = (puppetId: string): void => {
     audio.playFoley("puppetHop");
     const line = catalog()?.puppet_reactions[puppetId] ?? "Hi Aadhyaa!";
-    audio.speak({ text: line, speaker: puppetId });
+    speakReaction({ text: line, speaker: puppetId });
   };
   const tapProp = (propId: string): void => {
     audio.playFoley(PROP_FOLEY[propId] ?? "chimeWarm");
     const line = catalog()?.prop_reactions?.[propId] ?? "Ooh, look at that story prop!";
-    audio.speak({ text: line, speaker: "barnaby" });
+    speakReaction({ text: line, speaker: "barnaby" });
   };
   const tapWordPop = (pop: WordPopDef): void => {
     audio.playFoley("starCollect");
-    const useKn = prefs().wordLang === "kn" && Boolean(pop.kn);
-    audio.speak({
+    const useKn = wordLang() === "kn" && Boolean(pop.kn);
+    speakReaction({
       text: useKn ? pop.kn! : pop.text,
       speaker: "barnaby",
       audioKey: useKn ? pop.audio_kn : pop.audio_en,
@@ -391,27 +454,45 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
     speakNode(fresh);
   };
   const toggleSound = (): void => {
-    setPrefs((p) => ({ ...p, sound: !p.sound }));
+    if (props.onToggleSound) {
+      props.onToggleSound();
+      return;
+    }
+    setLocalPrefs((p) => ({ ...p, sound: !p.sound }));
   };
   const cycleWordLang = (): void => {
-    setPrefs((p) => ({
+    if (props.onCycleWordLang) {
+      props.onCycleWordLang();
+      return;
+    }
+    setLocalPrefs((p) => ({
       ...p,
       wordLang: LANG_ORDER[(LANG_ORDER.indexOf(p.wordLang) + 1) % LANG_ORDER.length],
     }));
   };
+  createEffect(
+    () => props.storyId,
+    (nextId, prevId) => {
+      if (prevId !== undefined && nextId && nextId !== prevId) void openStoryById(nextId);
+    },
+  );
   onSettled(() => {
     if (!props.audio) void audio.loadManifest();
     const initial = session();
     if (initial) speakNode(initial);
+    else if (props.storyId) void openStoryById(props.storyId);
+    const catalogAbort = new AbortController();
     if (!catalog()) {
-      fetch("./stories/catalog.json")
+      fetch(storyAsset("stories/catalog.json", assetBase), { signal: catalogAbort.signal })
         .then((resp) => (resp.ok ? (resp.json() as Promise<StoryCatalog>) : Promise.reject()))
         .then((data) => {
+          if (catalogAbort.signal.aborted) return;
           setCatalog(data);
+          if (props.onExitStory || props.storyId) return;
           const params = new URLSearchParams(window.location.search);
           const langParam = params.get("lang");
           if (langParam === "kn" || langParam === "both" || langParam === "en") {
-            setPrefs((p) => ({ ...p, wordLang: langParam }));
+            setLocalPrefs((p) => ({ ...p, wordLang: langParam }));
           }
           const storyParam = params.get("story");
           if (storyParam) {
@@ -440,6 +521,7 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
     };
     window.addEventListener("keydown", onKey);
     return () => {
+      catalogAbort.abort();
       cancelStoryLoad();
       clearTimers();
       audio.stopSpeech();
@@ -486,13 +568,13 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
   };
 }
 
-function preloadStoryImages(story: StoryDef): void {
+function preloadStoryImages(story: StoryDef, assetBase: string): void {
   if (typeof Image === "undefined") return;
   const assets = collectStoryAssets(story);
   const urls = [
-    ...assets.backdrops.map(backdropAssetPath),
-    ...assets.puppets.map(puppetImageByName),
-    ...assets.props.map(propAssetPath),
+    ...assets.backdrops.map((id) => backdropAssetPath(id, assetBase)),
+    ...assets.puppets.map((name) => puppetImageByName(name, assetBase)),
+    ...assets.props.map((id) => propAssetPath(id, assetBase)),
   ];
   for (const url of urls) {
     const img = new Image();

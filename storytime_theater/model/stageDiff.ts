@@ -85,6 +85,12 @@ const DEFAULT_TRAVEL: Partial<Record<string, TravelGait>> = {
 };
 
 const INDOOR_BACKDROPS = new Set(["bg_cozy_kitchen"]);
+const SETTLED_MOVE_MS = 360;
+
+/** Returns true when `backdrop` depicts an indoor scene without exterior sky or clouds. */
+export function isIndoorBackdrop(backdrop: string): boolean {
+  return INDOOR_BACKDROPS.has(backdrop);
+}
 
 /** Maps a 0..3 legacy stage slot to a horizontal stage percentage. */
 export function slotToX(slot?: number): number {
@@ -115,7 +121,7 @@ export function inferClouds(
   explicit?: CloudMood,
 ): CloudMood {
   if (explicit) return explicit;
-  if (INDOOR_BACKDROPS.has(backdrop)) return "none";
+  if (isIndoorBackdrop(backdrop)) return "none";
   if (atmosphere === "raindrops" || backdrop === "bg_rainy_garden") return "rain";
   if (timeOfDay === "night" || timeOfDay === "twilight") return "none";
   return "fluffy";
@@ -228,7 +234,7 @@ function resolveActorTarget(cue: PuppetCue): RenderedActor {
     exit: cue.exit,
     lifecycle: "present",
     moving: false,
-    moveMs: 0,
+    moveMs: SETTLED_MOVE_MS,
     opacity: 1,
     zIndex: Math.max(1, 60 - Math.round(y)),
   };
@@ -280,7 +286,7 @@ function applyActorStayOrMove(
   const dy = target.y - prev.y;
   const moved = Math.abs(dx) > 1 || Math.abs(dy) > 1;
   if (!moved) {
-    immediate[target.id] = { ...target, lifecycle: "present", moving: false, moveMs: 320, opacity: 1 };
+    immediate[target.id] = { ...target, lifecycle: "present", moving: false, moveMs: SETTLED_MOVE_MS, opacity: 1 };
     return;
   }
   const travelFacing = Math.abs(dx) > 1 ? (dx > 0 ? "right" : "left") : target.restFacing;
@@ -327,7 +333,7 @@ function resolvePropTarget(cue: PropCue): RenderedProp {
     y,
     motion: cue.motion ?? "idle",
     lifecycle: "present",
-    moveMs: 0,
+    moveMs: SETTLED_MOVE_MS,
     opacity: 1,
     zIndex: Math.max(1, 35 - Math.round(y * 0.5)),
   };

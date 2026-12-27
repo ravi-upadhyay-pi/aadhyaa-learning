@@ -211,3 +211,15 @@
     height: clamp(72px, 15vh, 132px);
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .propTrack,
+  .groundShadow {
+    transition-duration: 0.01ms;
+  }
+
+  .propBody,
+  .motionGlow::before {
+    animation: none;
+  }
+}

@@ -15,6 +15,7 @@ import type {
   WordPopStyle,
 } from "../model/types";
 import { ActorLayer } from "./stage/ActorLayer";
+import { useStoryAssetBase } from "./stage/AssetBaseContext";
 import { BackdropLayer } from "./stage/BackdropLayer";
 import { PropLayer } from "./stage/PropLayer";
 import { SkyCelestialLayer } from "./stage/SkyCelestialLayer";
@@ -45,6 +46,7 @@ const WORD_STYLE_CLASS: Record<WordPopStyle, string> = {
 };
 
 export function Stage(props: StageProps): JSX.Element {
+  const assetBase = useStoryAssetBase();
   const [bouncedPuppetId, triggerPuppetBounce] = useTimedValue<string>(580);
   const [bouncedPropId, triggerPropBounce] = useTimedValue<string>(580);
   const handlePuppetTap = (id: string): void => {
@@ -116,7 +118,7 @@ export function Stage(props: StageProps): JSX.Element {
       </Show>
       <HelperAvatar
         placement="corner-framed"
-        src={puppetImageByName("barnaby")}
+        src={puppetImageByName("barnaby", assetBase)}
         label="Hear Barnaby again"
         testId="barnaby-host"
         visible={showBarnaby()}

@@ -121,3 +121,10 @@
     height: clamp(74px, 12vh, 88px);
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .wrap {
+    animation: none;
+    transition-duration: 0.01ms;
+  }
+}

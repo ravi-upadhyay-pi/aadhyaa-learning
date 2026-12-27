@@ -52,7 +52,7 @@ function clickAndFlush(element: Element): void {
 async function run(): Promise<void> {
   const audio = new ControlledBrowserAudio();
   const { container } = render(() => (
-    <TheaterApp audio={audio} timing={{ autoAdvanceMs: 30, mutedBeatDwellMs: 30 }} />
+    <TheaterApp audio={audio} assetBase="." timing={{ autoAdvanceMs: 30, mutedBeatDwellMs: 30 }} />
   ));
   try {
     // Verify all 8 story cards load on the shelf

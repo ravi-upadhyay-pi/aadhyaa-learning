@@ -1,8 +1,10 @@
 import { For, Repeat } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { ChoiceTile, resolveChoiceState } from "@aadhyaa/ui";
+import { useCoveAssetBase } from "../components/AssetBaseContext";
 import { NumberGlyph } from "../components/Glyph";
 import type { RocketRound } from "../engine/types";
+import { coveAsset } from "../shared/assets";
 import { blockColor } from "../shared/tiles";
 import layout from "./BoardLayout.module.css";
 import styles from "./RocketBoard.module.css";
@@ -10,6 +12,7 @@ import type { BoardProps, MathBoardCallbacks } from "./types";
 
 /** Number-bond rocket fuel board with Cuisenaire fuel bar and mini-rod ChoiceTiles. */
 export function RocketBoard(props: BoardProps<RocketRound, MathBoardCallbacks>): JSX.Element {
+  const assetBase = useCoveAssetBase();
   const partColor = () => blockColor(props.round.partA);
   const missingColor = () => blockColor(props.round.missingPart);
   return (
@@ -29,7 +32,7 @@ export function RocketBoard(props: BoardProps<RocketRound, MathBoardCallbacks>):
           <span class={styles.eqWhole}>{props.round.whole}</span>
         </div>
         <div class={styles.fuelTrack} data-solved={props.round.solved ? "true" : undefined}>
-          <img class={styles.rocketIcon} src="./img/words/rocket.webp" alt="" draggable={false} />
+          <img class={styles.rocketIcon} src={coveAsset("img/words/rocket.webp", assetBase)} alt="" draggable={false} />
           <div class={styles.fuelBar} role="img" aria-label={`Fuel bar ${props.round.partA} of ${props.round.whole} filled`}>
             <Repeat count={props.round.whole}>
               {(idx) => {

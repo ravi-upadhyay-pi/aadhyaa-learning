@@ -15,6 +15,8 @@ export interface ClipBankOptions {
   manifestUrl: string;
   baseUrl?: string;
   maxCacheEntries?: number;
+  retryCooldownMs?: number;
+  now?: () => number;
   transform?: (key: string, buffer: AudioBuffer, context: AudioContext) => AudioBuffer;
 }
 
@@ -36,6 +38,7 @@ export interface StartedBuffer {
 
 const DEFAULT_MAX_CACHE_ENTRIES = 96;
 const DEFAULT_FADE_OUT_SECONDS = 0.03;
+const DEFAULT_RETRY_COOLDOWN_MS = 15_000;
 
 /** Canonical `speaker|text` lookup key for manifest `textClips`. */
 export function normalizeSpeechKey(speaker: string | undefined, text: string): string {
@@ -105,7 +108,7 @@ export async function playBuffer(
       }
       finish();
     };
-    const safetyMs = Math.ceil(duration * 1000) + (context.state === "running" ? 300 : 10);
+    const safetyMs = Math.ceil(duration * 1000) + 300;
     const safetyTimer = setTimeout(() => {
       try {
         source.stop();
@@ -130,12 +133,15 @@ export class ClipBank {
   private readonly manifestUrl: string;
   private readonly baseUrl: string;
   private readonly maxCacheEntries: number;
+  private readonly retryCooldownMs: number;
+  private readonly now: () => number;
   private readonly transform?: (key: string, buffer: AudioBuffer, context: AudioContext) => AudioBuffer;
   private clips: Record<string, string> = {};
   private textClips: Record<string, string> = {};
   private readonly normalizedTextClips = new Map<string, string>();
   private manifestLoaded = false;
   private manifestPromise: Promise<void> | null = null;
+  private nextRetryAt = 0;
   private readonly cache = new Map<string, AudioBuffer>();
   private readonly inFlight = new Map<string, Promise<AudioBuffer | null>>();
 
@@ -143,6 +149,8 @@ export class ClipBank {
     this.manifestUrl = options.manifestUrl;
     this.baseUrl = options.baseUrl ?? "./";
     this.maxCacheEntries = Math.max(1, options.maxCacheEntries ?? DEFAULT_MAX_CACHE_ENTRIES);
+    this.retryCooldownMs = Math.max(0, options.retryCooldownMs ?? DEFAULT_RETRY_COOLDOWN_MS);
+    this.now = options.now ?? (() => Date.now());
     this.transform = options.transform;
   }
 
@@ -164,12 +172,14 @@ export class ClipBank {
     }
     this.manifestLoaded = true;
     this.manifestPromise = null;
+    this.nextRetryAt = 0;
   }
 
-  /** Loads `manifestUrl` once with single-flight deduplication, allowing retry after transient failure. */
+  /** Loads `manifestUrl` once with single-flight deduplication and retry cooldown after failure. */
   loadManifest(): Promise<void> {
     if (this.manifestLoaded) return Promise.resolve();
     if (this.manifestPromise) return this.manifestPromise;
+    if (this.now() < this.nextRetryAt) return Promise.resolve();
     this.manifestPromise = this.fetchManifest().finally(() => {
       this.manifestPromise = null;
     });
@@ -179,10 +189,14 @@ export class ClipBank {
   private async fetchManifest(): Promise<void> {
     try {
       const resp = await fetch(this.manifestUrl);
-      if (!resp.ok || this.manifestLoaded) return;
+      if (this.manifestLoaded) return;
+      if (!resp.ok) {
+        this.nextRetryAt = this.now() + this.retryCooldownMs;
+        return;
+      }
       this.setManifest((await resp.json()) as ClipManifest);
     } catch {
-      // Optional manifest; fallback speech stays ready and future calls may retry.
+      if (!this.manifestLoaded) this.nextRetryAt = this.now() + this.retryCooldownMs;
     }
   }
 

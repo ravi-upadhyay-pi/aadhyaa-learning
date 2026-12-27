@@ -19,11 +19,8 @@
 
 .active {
   z-index: 10;
+  opacity: 1;
   animation: kenBurns 20s ease-in-out infinite alternate;
-}
-
-.entering {
-  animation: backdropIn 0.7s ease-out forwards, kenBurns 20s ease-in-out 0.7s infinite alternate;
 }
 
 .leaving {
@@ -60,17 +57,6 @@
   }
 }
 
-@keyframes backdropIn {
-  0% {
-    opacity: 0.72;
-    transform: scale(1.03);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
 @keyframes backdropOut {
   0% {
     opacity: 1;
@@ -79,5 +65,13 @@
   100% {
     opacity: 0;
     transform: scale(1.04);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer,
+  .active,
+  .leaving {
+    animation: none;
   }
 }

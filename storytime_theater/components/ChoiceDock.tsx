@@ -3,7 +3,8 @@ import type { JSX } from "@solidjs/web";
 import { ChoiceBadgeSvg, ChoiceTile, IconButton, SpeakerIcon, type ChoiceState } from "@aadhyaa/ui";
 import { propAssetPath, puppetImageByName } from "../model/engine";
 import type { ChoiceDef } from "../model/types";
-import styles from "./ChoiceTray.module.css";
+import { useStoryAssetBase } from "./stage/AssetBaseContext";
+import styles from "./ChoiceDock.module.css";
 
 export interface ChoiceDockProps {
   choices: ChoiceDef[];
@@ -13,9 +14,8 @@ export interface ChoiceDockProps {
   onHearChoice: (choice: ChoiceDef) => void;
 }
 
-export type ChoiceTrayProps = ChoiceDockProps;
-
 export function ChoiceDock(props: ChoiceDockProps): JSX.Element {
+  const assetBase = useStoryAssetBase();
   return (
     <div class={styles.dock} data-testid="choice-tray" role="group" aria-label="Story choices">
       <For each={props.choices}>
@@ -40,7 +40,7 @@ export function ChoiceDock(props: ChoiceDockProps): JSX.Element {
                     {(puppet) => (
                       <img
                         class={styles.puppet}
-                        src={puppetImageByName(puppet())}
+                        src={puppetImageByName(puppet(), assetBase)}
                         alt=""
                         draggable={false}
                       />
@@ -50,7 +50,7 @@ export function ChoiceDock(props: ChoiceDockProps): JSX.Element {
                     {(prop) => (
                       <img
                         class={[styles.prop, { [styles.propSolo]: !choice.art.puppet }]}
-                        src={propAssetPath(prop())}
+                        src={propAssetPath(prop(), assetBase)}
                         alt=""
                         draggable={false}
                       />
@@ -83,5 +83,3 @@ export function ChoiceDock(props: ChoiceDockProps): JSX.Element {
     </div>
   );
 }
-
-export { ChoiceDock as ChoiceTray };

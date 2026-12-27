@@ -6,6 +6,12 @@ import { Voice } from "./voice";
 
 export type { SoundSwitches, SwitchName };
 
+export interface SoundOptions {
+  mixer?: Mixer;
+  effects?: Effects;
+  assetBase?: string;
+}
+
 const SWITCH_STORAGE_KEYS: Record<SwitchName, string> = {
   voice: "lc_voice",
   sfx: "lc_sfx",
@@ -19,11 +25,11 @@ export class Sound {
   readonly ambience: Ambience;
   readonly voice: Voice;
 
-  constructor() {
-    this.mixer = new Mixer({ storageKeys: SWITCH_STORAGE_KEYS });
-    this.effects = new Effects(this.mixer);
+  constructor(options: SoundOptions = {}) {
+    this.mixer = options.mixer ?? new Mixer({ storageKeys: SWITCH_STORAGE_KEYS });
+    this.effects = options.effects ?? new Effects(this.mixer);
     this.ambience = new Ambience(this.mixer);
-    this.voice = new Voice(this.mixer);
+    this.voice = new Voice(this.mixer, { assetBase: options.assetBase });
   }
 
   get isUnlocked(): boolean {

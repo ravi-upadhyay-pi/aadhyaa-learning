@@ -138,6 +138,11 @@
     -24px -6px 0 2px rgba(255, 252, 245, 0.62);
   transition: background-color 1.4s ease, box-shadow 1.4s ease;
   animation: cloudDrift 48s linear infinite;
+  animation-play-state: paused;
+}
+
+.cloudsVisible .cloud {
+  animation-play-state: running;
 }
 
 .cloudsWarm .cloud {
@@ -160,5 +165,20 @@
   }
   100% {
     transform: translateX(148vw);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wash,
+  .sun,
+  .moon,
+  .clouds,
+  .cloud {
+    transition-duration: 0.01ms;
+  }
+
+  .cloudsVisible .cloud,
+  .cloud {
+    animation: none;
   }
 }

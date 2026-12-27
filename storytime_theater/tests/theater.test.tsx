@@ -1,4 +1,4 @@
-import { flush } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { cleanup, fireEvent, render, screen } from "@solidjs/testing-library";
 import { assert, runTest as runCoreTest } from "@aadhyaa/core";
 import { TheaterApp } from "@aadhyaa/storytime_ui";
@@ -200,6 +200,101 @@ await runTest("TheaterApp_beatSpeaking_hidesNextButtonUntilSpeechFinishesAndHasZ
   assert(screen.queryByTestId("next-btn") === null, "expected next button hidden during replay");
   audio.finishCurrent();
   assert(screen.getByTestId("next-btn") !== null, "expected next button after replay finishes");
+});
+
+await runTest("TheaterApp_midNarrationPuppetTap_unlocksNextButtonWithoutSoftLock", () => {
+  // Arrange: mount TheaterApp mid-speech on beat 1
+  const audio = new ManualSpeechAudio();
+  const { container } = render(() => (
+    <TheaterApp initialCatalog={FIXTURE_CATALOG} initialStory={FIXTURE_STORY} audio={audio} />
+  ));
+  assert(screen.queryByTestId("next-btn") === null, "next button must start hidden during speech");
+
+  // Act: tap Milo mid-narration, then finish Milo's reaction speech
+  const milo = container.querySelector('[data-puppet="milo"]') as HTMLButtonElement | null;
+  assert(milo !== null, "expected milo puppet");
+  fireEvent.click(milo);
+  flush();
+  assert(screen.queryByTestId("next-btn") === null, "next button waits for puppet reaction");
+  audio.finishCurrent();
+
+  // Assert: next button appears instead of soft-locking
+  assert(screen.getByTestId("next-btn") !== null, "expected next button unlocked after mid-beat tap");
+});
+
+await runTest("TheaterApp_midUhOhPropTap_advancesToNextUhOhAndRewindWithoutSoftLock", async () => {
+  // Arrange: advance to pause node with manual speech control and fast autoAdvanceMs
+  const audio = new ManualSpeechAudio();
+  const { container } = render(() => (
+    <TheaterApp
+      initialCatalog={FIXTURE_CATALOG}
+      initialStory={FIXTURE_STORY}
+      audio={audio}
+      timing={{ autoAdvanceMs: 20, mutedBeatDwellMs: 20 }}
+    />
+  ));
+  audio.finishCurrent();
+  fireEvent.click(screen.getByTestId("next-btn"));
+  flush();
+  audio.finishCurrent();
+  fireEvent.click(screen.getByTestId("next-btn"));
+  flush();
+  fireEvent.click(screen.getByTestId("choice-tricky"));
+  flush();
+
+  // Act: tap lantern prop while uhoh beat 1 is still speaking, then finish reaction
+  const propBtn = container.querySelector('[data-prop="prop_lantern"]') as HTMLButtonElement | null;
+  assert(propBtn !== null, "expected lantern prop during uhoh beat 1");
+  fireEvent.click(propBtn);
+  flush();
+  audio.finishCurrent();
+  await new Promise((resolve) => setTimeout(resolve, 45));
+  flush();
+
+  // Assert: advanced cleanly to uhoh beat 2 (raindrops) and then to rewind crank
+  assert(
+    screen.getByTestId("atmosphere-layer").getAttribute("data-atmosphere") === "raindrops",
+    "expected advance to uhoh beat 2 after mid-uhoh prop tap",
+  );
+  audio.finishCurrent();
+  await new Promise((resolve) => setTimeout(resolve, 45));
+  flush();
+  assert(screen.getByTestId("rewind-crank") !== null, "expected rewind crank after uhoh beat 2");
+});
+
+await runTest("TheaterApp_muteDuringReply_schedulesReadableDwellAndAdvances", async () => {
+  // Arrange: controlled soundEnabled signal starting enabled, advance to reply phase mid-speech
+  const audio = new ManualSpeechAudio();
+  const [soundOn, setSoundOn] = createSignal(true);
+  render(() => (
+    <TheaterApp
+      initialCatalog={FIXTURE_CATALOG}
+      initialStory={FIXTURE_STORY}
+      audio={audio}
+      soundEnabled={soundOn}
+      timing={{ autoAdvanceMs: 25, mutedBeatDwellMs: 25 }}
+    />
+  ));
+  audio.finishCurrent();
+  fireEvent.click(screen.getByTestId("next-btn"));
+  flush();
+  audio.finishCurrent();
+  fireEvent.click(screen.getByTestId("next-btn"));
+  flush();
+  fireEvent.click(screen.getByTestId("choice-wise"));
+  flush();
+
+  // Act: mute while reply narration is still in progress
+  setSoundOn(false);
+  flush();
+  await new Promise((resolve) => setTimeout(resolve, 55));
+  flush();
+
+  // Assert: reply auto-advanced to b3_night instead of stranding the user
+  assert(
+    screen.getByTestId("sky-layer").getAttribute("data-time-of-day") === "night",
+    "expected night beat after muting mid-reply",
+  );
 });
 
 await runTest("TheaterApp_beatTransition_preservesActorDomNodeMovesSmoothlyAndExitsDeparting", () => {
@@ -548,13 +643,13 @@ await runTest("TheaterAudio_speak_routesEnglishToMesmTtsAndKannadaToWebSpeech", 
     getVoices: () => [],
     cancel() {},
     speak(u: FakeUtterance) {
-      webSpeechCalls.push({ text: u.text, lang: u.lang });
+      if (u.text) webSpeechCalls.push({ text: u.text, lang: u.lang });
       u.onend?.();
     },
   };
 
   try {
-    const audio = new TheaterAudio(fakeTts as never);
+    const audio = new TheaterAudio({ tts: fakeTts as never });
     let enDone = false;
     audio.speak({ text: "Hello Aadhyaa!", speaker: "barnaby", onDone: () => { enDone = true; } });
     await new Promise((r) => setTimeout(r, 15));
@@ -571,6 +666,13 @@ await runTest("TheaterAudio_speak_routesEnglishToMesmTtsAndKannadaToWebSpeech", 
       webSpeechCalls.length === 1 && webSpeechCalls[0].lang === "kn-IN",
       "expected Kannada line routed to Web Speech",
     );
+
+    // Turning off the Voice channel alone must silence both TTS and Web Speech fallback
+    audio.mixer.setSwitch("voice", false);
+    let mutedDone = false;
+    audio.speak({ text: "Silent line", speaker: "barnaby", onDone: () => { mutedDone = true; } });
+    assert(mutedDone, "expected immediate onDone when voice channel is off");
+    assert(ttsCalls.length === 1 && webSpeechCalls.length === 1, "expected no speech when voice switch is off");
   } finally {
     win.AudioContext = prevAudioCtx;
     win.speechSynthesis = prevSynth;

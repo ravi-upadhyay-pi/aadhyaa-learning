@@ -1,12 +1,12 @@
-load("@rolldown_plugin_solid//:defs.bzl", "solid_bundle", "solid_dev", "solid_lib", "solid_test")
+load("@rolldown_plugin_solid//:defs.bzl", "solid_lib", "solid_test")
 load("@rules_rolldown//:defs.bzl", "rolldown_lib")
-
-OLDEST_BROWSER = "safari15.6"
+load("//:site.bzl", "asset_dir")
 
 rolldown_lib(
     name = "model",
     srcs = glob(["model/*.ts"]),
     typecheck = True,
+    visibility = ["PUBLIC"],
     deps = ["//core:core"],
 )
 
@@ -14,6 +14,7 @@ rolldown_lib(
     name = "audio",
     srcs = glob(["audio/*.ts"]),
     typecheck = True,
+    visibility = ["PUBLIC"],
     deps = [
         ":model",
         "//core:core",
@@ -32,11 +33,13 @@ solid_lib(
     ]) + [
         "App.tsx",
         "App.module.css",
+        "index.ts",
     ],
-    exports = {".": "App.tsx"},
+    exports = {".": "index.ts"},
     module_name = "@aadhyaa/storytime_ui",
     prebundle = True,
     typecheck = True,
+    visibility = ["PUBLIC"],
     deps = [
         ":audio",
         ":model",
@@ -46,56 +49,29 @@ solid_lib(
     ],
 )
 
-solid_lib(
-    name = "web",
-    srcs = ["main.tsx"],
-    exports = {".": "main.tsx"},
-    typecheck = True,
-    deps = [
-        ":ui",
-        "@third_party//npm/scopes/solidjs/web:web",
-    ],
-)
+ASSET_SRCS = glob([
+    "audio/*.json",
+    "audio/**/*.mp3",
+    "img/**/*.webp",
+    "stories/*.json",
+])
 
-STATIC_FILES = {
-    "index.html": "index.html",
-} | {
-    file: file
-    for file in glob([
-        "audio/*.json",
-        "audio/**/*.mp3",
-        "img/**/*.webp",
-        "stories/*.json",
-    ])
-}
-
-# Standalone dev and browser tests mount `//tts:assets` at `./tts/`; `//:site` serves it once at `/tts/`.
-DEV_STATIC_FILES = STATIC_FILES | {
-    "tts": "//tts:assets",
-}
-
-solid_bundle(
-    name = "app",
-    entries = {"app": ":web"},
-    minify = True,
-    static_files = STATIC_FILES,
-    target = OLDEST_BROWSER,
+asset_dir(
+    name = "assets",
+    srcs = ASSET_SRCS,
     visibility = ["PUBLIC"],
 )
 
-solid_dev(
-    name = "dev",
-    entries = {"app": ":web"},
-    static_files = DEV_STATIC_FILES,
-    target = OLDEST_BROWSER,
-)
+TEST_STATIC_FILES = {file: file for file in ASSET_SRCS} | {
+    "tts": "//tts:assets",
+}
 
 solid_test(
     name = "engine_test",
     srcs = ["tests/engine.test.ts"],
     associates = [":model"],
     env = "node",
-    static_files = STATIC_FILES,
+    static_files = {file: file for file in ASSET_SRCS},
     deps = ["//core:core"],
 )
 
@@ -117,7 +93,7 @@ solid_test(
     name = "browser_test",
     srcs = ["tests/theater.browser.test.tsx"],
     env = "browser",
-    static_files = DEV_STATIC_FILES,
+    static_files = TEST_STATIC_FILES,
     deps = [
         ":ui",
         "//core:core",

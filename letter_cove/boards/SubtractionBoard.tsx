@@ -1,13 +1,17 @@
 import { Repeat, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
+import { useCoveAssetBase } from "../components/AssetBaseContext";
 import { NumberChoiceRow } from "../components/NumberChoiceRow";
 import type { SubtractionRound } from "../engine/types";
+import { coveAsset } from "../shared/assets";
 import layout from "./BoardLayout.module.css";
 import styles from "./SubtractionBoard.module.css";
 import type { BoardProps, MathBoardCallbacks } from "./types";
 
 /** Clownfish log-raft subtraction board with animated splashing fish and clean 0-fish handling. */
 export function SubtractionBoard(props: BoardProps<SubtractionRound, MathBoardCallbacks>): JSX.Element {
+  const assetBase = useCoveAssetBase();
+  const clownfishSrc = coveAsset("img/stage_reef/prop_clownfish.webp", assetBase);
   return (
     <div class={layout.board} data-testid="board-subtraction">
       <div class={styles.lagoonStage}>
@@ -25,7 +29,7 @@ export function SubtractionBoard(props: BoardProps<SubtractionRound, MathBoardCa
                 {() => (
                   <img
                     class={styles.clownfish}
-                    src="./img/stage_reef/prop_clownfish.webp"
+                    src={clownfishSrc}
                     alt=""
                     draggable={false}
                   />
@@ -33,7 +37,7 @@ export function SubtractionBoard(props: BoardProps<SubtractionRound, MathBoardCa
               </Repeat>
             </Show>
           </div>
-          <img class={styles.raftImg} src="./img/stage_reef/prop_log_raft.webp" alt="" draggable={false} />
+          <img class={styles.raftImg} src={coveAsset("img/stage_reef/prop_log_raft.webp", assetBase)} alt="" draggable={false} />
         </div>
         <div class={styles.splashArea} aria-label={`${props.round.takeAway} fish splashing away`}>
           <div class={styles.splashBadge}>− {props.round.takeAway} splash!</div>
@@ -43,7 +47,7 @@ export function SubtractionBoard(props: BoardProps<SubtractionRound, MathBoardCa
                 <img
                   class={[styles.clownfish, styles.splashing]}
                   style={{ "animation-delay": `${idx * 0.22}s` }}
-                  src="./img/stage_reef/prop_clownfish.webp"
+                  src={clownfishSrc}
                   alt=""
                   draggable={false}
                 />

@@ -1,4 +1,4 @@
-export * from "@aadhyaa/tts";
+export * from "./audio/mesmTts";
 export * from "./audio/mixer";
 export * from "./audio/clips";
 export * from "./audio/voice_queue";

@@ -165,18 +165,53 @@ test("clipBank_resolvePath_supportsAudioKeyPipeColonAndNormalizedText", () => {
   assert.equal(bank.resolvePath({ speaker: "barnaby", text: "Unrecorded" }), undefined);
 });
 
-test("mesmTtsClient_transientImportFailure_retriesOnNextSynthCall", async () => {
-  // Arrange: point MesmTtsClient at a file URL that does not exist yet
-  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "mesm-retry-"));
-  const modulePath = path.join(tempDir, "fake-paradee.mjs");
-  const client = new MesmTtsClient({ entryUrls: [pathToFileURL(modulePath).href] });
+test("clipBank_manifestFailure_respectsRetryCooldownBeforeRefetching", async () => {
+  // Arrange: mock fetch that fails first then succeeds once cooldown elapses
+  const prevFetch = globalThis.fetch;
+  let nowMs = 1000;
+  let manifestFetches = 0;
+  globalThis.fetch = (async () => {
+    manifestFetches++;
+    if (manifestFetches === 1) return { ok: false } as Response;
+    return { ok: true, json: async () => ({ clips: { a: "a.mp3" } }) } as Response;
+  }) as typeof fetch;
 
   try {
-    // Act: first synth fails because module is temporarily missing
-    const first = await client.synth("Hello");
-    assert.equal(first, null);
+    // Act: fail once, re-request during cooldown, then re-request after cooldown
+    const bank = new ClipBank({
+      manifestUrl: "./audio/manifest.json",
+      retryCooldownMs: 5000,
+      now: () => nowMs,
+    });
+    await bank.loadManifest();
+    nowMs += 4999;
+    await bank.loadManifest();
+    assert.equal(manifestFetches, 1, "expected cooldown to suppress immediate retry storm");
+    nowMs += 1;
+    await bank.loadManifest();
 
-    // Now make the module available and retry on the same client instance
+    // Assert: recovered after cooldown elapsed
+    assert.equal(manifestFetches, 2);
+    assert.equal(bank.resolvePath("a"), "a.mp3");
+  } finally {
+    globalThis.fetch = prevFetch;
+  }
+});
+
+test("mesmTtsClient_transientImportFailure_respectsCooldownAndRecovers", async () => {
+  // Arrange: point MesmTtsClient at a file URL that does not exist yet with controllable clock
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "mesm-retry-"));
+  const modulePath = path.join(tempDir, "fake-paradee.mjs");
+  let nowMs = 1000;
+  const client = new MesmTtsClient({
+    entryUrls: [pathToFileURL(modulePath).href],
+    retryCooldownMs: 5000,
+    now: () => nowMs,
+  });
+
+  try {
+    // Act: first synth fails, module appears during cooldown, then synth retries after cooldown
+    assert.equal(await client.synth("Hello"), null);
     fs.writeFileSync(
       modulePath,
       `export async function loadParadee() {
@@ -186,11 +221,14 @@ test("mesmTtsClient_transientImportFailure_retriesOnNextSynthCall", async () => 
   };
 }\n`,
     );
-    const second = await client.synth("Hello");
+    nowMs += 4999;
+    assert.equal(await client.synth("Hello"), null, "expected cooldown to skip immediate retry");
+    nowMs += 1;
+    const recovered = await client.synth("Hello");
 
-    // Assert: client recovered instead of permanently caching null
-    assert.ok(second instanceof Float32Array);
-    assert.equal(second.length, 3);
+    // Assert: client recovered once retry cooldown elapsed
+    assert.ok(recovered instanceof Float32Array);
+    assert.equal(recovered.length, 3);
   } finally {
     fs.rmSync(tempDir, { recursive: true, force: true });
   }

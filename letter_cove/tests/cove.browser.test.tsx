@@ -31,7 +31,7 @@ function createViewportHost(): HTMLDivElement {
 const host = createViewportHost();
 try {
   // Arrange: render full LetterCoveApp in real browser viewport
-  render(() => <LetterCoveApp seed={2026} />, { container: host });
+  render(() => <LetterCoveApp assetBase="." seed={2026} />, { container: host });
   flush();
   await waitForImages(host);
 

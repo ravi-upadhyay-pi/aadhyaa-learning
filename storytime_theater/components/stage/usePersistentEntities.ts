@@ -1,11 +1,17 @@
 import { createEffect, createSignal, onCleanup, type Accessor, type Signal } from "solid-js";
 import type { EntityLifecycle, PruneStep } from "../../model/stageDiff";
 
+interface SettleStep<T> {
+  id: string;
+  afterMs: number;
+  settled: T;
+}
+
 interface StageEntityDiff<T extends { id: string; lifecycle: EntityLifecycle }> {
   ids: string[];
   immediate: Record<string, T>;
   nextFrame: Record<string, T>;
-  settle: Array<{ id: string; afterMs: number; settled: T }>;
+  settle: SettleStep<T>[];
   prune: PruneStep[];
 }
 
@@ -24,8 +30,10 @@ export function usePersistentEntities<TCue, T extends { id: string; lifecycle: E
   const settleTimers = new Map<string, number>();
   const pruneTimers = new Map<string, number>();
   const [ids, setIds] = createSignal<string[]>([]);
-  let enterFrame: number | null = null;
+  let enterFrame1: number | null = null;
+  let enterFrame2: number | null = null;
   const upsert = (entity: T): void => {
+    if (current[entity.id] === entity && signals.has(entity.id)) return;
     current[entity.id] = entity;
     const entry = signals.get(entity.id);
     if (entry) entry[1]({ value: entity });
@@ -37,13 +45,27 @@ export function usePersistentEntities<TCue, T extends { id: string; lifecycle: E
     window.clearTimeout(handle);
     timers.delete(id);
   };
-  const cancelEnterFrame = (): void => {
-    if (enterFrame === null) return;
-    window.cancelAnimationFrame(enterFrame);
-    enterFrame = null;
+  const cancelEnterFrames = (): void => {
+    if (enterFrame1 !== null) {
+      window.cancelAnimationFrame(enterFrame1);
+      enterFrame1 = null;
+    }
+    if (enterFrame2 !== null) {
+      window.cancelAnimationFrame(enterFrame2);
+      enterFrame2 = null;
+    }
+  };
+  const scheduleSettle = (step: SettleStep<T>): void => {
+    clearTimer(settleTimers, step.id);
+    const handle = window.setTimeout(() => {
+      settleTimers.delete(step.id);
+      const latest = current[step.id];
+      if (latest && latest.lifecycle !== "exiting") upsert(step.settled);
+    }, step.afterMs);
+    settleTimers.set(step.id, handle);
   };
   const apply = (nextCues: TCue[]): void => {
-    cancelEnterFrame();
+    cancelEnterFrames();
     const result = diff(current, nextCues);
     for (const id of result.ids) {
       const entity = result.immediate[id];
@@ -53,22 +75,25 @@ export function usePersistentEntities<TCue, T extends { id: string; lifecycle: E
       upsert(entity);
     }
     setIds((prev) => (sameIds(prev, result.ids) ? prev : result.ids));
+    const enteringIds = new Set(Object.keys(result.nextFrame));
+    for (const step of result.settle) {
+      if (!enteringIds.has(step.id)) scheduleSettle(step);
+    }
     const entering = Object.values(result.nextFrame);
     if (entering.length > 0) {
-      enterFrame = window.requestAnimationFrame(() => {
-        enterFrame = null;
-        for (const target of entering) {
-          if (current[target.id]?.lifecycle === "entering") upsert(target);
-        }
+      // Double-rAF guarantees the spawn frame paints before triggering entry transitions on Safari 15.6.
+      enterFrame1 = window.requestAnimationFrame(() => {
+        enterFrame1 = null;
+        enterFrame2 = window.requestAnimationFrame(() => {
+          enterFrame2 = null;
+          for (const target of entering) {
+            if (current[target.id]?.lifecycle === "entering") upsert(target);
+          }
+          for (const step of result.settle) {
+            if (enteringIds.has(step.id)) scheduleSettle(step);
+          }
+        });
       });
-    }
-    for (const step of result.settle) {
-      const handle = window.setTimeout(() => {
-        settleTimers.delete(step.id);
-        const latest = current[step.id];
-        if (latest && latest.lifecycle !== "exiting") upsert(step.settled);
-      }, step.afterMs);
-      settleTimers.set(step.id, handle);
     }
     for (const step of result.prune) {
       clearTimer(pruneTimers, step.id);
@@ -89,7 +114,7 @@ export function usePersistentEntities<TCue, T extends { id: string; lifecycle: E
     },
   );
   onCleanup(() => {
-    cancelEnterFrame();
+    cancelEnterFrames();
     for (const handle of settleTimers.values()) window.clearTimeout(handle);
     for (const handle of pruneTimers.values()) window.clearTimeout(handle);
     settleTimers.clear();

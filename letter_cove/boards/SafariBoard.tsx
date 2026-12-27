@@ -1,6 +1,7 @@
 import { For, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { ChoiceTile, PictureCard, resolveChoiceState } from "@aadhyaa/ui";
+import { useCoveAssetBase } from "../components/AssetBaseContext";
 import { SoundGlyph } from "../components/Glyph";
 import type { SafariRound } from "../engine/types";
 import { wordPicture } from "../shared/pictures";
@@ -10,9 +11,10 @@ import type { BoardProps, ReadingBoardCallbacks } from "./types";
 
 /** Floating bubble phoneme safari with anchor photo reward reveal on solve. */
 export function SafariBoard(props: BoardProps<SafariRound, ReadingBoardCallbacks>): JSX.Element {
+  const assetBase = useCoveAssetBase();
   return (
     <div class={layout.board} data-testid="board-safari">
-      <Show when={props.round.solved && wordPicture(props.round.anchorWord)}>
+      <Show when={props.round.solved && wordPicture(props.round.anchorWord, assetBase)}>
         {(picture) => (
           <div class={styles.rewardWrap} data-testid="safari-anchor-reward">
             <PictureCard

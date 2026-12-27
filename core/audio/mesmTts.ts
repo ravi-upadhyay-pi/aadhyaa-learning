@@ -7,11 +7,13 @@
  * so Rolldown never bundles the WASM runtime into app chunks.
  */
 
+import { playBuffer } from "./clips";
+
 export const MESM_SAMPLE_RATE = 24000;
 
-const DEFAULT_ENTRY_URLS = ["../tts/paradee.mjs", "./tts/paradee.mjs"] as const;
+const DEFAULT_ENTRY_URLS = ["./tts/paradee.mjs"] as const;
 const DEFAULT_MAX_CACHE_ENTRIES = 64;
-const FADE_OUT_SECONDS = 0.03;
+const DEFAULT_RETRY_COOLDOWN_MS = 15_000;
 const MIN_SPEED = 0.5;
 const MAX_SPEED = 2.0;
 
@@ -44,6 +46,8 @@ export interface MesmTtsClientOptions {
   entryUrls?: readonly string[];
   model?: string;
   maxCacheEntries?: number;
+  retryCooldownMs?: number;
+  now?: () => number;
 }
 
 let cachedSimdSupport: boolean | null = null;
@@ -68,7 +72,10 @@ export class MesmTtsClient {
   private readonly entryUrls: readonly string[];
   private readonly model: string;
   private readonly maxCacheEntries: number;
+  private readonly retryCooldownMs: number;
+  private readonly now: () => number;
   private enginePromise: Promise<ParadeeInstance | null> | null = null;
+  private nextRetryAt = 0;
   private readonly cache = new Map<string, Float32Array>();
   private readonly inFlight = new Map<string, Promise<Float32Array | null>>();
   private synthChain: Promise<void> = Promise.resolve();
@@ -77,6 +84,8 @@ export class MesmTtsClient {
     this.entryUrls = options.entryUrls ?? DEFAULT_ENTRY_URLS;
     this.model = options.model ?? "v3";
     this.maxCacheEntries = Math.max(1, options.maxCacheEntries ?? DEFAULT_MAX_CACHE_ENTRIES);
+    this.retryCooldownMs = Math.max(0, options.retryCooldownMs ?? DEFAULT_RETRY_COOLDOWN_MS);
+    this.now = options.now ?? (() => Date.now());
   }
 
   /** Synthesizes English text into 24 kHz mono PCM, or returns `null` when unavailable. */
@@ -118,57 +127,9 @@ export class MesmTtsClient {
     if (!pcm || pcm.length === 0) return false;
     if (signal?.aborted) return true;
     try {
-      if (ctx.state === "suspended") ctx.resume?.().catch(() => {});
       const buffer = ctx.createBuffer(1, pcm.length, MESM_SAMPLE_RATE);
       buffer.getChannelData(0).set(pcm);
-      const gainNode = ctx.createGain();
-      gainNode.gain.setValueAtTime(gain, ctx.currentTime);
-      const source = ctx.createBufferSource();
-      source.buffer = buffer;
-      source.connect(gainNode);
-      gainNode.connect(output);
-      await new Promise<void>((resolve) => {
-        let settled = false;
-        const finish = (): void => {
-          if (settled) return;
-          settled = true;
-          clearTimeout(safetyTimer);
-          signal?.removeEventListener("abort", onAbort);
-          source.onended = null;
-          resolve();
-        };
-        const onAbort = (): void => {
-          try {
-            const now = ctx.currentTime;
-            gainNode.gain.cancelScheduledValues(now);
-            gainNode.gain.setValueAtTime(gainNode.gain.value, now);
-            gainNode.gain.linearRampToValueAtTime(0, now + FADE_OUT_SECONDS);
-            source.stop(now + FADE_OUT_SECONDS + 0.005);
-          } catch {
-            // Source already stopped or context closed.
-          }
-          finish();
-        };
-        // Guard against suspended headless contexts where `onended` never fires.
-        const safetyMs = Math.ceil((pcm.length / MESM_SAMPLE_RATE) * 1000) + 300;
-        const safetyTimer = setTimeout(() => {
-          try {
-            source.stop();
-          } catch {
-            // Already stopped.
-          }
-          finish();
-        }, safetyMs);
-        source.onended = finish;
-        if (signal) {
-          if (signal.aborted) {
-            onAbort();
-            return;
-          }
-          signal.addEventListener("abort", onAbort, { once: true });
-        }
-        source.start(0);
-      });
+      await playBuffer(ctx, output, buffer, { gain, signal });
       return true;
     } catch {
       return false;
@@ -213,9 +174,11 @@ export class MesmTtsClient {
 
   private loadEngine(): Promise<ParadeeInstance | null> {
     if (this.enginePromise) return this.enginePromise;
+    if (this.now() < this.nextRetryAt) return Promise.resolve(null);
     const pending = this.tryLoadEngine().then((engine) => {
       if (!engine && supportsWasmSimd() && this.enginePromise === pending) {
         this.enginePromise = null;
+        this.nextRetryAt = this.now() + this.retryCooldownMs;
       }
       return engine;
     });
@@ -231,7 +194,7 @@ export class MesmTtsClient {
         if (typeof mod.loadParadee !== "function") continue;
         return await mod.loadParadee({ model: this.model, warmup: true });
       } catch {
-        // Try next candidate path (e.g. `../tts/` on site vs `./tts/` in standalone dev/test).
+        // Try next candidate path if configured.
       }
     }
     return null;

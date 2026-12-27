@@ -10,8 +10,15 @@ import type {
   TheaterSession,
 } from "./types";
 
+export const DEFAULT_STORY_ASSET_BASE = "./stories";
+
 const WORRIED_VARIANTS = new Set(["milo", "kiki", "piku", "toto"]);
 const DEFAULT_ATMOSPHERE: Atmosphere = "sunbeams";
+
+export function storyAsset(rel: string, base = DEFAULT_STORY_ASSET_BASE): string {
+  const cleanBase = base.replace(/\/+$/, "") || ".";
+  return `${cleanBase}/${rel.replace(/^\/+/, "")}`;
+}
 
 export function puppetAssetName(puppet: Pick<PuppetCue, "id" | "expr">): string {
   return puppet.expr === "worried" && WORRIED_VARIANTS.has(puppet.id)
@@ -19,20 +26,23 @@ export function puppetAssetName(puppet: Pick<PuppetCue, "id" | "expr">): string 
     : puppet.id;
 }
 
-export function puppetAssetPath(puppet: Pick<PuppetCue, "id" | "expr">): string {
-  return puppetImageByName(puppetAssetName(puppet));
+export function puppetAssetPath(
+  puppet: Pick<PuppetCue, "id" | "expr">,
+  base = DEFAULT_STORY_ASSET_BASE,
+): string {
+  return puppetImageByName(puppetAssetName(puppet), base);
 }
 
-export function puppetImageByName(name: string): string {
-  return `./img/puppets/${name}.webp`;
+export function puppetImageByName(name: string, base = DEFAULT_STORY_ASSET_BASE): string {
+  return storyAsset(`img/puppets/${name}.webp`, base);
 }
 
-export function propAssetPath(id: string): string {
-  return `./img/props/${id}.webp`;
+export function propAssetPath(id: string, base = DEFAULT_STORY_ASSET_BASE): string {
+  return storyAsset(`img/props/${id}.webp`, base);
 }
 
-export function backdropAssetPath(id: string): string {
-  return `./img/bg/${id}.webp`;
+export function backdropAssetPath(id: string, base = DEFAULT_STORY_ASSET_BASE): string {
+  return storyAsset(`img/bg/${id}.webp`, base);
 }
 
 /** Collects all unique backdrops, puppets, and props referenced by a story's nodes and optional preload list. */
@@ -76,6 +86,20 @@ export function validateStory(story: StoryDef): string[] {
     if (node.kind === "curtain_call") {
       reachedCurtain = true;
     } else if (node.kind === "beat") {
+      const seenPuppets = new Set<string>();
+      for (const puppet of node.stage.puppets) {
+        if (seenPuppets.has(puppet.id)) {
+          errors.push(`${story.id}/${id}: duplicate puppet id ${puppet.id}`);
+        }
+        seenPuppets.add(puppet.id);
+      }
+      const seenProps = new Set<string>();
+      for (const prop of node.stage.props ?? []) {
+        if (seenProps.has(prop.id)) {
+          errors.push(`${story.id}/${id}: duplicate prop id ${prop.id}`);
+        }
+        seenProps.add(prop.id);
+      }
       if (node.next) queue.push(node.next);
       if (node.rewind_to) queue.push(node.rewind_to);
       if (!node.next && !node.rewind_to) {

@@ -1,6 +1,7 @@
 import { For } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { ChoiceTile, PictureCard, resolveChoiceState } from "@aadhyaa/ui";
+import { useCoveAssetBase } from "../components/AssetBaseContext";
 import { SoundGlyph } from "../components/Glyph";
 import type { DecodeRound } from "../engine/types";
 import { wordPicture } from "../shared/pictures";
@@ -10,6 +11,7 @@ import type { BoardProps, ReadingBoardCallbacks } from "./types";
 
 /** Decode board with tappable phoneme chips and three lush PictureCard choices. */
 export function DecodeBoard(props: BoardProps<DecodeRound, ReadingBoardCallbacks>): JSX.Element {
+  const assetBase = useCoveAssetBase();
   return (
     <div class={layout.board} data-testid="board-decode">
       <div class={styles.phonemeBar} role="group" aria-label="Word sounds">
@@ -48,7 +50,7 @@ export function DecodeBoard(props: BoardProps<DecodeRound, ReadingBoardCallbacks
               aria-label={`Picture of ${word}`}
               onSelect={() => props.cb.onAnswer(word)}
             >
-              <PictureCard src={wordPicture(word)} alt="" fit="contain" />
+              <PictureCard src={wordPicture(word, assetBase)} alt="" fit="contain" />
             </ChoiceTile>
           )}
         </For>

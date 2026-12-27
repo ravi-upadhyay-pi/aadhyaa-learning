@@ -1,0 +1,98 @@
+load("@rolldown_plugin_solid//:defs.bzl", "solid_bundle", "solid_dev", "solid_lib", "solid_test")
+load("//:site.bzl", "OLDEST_BROWSER")
+
+solid_lib(
+    name = "ui",
+    srcs = [
+        "App.tsx",
+        "AppContext.tsx",
+        "HomeScreen.tsx",
+        "HomeScreen.module.css",
+        "router.ts",
+        "storage.ts",
+    ],
+    exports = {
+        ".": "App.tsx",
+        "./router": "router.ts",
+        "./storage": "storage.ts",
+    },
+    module_name = "@aadhyaa/app",
+    prebundle = True,
+    typecheck = True,
+    visibility = ["PUBLIC"],
+    deps = [
+        "//core:core",
+        "//letter_cove:ui",
+        "//storytime_theater:ui",
+        "//ui:ui",
+        "@third_party//npm/scopes/solidjs/web:web",
+        "@third_party//npm/solid-js:solid-js",
+    ],
+)
+
+solid_lib(
+    name = "web",
+    srcs = ["main.tsx"],
+    exports = {".": "main.tsx"},
+    typecheck = True,
+    visibility = ["PUBLIC"],
+    deps = [
+        ":ui",
+        "@third_party//npm/scopes/solidjs/web:web",
+    ],
+)
+
+STATIC_FILES = {
+    "apple-touch-icon.png": "apple-touch-icon.png",
+    "index.html": "index.html",
+    "manifest.json": "manifest.json",
+    "cove": "//letter_cove:assets",
+    "stories": "//storytime_theater:assets",
+    "tts": "//tts:assets",
+}
+
+solid_bundle(
+    name = "app",
+    entries = {"app": ":web"},
+    minify = True,
+    static_files = STATIC_FILES,
+    target = OLDEST_BROWSER,
+    visibility = ["PUBLIC"],
+)
+
+# buck2 run //app:dev
+solid_dev(
+    name = "dev",
+    entries = {"app": ":web"},
+    static_files = STATIC_FILES,
+    target = OLDEST_BROWSER,
+)
+
+solid_test(
+    name = "ui_dom_test",
+    srcs = ["tests/app.dom.test.tsx"],
+    env = "happy-dom",
+    deps = [
+        ":ui",
+        "//core:core",
+        "//storytime_theater:ui",
+        "@third_party//npm/scopes/solidjs/testing-library:testing-library",
+        "@third_party//npm/scopes/solidjs/web:web",
+        "@third_party//npm/solid-js:solid-js",
+    ],
+)
+
+solid_test(
+    name = "browser_test",
+    srcs = ["tests/app.browser.test.tsx"],
+    env = "browser",
+    static_files = STATIC_FILES,
+    deps = [
+        ":ui",
+        "//core:core",
+        "//storytime_theater:ui",
+        "@third_party//npm/scopes/solidjs/testing-library:testing-library",
+        "@third_party//npm/scopes/solidjs/web:web",
+        "@third_party//npm/solid-js:solid-js",
+    ],
+)

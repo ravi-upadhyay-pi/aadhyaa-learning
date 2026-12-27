@@ -110,7 +110,7 @@ test("catalog_allEightStoriesAndAssets_passGraphValidationAndExistOnDisk", () =>
   assert.equal(catalog.stories.length, 8);
   assert.equal(bgFiles.length, 10);
   assert.equal(propFiles.length, 16);
-  assert.ok(assetExists(puppetImageByName(catalog.host)));
+  assert.ok(assetExists(puppetImageByName(catalog.host, ".")));
   for (const propFile of propFiles) {
     const propId = propFile.replace(/\.webp$/, "");
     assert.ok(catalog.prop_reactions?.[propId], `missing prop_reactions entry for ${propId}`);
@@ -120,29 +120,29 @@ test("catalog_allEightStoriesAndAssets_passGraphValidationAndExistOnDisk", () =>
   const usedBackdrops = new Set<string>();
   const usedProps = new Set<string>();
   for (const item of catalog.stories) {
-    assert.ok(assetExists(backdropAssetPath(item.backdrop)), `missing ${item.backdrop}`);
-    assert.ok(assetExists(puppetImageByName(item.hero_puppet)), `missing ${item.hero_puppet}`);
-    assert.ok(assetExists(puppetImageByName(item.co_puppet)), `missing ${item.co_puppet}`);
-    assert.ok(assetExists(propAssetPath(item.prop_icon)), `missing ${item.prop_icon}`);
+    assert.ok(assetExists(backdropAssetPath(item.backdrop, ".")), `missing ${item.backdrop}`);
+    assert.ok(assetExists(puppetImageByName(item.hero_puppet, ".")), `missing ${item.hero_puppet}`);
+    assert.ok(assetExists(puppetImageByName(item.co_puppet, ".")), `missing ${item.co_puppet}`);
+    assert.ok(assetExists(propAssetPath(item.prop_icon, ".")), `missing ${item.prop_icon}`);
 
     const story = readJson<StoryDef>(`stories/${item.id}.json`);
     assert.deepEqual(validateStory(story), [], `graph errors in ${item.id}`);
     const assets = collectStoryAssets(story);
     for (const bg of assets.backdrops) {
       usedBackdrops.add(bg);
-      assert.ok(assetExists(backdropAssetPath(bg)), `${item.id}: missing ${bg}`);
+      assert.ok(assetExists(backdropAssetPath(bg, ".")), `${item.id}: missing ${bg}`);
     }
     for (const puppet of assets.puppets) {
-      assert.ok(assetExists(puppetImageByName(puppet)), `${item.id}: missing ${puppet}`);
+      assert.ok(assetExists(puppetImageByName(puppet, ".")), `${item.id}: missing ${puppet}`);
     }
     for (const prop of assets.props) {
       usedProps.add(prop);
-      assert.ok(assetExists(propAssetPath(prop)), `${item.id}: missing ${prop}`);
+      assert.ok(assetExists(propAssetPath(prop, ".")), `${item.id}: missing ${prop}`);
     }
     for (const node of Object.values(story.nodes)) {
       if (node.kind === "beat") {
         for (const puppet of node.stage.puppets) {
-          assert.ok(assetExists(puppetAssetPath(puppet)), `${item.id}: missing puppet ${puppet.id}`);
+          assert.ok(assetExists(puppetAssetPath(puppet, ".")), `${item.id}: missing puppet ${puppet.id}`);
         }
       }
     }
@@ -415,8 +415,10 @@ test("diffActors_enteringActors_spawnsOffscreenWithSpeciesDefaultsAndNextFrameTa
   assert.equal(diff.nextFrame.nani.y, 36);
   assert.equal(diff.immediate.toto.travel, "waddle");
   const settledKiki = diff.settle.find((step) => step.id === "kiki")!.settled;
+  assert.equal(diff.immediate.kiki.moveMs, 0);
   assert.equal(settledKiki.lifecycle, "present");
   assert.equal(settledKiki.moving, false);
+  assert.equal(settledKiki.moveMs, 360);
   assert.equal(settledKiki.facing, "left");
   assert.equal(settledKiki.motion, "wave");
 });
@@ -489,8 +491,10 @@ test("diffProps_enterMoveAndExit_reconcilesByStableId", () => {
   const moved = diffProps(settled, [{ id: "prop_red_wagon", x: 64, y: 0, motion: "idle" }]);
   const exited = diffProps(moved.immediate, []);
 
-  // Assert: roll_in spawns off-screen, move transitions smoothly, exit fades and schedules prune
+  // Assert: roll_in spawns off-screen with moveMs=0, settled carries 360ms for pauseLift, exit prunes
   assert.equal(entered.immediate.prop_red_wagon.x, -16);
+  assert.equal(entered.immediate.prop_red_wagon.moveMs, 0);
+  assert.equal(entered.settle[0].settled.moveMs, 360);
   assert.equal(entered.nextFrame.prop_red_wagon.x, 28);
   assert.equal(moved.immediate.prop_red_wagon.x, 64);
   assert.equal(moved.immediate.prop_red_wagon.lifecycle, "present");
@@ -619,4 +623,41 @@ test("collectStoryAssets_storyWithoutPreload_derivesBackdropsPuppetsAndPropsFrom
   assert.deepEqual(assets.backdrops, ["bg_twilight_hill"]);
   assert.deepEqual(assets.puppets.sort(), ["babu", "milo_worried"]);
   assert.deepEqual(assets.props.sort(), ["prop_lantern", "prop_mango_pie"]);
+});
+
+test("validateStory_duplicatePuppetOrPropIdsInBeat_reportsErrors", () => {
+  // Arrange: story beat with duplicate puppet and prop IDs
+  const story: StoryDef = {
+    schema_version: 1,
+    id: "dup_ids",
+    title: "Duplicate IDs",
+    entry: "open",
+    nodes: {
+      open: {
+        kind: "beat",
+        backdrop: "bg_hillside",
+        speaker: "milo",
+        text: "Hello",
+        stage: {
+          puppets: [
+            { id: "milo", x: 30, motion: "wave" },
+            { id: "milo", x: 60, motion: "idle_breathe" },
+          ],
+          props: [
+            { id: "prop_lantern", x: 40 },
+            { id: "prop_lantern", x: 70 },
+          ],
+        },
+        next: "end",
+      },
+      end: { kind: "curtain_call", takeaway_rhyme: "Done" },
+    },
+  };
+
+  // Act
+  const errors = validateStory(story);
+
+  // Assert
+  assert.ok(errors.some((e) => e.includes("duplicate puppet id milo")));
+  assert.ok(errors.some((e) => e.includes("duplicate prop id prop_lantern")));
 });

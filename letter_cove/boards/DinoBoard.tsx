@@ -1,7 +1,9 @@
 import { Repeat, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { ChoiceTile, DinoEggIcon, resolveChoiceState, type ChoiceState } from "@aadhyaa/ui";
+import { useCoveAssetBase } from "../components/AssetBaseContext";
 import type { DinoRound } from "../engine/types";
+import { coveAsset } from "../shared/assets";
 import layout from "./BoardLayout.module.css";
 import styles from "./DinoBoard.module.css";
 import type { BoardProps, MathBoardCallbacks } from "./types";
@@ -76,6 +78,7 @@ export function DinoBoard(props: BoardProps<DinoRound, MathBoardCallbacks>): JSX
 }
 
 function DinoTray(props: DinoTrayProps): JSX.Element {
+  const assetBase = useCoveAssetBase();
   const noun = () => (props.theme === "egg" ? "dino eggs" : "baby dinos");
   return (
     <div class={styles.traySlot}>
@@ -98,7 +101,7 @@ function DinoTray(props: DinoTrayProps): JSX.Element {
               >
                 <img
                   class={styles.critterImg}
-                  src="./img/stage_dino/prop_baby_dino.webp"
+                  src={coveAsset("img/stage_dino/prop_baby_dino.webp", assetBase)}
                   alt=""
                   draggable={false}
                 />

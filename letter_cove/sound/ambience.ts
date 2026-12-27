@@ -40,11 +40,12 @@ export class Ambience {
     if (this.active) this.fadeOutAndStop(this.active);
     const next = this.build(world, context, noise);
     this.active = next;
+    next.channel.gain.setValueAtTime(0, context.currentTime);
     next.channel.gain.setTargetAtTime(1, context.currentTime, FADE_SECONDS);
   }
 
-  /** Immediately stops every active and fading world soundscape and cancels all timers. */
-  dispose(): void {
+  /** Stops active and fading ambient soundscapes while keeping the Ambience instance reusable. */
+  stop(): void {
     if (this.active) {
       stopHandle(this.active);
       this.active = null;
@@ -54,6 +55,11 @@ export class Ambience {
       stopHandle(item.handle);
     }
     this.fading.clear();
+  }
+
+  /** Immediately stops every active and fading world soundscape and cancels all timers. */
+  dispose(): void {
+    this.stop();
   }
 
   private fadeOutAndStop(handle: ActiveWorld): void {
@@ -104,7 +110,8 @@ export class Ambience {
     const timer = setTimeout(() => {
       handle.timers.delete(timer);
       if (handle.disposed) return;
-      if (this.active === handle && this.mixer.isOn("music") && !document.hidden) action();
+      const isHidden = typeof document !== "undefined" && document.hidden;
+      if (this.active === handle && this.mixer.isOn("music") && !isHidden) action();
       this.scheduleRepeat(handle, waitMs, action);
     }, waitMs());
     handle.timers.add(timer);

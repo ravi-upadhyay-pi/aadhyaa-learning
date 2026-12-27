@@ -1,6 +1,7 @@
 import { For, Show, createMemo } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { ChoiceTile, PictureCard, resolveChoiceState } from "@aadhyaa/ui";
+import { useCoveAssetBase } from "../components/AssetBaseContext";
 import type { StoryRound } from "../engine/types";
 import { scenePicture } from "../shared/pictures";
 import { lettersOnly } from "../shared/words";
@@ -16,6 +17,7 @@ interface IndexedStoryWord {
 
 /** Story Spotter board: warm single-sheet parchment word spotter followed by full-bleed scene picker. */
 export function StoryBoard(props: BoardProps<StoryRound, ReadingBoardCallbacks>): JSX.Element {
+  const assetBase = useCoveAssetBase();
   const storyLines = createMemo(() => props.round.lines);
   const indexedLines = createMemo<IndexedStoryWord[][]>(() => buildIndexedLines(storyLines()));
   const isWordComplete = (targetWord: string): boolean => {
@@ -48,7 +50,7 @@ export function StoryBoard(props: BoardProps<StoryRound, ReadingBoardCallbacks>)
                     aria-label={scene.label}
                     onSelect={() => props.cb.onAnswer(idx())}
                   >
-                    <PictureCard src={scenePicture(scene.picture)} alt={scene.label} fit="cover" />
+                    <PictureCard src={scenePicture(scene.picture, assetBase)} alt={scene.label} fit="cover" />
                   </ChoiceTile>
                 )}
               </For>

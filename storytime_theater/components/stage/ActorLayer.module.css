@@ -320,3 +320,15 @@
     height: clamp(138px, 30vh, 244px);
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .actorTrack,
+  .actorFacing,
+  .groundShadow {
+    transition-duration: 0.01ms;
+  }
+
+  .actorGait {
+    animation: none;
+  }
+}

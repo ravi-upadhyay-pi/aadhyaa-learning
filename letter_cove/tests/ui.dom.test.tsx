@@ -1,7 +1,7 @@
 import { flush } from "solid-js";
 import { cleanup, fireEvent, render, screen } from "@solidjs/testing-library";
 import { assert, runTest as runCoreTest } from "@aadhyaa/core";
-import { LetterCoveApp } from "@aadhyaa/letter_cove_ui";
+import { LetterCoveApp, Sound } from "@aadhyaa/letter_cove_ui";
 import { ACTIVITIES } from "../engine/curriculum";
 import { createProgress, updateSettings } from "../engine/session";
 
@@ -157,7 +157,7 @@ await runTest("DinoBoard_correctTrayTap_marksTraySolved", () => {
 });
 
 await runTest("LetterCoveApp_allTwelveActivities_renderInteractiveBoards", () => {
-  // Arrange + Act + Assert: verify every ActivityId mounts its board cleanly
+  // Assert: every ActivityId mounts its board cleanly
   const progress = createProgress();
   for (const meta of ACTIVITIES) {
     render(() => <LetterCoveApp initialActivity={meta.id} initialProgress={progress} seed={31415} />);
@@ -165,4 +165,25 @@ await runTest("LetterCoveApp_allTwelveActivities_renderInteractiveBoards", () =>
     assert(screen.getByTestId(boardId) !== null, `expected board ${boardId} for ${meta.id}`);
     cleanup();
   }
+});
+
+await runTest("LetterCoveApp_injectedSound_stopsWithoutDisposingSharedSoundOnUnmount", () => {
+  // Arrange: spy on dispose/stop methods of an injected shared Sound instance
+  const sharedSound = new Sound({ assetBase: "." });
+  let disposed = 0;
+  let voiceStops = 0;
+  let ambienceStops = 0;
+  sharedSound.dispose = () => { disposed++; };
+  sharedSound.voice.stop = () => { voiceStops++; };
+  sharedSound.ambience.stop = () => { ambienceStops++; };
+
+  // Act: mount and unmount LetterCoveApp with injected sound
+  render(() => <LetterCoveApp initialActivity="safari" sound={sharedSound} seed={12} />);
+  flush();
+  cleanup();
+
+  // Assert: stops voice & ambience without calling dispose() on shared sound
+  assert(disposed === 0, `expected 0 dispose calls on shared sound, got ${disposed}`);
+  assert(voiceStops >= 1, "expected voice.stop() on unmount");
+  assert(ambienceStops >= 1, "expected ambience.stop() on unmount");
 });

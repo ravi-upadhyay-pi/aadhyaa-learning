@@ -4,6 +4,7 @@ import { TapSparkles } from "@aadhyaa/ui";
 import { propAssetPath } from "../../model/engine";
 import { diffProps } from "../../model/stageDiff";
 import type { PropCue, PropMotion } from "../../model/types";
+import { useStoryAssetBase } from "./AssetBaseContext";
 import { usePersistentEntities } from "./usePersistentEntities";
 import styles from "./PropLayer.module.css";
 
@@ -23,6 +24,7 @@ const PROP_MOTION_CLASS: Record<PropMotion, string> = {
 };
 
 export function PropLayer(props: PropLayerProps): JSX.Element {
+  const assetBase = useStoryAssetBase();
   const items = usePersistentEntities(() => props.propsList, diffProps);
   return (
     <div class={styles.layer}>
@@ -62,7 +64,7 @@ export function PropLayer(props: PropLayerProps): JSX.Element {
               >
                 <img
                   class={styles.propImg}
-                  src={propAssetPath(id)}
+                  src={propAssetPath(id, assetBase)}
                   alt=""
                   draggable={false}
                 />

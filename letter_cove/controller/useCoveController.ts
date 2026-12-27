@@ -1,4 +1,5 @@
-import { createEffect, createMemo, createSignal, onSettled } from "solid-js";
+import { createEffect, createMemo, createSignal, onSettled, untrack } from "solid-js";
+import type { SoundSwitches, SwitchName } from "@aadhyaa/core";
 import type { MathBoardCallbacks, ReadingBoardCallbacks } from "../boards/types";
 import { ACTIVITY_BY_ID } from "../engine/curriculum";
 import { helpForRound, promptForRound, voiceForFeedback } from "../engine/narrator";
@@ -22,7 +23,7 @@ import type {
   RoundEffect,
   WorldId,
 } from "../engine/types";
-import type { SoundSwitches, SwitchName } from "@aadhyaa/core";
+import { DEFAULT_COVE_ASSET_BASE, coveAsset } from "../shared/assets";
 import { Sound } from "../sound/sound";
 
 export interface LetterCoveAppProps {
@@ -30,6 +31,10 @@ export interface LetterCoveAppProps {
   initialProgress?: ProgressState;
   sound?: Sound;
   seed?: number;
+  assetBase?: string;
+  progress?: () => ProgressState;
+  onProgressChange?: (next: ProgressState) => void;
+  onExitActivity?: () => void;
 }
 
 export interface WorldAssets {
@@ -44,42 +49,58 @@ export type SettingsPatch = Partial<{
   mathSkillOverride: number | null;
 }>;
 
-export const WORLD_ASSETS: Record<WorldId, WorldAssets> = {
+const WORLD_ASSET_PATHS: Record<WorldId, WorldAssets> = {
   reef: {
-    bg: "./img/stage_reef/bg_coral_reef.webp",
-    hero: "./img/stage_reef/hero_barnaby_sub.webp",
+    bg: "img/stage_reef/bg_coral_reef.webp",
+    hero: "img/stage_reef/hero_barnaby_sub.webp",
   },
   city: {
-    bg: "./img/stage_city/bg_toy_city.webp",
-    hero: "./img/stage_city/hero_barnaby_train.webp",
+    bg: "img/stage_city/bg_toy_city.webp",
+    hero: "img/stage_city/hero_barnaby_train.webp",
   },
   village: {
-    bg: "./img/stage_village/bg_storybook_village.webp",
-    hero: "./img/stage_village/hero_barnaby_village.webp",
+    bg: "img/stage_village/bg_storybook_village.webp",
+    hero: "img/stage_village/hero_barnaby_village.webp",
   },
   moon: {
-    bg: "./img/stage_moon/bg_moonbase.webp",
-    hero: "./img/stage_moon/hero_barnaby_rover.webp",
+    bg: "img/stage_moon/bg_moonbase.webp",
+    hero: "img/stage_moon/hero_barnaby_rover.webp",
   },
   dino: {
-    bg: "./img/stage_dino/bg_dino_valley.webp",
-    hero: "./img/stage_dino/hero_barnaby_jeep.webp",
+    bg: "img/stage_dino/bg_dino_valley.webp",
+    hero: "img/stage_dino/hero_barnaby_jeep.webp",
   },
   sanctuary: {
-    bg: "./img/stage_sanctuary/bg_sanctuary.webp",
-    hero: "./img/stage_village/hero_barnaby_village.webp",
+    bg: "img/stage_sanctuary/bg_sanctuary.webp",
+    hero: "img/stage_village/hero_barnaby_village.webp",
   },
 };
+
+export function worldAssetsFor(world: WorldId, base = DEFAULT_COVE_ASSET_BASE): WorldAssets {
+  const rel = WORLD_ASSET_PATHS[world];
+  return { bg: coveAsset(rel.bg, base), hero: coveAsset(rel.hero, base) };
+}
 
 const CELEBRATION_MS = 900;
 
 /** Owns Letter Cove session state, audio orchestration, keyboard shortcuts, and URL deep-linking. */
 export function useCoveController(props: LetterCoveAppProps) {
-  const sound = props.sound ?? new Sound();
-  const initialProgress = props.initialProgress ?? loadProgress();
-  const [progress, setProgress] = createSignal<ProgressState>(initialProgress);
+  const assetBase = untrack(() => props.assetBase) ?? DEFAULT_COVE_ASSET_BASE;
+  const sound = untrack(() => props.sound) ?? new Sound({ assetBase });
+  const isControlledProgress = untrack(() => Boolean(props.progress && props.onProgressChange));
+  const initialProgress = untrack(() =>
+    props.progress ? props.progress() : (props.initialProgress ?? loadProgress()),
+  );
+  const initialActivity = untrack(() => props.initialActivity);
+  const initialSeed = untrack(() => props.seed);
+  const [localProgress, setLocalProgress] = createSignal<ProgressState>(initialProgress);
+  const progress = (): ProgressState => (props.progress ? props.progress() : localProgress());
+  const setProgress = (next: ProgressState): void => {
+    if (props.onProgressChange) props.onProgressChange(next);
+    else setLocalProgress(next);
+  };
   const [session, setSession] = createSignal<GameSession | null>(
-    props.initialActivity ? startActivity(props.initialActivity, initialProgress, props.seed) : null,
+    initialActivity ? startActivity(initialActivity, initialProgress, initialSeed) : null,
   );
   const [showSettings, setShowSettings] = createSignal(false);
   const [switches, setSwitches] = createSignal<SoundSwitches>({ ...sound.switches });
@@ -92,7 +113,7 @@ export function useCoveController(props: LetterCoveAppProps) {
   });
   const worldAssets = createMemo<WorldAssets | null>(() => {
     const meta = activeMeta();
-    return meta ? WORLD_ASSETS[meta.world] : null;
+    return meta ? worldAssetsFor(meta.world, assetBase) : null;
   });
   const clearNextTimer = (): void => {
     if (nextTimer === undefined) return;
@@ -117,9 +138,16 @@ export function useCoveController(props: LetterCoveAppProps) {
   const goHome = (): void => {
     clearNextTimer();
     setCelebrating(false);
+    sound.voice.stop();
+    if (props.onExitActivity) {
+      sound.effects.tapPop();
+      sound.ambience.stop();
+      setSession(null);
+      props.onExitActivity();
+      return;
+    }
     ensureAudio("sanctuary");
     sound.effects.tapPop();
-    sound.voice.stop();
     setSession(null);
   };
   const handleAnswer = (input: string | number): void => {
@@ -212,7 +240,7 @@ export function useCoveController(props: LetterCoveAppProps) {
     setShowSettings(false);
   };
   const patchSettings = (patch: SettingsPatch): void => {
-    setProgress((prev) => updateSettings(prev, patch));
+    setProgress(updateSettings(progress(), patch));
   };
   const resetAllProgress = (): void => {
     setProgress(resetProgress());
@@ -229,13 +257,23 @@ export function useCoveController(props: LetterCoveAppProps) {
     onReplay: replay,
   };
   createEffect(
-    () => progress(),
+    () => localProgress(),
     (next, prev) => {
-      if (prev !== undefined) saveProgress(next);
+      if (!isControlledProgress && prev !== undefined) saveProgress(next);
+    },
+  );
+  createEffect(
+    () => props.initialActivity,
+    (nextId, prevId) => {
+      if (prevId !== undefined && nextId && nextId !== prevId) openActivity(nextId);
     },
   );
   onSettled(() => {
-    if (!props.initialActivity) {
+    const initial = session();
+    if (initial && props.onExitActivity) {
+      sound.update(ACTIVITY_BY_ID[initial.activity].world);
+      sound.voice.say(promptForRound(initial.round));
+    } else if (!props.initialActivity && !props.onExitActivity) {
       const requested = new URLSearchParams(window.location.search).get("activity");
       if (requested && requested in ACTIVITY_BY_ID) {
         setSession(startActivity(requested as ActivityId, progress(), props.seed));
@@ -252,7 +290,12 @@ export function useCoveController(props: LetterCoveAppProps) {
     window.addEventListener("keydown", onKeyDown);
     return () => {
       clearNextTimer();
-      sound.dispose();
+      if (props.sound) {
+        sound.voice.stop();
+        sound.ambience.stop();
+      } else {
+        sound.dispose();
+      }
       window.removeEventListener("keydown", onKeyDown);
     };
   });

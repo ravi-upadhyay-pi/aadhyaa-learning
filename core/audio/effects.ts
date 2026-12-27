@@ -2,12 +2,8 @@
 import { type NoiseOptions, type ToneOptions, note, playNoise, playTone } from "./instruments";
 import type { Mixer } from "./mixer";
 
-const HOVER_REST_MS = 60;
-const SAME_TARGET_HOVER_REST_MS = 120;
-
 export class Effects {
   private readonly mixer: Mixer;
-  private lastHover = { at: -Infinity, target: "" };
 
   constructor(mixer: Mixer) {
     this.mixer = mixer;
@@ -56,16 +52,6 @@ export class Effects {
 
   // ---- taps & feedback ------------------------------------------------------
 
-  hoverTick(place: number, target: string): void {
-    const now = performance.now();
-    const rest = target === this.lastHover.target ? SAME_TARGET_HOVER_REST_MS : HOVER_REST_MS;
-    if (now - this.lastHover.at < rest) return;
-    this.lastHover = { at: now, target };
-    const frequency = note(10 + (place % 5));
-    this.tone(frequency, { dur: 0.045, level: 0.065, attack: 0.003, wet: 0.3 });
-    this.tone(frequency * 2.76, { dur: 0.022, level: 0.018, attack: 0.002, type: "triangle", wet: 0.25 });
-  }
-
   tapPop(): void {
     this.tone(340, { dur: 0.055, level: 0.14, attack: 0.003, slide: 1.53, wet: 0.25 });
     this.noise({ frequency: 1800, focus: 3, level: 0.08, dur: 0.018 });
@@ -94,12 +80,6 @@ export class Effects {
     this.tone(742, { dur: 0.055, level: 0.11 });
   }
 
-  stamp(): void {
-    this.tone(220, { dur: 0.05, level: 0.12, slide: 0.68, wet: 0.2 });
-    this.marimba(4, 0, 0.18);
-    this.marimba(7, 0.07, 0.2);
-  }
-
   // ---- world & theater foley ------------------------------------------------
 
   splash(power = 1): void {
@@ -122,11 +102,6 @@ export class Effects {
     this.tone(320, { dur: 0.07, level: 0.08, type: "triangle", slide: 190 / 320, attack: 0.01 });
   }
 
-  /** Legacy alias kept until story JSONs drop `stickSlide` in favor of `cardboardFlip`. */
-  stickSlide(): void {
-    this.cardboardFlip();
-  }
-
   crankRewind(): void {
     for (let i = 0; i < 5; i++) {
       const from = 260 + i * 45;
@@ -147,22 +122,12 @@ export class Effects {
     }
   }
 
-  steamChug(): void {
-    this.noise({ frequency: 850, focus: 1.1, level: 0.12, dur: 0.14, attack: 0.02 });
-  }
-
   whistle(): void {
     for (const [at, dur] of [[0, 0.17], [0.22, 0.3]] as const) {
       this.tone(587.33, { at, dur, level: 0.14, type: "triangle" });
       this.tone(739.99, { at, dur, level: 0.11 });
       this.tone(880, { at, dur, level: 0.07 });
       this.noise({ frequency: 2200, focus: 1.8, level: 0.05, at, dur: dur * 0.75, attack: 0.012 });
-    }
-  }
-
-  eggWobble(): void {
-    for (const [at, frequency] of [[0, 290], [0.34, 305], [0.6, 325]] as const) {
-      this.tone(frequency, { at, dur: 0.05, level: 0.14, attack: 0.003, type: "triangle", lowpass: 850, wet: 0.3 });
     }
   }
 
@@ -181,10 +146,6 @@ export class Effects {
   pageTurn(): void {
     this.noise({ frequency: 1800, focus: 1.2, level: 0.1, dur: 0.18, attack: 0.012 });
     this.harp(5, 3, 0.04);
-  }
-
-  seesawCreak(): void {
-    this.tone(160, { dur: 0.22, level: 0.09, attack: 0.025, type: "sawtooth", slide: 1.2, lowpass: 500, wet: 0 });
   }
 
   /** A spring that wobbles as it settles. */

@@ -20,13 +20,18 @@ test("voice_speechAndClips_ducksMusicAndUsesEnUsFallback", async () => {
   }
   class MockSource {
     buffer: AudioBuffer | null = null;
+    onended: (() => void) | null = null;
     connect() {
       return new MockGain();
     }
     start() {
       clipStarted++;
+      const ms = Math.max(1, Math.round((this.buffer?.duration ?? 0.01) * 1000));
+      setTimeout(() => this.onended?.(), ms);
     }
-    stop() {}
+    stop() {
+      this.onended?.();
+    }
   }
   class MockUtterance {
     text: string;

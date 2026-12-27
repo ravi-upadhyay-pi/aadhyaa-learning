@@ -1,8 +1,17 @@
-import { For, Show, createSignal, type Component } from "solid-js";
+import { For, Show, createSignal, onCleanup, type Component } from "solid-js";
 import { backdropAssetPath, propAssetPath, puppetAssetPath, puppetImageByName } from "../model/engine";
 import type { PropCue, PuppetCue, TheaterPhase, WordLang, WordPopDef } from "../model/types";
 
 const SLOT_X = [18, 39, 61, 82];
+const DUST_MOTES = [
+  { left: "24%", top: "20%", delay: "0s", dur: "6.4s" },
+  { left: "41%", top: "14%", delay: "1.3s", dur: "7.2s" },
+  { left: "58%", top: "24%", delay: "0.7s", dur: "5.8s" },
+  { left: "73%", top: "18%", delay: "2.1s", dur: "6.9s" },
+  { left: "34%", top: "36%", delay: "2.8s", dur: "7.6s" },
+  { left: "66%", top: "34%", delay: "1.7s", dur: "6.2s" },
+];
+const SPARKLE_ANGLES = [-48, -16, 18, 48];
 
 export interface StageProps {
   backdrop: string;
@@ -21,10 +30,18 @@ export interface StageProps {
 
 export const Stage: Component<StageProps> = (props) => {
   const [bouncedId, setBouncedId] = createSignal<string | null>(null);
+  let bounceTimer: number | null = null;
+  onCleanup(() => {
+    if (bounceTimer !== null) window.clearTimeout(bounceTimer);
+  });
 
   const handlePuppetTap = (id: string): void => {
+    if (bounceTimer !== null) window.clearTimeout(bounceTimer);
     setBouncedId(id);
-    window.setTimeout(() => setBouncedId((cur) => (cur === id ? null : cur)), 560);
+    bounceTimer = window.setTimeout(() => {
+      setBouncedId((cur) => (cur === id ? null : cur));
+      bounceTimer = null;
+    }, 580);
     props.onTapPuppet(id);
   };
 
@@ -47,7 +64,21 @@ export const Stage: Component<StageProps> = (props) => {
           draggable={false}
         />
 
-        <div class="th-spotlight" aria-hidden="true" />
+        <div class="th-spotlight" aria-hidden="true">
+          <For each={DUST_MOTES}>
+            {(mote) => (
+              <span
+                class="th-dust-mote"
+                style={{
+                  left: mote.left,
+                  top: mote.top,
+                  "animation-delay": mote.delay,
+                  "animation-duration": mote.dur,
+                }}
+              />
+            )}
+          </For>
+        </div>
 
         <div class="th-props-layer">
           <For each={props.propsList}>
@@ -101,6 +132,18 @@ export const Stage: Component<StageProps> = (props) => {
                       draggable={false}
                     />
                   </div>
+                  <Show when={isBounced()}>
+                    <div class="th-tap-burst" aria-hidden="true">
+                      <For each={SPARKLE_ANGLES}>
+                        {(deg) => (
+                          <span
+                            class="th-tap-sparkle"
+                            style={{ "--spark-angle": `${deg}deg` }}
+                          />
+                        )}
+                      </For>
+                    </div>
+                  </Show>
                   <div class="th-stick" aria-hidden="true" />
                 </button>
               );

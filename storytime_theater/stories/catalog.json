@@ -64,6 +64,26 @@
       "co_puppet": "zuzu",
       "prop_icon": "prop_red_ball",
       "spoken_title": "Kiki's Brave No! A puppet show about saying no to mean games and picking safe friends!"
+    },
+    {
+      "id": "piku_teacup",
+      "title": "Piku's Cracked Teacup",
+      "theme_color": "#4CA3D9",
+      "backdrop": "bg_porch",
+      "hero_puppet": "piku",
+      "co_puppet": "mama_ellie",
+      "prop_icon": "prop_teacup_whole",
+      "spoken_title": "Piku's Cracked Teacup! A puppet show about being honest when you make a mistake!"
+    },
+    {
+      "id": "toto_tower",
+      "title": "Toto's Tall Block Tower",
+      "theme_color": "#58B368",
+      "backdrop": "bg_porch",
+      "hero_puppet": "toto",
+      "co_puppet": "kiki",
+      "prop_icon": "prop_blocks_castle",
+      "spoken_title": "Toto's Tall Block Tower! A puppet show about patience and trying again!"
     }
   ]
 }

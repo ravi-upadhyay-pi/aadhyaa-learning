@@ -1,0 +1,312 @@
+{
+  "schema_version": 1,
+  "id": "piku_teacup",
+  "title": "Piku's Cracked Teacup",
+  "preload": {
+    "backdrops": [
+      "bg_porch"
+    ],
+    "puppets": [
+      "barnaby",
+      "piku",
+      "piku_worried",
+      "mama_ellie",
+      "milo"
+    ],
+    "props": [
+      "prop_teacup_whole",
+      "prop_teacup_cracked"
+    ]
+  },
+  "entry": "open",
+  "nodes": {
+    "open": {
+      "kind": "beat",
+      "transition": "curtain_open",
+      "backdrop": "bg_porch",
+      "speaker": "barnaby",
+      "text": "Welcome, Aadhyaa! Today on the sunny porch, Piku Elephant learns how brave it is to tell the truth after an accident!",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_teacup_whole",
+            "slot": 2
+          }
+        ],
+        "puppets": [
+          {
+            "id": "piku",
+            "slot": 1,
+            "motion": "enter_pop",
+            "facing": "right"
+          }
+        ]
+      },
+      "next": "s1_a"
+    },
+    "s1_a": {
+      "kind": "beat",
+      "speaker": "narrator",
+      "sfx": "softBonk",
+      "text": "Piku reaches happily across the porch table—WHOOPS! Clink! Piku's elbow bumps Mama Ellie's favorite blue teacup, and it gets a little crack!",
+      "word_pop": {
+        "text": "CLINK!",
+        "kn": "ಕಪ್!",
+        "style": "burst",
+        "slot": 2
+      },
+      "stage": {
+        "props": [
+          {
+            "id": "prop_teacup_cracked",
+            "slot": 2
+          }
+        ],
+        "puppets": [
+          {
+            "id": "piku",
+            "slot": 1,
+            "expr": "worried",
+            "motion": "tilt_surprised",
+            "facing": "right"
+          }
+        ]
+      },
+      "next": "p1_empathy"
+    },
+    "p1_empathy": {
+      "kind": "pause",
+      "pause_kind": "empathy",
+      "prompt": "Oh dear! Piku didn't mean to crack the teacup—it was an accident. Look at Piku's worried eyes. How does Piku feel right now?",
+      "choices": [
+        {
+          "id": "worried",
+          "outcome": "wise",
+          "spoken": "Worried and sorry.",
+          "art": {
+            "badge": "emo_sad",
+            "puppet": "piku_worried"
+          },
+          "reply": "Yes, Aadhyaa! Accidents happen to everyone, and Piku feels worried and sorry.",
+          "next": "s2_a"
+        },
+        {
+          "id": "giggly",
+          "outcome": "hint_retry",
+          "spoken": "Super giggly!",
+          "art": {
+            "badge": "emo_happy",
+            "puppet": "piku"
+          },
+          "reply": "Look at Piku's shy trunk and worried eyebrows—Piku feels worried and sorry! Tap that face!"
+        }
+      ]
+    },
+    "s2_a": {
+      "kind": "beat",
+      "speaker": "mama_ellie",
+      "text": "Footsteps come down the porch! Mama Ellie walks out smiling: Hi Piku! Ready for tea? Piku's tummy does a nervous flip!",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_teacup_cracked",
+            "slot": 2
+          }
+        ],
+        "puppets": [
+          {
+            "id": "mama_ellie",
+            "slot": 0,
+            "motion": "enter_slide_l",
+            "facing": "right"
+          },
+          {
+            "id": "piku",
+            "slot": 1,
+            "expr": "worried",
+            "motion": "wobble_uhoh",
+            "facing": "left"
+          }
+        ]
+      },
+      "next": "p2_decide"
+    },
+    "p2_decide": {
+      "kind": "pause",
+      "pause_kind": "decide",
+      "prompt": "Mama Ellie is right here! What is the bravest thing Piku should do about the cracked teacup?",
+      "choices": [
+        {
+          "id": "blame_milo",
+          "outcome": "tricky_rewind",
+          "spoken": "Say Milo Goat bumped it!",
+          "art": {
+            "badge": "badge_not_good",
+            "puppet": "milo"
+          },
+          "uhoh_node": "s2_uhoh_blame"
+        },
+        {
+          "id": "hide_cup",
+          "outcome": "tricky_rewind",
+          "spoken": "Hide the teacup and run away!",
+          "art": {
+            "badge": "emo_confused",
+            "prop": "prop_teacup_cracked"
+          },
+          "uhoh_node": "s2_uhoh_hide"
+        },
+        {
+          "id": "tell_mama",
+          "outcome": "wise",
+          "spoken": "Tell Mama the truth right away and say I'm sorry!",
+          "art": {
+            "badge": "badge_good",
+            "puppet": "piku",
+            "prop": "prop_teacup_cracked"
+          },
+          "reply": "YES! Telling the truth right away shows huge courage!",
+          "next": "s3_a"
+        }
+      ]
+    },
+    "s2_uhoh_blame": {
+      "kind": "beat",
+      "speaker": "narrator",
+      "sfx": "softBonk",
+      "text": "Uh-oh! Piku blames Milo—but Milo wasn't even on the porch! Blaming a friend isn't fair and makes Piku's heart feel heavy.",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_teacup_cracked",
+            "slot": 2
+          }
+        ],
+        "puppets": [
+          {
+            "id": "mama_ellie",
+            "slot": 0,
+            "motion": "tilt_surprised",
+            "facing": "right"
+          },
+          {
+            "id": "piku",
+            "slot": 1,
+            "expr": "worried",
+            "motion": "droop_sad",
+            "facing": "left"
+          },
+          {
+            "id": "milo",
+            "slot": 3,
+            "expr": "worried",
+            "motion": "enter_pop",
+            "facing": "left"
+          }
+        ]
+      },
+      "rewind_to": "p2_decide",
+      "rewind_prompt": "Blaming Milo wasn't fair! Tap our cardboard crank so Piku can be brave and honest!"
+    },
+    "s2_uhoh_hide": {
+      "kind": "beat",
+      "speaker": "narrator",
+      "sfx": "stickSlide",
+      "text": "Uh-oh! Piku hides the cracked cup—but a broken edge could poke someone's fingers, and hiding feels scary inside.",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_teacup_cracked",
+            "slot": 2
+          }
+        ],
+        "puppets": [
+          {
+            "id": "mama_ellie",
+            "slot": 0,
+            "motion": "droop_sad",
+            "facing": "right"
+          },
+          {
+            "id": "piku",
+            "slot": 1,
+            "expr": "worried",
+            "motion": "exit_drop",
+            "facing": "left"
+          }
+        ]
+      },
+      "rewind_to": "p2_decide",
+      "rewind_prompt": "Hiding an accident isn't safe! Tap our cardboard crank and choose honesty!"
+    },
+    "s3_a": {
+      "kind": "beat",
+      "speaker": "piku",
+      "sfx": "chimeWarm",
+      "text": "Piku takes a brave breath: Mama, I'm sorry—I accidentally bumped your teacup and cracked it. Mama Ellie gives Piku the biggest warm hug!",
+      "word_pop": {
+        "text": "BRAVE!",
+        "kn": "ಸತ್ಯ!",
+        "style": "sparkle",
+        "slot": 1
+      },
+      "stage": {
+        "props": [
+          {
+            "id": "prop_teacup_cracked",
+            "slot": 2
+          }
+        ],
+        "puppets": [
+          {
+            "id": "mama_ellie",
+            "slot": 0,
+            "motion": "hop_happy",
+            "facing": "right"
+          },
+          {
+            "id": "piku",
+            "slot": 1,
+            "motion": "firm_stand",
+            "facing": "left"
+          }
+        ]
+      },
+      "next": "s4_a"
+    },
+    "s4_a": {
+      "kind": "beat",
+      "speaker": "mama_ellie",
+      "sfx": "starCollect",
+      "text": "Mama Ellie smiles: Thank you for telling me the truth, Piku! People matter way more than teacups—let's sweep it safely together!",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_teacup_whole",
+            "slot": 2
+          }
+        ],
+        "puppets": [
+          {
+            "id": "mama_ellie",
+            "slot": 0,
+            "motion": "hop_happy",
+            "facing": "right"
+          },
+          {
+            "id": "piku",
+            "slot": 1,
+            "motion": "hop_happy",
+            "facing": "left"
+          }
+        ]
+      },
+      "next": "curtain_call"
+    },
+    "curtain_call": {
+      "kind": "curtain_call",
+      "sfx": "applauseClap",
+      "takeaway_rhyme": "Bravo, Aadhyaa! Remember: Accidents happen, and telling the truth right away is super brave!"
+    }
+  }
+}

@@ -38,9 +38,9 @@ function assetExists(relative: string): boolean {
   );
 }
 
-test("catalog and all 5 stories pass graph validation and reference existing WebP assets", () => {
+test("catalog and all 7 stories pass graph validation and reference existing WebP assets", () => {
   const catalog = readJson<StoryCatalog>("stories/catalog.json");
-  assert.equal(catalog.stories.length, 5);
+  assert.equal(catalog.stories.length, 7);
   assert.ok(assetExists(puppetImageByName(catalog.host)));
 
   for (const item of catalog.stories) {

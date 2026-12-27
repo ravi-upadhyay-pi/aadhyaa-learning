@@ -1,0 +1,301 @@
+{
+  "schema_version": 1,
+  "id": "toto_tower",
+  "title": "Toto's Tall Block Tower",
+  "preload": {
+    "backdrops": [
+      "bg_porch"
+    ],
+    "puppets": [
+      "barnaby",
+      "toto",
+      "toto_worried",
+      "kiki",
+      "babu"
+    ],
+    "props": [
+      "prop_blocks_tumbled",
+      "prop_blocks_castle"
+    ]
+  },
+  "entry": "open",
+  "nodes": {
+    "open": {
+      "kind": "beat",
+      "transition": "curtain_open",
+      "backdrop": "bg_porch",
+      "speaker": "barnaby",
+      "text": "Hooray, Aadhyaa! Today little Toto Duckling is building the tallest block castle on the porch—and learning about patience!",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_blocks_castle",
+            "slot": 2
+          }
+        ],
+        "puppets": [
+          {
+            "id": "toto",
+            "slot": 1,
+            "motion": "enter_pop",
+            "facing": "right"
+          },
+          {
+            "id": "kiki",
+            "slot": 3,
+            "motion": "enter_pop",
+            "facing": "left"
+          }
+        ]
+      },
+      "next": "s1_a"
+    },
+    "s1_a": {
+      "kind": "beat",
+      "speaker": "narrator",
+      "sfx": "softBonk",
+      "text": "Toto stretches on tippy-toes to place the very top flag—wobble, wobble—KABOOM! The whole block tower tumbles down onto the toy rug!",
+      "word_pop": {
+        "text": "KABOOM!",
+        "kn": "ಕೋಟೆ!",
+        "style": "burst",
+        "slot": 2
+      },
+      "stage": {
+        "props": [
+          {
+            "id": "prop_blocks_tumbled",
+            "slot": 2
+          }
+        ],
+        "puppets": [
+          {
+            "id": "toto",
+            "slot": 1,
+            "expr": "worried",
+            "motion": "wobble_uhoh",
+            "facing": "right"
+          },
+          {
+            "id": "kiki",
+            "slot": 3,
+            "motion": "tilt_surprised",
+            "facing": "left"
+          }
+        ]
+      },
+      "next": "p1_empathy"
+    },
+    "p1_empathy": {
+      "kind": "pause",
+      "pause_kind": "empathy",
+      "prompt": "Oh no! Toto's tall tower tumbled right down! Look at Toto's sad wings. How is Toto feeling?",
+      "choices": [
+        {
+          "id": "frustrated",
+          "outcome": "wise",
+          "spoken": "Frustrated and sad.",
+          "art": {
+            "badge": "emo_sad",
+            "puppet": "toto_worried"
+          },
+          "reply": "Yes, Aadhyaa! It feels really frustrating when something you built falls down.",
+          "next": "p2_decide"
+        },
+        {
+          "id": "happy",
+          "outcome": "hint_retry",
+          "spoken": "Super excited!",
+          "art": {
+            "badge": "emo_happy",
+            "puppet": "toto"
+          },
+          "reply": "Look at Toto's droopy little beak—he feels frustrated and sad! Tap that face!"
+        }
+      ]
+    },
+    "p2_decide": {
+      "kind": "pause",
+      "pause_kind": "decide",
+      "prompt": "Toto wants to build an awesome castle! What should Toto do after the tower tumbles?",
+      "choices": [
+        {
+          "id": "kick_blocks",
+          "outcome": "tricky_rewind",
+          "spoken": "Kick the blocks across the porch!",
+          "art": {
+            "badge": "badge_not_good",
+            "prop": "prop_blocks_tumbled"
+          },
+          "uhoh_node": "s2_uhoh_kick"
+        },
+        {
+          "id": "give_up",
+          "outcome": "tricky_rewind",
+          "spoken": "Give up and never build again.",
+          "art": {
+            "badge": "badge_grumpy_cloud",
+            "puppet": "toto_worried"
+          },
+          "uhoh_node": "s2_uhoh_quit"
+        },
+        {
+          "id": "breathe_rebuild",
+          "outcome": "wise",
+          "spoken": "Take a calm belly breath and build a sturdy wide base with friends!",
+          "art": {
+            "badge": "badge_good",
+            "puppet": "toto",
+            "prop": "prop_blocks_castle"
+          },
+          "reply": "YES! A calm breath and a wide base makes the strongest castle!",
+          "next": "s3_a"
+        }
+      ]
+    },
+    "s2_uhoh_kick": {
+      "kind": "beat",
+      "speaker": "narrator",
+      "sfx": "softBonk",
+      "text": "Uh-oh! Kicking blocks scatters toys everywhere and could bonk someone's toes—now there's a bigger mess to clean!",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_blocks_tumbled",
+            "slot": 2
+          }
+        ],
+        "puppets": [
+          {
+            "id": "toto",
+            "slot": 1,
+            "expr": "worried",
+            "motion": "wobble_uhoh",
+            "facing": "right"
+          },
+          {
+            "id": "kiki",
+            "slot": 3,
+            "expr": "worried",
+            "motion": "tilt_surprised",
+            "facing": "left"
+          }
+        ]
+      },
+      "rewind_to": "p2_decide",
+      "rewind_prompt": "Kicking blocks didn't help! Tap our cardboard crank so Toto can take a calm breath!"
+    },
+    "s2_uhoh_quit": {
+      "kind": "beat",
+      "speaker": "narrator",
+      "sfx": "stickSlide",
+      "text": "Uh-oh! Giving up right away means Toto misses out on the joy of building his dream castle!",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_blocks_tumbled",
+            "slot": 2
+          }
+        ],
+        "puppets": [
+          {
+            "id": "toto",
+            "slot": 1,
+            "expr": "worried",
+            "motion": "droop_sad",
+            "facing": "left"
+          },
+          {
+            "id": "kiki",
+            "slot": 3,
+            "motion": "droop_sad",
+            "facing": "left"
+          }
+        ]
+      },
+      "rewind_to": "p2_decide",
+      "rewind_prompt": "Let's not give up! Tap our cardboard crank and try again together!"
+    },
+    "s3_a": {
+      "kind": "beat",
+      "speaker": "toto",
+      "sfx": "chimeWarm",
+      "text": "Toto takes a slow, deep belly breath—in, and out! Together with Kiki and Babu, they build a wide, sturdy base and stack block by block!",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_blocks_castle",
+            "slot": 2
+          }
+        ],
+        "puppets": [
+          {
+            "id": "babu",
+            "slot": 0,
+            "motion": "enter_slide_l",
+            "facing": "right"
+          },
+          {
+            "id": "toto",
+            "slot": 1,
+            "motion": "firm_stand",
+            "facing": "right"
+          },
+          {
+            "id": "kiki",
+            "slot": 3,
+            "motion": "hop_happy",
+            "facing": "left"
+          }
+        ]
+      },
+      "next": "s4_a"
+    },
+    "s4_a": {
+      "kind": "beat",
+      "speaker": "narrator",
+      "sfx": "starCollect",
+      "text": "Ta-da! The colorful block castle stands tall and steady with its little flag waving on top! Trying again felt SO good!",
+      "word_pop": {
+        "text": "TA-DA!",
+        "kn": "ಕೋಟೆ!",
+        "style": "sparkle",
+        "slot": 2
+      },
+      "stage": {
+        "props": [
+          {
+            "id": "prop_blocks_castle",
+            "slot": 2
+          }
+        ],
+        "puppets": [
+          {
+            "id": "babu",
+            "slot": 0,
+            "motion": "hop_happy",
+            "facing": "right"
+          },
+          {
+            "id": "toto",
+            "slot": 1,
+            "motion": "hop_happy",
+            "facing": "right"
+          },
+          {
+            "id": "kiki",
+            "slot": 3,
+            "motion": "hop_happy",
+            "facing": "left"
+          }
+        ]
+      },
+      "next": "curtain_call"
+    },
+    "curtain_call": {
+      "kind": "curtain_call",
+      "sfx": "applauseClap",
+      "takeaway_rhyme": "Superstar, Aadhyaa! Remember: Take a calm breath and try once more—patient hands make castles soar!"
+    }
+  }
+}

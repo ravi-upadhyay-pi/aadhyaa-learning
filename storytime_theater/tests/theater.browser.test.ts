@@ -19,8 +19,8 @@ async function run(): Promise<void> {
     () => root.querySelector('[data-testid="story-card-milo_tiger"]') as HTMLButtonElement | null,
     "story shelf cards",
   );
-  if (root.querySelectorAll('[data-testid^="story-card-"]').length !== 5) {
-    throw new Error("Expected all 5 story cards on shelf");
+  if (root.querySelectorAll('[data-testid^="story-card-"]').length !== 7) {
+    throw new Error("Expected all 7 story cards on shelf");
   }
 
   // Open Story 1 (Milo and the Striped Tiger!)

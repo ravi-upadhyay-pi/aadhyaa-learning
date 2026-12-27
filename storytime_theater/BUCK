@@ -1,0 +1,99 @@
+load("@rolldown_plugin_solid//:defs.bzl", "solid_bundle", "solid_dev", "solid_lib", "solid_test")
+
+OLDEST_BROWSER = "safari15.6"
+
+solid_lib(
+    name = "model",
+    srcs = glob(["model/*.ts"]),
+    typecheck = True,
+)
+
+solid_lib(
+    name = "audio",
+    srcs = glob(["audio/*.ts"]),
+    typecheck = True,
+    deps = [":model"],
+)
+
+solid_lib(
+    name = "ui",
+    srcs = glob(["components/*.tsx", "fonts/*.woff2"]) + ["App.tsx", "styles/theater.css"],
+    exports = {".": "App.tsx"},
+    module_name = "@aadhyaa/storytime_ui",
+    prebundle = True,
+    typecheck = True,
+    deps = [
+        ":audio",
+        ":model",
+        "@third_party//npm/solid-js:solid-js",
+    ],
+)
+
+solid_lib(
+    name = "web",
+    srcs = ["main.tsx"],
+    exports = {".": "main.tsx"},
+    typecheck = True,
+    deps = [
+        ":ui",
+        "@third_party//npm/solid-js:solid-js",
+    ],
+)
+
+STATIC_FILES = {
+    "index.html": "index.html",
+} | {
+    file: file
+    for file in glob([
+        "audio/**",
+        "fonts/*.woff2",
+        "img/**/*.webp",
+        "stories/*.json",
+    ])
+}
+
+solid_bundle(
+    name = "app",
+    entries = {"app": ":web"},
+    minify = True,
+    static_files = STATIC_FILES,
+    target = OLDEST_BROWSER,
+    visibility = ["PUBLIC"],
+)
+
+solid_dev(
+    name = "dev",
+    entries = {"app": ":web"},
+    static_files = STATIC_FILES,
+    target = OLDEST_BROWSER,
+)
+
+solid_test(
+    name = "engine_test",
+    srcs = ["tests/engine.test.ts"],
+    associates = [":model"],
+    env = "node",
+    static_files = STATIC_FILES,
+)
+
+solid_test(
+    name = "ui_dom_test",
+    srcs = ["tests/theater.test.ts"],
+    associates = [":audio", ":model"],
+    env = "happy-dom",
+    deps = [
+        ":ui",
+        "@third_party//npm/solid-js:solid-js",
+    ],
+)
+
+solid_test(
+    name = "browser_test",
+    srcs = ["tests/theater.browser.test.ts"],
+    env = "browser",
+    static_files = STATIC_FILES,
+    deps = [
+        ":ui",
+        "@third_party//npm/solid-js:solid-js",
+    ],
+)

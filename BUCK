@@ -4,6 +4,7 @@ site_bundle(
     name = "site",
     apps = {
         "letter_cove": "//letter_cove:app",
+        "storytime_theater": "//storytime_theater:app",
     },
     index = "site/index.html",
     visibility = ["PUBLIC"],

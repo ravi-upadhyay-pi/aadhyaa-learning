@@ -1,4 +1,5 @@
 load("@rules_blood//buck2:defs.bzl", "blood_library", "blood_test", "blood_wasm")
+load("@rules_rolldown//:defs.bzl", "rolldown_lib")
 
 # The game's rules, written in Blood.
 
@@ -29,4 +30,21 @@ blood_wasm(
     ],
     release = True,
     deps = [":cove"],
+)
+
+# The page, drawing, and sound, written in TypeScript.
+
+# What the other parts share: the connection to the rules, words, letters, and pictures.
+rolldown_lib(
+    name = "shared",
+    srcs = glob(["shared/*.ts"]),
+    typecheck = True,
+)
+
+# The voice, the effects, and the background sounds.
+rolldown_lib(
+    name = "sound",
+    srcs = glob(["sound/*.ts"]),
+    typecheck = True,
+    deps = [":shared"],
 )

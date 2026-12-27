@@ -1,0 +1,8 @@
+load("@rules_blood//buck2:toolchain.bzl", "blood_toolchain_download")
+
+blood_toolchain_download(
+    name = "blood",
+    platform = "macos-arm64" if host_info().os.is_macos else (
+        "linux-arm64" if host_info().arch.is_aarch64 else "linux-x86_64"
+    ),
+)

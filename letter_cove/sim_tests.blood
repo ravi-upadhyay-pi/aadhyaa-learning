@@ -1,0 +1,1852 @@
+namespace cove_sim_test
+
+priv fn f32s(n: u64) -> Vec<f32> {
+    let v: Vec<f32> = []
+    for _ in 0u64..n { v.push(0.0) }
+    v
+}
+
+priv fn u32s(n: u64) -> Vec<u32> {
+    let v: Vec<u32> = []
+    for _ in 0u64..n { v.push(0u32) }
+    v
+}
+
+priv fn i32s(n: u64) -> Vec<i32> {
+    let v: Vec<i32> = []
+    for _ in 0u64..n { v.push(0) }
+    v
+}
+
+priv fn events() -> Vec<i32> {
+    i32s(cove_world.EVENT_CAP * cove_world.EVENT_STRIDE)
+}
+
+/// One frame with no pointer.
+priv fn tick(req: i32, arg: i32, mut f: [f32], mut u: [u32], mut ev: [i32]) -> i32 {
+    let input = f32s(cove_world.INPUT_LEN)
+    input[0u64] = 0.0166
+    input[7u64] = 1.7778
+    cove_sim.step(input, 0u32, req, arg, mut f, mut u, mut ev)
+}
+
+/// Clicks the point `(x, y, z)` as seen from the current camera.
+priv fn click_at(x: f32, y: f32, z: f32, mut f: [f32], mut u: [u32], mut ev: [i32]) -> i32 {
+    let input = f32s(cove_world.INPUT_LEN)
+    let ex = f[cove_sim.F_EYE]
+    let ey = f[cove_sim.F_EYE + 1u64]
+    let ez = f[cove_sim.F_EYE + 2u64]
+    let l = std.f32.sqrt((x - ex) * (x - ex) + (y - ey) * (y - ey) + (z - ez) * (z - ez))
+    input[0u64] = 0.0166
+    input[1u64] = ex
+    input[2u64] = ey
+    input[3u64] = ez
+    input[4u64] = (x - ex) / l
+    input[5u64] = (y - ey) / l
+    input[6u64] = (z - ez) / l
+    input[7u64] = 1.7778
+    cove_sim.step(input, cove_sim.INSIDE | cove_sim.PRESSED, 0, 0, mut f, mut u, mut ev)
+}
+
+priv fn find_event(n: i32, kind: i32, ev: [i32]) -> i32 {
+    for i in 0u64..n.to_u64() {
+        if ev[i * cove_world.EVENT_STRIDE] == kind { return ev[i * cove_world.EVENT_STRIDE + 1u64] }
+    }
+    -99
+}
+
+/// Runs until `kind` fires and returns its first argument, or -99 on timeout.
+priv fn wait_for(kind: i32, frames: u64, mut f: [f32], mut u: [u32], mut ev: [i32]) -> i32 {
+    for _ in 0u64..frames {
+        let n = tick(0, 0, mut f, mut u, mut ev)
+        let got = find_event(n, kind, ev)
+        if got != -99 { return got }
+    }
+    -99
+}
+
+priv fn run(frames: u64, mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    for _ in 0u64..frames { let _ = tick(0, 0, mut f, mut u, mut ev) }
+}
+
+/// Runs until `kind` fires (asserting `forbid` never fires) or returns -99 on timeout.
+priv fn wait_for_no_collision(kind: i32, forbid: i32, frames: u64, mut f: [f32], mut u: [u32], mut ev: [i32]) -> i32 {
+    for _ in 0u64..frames {
+        let n = tick(0, 0, mut f, mut u, mut ev)
+        if forbid != 0 { assert(find_event(n, forbid, ev) == -99) }
+        let got = find_event(n, kind, ev)
+        if got != -99 { return got }
+    }
+    -99
+}
+
+priv fn wait_ready_blend(frames: u64, mut f: [f32], mut u: [u32], mut ev: [i32]) -> bool {
+    for _ in 0u64..frames {
+        let _ = tick(0, 0, mut f, mut u, mut ev)
+        if u[cove_sim.U_PHASE] == cove_sim.READY_BLEND { return true }
+    }
+    false
+}
+
+priv fn floating_slot(letter: i32, f: [f32]) -> i32 {
+    for i in 0u64..cove_world.LETTER_CAP {
+        let o = cove_sim.letter_at(i)
+        if f[o] == cove_sim.L_FLOAT && f[o + 1u64].to_i32() == letter { return i.to_i32() }
+    }
+    -1
+}
+
+priv fn click_letter(letter: i32, mut f: [f32], mut u: [u32], mut ev: [i32]) -> i32 {
+    let s = floating_slot(letter, f)
+    if s < 0 { return -99 }
+    let o = cove_sim.letter_at(s.to_u64())
+    click_at(f[o + 2u64], f[o + 3u64] + 1.1, f[o + 4u64], mut f, mut u, mut ev)
+}
+
+test "layout describes the shared memory block" {
+    let l = u32s(cove_world.LAYOUT_LEN)
+    assert(cove_world.write_layout(mut l) == 24)
+    assert(l[0u64] == cove_world.ABI_MAGIC)
+    assert(l[1u64] == cove_world.ABI_VERSION)
+    assert(l[20u64] == cove_world.PROP.to_u32())
+    assert(l[21u64] == cove_world.PROP_CAP.to_u32())
+    assert(l[22u64] == cove_world.PROP_STRIDE.to_u32())
+    assert((cove_world.PART + cove_world.PART_CAP * cove_world.PART_STRIDE) == cove_world.PROP)
+    assert((cove_world.PROP + cove_world.PROP_CAP * cove_world.PROP_STRIDE) == cove_world.CHART)
+    assert((cove_world.CHART + 2u64 * cove_world.CHART_N * cove_world.CHART_N) == cove_world.STATE_F32_LEN)
+    assert((cove_world.CRITTER + cove_world.CRITTER_CAP * cove_world.CRITTER_STRIDE) == cove_world.WILD)
+    assert(cove_world.STATE_U32_LEN == 256u64)
+    let short = u32s(4u64)
+    assert(cove_world.write_layout(mut short) == -1)
+}
+
+test "paddocks are dry, apart from each other, and clear of the pier" {
+    for i in 0i32..18i32 {
+        let (x, z) = cove_world.paddock(i)
+        assert(cove_world.land_sdf(x, z) < -1.2)
+        assert(cove_world.terrain_height(x, z) > 0.7)
+        for j in 0i32..18i32 {
+            if i != j {
+                let (a, b) = cove_world.paddock(j)
+                assert(cove_world.hypot(a - x, b - z) > 2.2)
+            }
+        }
+    }
+    for i in 0i32..5i32 {
+        let (x, z, _) = cove_world.island(i)
+        assert(cove_world.nav_sdf(x, z) < -4.0)
+    }
+    assert(cove_world.nav_sdf(0.0, cove_world.PIER_Z) < 0.0)
+    assert(cove_world.water_height(20.0, 5.0, 3.0) < 0.3)
+}
+
+test "teaching order covers the alphabet and every word is three distinct letters" {
+    let seen = u32s(26u64)
+    for i in 0i32..26i32 { seen[cove_phonics.teach_order(i).to_u64()] = 1u32 }
+    for i in 0u64..26u64 { assert(seen[i] == 1u32) }
+    let words = u32s(18u64)
+    for i in 0i32..18i32 { words[cove_phonics.word_order(i).to_u64()] = 1u32 }
+    for i in 0u64..18u64 { assert(words[i] == 1u32) }
+    for w in 0i32..18i32 {
+        let (a, b, c) = cove_phonics.word_letters(w)
+        assert(a != b && b != c && a != c)
+        assert(cove_phonics.is_vowel(b) && !cove_phonics.is_vowel(a) && !cove_phonics.is_vowel(c))
+    }
+    assert(cove_phonics.confusable(1, 3) && cove_phonics.confusable(3, 1))
+    assert(cove_phonics.confusable(15, 16) && !cove_phonics.confusable(18, 19))
+}
+
+test "a long safari never offers look-alike letters and keeps them on screen" {
+    let f = f32s(cove_world.STATE_F32_LEN)
+    let u = u32s(cove_world.STATE_U32_LEN)
+    let ev = events()
+    assert(cove_sim.init(11u32, mut f, mut u) == 0)
+    let n = tick(cove_sim.REQ_SAFARI, 0, mut f, mut u, mut ev)
+    let target = find_event(n, cove_sim.EV_ASK_LETTER, ev)
+    assert(target == 18)
+    let met = u32s(26u64)
+    for _ in 0u64..40u64 {
+        run(170u64, mut f, mut u, mut ev)
+        met[target.to_u64()] = 1u32
+        // Camera basis, to project each letter the way the renderer does.
+        let vx = f[cove_sim.F_LOOK] - f[cove_sim.F_EYE]
+        let vy = f[cove_sim.F_LOOK + 1u64] - f[cove_sim.F_EYE + 1u64]
+        let vz = f[cove_sim.F_LOOK + 2u64] - f[cove_sim.F_EYE + 2u64]
+        let vl = std.f32.sqrt(vx * vx + vy * vy + vz * vz)
+        let flat = cove_world.hypot(vx, vz)
+        for i in 0u64..3u64 {
+            let o = cove_sim.letter_at(i)
+            assert(f[o] == cove_sim.L_FLOAT)
+            assert(cove_world.nav_sdf(f[o + 2u64], f[o + 4u64]) > 0.9)
+            let id = f[o + 1u64].to_i32()
+            assert(id == target || !cove_phonics.confusable(id, target))
+            for j in 0u64..3u64 {
+                if j != i { assert(f[cove_sim.letter_at(j) + 1u64].to_i32() != id) }
+            }
+            let px = f[o + 2u64] - f[cove_sim.F_EYE]
+            let py = f[o + 3u64] + 1.1 - f[cove_sim.F_EYE + 1u64]
+            let pz = f[o + 4u64] - f[cove_sim.F_EYE + 2u64]
+            let depth = (px * vx + py * vy + pz * vz) / vl
+            let right = (px * -vz + pz * vx) / flat
+            let up = std.f32.sqrt(cove_world.max2(px * px + py * py + pz * pz - depth * depth - right * right, 0.0))
+            assert(depth > 4.0 && depth < 34.0)
+            assert(std.f32.abs(right) / depth < 0.384 * 1.7778 * 0.94)
+            assert(up / depth < 0.384 * 0.94)
+        }
+        let c = click_letter(target, mut f, mut u, mut ev)
+        assert(find_event(c, cove_sim.EV_FOUND, ev) == target)
+        assert(wait_for(cove_sim.EV_ANCHOR, 400u64, mut f, mut u, mut ev) == target)
+        target = wait_for(cove_sim.EV_ASK_LETTER, 400u64, mut f, mut u, mut ev)
+        assert(target >= 0 && target < 26)
+    }
+    // Forty rounds are enough to have met the whole alphabet.
+    let total: u32 = 0u32
+    for i in 0u64..26u64 { total += met[i] }
+    assert(total >= 24u32)
+}
+
+test "a wrong letter is friendly: same question, own sound, sooner hint" {
+    let f = f32s(cove_world.STATE_F32_LEN)
+    let u = u32s(cove_world.STATE_U32_LEN)
+    let ev = events()
+    let _ = cove_sim.init(5u32, mut f, mut u)
+    let n = tick(cove_sim.REQ_SAFARI, 0, mut f, mut u, mut ev)
+    let target = find_event(n, cove_sim.EV_ASK_LETTER, ev)
+    run(120u64, mut f, mut u, mut ev)
+    let other: i32 = -1
+    for i in 0u64..3u64 {
+        let id = f[cove_sim.letter_at(i) + 1u64].to_i32()
+        if id != target { other = id }
+    }
+    let c = click_letter(other, mut f, mut u, mut ev)
+    assert(find_event(c, cove_sim.EV_OTHER, ev) == other)
+    assert(find_event(c, cove_sim.EV_FOUND, ev) == -99)
+    assert(u[cove_sim.U_TARGET].to_i32() == target)
+    assert(floating_slot(other, f) >= 0 && floating_slot(target, f) >= 0)
+    assert(wait_for(cove_sim.EV_HINT, 180u64, mut f, mut u, mut ev) == 1)
+}
+
+test "hints arrive at seven and twelve seconds and the firefly finds the letter" {
+    let f = f32s(cove_world.STATE_F32_LEN)
+    let u = u32s(cove_world.STATE_U32_LEN)
+    let ev = events()
+    let _ = cove_sim.init(9u32, mut f, mut u)
+    let _ = tick(cove_sim.REQ_SAFARI, 0, mut f, mut u, mut ev)
+    run(410u64, mut f, mut u, mut ev)
+    assert(f[cove_sim.F_HINT] == 0.0)
+    run(20u64, mut f, mut u, mut ev)
+    assert(f[cove_sim.F_HINT] == 1.0)
+    run(300u64, mut f, mut u, mut ev)
+    assert(f[cove_sim.F_HINT] == 2.0)
+    run(200u64, mut f, mut u, mut ev)
+    let o = cove_sim.letter_at(floating_slot(u[cove_sim.U_TARGET].to_i32(), f).to_u64())
+    assert(cove_world.hypot(f[cove_sim.F_FLY] - f[o + 2u64], f[cove_sim.F_FLY + 2u64] - f[o + 4u64]) < 2.2)
+    assert(f[cove_sim.F_FLY + 3u64] > 0.9)
+}
+
+test "hit spheres are 1.8x generous and the closest letter wins" {
+    let f = f32s(cove_world.STATE_F32_LEN)
+    let u = u32s(cove_world.STATE_U32_LEN)
+    let ev = events()
+    let _ = cove_sim.init(3u32, mut f, mut u)
+    let _ = tick(cove_sim.REQ_WORDS, 0, mut f, mut u, mut ev)
+    run(150u64, mut f, mut u, mut ev)
+    let s = floating_slot(2, f)
+    let o = cove_sim.letter_at(s.to_u64())
+    // 1.7 m above the block centre is well outside the block itself.
+    let n = click_at(f[o + 2u64], f[o + 3u64] + 2.8, f[o + 4u64], mut f, mut u, mut ev)
+    assert(find_event(n, cove_sim.EV_PICK, ev) == 0)
+}
+
+test "all eighteen words blend in order, hatch, and walk home" {
+    let f = f32s(cove_world.STATE_F32_LEN)
+    let u = u32s(cove_world.STATE_U32_LEN)
+    let ev = events()
+    let _ = cove_sim.init(21u32, mut f, mut u)
+    let n = tick(cove_sim.REQ_WORDS, -1, mut f, mut u, mut ev)
+    let word = find_event(n, cove_sim.EV_ASK_WORD, ev)
+    assert(word == 0)
+    for round in 0u32..18u32 {
+        assert(u[cove_sim.U_WORD].to_i32() == word)
+        run(130u64, mut f, mut u, mut ev)
+        // Middle letter first on odd rounds: any order is accepted.
+        let first = if round % 2u32 == 0u32 { 0 } else { 1 }
+        for k in 0i32..3i32 {
+            let slot = (first + k) % 3
+            let c = click_letter(cove_phonics.word_letter(word, slot), mut f, mut u, mut ev)
+            assert(find_event(c, cove_sim.EV_PICK, ev) == slot)
+            run(20u64, mut f, mut u, mut ev)
+        }
+        assert(wait_ready_blend(200u64, mut f, mut u, mut ev))
+        assert(u[cove_sim.U_WAVE_READY] == 1u32)
+        if round % 2u32 == 0u32 {
+            assert(wait_for_no_collision(cove_sim.EV_WAVE_SWEEP, cove_sim.EV_BLEND, 450u64, mut f, mut u, mut ev) == word)
+        } else {
+            let wc = tick(cove_sim.REQ_WAVE_PLAY, 0, mut f, mut u, mut ev)
+            assert(find_event(wc, cove_sim.EV_WAVE_SWEEP, ev) == word)
+            assert(find_event(wc, cove_sim.EV_BLEND, ev) == -99)
+        }
+        assert(wait_for_no_collision(cove_sim.EV_WORD, cove_sim.EV_BLEND, 200u64, mut f, mut u, mut ev) == word)
+        assert(wait_for(cove_sim.EV_HATCH, 200u64, mut f, mut u, mut ev) == word)
+        assert(cove_phonics.unlocked(word, u))
+        assert(u[cove_sim.U_COUNT] == round + 1u32)
+        assert(wait_for(cove_sim.EV_HOME, 1200u64, mut f, mut u, mut ev) == word)
+        let o = cove_sim.critter_at(word.to_u64())
+        let (hx, hz) = cove_world.paddock(word)
+        assert(f[o] == cove_sim.C_HOME)
+        assert(cove_world.hypot(f[o + 1u64] - hx, f[o + 3u64] - hz) < 1.5)
+        word = wait_for(cove_sim.EV_ASK_WORD, 400u64, mut f, mut u, mut ev)
+    }
+    assert(u[cove_sim.U_COUNT] == 18u32)
+}
+
+test "visiting home: critters greet, eggs open their own word" {
+    let f = f32s(cove_world.STATE_F32_LEN)
+    let u = u32s(cove_world.STATE_U32_LEN)
+    let ev = events()
+    let _ = cove_sim.init(8u32, mut f, mut u)
+    // Restore cat (0) and dog (4) as hatched, Safari cursor 6.
+    let _ = tick(cove_sim.REQ_RESTORE, 17 + (6 << 18), mut f, mut u, mut ev)
+    assert(u[cove_sim.U_COUNT] == 2u32)
+    assert(u[cove_phonics.CURSOR_LETTER] == 6u32)
+    let _ = tick(cove_sim.REQ_HOME, 0, mut f, mut u, mut ev)
+    run(300u64, mut f, mut u, mut ev)
+    let cat = cove_sim.critter_at(0u64)
+    let n = click_at(f[cat + 1u64], f[cat + 2u64] + 0.9, f[cat + 3u64], mut f, mut u, mut ev)
+    assert(find_event(n, cove_sim.EV_GREET, ev) == 0)
+    run(90u64, mut f, mut u, mut ev)
+    let pig = cove_sim.critter_at(11u64)
+    let m = click_at(f[pig + 1u64], f[pig + 2u64] + 0.9, f[pig + 3u64], mut f, mut u, mut ev)
+    assert(find_event(m, cove_sim.EV_ASK_WORD, ev) == 11)
+    assert(u[cove_sim.U_MODE] == cove_sim.WORDS)
+}
+
+test "the boat reaches every click and never touches land" {
+    let f = f32s(cove_world.STATE_F32_LEN)
+    let u = u32s(cove_world.STATE_U32_LEN)
+    let ev = events()
+    let _ = cove_sim.init(77u32, mut f, mut u)
+    let _ = tick(cove_sim.REQ_SAFARI, 0, mut f, mut u, mut ev)
+    let dice = u32s(4u64)
+    dice[1u64] = 99u32
+    let b = cove_world.BOAT
+    for _ in 0u64..60u64 {
+        // Anywhere on the chart, including on top of islands.
+        let x = cove_world.rand_range(mut dice, -50.0, 50.0)
+        let z = cove_world.rand_range(mut dice, -50.0, 50.0)
+        cove_sim.sail_to(x, z, mut f)
+        let tx = f[b + 8u64]
+        let tz = f[b + 9u64]
+        assert(cove_world.nav_sdf(tx, tz) > 1.8)
+        let frames: u64 = 0u64
+        while f[b + 10u64] > 0.5 && frames < 2000u64 {
+            let _ = tick(0, 0, mut f, mut u, mut ev)
+            assert(cove_world.nav_sdf(f[b], f[b + 2u64]) > cove_world.NAV_CLEAR - 0.6)
+            frames += 1u64
+        }
+        assert(cove_world.hypot(f[b] - tx, f[b + 2u64] - tz) < 1.0)
+    }
+}
+
+test "letters follow a child who sails off exploring" {
+    let f = f32s(cove_world.STATE_F32_LEN)
+    let u = u32s(cove_world.STATE_U32_LEN)
+    let ev = events()
+    let _ = cove_sim.init(31u32, mut f, mut u)
+    let _ = tick(cove_sim.REQ_SAFARI, 0, mut f, mut u, mut ev)
+    cove_sim.sail_to(-42.0, -2.0, mut f)
+    run(1500u64, mut f, mut u, mut ev)
+    let b = cove_world.BOAT
+    assert(cove_world.hypot(f[cove_sim.F_CLUSTER_X] - f[b], f[cove_sim.F_CLUSTER_Z] - f[b + 2u64]) < 20.0)
+    assert(floating_slot(u[cove_sim.U_TARGET].to_i32(), f) >= 0)
+}
+
+test "bad buffers are refused and two minutes of play stay finite" {
+    let f = f32s(cove_world.STATE_F32_LEN)
+    let u = u32s(cove_world.STATE_U32_LEN)
+    let ev = events()
+    let tiny = f32s(8u64)
+    assert(cove_sim.init(1u32, mut tiny, mut u) == -1)
+    assert(tick(0, 0, mut f, mut u, mut ev) == -2)
+    let _ = cove_sim.init(1u32, mut f, mut u)
+    for k in 0u64..7200u64 {
+        let req = match k { 300u64 => 1, 2000u64 => 2, 3500u64 => 3, 4500u64 => 1, 6000u64 => 2, _ => 0 }
+        assert(tick(req, -1, mut f, mut u, mut ev) >= 0)
+    }
+    for i in 0u64..cove_world.STATE_F32_LEN { assert(f[i] == f[i] && std.f32.abs(f[i]) < 10000.0) }
+}
+
+test "startup bakes fill their buffers" {
+    let field = f32s(17u64 * 17u64 * 4u64)
+    let color = f32s(17u64 * 17u64 * 4u64)
+    assert(cove_world.bake_terrain(17u32, mut field, mut color) == 289)
+    let land: u32 = 0u32
+    for i in 0u64..289u64 {
+        assert(color[i * 4u64] >= 0.0 && color[i * 4u64] <= 1.2)
+        if field[i * 4u64] > 0.3 { land += 1u32 }
+    }
+    assert(land > 25u32 && land < 200u32)
+    let rgba: Vec<u8> = []
+    let orm: Vec<u8> = []
+    for _ in 0u64..1024u64 {
+        rgba.push(0u8)
+        orm.push(0u8)
+    }
+    for id in 0i32..5i32 {
+        assert(cove_world.bake_material(id, 16u32, mut rgba, mut orm) == 256)
+        assert(rgba[3u64] == 255u8 && orm[1u64] > 20u8)
+    }
+}
+
+priv fn u8s(n: u64) -> Vec<u8> {
+    let v: Vec<u8> = []
+    for _ in 0u64..n { v.push(0u8) }
+    v
+}
+
+priv fn find_event_full(n: i32, kind: i32, ev: [i32]) -> (bool, i32, i32, i32) {
+    for i in 0u64..n.to_u64() {
+        let o = i * cove_world.EVENT_STRIDE
+        if ev[o] == kind {
+            return (true, ev[o + 1u64], ev[o + 2u64], ev[o + 3u64])
+        }
+    }
+    (false, -99, -99, -99)
+}
+
+test "tile bake renders all letters, numbers 0..50, digraphs, and heart badge with valid relief and roughness" {
+    let size: u32 = 32u32
+    let n = (size * size).to_u64()
+    let rgba = u8s(n * 4u64)
+    let meta = u8s(n * 4u64)
+    let tiny = u8s(16u64)
+    assert(cove_tiles.bake_tile(0, 0u32, mut rgba, mut meta) == -1)
+    assert(cove_tiles.bake_tile(-1, size, mut rgba, mut meta) == -1)
+    assert(cove_tiles.bake_tile(50, size, mut rgba, mut meta) == -1)
+    assert(cove_tiles.bake_tile(151, size, mut rgba, mut meta) == -1)
+    assert(cove_tiles.bake_tile(205, size, mut rgba, mut meta) == -1)
+    assert(cove_tiles.bake_tile(221, size, mut rgba, mut meta) == -1)
+    assert(cove_tiles.bake_tile(0, size, mut tiny, mut meta) == -1)
+
+    // Test all 26 letters (0..25), 51 numbers/ops (100..150), digraphs (200..204, 210), and heart badge (220).
+    let ids: Vec<i32> = []
+    for c in 0i32..26i32 { ids.push(c) }
+    for num in 100i32..151i32 { ids.push(num) }
+    for dg in 200i32..205i32 { ids.push(dg) }
+    ids.push(210)
+    ids.push(220)
+
+    for idx in 0u64..ids.len() {
+        let id = ids[idx]
+        assert(cove_tiles.bake_tile(id, size, mut rgba, mut meta) == n.to_i32())
+        let min_r = rgba[0u64]
+        let max_r = rgba[0u64]
+        let max_bump: u8 = 0u8
+        let min_rough: u8 = 255u8
+        for p in 0u64..n {
+            let o = p * 4u64
+            let r = rgba[o]
+            if r < min_r { min_r = r }
+            if r > max_r { max_r = r }
+            assert(rgba[o + 3u64] == 255u8)
+            let bump = meta[o]
+            let rough = meta[o + 1u64]
+            assert(bump >= 128u8 && bump <= 215u8)
+            assert(rough >= 78u8 && rough <= 150u8)
+            assert(meta[o + 2u64] == 0u8)
+            assert(meta[o + 3u64] == 255u8)
+            if bump > max_bump { max_bump = bump }
+            if rough < min_rough { min_rough = rough }
+        }
+        assert(max_r > min_r)
+        assert(max_bump >= 195u8)
+        assert(min_rough <= 90u8)
+    }
+
+    // Verify bottom-up WebGL row ordering (flipY = false): clear maple column (ix=6) top is lighter than bottom,
+    // and letter 'l' (id=11) ascender reaches near top (iy=24) while staying clear of bottom bar.
+    assert(cove_tiles.bake_tile(11, size, mut rgba, mut meta) == n.to_i32())
+    let bot_b = rgba[((2u64 * size.to_u64()) + 6u64) * 4u64 + 2u64]
+    let top_b = rgba[(((size.to_u64() - 3u64) * size.to_u64()) + 6u64) * 4u64 + 2u64]
+    assert(top_b > bot_b)
+    // Near top (v ~ 0.25 => iy ~ 24), 'l' vertical stroke raises bump height at center x=16.
+    assert(meta[((24u64 * size.to_u64()) + 16u64) * 4u64] >= 180u8)
+
+    // Verify Material Separation Pact ink colors: Cobalt-Navy consonant 'l' (#1B568A), Coral-Crimson vowel 'o' (#C92F46),
+    // Royal Plum digraph 'sh' (#63349E), Dark-Navy numeral '8' (#1E2E4A) on #FFFDF5 ivory cream base.
+    assert(rgba[((16u64 * size.to_u64()) + 16u64) * 4u64] < 60u8 && rgba[((16u64 * size.to_u64()) + 16u64) * 4u64 + 2u64] > 110u8)
+    assert(cove_tiles.bake_tile(14, size, mut rgba, mut meta) == n.to_i32())
+    let best_p: u64 = 0u64
+    let best_bump: u8 = 0u8
+    for p in 0u64..n {
+        if meta[p * 4u64] > best_bump { best_bump = meta[p * 4u64]; best_p = p }
+    }
+    assert(rgba[best_p * 4u64] > 170u8 && rgba[best_p * 4u64 + 2u64] < 100u8)
+    assert(cove_tiles.bake_tile(200, size, mut rgba, mut meta) == n.to_i32())
+    let best_dg: u64 = 0u64
+    best_bump = 0u8
+    for p in 0u64..n {
+        if meta[p * 4u64] > best_bump { best_bump = meta[p * 4u64]; best_dg = p }
+    }
+    assert(rgba[best_dg * 4u64 + 2u64] > rgba[best_dg * 4u64] && rgba[best_dg * 4u64 + 2u64] > rgba[best_dg * 4u64 + 1u64])
+    assert(cove_tiles.bake_tile(108, size, mut rgba, mut meta) == n.to_i32())
+    let wood_num = ((3u64 * size.to_u64()) + 6u64) * 4u64
+    assert(rgba[wood_num] >= 248u8 && rgba[wood_num + 1u64] >= 245u8 && rgba[wood_num + 2u64] >= 235u8)
+
+    // Verify Heart Jam badge (220) has vivid red interior at center (16, 16) with high relief.
+    assert(cove_tiles.bake_tile(220, size, mut rgba, mut meta) == n.to_i32())
+    let hc = ((16u64 * size.to_u64()) + 16u64) * 4u64
+    assert(rgba[hc] > 200u8 && rgba[hc + 1u64] < 90u8 && meta[hc] >= 200u8)
+}
+
+test "sculpt bake generates valid watertight meshes 0..23 with finite unit normals" {
+    let counts = u32s(2u64)
+    assert(cove_sculpt.bake_mesh_info(-1, mut counts) == -1)
+    assert(cove_sculpt.bake_mesh_info(24, mut counts) == -1)
+    let short_c = u32s(1u64)
+    assert(cove_sculpt.bake_mesh_info(0, mut short_c) == -1)
+
+    for id in 0i32..24i32 {
+        assert(cove_sculpt.bake_mesh_info(id, mut counts) == 0)
+        let vc = counts[0u64]
+        let ic = counts[1u64]
+        assert(vc > 0u32 && ic > 0u32)
+        assert(ic % 3u32 == 0u32)
+
+        let pos = f32s(vc.to_u64() * 3u64)
+        let norm = f32s(vc.to_u64() * 3u64)
+        let col = f32s(vc.to_u64() * 3u64)
+        let uv = f32s(vc.to_u64() * 2u64)
+        let idx = u32s(ic.to_u64())
+
+        let tiny_p = f32s(3u64)
+        assert(cove_sculpt.bake_mesh_data(id, mut tiny_p, mut norm, mut col, mut uv, mut idx) == -1)
+        assert(cove_sculpt.bake_mesh_data(id, mut pos, mut norm, mut col, mut uv, mut idx) == ic.to_i32())
+
+        let min_x: f32 = 100.0
+        let max_x: f32 = -100.0
+        let min_y: f32 = 100.0
+        let max_y: f32 = -100.0
+        for v in 0u64..vc.to_u64() {
+            let o3 = v * 3u64
+            let px = pos[o3]
+            let py = pos[o3 + 1u64]
+            let pz = pos[o3 + 2u64]
+            if px < min_x { min_x = px }
+            if px > max_x { max_x = px }
+            if py < min_y { min_y = py }
+            if py > max_y { max_y = py }
+            assert(std.f32.is_finite(px) && std.f32.is_finite(py) && std.f32.is_finite(pz))
+            assert(std.f32.abs(px) < 4.0 && std.f32.abs(py) < 4.0 && std.f32.abs(pz) < 4.0)
+
+            let nx = norm[o3]
+            let ny = norm[o3 + 1u64]
+            let nz = norm[o3 + 2u64]
+            assert(std.f32.is_finite(nx) && std.f32.is_finite(ny) && std.f32.is_finite(nz))
+            let len = std.f32.sqrt(nx * nx + ny * ny + nz * nz)
+            assert(len > 0.99 && len < 1.01)
+
+            let cr = col[o3]
+            let cg = col[o3 + 1u64]
+            let cb = col[o3 + 2u64]
+            assert(cr >= 0.0 && cr <= 1.05 && cg >= 0.0 && cg <= 1.05 && cb >= 0.0 && cb <= 1.05)
+
+            let o2 = v * 2u64
+            assert(std.f32.is_finite(uv[o2]) && std.f32.is_finite(uv[o2 + 1u64]))
+            if id == 1 || id == 9 || id == 23 {
+                assert(uv[o2] >= 0.0 && uv[o2] <= 1.0)
+                assert(uv[o2 + 1u64] >= 0.0 && uv[o2 + 1u64] <= 1.0)
+                assert(cr > 0.99 && cg > 0.99 && cb > 0.99)
+            }
+        }
+        if id == 22 {
+            assert(std.f32.abs((max_x - min_x) - 2.65) < 0.12)
+            assert(std.f32.abs((max_y - min_y) - 1.56) < 0.12)
+        }
+        if id == 23 {
+            assert(std.f32.abs((max_x - min_x) - 2.15) < 0.02)
+            assert(std.f32.abs((max_y - min_y) - 1.24) < 0.02)
+        }
+        for k in 0u64..ic.to_u64() {
+            assert(idx[k] < vc)
+        }
+    }
+}
+
+test "safari difficulty controls block counts and hard mode includes confusable distractors" {
+    let f = f32s(cove_world.STATE_F32_LEN)
+    let u = u32s(cove_world.STATE_U32_LEN)
+    let ev = events()
+    assert(cove_sim.init(42u32, mut f, mut u) == 0)
+    let _ = tick(cove_sim.REQ_SAFARI, 0, mut f, mut u, mut ev)
+
+    // Easy = 3 blocks, Medium = 4 blocks, Hard = 5 blocks.
+    let counts_per_diff: [u64; 3] = [3u64, 4u64, 5u64]
+    let saw_confusable_in_hard = false
+    for d in 0i32..3i32 {
+        let dn = tick(cove_sim.REQ_DIFF, d, mut f, mut u, mut ev)
+        let (ok_d, ev_diff, _, _) = find_event_full(dn, cove_sim.EV_DIFF, ev)
+        assert(ok_d && ev_diff == d)
+        assert(u[cove_sim.U_DIFF] == d.to_u32())
+        let expect_n = counts_per_diff[d.to_u64()]
+
+        for _ in 0u64..6u64 {
+            run(160u64, mut f, mut u, mut ev)
+            let target = u[cove_sim.U_TARGET].to_i32()
+            let active: u64 = 0u64
+            let vx = f[cove_sim.F_LOOK] - f[cove_sim.F_EYE]
+            let vy = f[cove_sim.F_LOOK + 1u64] - f[cove_sim.F_EYE + 1u64]
+            let vz = f[cove_sim.F_LOOK + 2u64] - f[cove_sim.F_EYE + 2u64]
+            let vl = std.f32.sqrt(vx * vx + vy * vy + vz * vz)
+            let flat = cove_world.hypot(vx, vz)
+
+            for i in 0u64..cove_world.LETTER_CAP {
+                let o = cove_sim.letter_at(i)
+                if f[o] == cove_sim.L_FLOAT {
+                    active += 1u64
+                    let id = f[o + 1u64].to_i32()
+                    if d < 2 && id != target {
+                        assert(!cove_phonics.confusable(id, target))
+                    }
+                    if d == 2 && id != target && (cove_phonics.confusable(id, target) || (cove_phonics.is_vowel(target) && cove_phonics.is_vowel(id))) {
+                        saw_confusable_in_hard = true
+                    }
+                    for j in (i + 1u64)..cove_world.LETTER_CAP {
+                        let oj = cove_sim.letter_at(j)
+                        if f[oj] == cove_sim.L_FLOAT {
+                            assert(f[oj + 1u64].to_i32() != id)
+                        }
+                    }
+                    let px = f[o + 2u64] - f[cove_sim.F_EYE]
+                    let py = f[o + 3u64] + 1.1 - f[cove_sim.F_EYE + 1u64]
+                    let pz = f[o + 4u64] - f[cove_sim.F_EYE + 2u64]
+                    let depth = (px * vx + py * vy + pz * vz) / vl
+                    let right = (px * -vz + pz * vx) / flat
+                    assert(depth > 3.5 && depth < 38.0)
+                    assert(std.f32.abs(right) / depth < 0.384 * 1.7778 * 0.96)
+                }
+            }
+            assert(active == expect_n)
+            let c = click_letter(target, mut f, mut u, mut ev)
+            assert(find_event(c, cove_sim.EV_FOUND, ev) == target)
+            assert(wait_for(cove_sim.EV_ASK_LETTER, 500u64, mut f, mut u, mut ev) >= 0)
+        }
+    }
+    assert(saw_confusable_in_hard)
+}
+
+test "missing letter mode pre-docks two blocks across positions and advances on completion" {
+    let f = f32s(cove_world.STATE_F32_LEN)
+    let u = u32s(cove_world.STATE_U32_LEN)
+    let ev = events()
+    assert(cove_sim.init(19u32, mut f, mut u) == 0)
+
+    for pos_cfg in 0i32..4i32 {
+        let n = tick(cove_sim.REQ_MISS_POS, pos_cfg, mut f, mut u, mut ev)
+        let (ok, w, miss_slot, rep) = find_event_full(n, cove_sim.EV_ASK_MISSING, ev)
+        assert(ok && rep == 0)
+        assert(u[cove_sim.U_MODE] == cove_sim.MISSING)
+        assert(u[cove_sim.U_MISS_CFG] == pos_cfg.to_u32())
+        if pos_cfg < 3 { assert(miss_slot == pos_cfg) }
+        assert(miss_slot >= 0 && miss_slot < 3)
+        assert(u[cove_sim.U_TARGET].to_i32() == cove_phonics.word_letter(w, miss_slot))
+        let expect_mask = 7u32 ^ (1u32 << miss_slot.to_u32())
+        assert(u[cove_sim.U_FILLED] == expect_mask)
+        assert(u[cove_sim.U_LANDED] == expect_mask)
+
+        // Two pre-docked blocks sit in slots 10 and 11.
+        assert(f[cove_sim.letter_at(10u64)] == cove_sim.L_DOCKED)
+        assert(f[cove_sim.letter_at(11u64)] == cove_sim.L_DOCKED)
+
+        run(120u64, mut f, mut u, mut ev)
+        let target = u[cove_sim.U_TARGET].to_i32()
+
+        // Pick a distractor first and confirm friendly feedback keeps us in PLAY.
+        let wrong: i32 = -1
+        for i in 0u64..3u64 {
+            let o = cove_sim.letter_at(i)
+            if f[o] == cove_sim.L_FLOAT && f[o + 1u64].to_i32() != target {
+                wrong = f[o + 1u64].to_i32()
+            }
+        }
+        assert(wrong >= 0)
+        let cw = click_letter(wrong, mut f, mut u, mut ev)
+        assert(find_event(cw, cove_sim.EV_OTHER, ev) == wrong)
+        assert(u[cove_sim.U_PHASE] == cove_sim.PLAY)
+        run(20u64, mut f, mut u, mut ev)
+
+        // Now pick the missing letter and verify READY_BLEND -> EV_WAVE_SWEEP (no EV_BLEND) -> word + advance.
+        let cr = click_letter(target, mut f, mut u, mut ev)
+        assert(find_event(cr, cove_sim.EV_PICK, ev) == miss_slot)
+        assert(wait_for(cove_sim.EV_DOCK, 200u64, mut f, mut u, mut ev) == miss_slot)
+        assert(wait_ready_blend(10u64, mut f, mut u, mut ev))
+        assert(u[cove_sim.U_WAVE_READY] == 1u32)
+        assert(wait_for_no_collision(cove_sim.EV_WAVE_SWEEP, cove_sim.EV_BLEND, 450u64, mut f, mut u, mut ev) == w)
+        assert(wait_for_no_collision(cove_sim.EV_WORD, cove_sim.EV_BLEND, 200u64, mut f, mut u, mut ev) == w)
+        let next_w = wait_for(cove_sim.EV_ASK_MISSING, 450u64, mut f, mut u, mut ev)
+        assert(next_w >= 0 && next_w != w)
+    }
+}
+
+test "starts-with letter hunt handles wrong picks, right picks, and round completion" {
+    let f = f32s(cove_world.STATE_F32_LEN)
+    let u = u32s(cove_world.STATE_U32_LEN)
+    let ev = events()
+    assert(cove_sim.init(27u32, mut f, mut u) == 0)
+    let _ = tick(cove_sim.REQ_HUNT, 0, mut f, mut u, mut ev)
+
+    for d in 0i32..3i32 {
+        let n = tick(cove_sim.REQ_DIFF, d, mut f, mut u, mut ev)
+        let (ok, target, match_count, rep) = find_event_full(n, cove_sim.EV_ASK_HUNT, ev)
+        assert(ok && rep == 0)
+        assert(u[cove_sim.U_MODE] == cove_sim.HUNT)
+        assert(match_count >= 2 && match_count <= 3)
+        let total = u[cove_sim.U_HUNT_COUNT]
+        let expect_total: u32 = if d == 0 { 4u32 } else if d == 1 { 5u32 } else { 6u32 }
+        assert(total == expect_total)
+
+        run(80u64, mut f, mut u, mut ev)
+        // Clicking the floating target block repeats EV_ASK_HUNT with match_count.
+        let cb = click_letter(target, mut f, mut u, mut ev)
+        let (ok_r, rt, rm, rrep) = find_event_full(cb, cove_sim.EV_ASK_HUNT, ev)
+        assert(ok_r && rt == target && rm == match_count && rrep == 1)
+        run(20u64, mut f, mut u, mut ev)
+
+        let wrong_idx: i32 = -1
+        let right_idxs: Vec<i32> = []
+        for idx in 0u32..total {
+            let w = u[cove_sim.U_HUNT_WORDS + idx.to_u64()].to_i32()
+            if cove_phonics.all_word_start(w) == target {
+                right_idxs.push(idx.to_i32())
+            } else if wrong_idx < 0 {
+                wrong_idx = idx.to_i32()
+            }
+        }
+        assert(wrong_idx >= 0 && right_idxs.len().to_i32() == match_count)
+
+        let cw = tick(cove_sim.REQ_HUNT_PICK, wrong_idx, mut f, mut u, mut ev)
+        let (ok_w, wi, _, wst) = find_event_full(cw, cove_sim.EV_HUNT_WRONG, ev)
+        assert(ok_w && wi == wrong_idx && wst != target)
+        assert(u[cove_sim.U_PHASE] == cove_sim.PLAY)
+        run(20u64, mut f, mut u, mut ev)
+
+        for k in 0u64..right_idxs.len() {
+            let idx = right_idxs[k]
+            let cg = tick(cove_sim.REQ_HUNT_PICK, idx, mut f, mut u, mut ev)
+            let (ok_g, gi, _, done) = find_event_full(cg, cove_sim.EV_HUNT_GOOD, ev)
+            assert(ok_g && gi == idx)
+            let expect_done = if k + 1u64 == right_idxs.len() { 1 } else { 0 }
+            assert(done == expect_done)
+            run(20u64, mut f, mut u, mut ev)
+            if k == 0u64 && right_idxs.len() > 1u64 {
+                // Re-clicking an already found card repeats its word without breaking progress.
+                let cre = tick(cove_sim.REQ_HUNT_PICK, idx, mut f, mut u, mut ev)
+                assert(find_event(cre, cove_sim.EV_WORD, ev) >= 0)
+                run(20u64, mut f, mut u, mut ev)
+            }
+        }
+        assert(u[cove_sim.U_PHASE] == cove_sim.CHEER)
+        assert(wait_for(cove_sim.EV_ASK_HUNT, 260u64, mut f, mut u, mut ev) >= 0)
+        assert(u[cove_sim.U_PHASE] == cove_sim.PLAY)
+    }
+}
+
+test "numbers request redirects cleanly to stargrid moonbase" {
+    let f = f32s(cove_world.STATE_F32_LEN)
+    let u = u32s(cove_world.STATE_U32_LEN)
+    let ev = events()
+    assert(cove_sim.init(63u32, mut f, mut u) == 0)
+    let n = tick(cove_sim.REQ_NUMBERS, 0, mut f, mut u, mut ev)
+    assert(u[cove_sim.U_MODE] == cove_sim.STARGRID)
+    assert(u[cove_sim.U_BIOME] == cove_world.BIOME_SPACE)
+    assert(find_event(n, cove_sim.EV_ASK_NUMBERS, ev) == -99)
+    let (ok, sub, target, _) = find_event_full(n, cove_sim.EV_ASK_STARGRID, ev)
+    assert(ok && sub == 0 && target >= 1 && target <= 5)
+
+    // Pinning MODE_NUMBERS also redirects to STARGRID.
+    let np = tick(cove_sim.REQ_PIN_MODE, cove_sim.NUMBERS.to_i32(), mut f, mut u, mut ev)
+    assert(u[cove_sim.U_PINNED_MODE] == cove_sim.STARGRID && u[cove_sim.U_MODE] == cove_sim.STARGRID)
+    assert(find_event(np, cove_sim.EV_ASK_STARGRID, ev) >= 0)
+}
+
+test "all six modes stay finite across mixed transitions" {
+    let f = f32s(cove_world.STATE_F32_LEN)
+    let u = u32s(cove_world.STATE_U32_LEN)
+    let ev = events()
+    assert(cove_sim.init(99u32, mut f, mut u) == 0)
+    for k in 0u64..3600u64 {
+        let req = match k {
+            100u64 => cove_sim.REQ_SAFARI,
+            500u64 => cove_sim.REQ_MISSING,
+            1000u64 => cove_sim.REQ_HUNT,
+            1500u64 => cove_sim.REQ_NUMBERS,
+            2000u64 => cove_sim.REQ_DIFF,
+            2400u64 => cove_sim.REQ_WORDS,
+            2900u64 => cove_sim.REQ_HOME,
+            3200u64 => cove_sim.REQ_SAFARI,
+            _ => 0,
+        }
+        let arg = if k == 2000u64 { 2 } else { -1 }
+        assert(tick(req, arg, mut f, mut u, mut ev) >= 0)
+    }
+    for i in 0u64..cove_world.STATE_F32_LEN {
+        assert(f[i] == f[i] && std.f32.abs(f[i]) < 10000.0)
+    }
+}
+
+test "no-spoiler words omits EV_NEXT and letter hint in Medium and Hard" {
+    let f = f32s(cove_world.STATE_F32_LEN)
+    let u = u32s(cove_world.STATE_U32_LEN)
+    let ev = events()
+    assert(cove_sim.init(13u32, mut f, mut u) == 0)
+    let _ = tick(cove_sim.REQ_WORDS, 0, mut f, mut u, mut ev)
+
+    for d in 1i32..3i32 {
+        let dn = tick(cove_sim.REQ_DIFF, d, mut f, mut u, mut ev)
+        let (ok_w, w, hint_ch, _) = find_event_full(dn, cove_sim.EV_ASK_WORD, ev)
+        assert(ok_w && hint_ch == -1)
+        run(120u64, mut f, mut u, mut ev)
+        for slot in 0i32..2i32 {
+            let _ = click_letter(cove_phonics.word_letter(w, slot), mut f, mut u, mut ev)
+            for _ in 0u64..100u64 {
+                let n = tick(0, 0, mut f, mut u, mut ev)
+                assert(find_event(n, cove_sim.EV_NEXT, ev) == -99)
+            }
+        }
+    }
+}
+
+test "missing letter mix mode cycles 4-rung ladders and wave buoy sweeps smoothly" {
+    let f = f32s(cove_world.STATE_F32_LEN)
+    let u = u32s(cove_world.STATE_U32_LEN)
+    let ev = events()
+    assert(cove_sim.init(17u32, mut f, mut u) == 0)
+    let n = tick(cove_sim.REQ_MISS_POS, 3, mut f, mut u, mut ev)
+    let (ok0, w0, s0, _) = find_event_full(n, cove_sim.EV_ASK_MISSING, ev)
+    assert(ok0 && w0 == 0 && s0 == 0) // cat (onset)
+    run(100u64, mut f, mut u, mut ev)
+    let _ = click_letter(cove_phonics.word_letter(w0, s0), mut f, mut u, mut ev)
+    assert(wait_ready_blend(150u64, mut f, mut u, mut ev))
+    assert(wait_for_no_collision(cove_sim.EV_WAVE_SWEEP, cove_sim.EV_BLEND, 450u64, mut f, mut u, mut ev) == w0)
+    assert(f[cove_sim.F_WAVE_SWEEP] >= 0.0)
+    let w1 = wait_for(cove_sim.EV_ASK_MISSING, 400u64, mut f, mut u, mut ev)
+    assert(w1 == 2) // bat (onset)
+
+    // Test REQ_WORDS + REQ_WAVE_PLAY + REQ_CAR_CLICK isolated phoneme.
+    let nw = tick(cove_sim.REQ_WORDS, 0, mut f, mut u, mut ev)
+    let w = find_event(nw, cove_sim.EV_ASK_WORD, ev)
+    run(120u64, mut f, mut u, mut ev)
+    for slot in 0i32..3i32 {
+        let _ = click_letter(cove_phonics.word_letter(w, slot), mut f, mut u, mut ev)
+        run(20u64, mut f, mut u, mut ev)
+    }
+    assert(wait_ready_blend(150u64, mut f, mut u, mut ev))
+    assert(u[cove_sim.U_WAVE_READY] == 1u32)
+    let wc = tick(cove_sim.REQ_WAVE_PLAY, 0, mut f, mut u, mut ev)
+    assert(find_event(wc, cove_sim.EV_WAVE_SWEEP, ev) == w)
+    assert(find_event(wc, cove_sim.EV_BLEND, ev) == -99)
+    for _ in 0u64..40u64 {
+        let sn = tick(0, 0, mut f, mut u, mut ev)
+        assert(find_event(sn, cove_sim.EV_BLEND, ev) == -99)
+    }
+    assert(f[cove_sim.F_WAVE_SWEEP] > 0.3)
+
+    // Single-car tap in DECODE emits isolated EV_BLEND without EV_WORD.
+    let nd = tick(cove_sim.REQ_DECODE, 0, mut f, mut u, mut ev)
+    assert(find_event(nd, cove_sim.EV_ASK_DECODE, ev) == 0)
+    let cc = tick(cove_sim.REQ_CAR_CLICK, 1, mut f, mut u, mut ev)
+    let (ok_b, bslot, bch, _) = find_event_full(cc, cove_sim.EV_BLEND, ev)
+    assert(ok_b && bslot == 1 && bch == 0)
+    assert(find_event(cc, cove_sim.EV_WORD, ev) == -99)
+}
+
+test "decode mode enforces 3-miss Box-0 ladder, idle rescue, and 80% stage advancement" {
+    let f = f32s(cove_world.STATE_F32_LEN)
+    let u = u32s(cove_world.STATE_U32_LEN)
+    let ev = events()
+    assert(cove_sim.init(55u32, mut f, mut u) == 0)
+    let _ = tick(cove_sim.REQ_DIFF, 1, mut f, mut u, mut ev) // Medium
+    let n = tick(cove_sim.REQ_DECODE, -1, mut f, mut u, mut ev)
+    let (ok, w, count, _) = find_event_full(n, cove_sim.EV_ASK_DECODE, ev)
+    assert(ok && count == 3)
+    let target_idx = u[cove_sim.U_DECODE_TARGET_IDX].to_i32()
+    let wrong1: i32 = (target_idx + 1) % count
+    let wrong2: i32 = (target_idx + 2) % count
+
+    // Miss #1: flips label with differing slot, zero dimming, 0.60 s input lock.
+    let m1 = tick(cove_sim.REQ_CRATE_PICK, wrong1, mut f, mut u, mut ev)
+    let (ok1, fi1, _, diff_s) = find_event_full(m1, cove_sim.EV_CRATE_FLIP, ev)
+    assert(ok1 && fi1 == wrong1 && diff_s >= 0 && diff_s < 3)
+    assert(u[cove_sim.U_ROUND_MISSES] == 1u32)
+    assert(u[cove_sim.U_DECODE_FADE_MASK] == 0u32)
+    run(40u64, mut f, mut u, mut ev)
+
+    // Miss #2: dims only that foil and emits EV_STRETCH.
+    let m2 = tick(cove_sim.REQ_CRATE_PICK, wrong2, mut f, mut u, mut ev)
+    let (ok2, sw, miss_num, ci2) = find_event_full(m2, cove_sim.EV_STRETCH, ev)
+    assert(ok2 && sw == w && miss_num == 2 && ci2 == wrong2)
+    assert(u[cove_sim.U_DECODE_FADE_MASK] == (1u32 << wrong2.to_u32()))
+    assert(f[cove_sim.F_CHOICE_DIM + wrong2.to_u64()] > 0.30)
+    run(20u64, mut f, mut u, mut ev)
+
+    // Miss #3: firefly rescue, Box stays 0, U_SCAFFOLDED = 1, zero duplicate EV_WORD!
+    let m3 = tick(cove_sim.REQ_CRATE_PICK, wrong1, mut f, mut u, mut ev)
+    let (ok3, r_idx, r_w, r_scaf) = find_event_full(m3, cove_sim.EV_RESCUE, ev)
+    assert(ok3 && r_idx == target_idx && r_w == w && r_scaf == 1)
+    assert(find_event(m3, cove_sim.EV_WORD, ev) == -99)
+    assert(u[cove_sim.U_SCAFFOLDED] == 1u32)
+    assert(u[cove_world.U_WORD_LEITNER_BOX + w.to_u64()] == 0u32)
+    assert(u[cove_sim.U_SCAFFOLD_STREAK] == 1u32)
+
+    // Wait for next round, test >= 14.0 s idle rescue & silent eff_diff softening (no EV_WORD).
+    let w_idle = wait_for(cove_sim.EV_ASK_DECODE, 220u64, mut f, mut u, mut ev)
+    assert(w_idle >= 0)
+    assert(wait_for_no_collision(cove_sim.EV_RESCUE, cove_sim.EV_WORD, 920u64, mut f, mut u, mut ev) >= 0)
+    assert(u[cove_sim.U_SCAFFOLD_STREAK] == 2u32)
+    assert(u[cove_sim.U_DIFF] == 1u32)
+    assert(u[cove_sim.U_EFF_DIFF] == 0u32)
+
+    // 5 unassisted solves advance stage (0 -> 1) and Leitner Box (no duplicate EV_WORD).
+    let _ = wait_for(cove_sim.EV_ASK_DECODE, 220u64, mut f, mut u, mut ev)
+    let stage0 = u[cove_sim.U_STAGE]
+    for _ in 0u64..5u64 {
+        let cur_w = u[cove_sim.U_WORD].to_i32()
+        let tidx = u[cove_sim.U_DECODE_TARGET_IDX].to_i32()
+        let g = tick(cove_sim.REQ_CRATE_PICK, tidx, mut f, mut u, mut ev)
+        let (okg, _, gw, unass) = find_event_full(g, cove_sim.EV_DECODE_GOOD, ev)
+        assert(okg && gw == cur_w && unass == 1)
+        assert(find_event(g, cove_sim.EV_WORD, ev) == -99)
+        assert(u[cove_world.U_WORD_LEITNER_BOX + cur_w.to_u64()] >= 1u32)
+        let _ = wait_for(cove_sim.EV_ASK_DECODE, 220u64, mut f, mut u, mut ev)
+    }
+    assert(u[cove_sim.U_STAGE] == stage0 + 1u32)
+    assert(u[cove_sim.U_EFF_DIFF] == 1u32)
+}
+
+test "adventure runs 4-prompt biome chapters and 1.8-second travel morph" {
+    let f = f32s(cove_world.STATE_F32_LEN)
+    let u = u32s(cove_world.STATE_U32_LEN)
+    let ev = events()
+    assert(cove_sim.init(41u32, mut f, mut u) == 0)
+    let _ = tick(cove_sim.REQ_ADVENTURE, 0, mut f, mut u, mut ev)
+    assert(u[cove_sim.U_BIOME] == cove_world.BIOME_REEF)
+    assert(u[cove_sim.U_CHAPTER_STEP] == 0u32)
+
+    // Complete 4 prompts in Reef (Safari / Hunt).
+    for step in 0u32..4u32 {
+        assert(u[cove_sim.U_CHAPTER_STEP] == step)
+        if u[cove_sim.U_MODE] == cove_sim.SAFARI {
+            run(140u64, mut f, mut u, mut ev)
+            let _ = click_letter(u[cove_sim.U_TARGET].to_i32(), mut f, mut u, mut ev)
+            assert(wait_for(cove_sim.EV_ANCHOR, 400u64, mut f, mut u, mut ev) >= 0)
+        } else {
+            let mask = u[cove_sim.U_HUNT_MATCH_MASK]
+            for i in 0i32..6i32 {
+                if (mask & (1u32 << i.to_u32())) != 0u32 {
+                    let _ = tick(cove_sim.REQ_HUNT_PICK, i, mut f, mut u, mut ev)
+                    run(20u64, mut f, mut u, mut ev)
+                }
+            }
+        }
+        if step < 3u32 {
+            assert(wait_for(cove_sim.EV_MODE, 300u64, mut f, mut u, mut ev) >= 0)
+        } else {
+            assert(wait_for(cove_sim.EV_CHAPTER_DONE, 300u64, mut f, mut u, mut ev) == 0)
+        }
+    }
+    assert(u[cove_sim.U_CHAPTER_TOTAL] == 1u32)
+    assert(u[cove_sim.U_BIOME_UPGRADE] == 1u32)
+    assert(u[cove_world.U_TROPHY_MASK] == 1u32)
+    assert(u[cove_sim.U_COUNT] == 1u32)
+    assert(u[cove_sim.U_PHASE] == cove_sim.TRAVEL)
+    run(9u64, mut f, mut u, mut ev)
+    assert(f[cove_sim.F_TRAVEL_T] > 0.3 && f[cove_sim.F_TRAVEL_T] < 0.5)
+    assert(wait_for(cove_sim.EV_BIOME, 120u64, mut f, mut u, mut ev) == cove_world.BIOME_SPACE.to_i32())
+    assert(u[cove_sim.U_BIOME] == cove_world.BIOME_SPACE)
+
+    // Check REQ_WORLDS & REQ_ENTER_BIOME (cross-biome morph completes cleanly in 1.8s).
+    let _ = tick(cove_sim.REQ_WORLDS, 0, mut f, mut u, mut ev)
+    assert(u[cove_sim.U_MODE] == cove_sim.WORLDS)
+    let _ = tick(cove_sim.REQ_ENTER_BIOME, (4 << 4) | 0, mut f, mut u, mut ev)
+    assert(u[cove_sim.U_PHASE] == cove_sim.TRAVEL)
+    run(120u64, mut f, mut u, mut ev)
+    assert(u[cove_sim.U_BIOME] == cove_world.BIOME_DINO && u[cove_sim.U_MODE] == cove_sim.DINO && u[cove_sim.U_PHASE] == cove_sim.PLAY)
+}
+
+test "stargrid handles shutter occlusion, peek-again open stay, and fill-the-pod" {
+    let f = f32s(cove_world.STATE_F32_LEN)
+    let u = u32s(cove_world.STATE_U32_LEN)
+    let ev = events()
+    assert(cove_sim.init(71u32, mut f, mut u) == 0)
+
+    // Submode 0: Quick-Image Peek-a-Boo (Easy = 2.2s flash).
+    let n = tick(cove_sim.REQ_STARGRID, 0, mut f, mut u, mut ev)
+    let (ok, sub, target, _) = find_event_full(n, cove_sim.EV_ASK_STARGRID, ev)
+    assert(ok && sub == 0 && target >= 1 && target <= 5)
+    assert(f[cove_sim.F_SHUTTER_OPEN] > 0.99)
+    assert(f[cove_world.prop_at(0u64) + cove_world.PROP_ACTIVE] == 1.0)
+
+    // After ~2.7 s, shutter closes calmly and Bear peeks/covers eyes (pose 3).
+    run(165u64, mut f, mut u, mut ev)
+    assert(f[cove_sim.F_SHUTTER_OPEN] < 0.1)
+    assert(f[cove_sim.F_BEAR_POSE] == 3.0)
+
+    // Peek 1 re-opens; Peek 2 keeps shutter gently open permanently.
+    let p1 = tick(cove_sim.REQ_PEEK_AGAIN, 0, mut f, mut u, mut ev)
+    let (ok1, pc1, stay1, _) = find_event_full(p1, cove_sim.EV_STARGRID_PEEK, ev)
+    assert(ok1 && pc1 == 1 && stay1 == 0 && f[cove_sim.F_SHUTTER_OPEN] > 0.99)
+    let p2 = tick(cove_sim.REQ_PEEK_AGAIN, 0, mut f, mut u, mut ev)
+    let (ok2, pc2, stay2, _) = find_event_full(p2, cove_sim.EV_STARGRID_PEEK, ev)
+    assert(ok2 && pc2 == 2 && stay2 == 1)
+    run(200u64, mut f, mut u, mut ev)
+    assert(f[cove_sim.F_SHUTTER_OPEN] > 0.95)
+
+    // Submode 1: Fill-the-Pod construction.
+    let nf = tick(cove_sim.REQ_STARGRID, 1, mut f, mut u, mut ev)
+    let (okf, subf, want, pref) = find_event_full(nf, cove_sim.EV_ASK_STARGRID, ev)
+    assert(okf && subf == 1 && want >= 3)
+    for cell in pref..want {
+        let step_n = tick(cove_sim.REQ_POD_CELL, cell, mut f, mut u, mut ev)
+        assert(find_event(step_n, cove_sim.EV_NUM_STEP, ev) == cell + 1)
+        run(20u64, mut f, mut u, mut ev)
+    }
+    assert(u[cove_sim.U_PHASE] == cove_sim.CHEER)
+}
+
+test "rocket gantry handles overflow bounce, CPA step-down, and single-click partition" {
+    let f = f32s(cove_world.STATE_F32_LEN)
+    let u = u32s(cove_world.STATE_U32_LEN)
+    let ev = events()
+    assert(cove_sim.init(83u32, mut f, mut u) == 0)
+
+    // Submode 0: Missing Addend with overflow bounce & CPA step-down.
+    let n = tick(cove_sim.REQ_ROCKET, 0, mut f, mut u, mut ev)
+    let (ok, sub, whole, part_a) = find_event_full(n, cove_sim.EV_ASK_ROCKET, ev)
+    assert(ok && sub == 0 && whole >= 3 && part_a >= 1 && part_a < whole)
+    let want = whole - part_a
+    run(120u64, mut f, mut u, mut ev)
+
+    let wrong_id: i32 = -1
+    for i in 0u64..cove_world.LETTER_CAP {
+        let o = cove_sim.letter_at(i)
+        if f[o] == cove_sim.L_FLOAT && f[o + 1u64].to_i32() != 300 + want {
+            wrong_id = f[o + 1u64].to_i32()
+            break
+        }
+    }
+    assert(wrong_id >= 301)
+    let b1 = click_letter(wrong_id, mut f, mut u, mut ev)
+    let (okb1, tried, bwant, overflow) = find_event_full(b1, cove_sim.EV_ROD_BOUNCE, ev)
+    assert(okb1 && tried == wrong_id - 300 && bwant == want)
+    assert(overflow == (part_a + tried) - whole && f[cove_sim.F_ROD_OVERFLOW].to_i32() == overflow)
+    run(20u64, mut f, mut u, mut ev)
+
+    // Second miss triggers CPA step-down (10-frame pips in PROP[1..whole]).
+    let _ = click_letter(wrong_id, mut f, mut u, mut ev)
+    assert(u[cove_sim.U_CPA_STEPDOWN] == 1u32)
+    assert(f[cove_world.prop_at(1u64) + cove_world.PROP_ACTIVE] == 1.0)
+
+    // Submode 1: Single-click Partition.
+    let np = tick(cove_sim.REQ_ROCKET, 1, mut f, mut u, mut ev)
+    let (okp, subp, pwhole, _) = find_event_full(np, cove_sim.EV_ASK_ROCKET, ev)
+    assert(okp && subp == 1 && pwhole >= 3)
+    let cut = tick(cove_sim.REQ_POD_CELL, 1, mut f, mut u, mut ev)
+    assert(find_event(cut, cove_sim.EV_NUM_GOOD, ev) == pwhole)
+    assert(u[cove_sim.U_ROCKET_PART_A] == 1u32)
+}
+
+test "dino valley handles zero remainder subtraction and seesaw torque signs" {
+    let f = f32s(cove_world.STATE_F32_LEN)
+    let u = u32s(cove_world.STATE_U32_LEN)
+    let ev = events()
+    assert(cove_sim.init(97u32, mut f, mut u) == 0)
+
+    // Find a 0-remainder subtraction round in Dino submode 1.
+    let saw_zero = false
+    for _ in 0u64..6u64 {
+        let _ = tick(cove_sim.REQ_DINO, 1, mut f, mut u, mut ev)
+        if u[cove_sim.U_TARGET] == 0u32 {
+            saw_zero = true
+            run(120u64, mut f, mut u, mut ev)
+            let c = click_letter(100, mut f, mut u, mut ev)
+            assert(find_event(c, cove_sim.EV_PICK, ev) == 1)
+            assert(wait_for(cove_sim.EV_NUM_GOOD, 150u64, mut f, mut u, mut ev) == 0)
+            break
+        }
+    }
+    assert(saw_zero)
+
+    // Submode 2: Seesaw Compare torque sign & pick.
+    let _ = tick(cove_sim.REQ_DINO, 2, mut f, mut u, mut ev)
+    let left = u[cove_sim.U_DINO_LEFT].to_i32()
+    let right = u[cove_sim.U_DINO_RIGHT].to_i32()
+    assert(left != right)
+    if right > left { assert(f[cove_sim.F_SEESAW_TILT] > 0.0) }
+    else { assert(f[cove_sim.F_SEESAW_TILT] < 0.0) }
+    let want_tray = if right > left { 1 } else { 0 }
+    let wrong_tray = 1 - want_tray
+    let hw = tick(cove_sim.REQ_SEESAW_PICK, wrong_tray, mut f, mut u, mut ev)
+    assert(find_event(hw, cove_sim.EV_SEESAW_HINT, ev) != -99)
+    run(20u64, mut f, mut u, mut ev)
+    let hr = tick(cove_sim.REQ_SEESAW_PICK, want_tray, mut f, mut u, mut ev)
+    assert(find_event(hr, cove_sim.EV_NUM_GOOD, ev) > 0)
+
+    // Submode 3: Seesaw Balance levels beam dead-flat (F_SEESAW_TILT -> 0).
+    let _ = tick(cove_sim.REQ_DINO, 3, mut f, mut u, mut ev)
+    assert(f[cove_sim.F_SEESAW_TILT] < 0.0)
+    run(120u64, mut f, mut u, mut ev)
+    let delta = u[cove_sim.U_TARGET].to_i32()
+    let _ = click_letter(100 + delta, mut f, mut u, mut ev)
+    assert(f[cove_sim.F_SEESAW_TILT] == 0.0)
+    assert(u[cove_sim.U_DINO_LEFT] == u[cove_sim.U_DINO_RIGHT])
+}
+
+test "hunt Stage 0-2 hygiene stays in taught phonics letters and avoids c/k clashes" {
+    let f = f32s(cove_world.STATE_F32_LEN)
+    let u = u32s(cove_world.STATE_U32_LEN)
+    let ev = events()
+    assert(cove_sim.init(105u32, mut f, mut u) == 0)
+    let _ = tick(cove_sim.REQ_STAGE, 1, mut f, mut u, mut ev)
+    for _ in 0u64..8u64 {
+        let n = tick(cove_sim.REQ_HUNT, 0, mut f, mut u, mut ev)
+        let target = find_event(n, cove_sim.EV_ASK_HUNT, ev)
+        assert(cove_phonics.letter_stage(target) <= 2u32)
+        let cnt = u[cove_sim.U_HUNT_COUNT].to_u64()
+        for idx in 0u64..cnt {
+            let w = u[cove_sim.U_HUNT_WORDS + idx].to_i32()
+            let st = cove_phonics.all_word_start(w)
+            assert(!((target == 2 && st == 10) || (target == 10 && st == 2)))
+            if st != target {
+                assert(cove_phonics.letter_stage(st) <= 2u32)
+            }
+        }
+    }
+}
+
+test "math spiral revisits lowest-mastery skill and pin/override controls work" {
+    let f = f32s(cove_world.STATE_F32_LEN)
+    let u = u32s(cove_world.STATE_U32_LEN)
+    let ev = events()
+    assert(cove_sim.init(111u32, mut f, mut u) == 0)
+
+    // Give all active math skills mastery 2 except skill 2 (compare_qty = 0).
+    for sk in 0u64..9u64 {
+        if sk != 2u64 { u[cove_sim.U_MATH_MASTERY + sk] = 2u32 }
+    }
+    let _ = cove_math.advance_math_skill(mut u)
+    let _ = cove_math.advance_math_skill(mut u)
+    let _ = cove_math.advance_math_skill(mut u)
+    let revisit = cove_math.advance_math_skill(mut u)
+    assert(revisit == cove_math.SKILL_COMPARE_QTY)
+
+    // Pin mode keeps REQ_ADVENTURE inside the pinned mode.
+    let _ = tick(cove_sim.REQ_PIN_MODE, cove_sim.ROCKET.to_i32(), mut f, mut u, mut ev)
+    assert(u[cove_sim.U_PINNED_MODE] == cove_sim.ROCKET)
+    let _ = tick(cove_sim.REQ_ADVENTURE, 0, mut f, mut u, mut ev)
+    assert(u[cove_sim.U_MODE] == cove_sim.ROCKET)
+
+    // Stage and Math skill overrides.
+    let _ = tick(cove_sim.REQ_STAGE, 5, mut f, mut u, mut ev)
+    assert(u[cove_sim.U_STAGE_OVERRIDE] == 5u32 && u[cove_sim.U_STAGE] == 5u32)
+    let _ = tick(cove_sim.REQ_MATH_SKILL, 4, mut f, mut u, mut ev)
+    assert(u[cove_sim.U_MATH_OVERRIDE] == 4u32 && u[cove_sim.U_MATH_SKILL] == 4u32)
+}
+
+test "sculpt rods 1..10 scale proportionally and 6..10 include 5-anchor collar" {
+    let counts = u32s(2u64)
+    for n in 1i32..11i32 {
+        let id = 9 + n
+        assert(cove_sculpt.bake_mesh_info(id, mut counts) == 0)
+        let vc = counts[0u64]
+        let ic = counts[1u64]
+        let pos = f32s(vc.to_u64() * 3u64)
+        let norm = f32s(vc.to_u64() * 3u64)
+        let col = f32s(vc.to_u64() * 3u64)
+        let uv = f32s(vc.to_u64() * 2u64)
+        let idx = u32s(ic.to_u64())
+        assert(cove_sculpt.bake_mesh_data(id, mut pos, mut norm, mut col, mut uv, mut idx) == ic.to_i32())
+        let min_x: f32 = 100.0
+        let max_x: f32 = -100.0
+        let max_y: f32 = -100.0
+        for v in 0u64..vc.to_u64() {
+            let x = pos[v * 3u64]
+            let y = pos[v * 3u64 + 1u64]
+            if x < min_x { min_x = x }
+            if x > max_x { max_x = x }
+            if y > max_y { max_y = y }
+        }
+        let expect_half = n.to_f32() * 0.28
+        assert(std.f32.abs(max_x - expect_half) < 0.08)
+        assert(std.f32.abs(min_x + expect_half) < 0.08)
+        if n >= 6 { assert(max_y > 0.54) } else { assert(max_y < 0.54) }
+    }
+}
+
+test "stage 5 digraphs and stage 6 4-car blends populate word_toks, slot_x_for, and sweep 4 slots" {
+    assert(cove_phonics.ALL_WORDS == 72)
+    assert(cove_world.slot_x_for(0, 1) == 0.0)
+    assert(std.f32.abs(cove_world.slot_x_for(0, 2) + 1.5) < 0.01)
+    assert(std.f32.abs(cove_world.slot_x_for(0, 4) + 4.5) < 0.01)
+    assert(std.f32.abs(cove_world.slot_x_for(3, 4) - 4.5) < 0.01)
+
+    let (fl, ft0, ft1, ft2, _) = cove_phonics.word_tokens(32) // fish
+    assert(fl == 3 && ft0 == 5 && ft1 == 8 && ft2 == 200)
+    let (tl, tt0, tt1, tt2, tt3) = cove_phonics.word_tokens(55) // tent
+    assert(tl == 4 && tt0 == 19 && tt1 == 4 && tt2 == 13 && tt3 == 19)
+
+    let f = f32s(cove_world.STATE_F32_LEN)
+    let u = u32s(cove_world.STATE_U32_LEN)
+    let ev = events()
+    assert(cove_sim.init(202u32, mut f, mut u) == 0)
+
+    // Stage 5: WORDS picks digraph words (200..204) and populates U_WORD_LEN / U_WORD_TOKS.
+    let _ = tick(cove_sim.REQ_STAGE, 5, mut f, mut u, mut ev)
+    let nw5 = tick(cove_sim.REQ_WORDS, -1, mut f, mut u, mut ev)
+    let w5 = find_event(nw5, cove_sim.EV_ASK_WORD, ev)
+    assert(cove_phonics.is_stage5_word(w5))
+    assert(u[cove_sim.U_WORD_LEN] == 3u32)
+    run(120u64, mut f, mut u, mut ev)
+    for s in 0i32..3i32 {
+        let tok = u[cove_sim.U_WORD_TOKS + s.to_u64()].to_i32()
+        assert(click_letter(tok, mut f, mut u, mut ev) >= 0)
+        run(20u64, mut f, mut u, mut ev)
+    }
+    assert(wait_ready_blend(150u64, mut f, mut u, mut ev))
+    assert(wait_for_no_collision(cove_sim.EV_WAVE_SWEEP, cove_sim.EV_BLEND, 450u64, mut f, mut u, mut ev) == w5)
+    assert(wait_for_no_collision(cove_sim.EV_WORD, cove_sim.EV_BLEND, 200u64, mut f, mut u, mut ev) == w5)
+
+    // Stage 6: WORDS builds 4-car blend 'tent' (55) with duplicate 't', docks 4 slots, sweeps via EV_WAVE_SWEEP.
+    let _ = tick(cove_sim.REQ_STAGE, 6, mut f, mut u, mut ev)
+    let nw6 = tick(cove_sim.REQ_WORDS, 55, mut f, mut u, mut ev)
+    assert(find_event(nw6, cove_sim.EV_ASK_WORD, ev) == 55)
+    assert(u[cove_sim.U_WORD_LEN] == 4u32)
+    run(130u64, mut f, mut u, mut ev)
+    assert(click_letter(19, mut f, mut u, mut ev) >= 0) // first t -> slot 0
+    run(20u64, mut f, mut u, mut ev)
+    assert(click_letter(4, mut f, mut u, mut ev) >= 0)  // e -> slot 1
+    run(20u64, mut f, mut u, mut ev)
+    assert(click_letter(13, mut f, mut u, mut ev) >= 0) // n -> slot 2
+    run(20u64, mut f, mut u, mut ev)
+    assert(f[cove_sim.F_SLOT_GLOW_3] > 0.05)
+    assert(click_letter(19, mut f, mut u, mut ev) >= 0) // second t -> slot 3
+    assert(wait_ready_blend(150u64, mut f, mut u, mut ev))
+    assert(u[cove_sim.U_LANDED] == 15u32)
+    assert(wait_for_no_collision(cove_sim.EV_WAVE_SWEEP, cove_sim.EV_BLEND, 450u64, mut f, mut u, mut ev) == 55)
+    assert(wait_for_no_collision(cove_sim.EV_WORD, cove_sim.EV_BLEND, 200u64, mut f, mut u, mut ev) == 55)
+
+    // Stage 6 MISSING & DECODE with 4-car word 'frog' (33).
+    let _ = tick(cove_sim.REQ_MISS_POS, 2, mut f, mut u, mut ev)
+    assert(u[cove_sim.U_WORD_LEN] == 4u32)
+    assert(u[cove_sim.U_FILLED] == 7u32 && u[cove_sim.U_MISS_SLOT] == 3u32)
+    assert(u[cove_sim.U_WORD_TOKS + 3u64] == 6u32)
+    run(120u64, mut f, mut u, mut ev)
+    assert(click_letter(6, mut f, mut u, mut ev) >= 0)
+    assert(wait_ready_blend(150u64, mut f, mut u, mut ev))
+    assert(wait_for_no_collision(cove_sim.EV_WAVE_SWEEP, cove_sim.EV_BLEND, 450u64, mut f, mut u, mut ev) == 33)
+    assert(wait_for_no_collision(cove_sim.EV_WORD, cove_sim.EV_BLEND, 200u64, mut f, mut u, mut ev) == 33)
+
+    let nd6 = tick(cove_sim.REQ_DECODE, 33, mut f, mut u, mut ev)
+    assert(find_event(nd6, cove_sim.EV_ASK_DECODE, ev) == 33)
+    assert(u[cove_sim.U_WORD_LEN] == 4u32 && u[cove_sim.U_LANDED] == 15u32)
+    assert(u[cove_sim.U_WORD_TOKS] == 5u32 && u[cove_sim.U_WORD_TOKS + 3u64] == 6u32)
+    let cc3 = tick(cove_sim.REQ_CAR_CLICK, 3, mut f, mut u, mut ev)
+    let (okb3, bslot3, btok3, _) = find_event_full(cc3, cove_sim.EV_BLEND, ev)
+    assert(okb3 && bslot3 == 3 && btok3 == 6) // 'g'
+}
+
+test "heart-word bakery handles regular green-star words and tricky heart jam stamps" {
+    let f = f32s(cove_world.STATE_F32_LEN)
+    let u = u32s(cove_world.STATE_U32_LEN)
+    let ev = events()
+    assert(cove_sim.init(211u32, mut f, mut u) == 0)
+
+    // 1) Tricky Heart Word: 'said' (10 -> len 3: s=18, ai=210, d=3, mask=2) using REQ_HEART_STAMP.
+    let n1 = tick(cove_sim.REQ_HEART, 10, mut f, mut u, mut ev)
+    let (ok1, hid1, len1, mask1) = find_event_full(n1, cove_sim.EV_ASK_HEART, ev)
+    assert(ok1 && hid1 == 10 && len1 == 3 && mask1 == 2)
+    let rep_h = tick(cove_sim.REQ_REPLAY, 0, mut f, mut u, mut ev)
+    assert(find_event(rep_h, cove_sim.EV_ASK_HEART, ev) == 10)
+    assert(u[cove_sim.U_BIOME] == cove_world.BIOME_VILLAGE)
+    assert(u[cove_sim.U_WORD_LEN] == 3u32)
+    assert(u[cove_sim.U_WORD_TOKS + 1u64] == 210u32)
+    run(120u64, mut f, mut u, mut ev)
+    assert(floating_slot(220, f) >= 0)
+    assert(click_letter(18, mut f, mut u, mut ev) >= 0) // s
+    run(20u64, mut f, mut u, mut ev)
+    assert(click_letter(3, mut f, mut u, mut ev) >= 0)  // d
+    run(20u64, mut f, mut u, mut ev)
+    let st1 = tick(cove_sim.REQ_HEART_STAMP, 1, mut f, mut u, mut ev)
+    let (oks1, sslot1, shid1, sreg1) = find_event_full(st1, cove_sim.EV_HEART_STAMP, ev)
+    assert(oks1 && sslot1 == 1 && shid1 == 10 && sreg1 == 0)
+    let saw_tricky_good = false
+    for _ in 0u64..160u64 {
+        let sn = tick(0, 0, mut f, mut u, mut ev)
+        let (okg, ghid, greg, _) = find_event_full(sn, cove_sim.EV_HEART_GOOD, ev)
+        if okg {
+            assert(ghid == 10 && greg == 0)
+            saw_tricky_good = true
+            break
+        }
+    }
+    assert(saw_tricky_good)
+    assert((u[cove_sim.U_HEART_UNLOCKED_MASK] & (1u32 << 10u32)) != 0u32)
+
+    // 2) Tricky Heart Word: 'the' (0 -> len 2: th=202, e=4, mask=2) using 3D Heart Stamp token (220).
+    let n2 = tick(cove_sim.REQ_HEART, 0, mut f, mut u, mut ev)
+    let (ok2, hid2, len2, mask2) = find_event_full(n2, cove_sim.EV_ASK_HEART, ev)
+    assert(ok2 && hid2 == 0 && len2 == 2 && mask2 == 2)
+    run(120u64, mut f, mut u, mut ev)
+    assert(click_letter(202, mut f, mut u, mut ev) >= 0) // th
+    run(20u64, mut f, mut u, mut ev)
+    let hc = click_letter(220, mut f, mut u, mut ev)      // ❤️ token
+    let (oks2, sslot2, shid2, sreg2) = find_event_full(hc, cove_sim.EV_HEART_STAMP, ev)
+    assert(oks2 && sslot2 == 1 && shid2 == 0 && sreg2 == 0)
+    assert(wait_for(cove_sim.EV_HEART_GOOD, 160u64, mut f, mut u, mut ev) == 0)
+    assert((u[cove_sim.U_HEART_UNLOCKED_MASK] & 1u32) != 0u32)
+
+    // 3) Regular Green Star Heart Word: 'and' (3 -> len 3: a=0, n=13, d=3, mask=0).
+    let n3 = tick(cove_sim.REQ_HEART, 3, mut f, mut u, mut ev)
+    let (ok3, hid3, len3, mask3) = find_event_full(n3, cove_sim.EV_ASK_HEART, ev)
+    assert(ok3 && hid3 == 3 && len3 == 3 && mask3 == 0)
+    run(120u64, mut f, mut u, mut ev)
+    assert(floating_slot(220, f) == -1) // no tricky heart token for regular word
+    assert(click_letter(0, mut f, mut u, mut ev) >= 0)
+    run(20u64, mut f, mut u, mut ev)
+    assert(click_letter(13, mut f, mut u, mut ev) >= 0)
+    run(20u64, mut f, mut u, mut ev)
+    assert(click_letter(3, mut f, mut u, mut ev) >= 0)
+    // Wait for landing and EV_HEART_GOOD with isRegular == 1.
+    let saw_reg_good = false
+    for _ in 0u64..160u64 {
+        let sn = tick(0, 0, mut f, mut u, mut ev)
+        let (okg, ghid, greg, _) = find_event_full(sn, cove_sim.EV_HEART_GOOD, ev)
+        if okg {
+            assert(ghid == 3 && greg == 1)
+            saw_reg_good = true
+            break
+        }
+    }
+    assert(saw_reg_good)
+    assert((u[cove_sim.U_HEART_UNLOCKED_MASK] & (1u32 << 3u32)) != 0u32)
+}
+
+test "storybook theater runs pass-1 spotter, pass-2 decode, scene check, and archive unlock" {
+    let f = f32s(cove_world.STATE_F32_LEN)
+    let u = u32s(cove_world.STATE_U32_LEN)
+    let ev = events()
+    assert(cove_sim.init(223u32, mut f, mut u) == 0)
+
+    // Verify all 8 stories' contract metadata (Story 0 is pure Stage-1: "Pat sat in a pit. A pin is in a tin.").
+    let (s0, w0, m0, sc0) = cove_phonics.story_meta(0)
+    assert(s0 == 1u32 && w0 == 11 && m0 == ((1u32 << 3u32) | (1u32 << 5u32) | (1u32 << 7u32) | (1u32 << 9u32)) && sc0 == 0)
+    let (_, w5, m5, sc5) = cove_phonics.story_meta(5)
+    assert(w5 == 14 && m5 == ((1u32 << 0u32) | (1u32 << 3u32) | (1u32 << 7u32)) && sc5 == 1)
+    let (_, w7, m7, sc7) = cove_phonics.story_meta(7)
+    assert(w7 == 14 && m7 == ((1u32 << 0u32) | (1u32 << 8u32)) && sc7 == 2)
+
+    let ns = tick(cove_sim.REQ_STORY, 0, mut f, mut u, mut ev)
+    let (oks, sid, pass0, _) = find_event_full(ns, cove_sim.EV_ASK_STORY, ev)
+    assert(oks && sid == 0 && pass0 == 0)
+    assert(u[cove_sim.U_STORY_ID] == 0u32 && u[cove_sim.U_STORY_PASS] == 0u32)
+
+    // Pass 1: non-target word emits outcome=0 (onset whisper only).
+    let wnt = tick(cove_sim.REQ_STORY_WORD, 1, mut f, mut u, mut ev)
+    let (oknt, idxnt, outnt, sidnt) = find_event_full(wnt, cove_sim.EV_STORY_WORD, ev)
+    assert(oknt && idxnt == 1 && outnt == 0 && sidnt == 0)
+    assert(u[cove_sim.U_STORY_FOUND_MASK] == 0u32 && u[cove_sim.U_STORY_CLICK_COUNT] == 1u32)
+    run(20u64, mut f, mut u, mut ev)
+
+    // Pass 1: target heart words (3, 5, 7, 9) advance to Pass 2 when all found.
+    let wt3 = tick(cove_sim.REQ_STORY_WORD, 3, mut f, mut u, mut ev)
+    let (okt3, _, outt3, _) = find_event_full(wt3, cove_sim.EV_STORY_WORD, ev)
+    assert(okt3 && outt3 == 1 && u[cove_sim.U_STORY_PASS] == 0u32)
+    run(20u64, mut f, mut u, mut ev)
+    let _ = tick(cove_sim.REQ_STORY_WORD, 5, mut f, mut u, mut ev)
+    run(20u64, mut f, mut u, mut ev)
+    let _ = tick(cove_sim.REQ_STORY_WORD, 7, mut f, mut u, mut ev)
+    run(20u64, mut f, mut u, mut ev)
+    let wt9 = tick(cove_sim.REQ_STORY_WORD, 9, mut f, mut u, mut ev)
+    let (okp2, sidp2, passp2, _) = find_event_full(wt9, cove_sim.EV_ASK_STORY, ev)
+    assert(okp2 && sidp2 == 0 && passp2 == 1 && u[cove_sim.U_STORY_PASS] == 1u32)
+    run(20u64, mut f, mut u, mut ev)
+
+    // Pass 2: clicking a word alternates stretch (2) and whole word (3).
+    let p2a = tick(cove_sim.REQ_STORY_WORD, 1, mut f, mut u, mut ev)
+    let (ok2a, _, out2a, _) = find_event_full(p2a, cove_sim.EV_STORY_WORD, ev)
+    assert(ok2a && out2a == 2)
+    run(20u64, mut f, mut u, mut ev)
+    let p2b = tick(cove_sim.REQ_STORY_WORD, 1, mut f, mut u, mut ev)
+    let (ok2b, _, out2b, _) = find_event_full(p2b, cove_sim.EV_STORY_WORD, ev)
+    assert(ok2b && out2b == 3)
+    run(20u64, mut f, mut u, mut ev)
+
+    // Wrong scene option emits ok=0, keeps page locked; right scene unlocks bit 0 and advances.
+    let bad_sc = tick(cove_sim.REQ_STORY_SCENE, 2, mut f, mut u, mut ev)
+    let (okbs, bs_id, bs_ok, bs_opt) = find_event_full(bad_sc, cove_sim.EV_UNLOCK_PAGE, ev)
+    assert(okbs && bs_id == 0 && bs_ok == 0 && bs_opt == 2)
+    assert((u[cove_sim.U_UNLOCKED_PAGES] & 1u32) == 0u32)
+    run(20u64, mut f, mut u, mut ev)
+
+    let good_sc = tick(cove_sim.REQ_STORY_SCENE, 0, mut f, mut u, mut ev)
+    let (okgs, gs_id, gs_ok, gs_opt) = find_event_full(good_sc, cove_sim.EV_UNLOCK_PAGE, ev)
+    assert(okgs && gs_id == 0 && gs_ok == 1 && gs_opt == 0)
+    assert((u[cove_sim.U_UNLOCKED_PAGES] & 1u32) == 1u32)
+    let next_sid = wait_for(cove_sim.EV_ASK_STORY, 200u64, mut f, mut u, mut ev)
+    assert(next_sid > 0 && next_sid < 8)
+}
+
+test "dino patterns cycle all 8 types including skip 2/5/10 up to 50 and fill missing stone" {
+    let f = f32s(cove_world.STATE_F32_LEN)
+    let u = u32s(cove_world.STATE_U32_LEN)
+    let ev = events()
+    assert(cove_sim.init(233u32, mut f, mut u) == 0)
+
+    for kind in 0i32..8i32 {
+        let n = tick(cove_sim.REQ_PATTERN, kind, mut f, mut u, mut ev)
+        let (ok, pk, target, midx) = find_event_full(n, cove_sim.EV_ASK_PATTERN, ev)
+        assert(ok && pk == kind && midx >= 0)
+        assert(u[cove_sim.U_BIOME] == cove_world.BIOME_DINO)
+        let len = u[cove_sim.U_PATTERN_LEN].to_i32()
+        assert(len >= 5 && len <= 7)
+        assert(u[cove_sim.U_PATTERN_SEQ + midx.to_u64()].to_i32() == target)
+        assert(f[cove_world.prop_at(midx.to_u64()) + cove_world.PROP_ACTIVE] == 0.0)
+        if kind == 6 { assert(target >= 25 && target <= 50) } // skip5
+        if kind == 7 { assert(target >= 30 && target <= 50) } // skip10
+
+        run(120u64, mut f, mut u, mut ev)
+        // Verify floating medallions are valid 101..150 and never 121..124.
+        for i in 0u64..cove_world.LETTER_CAP {
+            let o = cove_sim.letter_at(i)
+            if f[o] == cove_sim.L_FLOAT {
+                let id = f[o + 1u64].to_i32()
+                assert(id >= 101 && id <= 150 && (id < 121 || id > 124))
+            }
+        }
+        assert(click_letter(100 + target, mut f, mut u, mut ev) >= 0)
+        assert(f[cove_world.prop_at(midx.to_u64()) + cove_world.PROP_ACTIVE] == 1.0)
+        assert(wait_for(cove_sim.EV_PATTERN_GOOD, 160u64, mut f, mut u, mut ev) == target)
+    }
+    assert(u[cove_sim.U_MATH_MASTERY + cove_math.SKILL_PATTERN_AB.to_u64()] >= 5u32)
+    assert(u[cove_sim.U_MATH_MASTERY + cove_math.SKILL_SKIP_2_5_10.to_u64()] >= 3u32)
+}
+
+test "story cove supports two-phase stage/diff switching and all 6 critter stories" {
+    let f = f32s(cove_world.STATE_F32_LEN)
+    let u = u32s(cove_world.STATE_U32_LEN)
+    let ev = events()
+    assert(cove_sim.init(241u32, mut f, mut u) == 0)
+
+    // Stage 1 + Easy => Phase 0 (spoken + 3D + CVC chips).
+    let _ = tick(cove_sim.REQ_STAGE, 1, mut f, mut u, mut ev)
+    let n0 = tick(cove_sim.REQ_STORY_COVE, 0, mut f, mut u, mut ev)
+    let (ok0, sid0, ph0, ans0) = find_event_full(n0, cove_sim.EV_ASK_STORY_COVE, ev)
+    assert(ok0 && sid0 == 0 && ph0 == 0 && ans0 == 3)
+    let rep_sc = tick(cove_sim.REQ_REPLAY, 0, mut f, mut u, mut ev)
+    assert(find_event(rep_sc, cove_sim.EV_ASK_STORY_COVE, ev) == 0)
+    assert(u[cove_sim.U_STORY_COVE_PHASE] == 0u32 && u[cove_sim.U_BIOME] == cove_world.BIOME_SANCTUARY)
+    run(120u64, mut f, mut u, mut ev)
+    assert(click_letter(100 + ans0, mut f, mut u, mut ev) >= 0)
+    assert(wait_for(cove_sim.EV_STORY_COVE_GOOD, 160u64, mut f, mut u, mut ev) == 3)
+
+    // Stage 4 => Phase 1 (Open-Book Banner), test stories 1..5.
+    let _ = tick(cove_sim.REQ_STAGE, 4, mut f, mut u, mut ev)
+    let expected_ans: [i32; 6] = [3, 5, 2, 5, 3, 7]
+    for id in 1i32..6i32 {
+        let ni = tick(cove_sim.REQ_STORY_COVE, id, mut f, mut u, mut ev)
+        let (oki, sidi, phi, ansi) = find_event_full(ni, cove_sim.EV_ASK_STORY_COVE, ev)
+        assert(oki && sidi == id && phi == 1 && ansi == expected_ans[id.to_u64()])
+        assert(u[cove_sim.U_STORY_COVE_PHASE] == 1u32)
+        run(120u64, mut f, mut u, mut ev)
+        assert(click_letter(100 + ansi, mut f, mut u, mut ev) >= 0)
+        assert(wait_for(cove_sim.EV_STORY_COVE_GOOD, 160u64, mut f, mut u, mut ev) == ansi)
+    }
+    assert(u[cove_sim.U_MATH_MASTERY + cove_math.SKILL_STORY_COVE.to_u64()] >= 6u32)
+}
+
+test "buoys enter village/pattern/story_cove and stage 3+ triggers grand delivery arc" {
+    let f = f32s(cove_world.STATE_F32_LEN)
+    let u = u32s(cove_world.STATE_U32_LEN)
+    let ev = events()
+    assert(cove_sim.init(251u32, mut f, mut u) == 0)
+
+    // Biome buoy checks (cross-biome switches smoothly over 1.8 s TRAVEL).
+    let _ = tick(cove_sim.REQ_ENTER_BIOME, (2 << 4) | 0, mut f, mut u, mut ev)
+    assert(u[cove_sim.U_BIOME] == cove_world.BIOME_VILLAGE && u[cove_sim.U_MODE] == cove_sim.HEART)
+    let _ = tick(cove_sim.REQ_ENTER_BIOME, (2 << 4) | 1, mut f, mut u, mut ev)
+    assert(u[cove_sim.U_BIOME] == cove_world.BIOME_VILLAGE && u[cove_sim.U_MODE] == cove_sim.STORY)
+    let _ = tick(cove_sim.REQ_ENTER_BIOME, (4 << 4) | 1, mut f, mut u, mut ev)
+    assert(u[cove_sim.U_PHASE] == cove_sim.TRAVEL)
+    run(120u64, mut f, mut u, mut ev)
+    assert(u[cove_sim.U_BIOME] == cove_world.BIOME_DINO && u[cove_sim.U_MODE] == cove_sim.PATTERN)
+    let _ = tick(cove_sim.REQ_ENTER_BIOME, (5 << 4) | 1, mut f, mut u, mut ev)
+    assert(u[cove_sim.U_PHASE] == cove_sim.TRAVEL)
+    run(120u64, mut f, mut u, mut ev)
+    assert(u[cove_sim.U_BIOME] == cove_world.BIOME_SANCTUARY && u[cove_sim.U_MODE] == cove_sim.STORY_COVE)
+
+    // Grand Delivery arc when stage >= 3 and chapterTotal % 3 == 2:
+    // fish (32): Step 0 Reef Safari ('f'=5) -> Step 1 City Word Train (32) -> Step 2 City Decode (32) -> Step 3 Village Story (5).
+    let _ = tick(cove_sim.REQ_STAGE, 3, mut f, mut u, mut ev)
+    u[cove_sim.U_CHAPTER_TOTAL] = 2u32
+    let _ = tick(cove_sim.REQ_ADVENTURE, 0, mut f, mut u, mut ev)
+    assert(u[cove_sim.U_PHASE] == cove_sim.TRAVEL)
+    run(120u64, mut f, mut u, mut ev)
+    assert(u[cove_sim.U_GRAND_WORD] == 32u32 && u[cove_sim.U_GRAND_STEP] == 0u32)
+    assert(u[cove_sim.U_BIOME] == cove_world.BIOME_REEF && u[cove_sim.U_MODE] == cove_sim.SAFARI && u[cove_sim.U_TARGET] == 5u32)
+
+    // Complete Step 0 (Safari 'f') -> Step 1 (City Word Train 'fish'=32).
+    run(140u64, mut f, mut u, mut ev)
+    assert(click_letter(5, mut f, mut u, mut ev) >= 0)
+    assert(wait_for(cove_sim.EV_ASK_WORD, 600u64, mut f, mut u, mut ev) == 32)
+    assert(u[cove_sim.U_BIOME] == cove_world.BIOME_CITY && u[cove_sim.U_GRAND_STEP] == 1u32)
+
+    // Complete Step 1 (Word Train 'fish': f=5, i=8, sh=200) -> Step 2 (City Mystery Crates 'fish'=32).
+    run(120u64, mut f, mut u, mut ev)
+    assert(click_letter(5, mut f, mut u, mut ev) >= 0)
+    run(20u64, mut f, mut u, mut ev)
+    assert(click_letter(8, mut f, mut u, mut ev) >= 0)
+    run(20u64, mut f, mut u, mut ev)
+    assert(click_letter(200, mut f, mut u, mut ev) >= 0)
+    assert(wait_for(cove_sim.EV_ASK_DECODE, 800u64, mut f, mut u, mut ev) == 32)
+    assert(u[cove_sim.U_BIOME] == cove_world.BIOME_CITY && u[cove_sim.U_GRAND_STEP] == 2u32)
+
+    // Complete Step 2 (Mystery Crates target) -> Step 3 (Village Story 5: king & fish).
+    let tidx = u[cove_sim.U_DECODE_TARGET_IDX].to_i32()
+    let _ = tick(cove_sim.REQ_CRATE_PICK, tidx, mut f, mut u, mut ev)
+    assert(wait_for(cove_sim.EV_ASK_STORY, 320u64, mut f, mut u, mut ev) == 5)
+    assert(u[cove_sim.U_BIOME] == cove_world.BIOME_VILLAGE && u[cove_sim.U_GRAND_STEP] == 3u32)
+
+    // Complete Step 3 (Story 5) -> EV_CHAPTER_DONE + TRAVEL!
+    let _ = tick(cove_sim.REQ_STORY_WORD, 0, mut f, mut u, mut ev)
+    run(20u64, mut f, mut u, mut ev)
+    let _ = tick(cove_sim.REQ_STORY_WORD, 3, mut f, mut u, mut ev)
+    run(20u64, mut f, mut u, mut ev)
+    let _ = tick(cove_sim.REQ_STORY_WORD, 7, mut f, mut u, mut ev)
+    run(20u64, mut f, mut u, mut ev)
+    let _ = tick(cove_sim.REQ_STORY_SCENE, 1, mut f, mut u, mut ev)
+    assert(wait_for(cove_sim.EV_CHAPTER_DONE, 260u64, mut f, mut u, mut ev) >= 0)
+    assert(u[cove_sim.U_CHAPTER_TOTAL] == 3u32 && u[cove_sim.U_PHASE] == cove_sim.TRAVEL)
+}
+
+test "math modes reset phase to PLAY when advancing rounds after CHEER" {
+    let f = f32s(cove_world.STATE_F32_LEN)
+    let u = u32s(cove_world.STATE_U32_LEN)
+    let ev = events()
+    assert(cove_sim.init(277u32, mut f, mut u) == 0)
+
+    // Star-Grid Fill-the-Pod -> Cheer -> next round (submode 0) must be PHASE_PLAY, not stuck in CHEER.
+    let _ = tick(cove_sim.REQ_STARGRID, 1, mut f, mut u, mut ev)
+    let need = u[cove_world.U_GRID_TARGET_VAL]
+    for c in 0u32..need {
+        let _ = tick(cove_sim.REQ_POD_CELL, c.to_i32(), mut f, mut u, mut ev)
+        run(20u64, mut f, mut u, mut ev)
+    }
+    assert(u[cove_world.U_PHASE] == cove_sim.CHEER)
+    let r_cheer = u[cove_world.U_ROUND]
+    run(160u64, mut f, mut u, mut ev)
+    assert(u[cove_world.U_PHASE] == cove_sim.PLAY)
+    assert(u[cove_world.U_ROUND] == r_cheer + 1u32)
+
+    // Rocket Partition -> Cheer -> next round must be PHASE_PLAY.
+    let _ = tick(cove_sim.REQ_ROCKET, 1, mut f, mut u, mut ev)
+    let _ = tick(cove_sim.REQ_POD_CELL, 1, mut f, mut u, mut ev)
+    assert(u[cove_sim.U_PHASE] == cove_sim.CHEER)
+    let r_rock = u[cove_world.U_ROUND]
+    run(160u64, mut f, mut u, mut ev)
+    assert(u[cove_world.U_PHASE] == cove_sim.PLAY && u[cove_world.U_ROUND] == r_rock + 1u32)
+
+    // Dino Seesaw Compare -> Cheer -> next round must be PHASE_PLAY.
+    let _ = tick(cove_sim.REQ_DINO, 2, mut f, mut u, mut ev)
+    let _ = tick(cove_sim.REQ_SEESAW_PICK, u[cove_world.U_TARGET].to_i32(), mut f, mut u, mut ev)
+    assert(u[cove_world.U_PHASE] == cove_sim.CHEER)
+    let r_dino = u[cove_world.U_ROUND]
+    run(160u64, mut f, mut u, mut ev)
+    assert(u[cove_world.U_PHASE] == cove_sim.PLAY && u[cove_world.U_ROUND] == r_dino + 1u32)
+}
+
+
+test "age presets govern stage bounds, hint timings, and REQ_RESET preserves presets" {
+    let f = f32s(cove_world.STATE_F32_LEN)
+    let u = u32s(cove_world.STATE_U32_LEN)
+    let ev = events()
+    assert(cove_sim.init(301u32, mut f, mut u) == 0)
+    assert(u[cove_world.U_AGE_PRESET] == 1u32)
+
+    // Preset 0 (Little Explorer 3-4): Easy, Stage 0..2, 5s ring / 10s firefly hints.
+    let _ = tick(cove_sim.REQ_PRESET, 0, mut f, mut u, mut ev)
+    assert(u[cove_world.U_AGE_PRESET] == 0u32 && u[cove_sim.U_DIFF] == cove_phonics.DIFF_EASY)
+    assert(u[cove_sim.U_STAGE] == 0u32 && u[cove_sim.U_STAGE_OVERRIDE] == 255u32)
+    let _ = tick(cove_sim.REQ_SAFARI, 0, mut f, mut u, mut ev)
+    run(295u64, mut f, mut u, mut ev)
+    assert(f[cove_sim.F_HINT] == 0.0)
+    run(20u64, mut f, mut u, mut ev)
+    assert(f[cove_sim.F_HINT] == 1.0)
+    run(280u64, mut f, mut u, mut ev)
+    assert(f[cove_sim.F_HINT] == 1.0)
+    run(25u64, mut f, mut u, mut ev)
+    assert(f[cove_sim.F_HINT] == 2.0)
+
+    // Preset 2 (Word Captain 5-6) + Preset 3 (Master Navigator 6-7) bounds + trophy/acc reset.
+    let _ = tick(cove_sim.REQ_PRESET, 2, mut f, mut u, mut ev)
+    assert(u[cove_world.U_AGE_PRESET] == 2u32 && u[cove_sim.U_DIFF] == cove_phonics.DIFF_MED && cove_phonics.active_stage(u) == 3u32)
+    let _ = tick(cove_sim.REQ_PRESET, 3, mut f, mut u, mut ev)
+    assert(u[cove_world.U_AGE_PRESET] == 3u32 && u[cove_sim.U_DIFF] == cove_phonics.DIFF_HARD && cove_phonics.active_stage(u) == 5u32)
+
+    u[cove_world.U_TROPHY_MASK] = 7u32
+    u[cove_world.U_ACC_MASK] = 3u32
+    u[cove_sim.U_COUNT] = 5u32
+    let _ = tick(cove_sim.REQ_PIN_MODE, cove_sim.WORDS.to_i32(), mut f, mut u, mut ev)
+    let _ = tick(cove_sim.REQ_RESET, 0, mut f, mut u, mut ev)
+    assert(u[cove_world.U_TROPHY_MASK] == 0u32 && u[cove_world.U_ACC_MASK] == 0u32 && u[cove_sim.U_COUNT] == 0u32)
+    assert(u[cove_world.U_AGE_PRESET] == 3u32 && u[cove_sim.U_DIFF] == cove_phonics.DIFF_HARD)
+    assert(u[cove_sim.U_PINNED_MODE] == cove_sim.WORDS && u[cove_sim.U_MODE] == cove_sim.WORDS)
+}
+
+test "input lock, enactment lock, bear poses, dry biome P_PUFF, and hunt digraph hygiene" {
+    let f = f32s(cove_world.STATE_F32_LEN)
+    let u = u32s(cove_world.STATE_U32_LEN)
+    let ev = events()
+    assert(cove_sim.init(317u32, mut f, mut u) == 0)
+
+    // Biome 1 (City) has zero wave bob and emits P_PUFF (kind 5.0) instead of water splash.
+    let (bob0, _, _, _) = cove_world.biome_params(0u32)
+    let (bob1, _, _, _) = cove_world.biome_params(1u32)
+    let (bob5, _, _, _) = cove_world.biome_params(5u32)
+    assert(bob0 == 1.0 && bob1 == 0.0 && bob5 == 1.0)
+    let _ = tick(cove_sim.REQ_WORDS, 0, mut f, mut u, mut ev)
+    run(40u64, mut f, mut u, mut ev)
+    let saw_puff = false
+    for p in 0u64..cove_world.PART_CAP {
+        let po = cove_world.PART + p * cove_world.PART_STRIDE
+        if f[po + 9u64] > 0.0 {
+            assert(f[po] != cove_sim.P_RING && f[po] != cove_sim.P_DROP)
+            if f[po] == cove_sim.P_PUFF { saw_puff = true }
+        }
+    }
+    assert(saw_puff)
+
+    // 0.28s input lock rejects immediate double-tap; Bear enters encourage pose (2) on wrong click.
+    run(100u64, mut f, mut u, mut ev)
+    let wrong_l: i32 = -1
+    let w = u[cove_sim.U_WORD].to_i32()
+    let t0 = cove_phonics.word_token(w, 0)
+    let t1 = cove_phonics.word_token(w, 1)
+    let t2 = cove_phonics.word_token(w, 2)
+    for i in 0u64..cove_world.LETTER_CAP {
+        let o = cove_sim.letter_at(i)
+        let id = f[o + 1u64].to_i32()
+        if f[o] == cove_sim.L_FLOAT && id != t0 && id != t1 && id != t2 { wrong_l = id; break }
+    }
+    assert(wrong_l >= 0)
+    let cw1 = click_letter(wrong_l, mut f, mut u, mut ev)
+    assert(find_event(cw1, cove_sim.EV_OTHER, ev) == wrong_l)
+    assert(f[cove_sim.F_INPUT_LOCK] > 0.20 && f[cove_sim.F_BEAR_POSE] == 2.0)
+    let cw2 = click_letter(t0, mut f, mut u, mut ev)
+    assert(find_event(cw2, cove_sim.EV_PICK, ev) == -99) // rejected while locked
+    run(20u64, mut f, mut u, mut ev)
+    let ok_pick = click_letter(t0, mut f, mut u, mut ev)
+    assert(find_event(ok_pick, cove_sim.EV_PICK, ev) == 0)
+
+    // 0.60s lock on DECODE Miss #1 blocks click at ~0.41s (25 frames), accepts after 45 frames.
+    let _ = tick(cove_sim.REQ_DECODE, 0, mut f, mut u, mut ev)
+    let tidx = u[cove_sim.U_DECODE_TARGET_IDX].to_i32()
+    let m1 = tick(cove_sim.REQ_CRATE_PICK, (tidx + 1) % 3, mut f, mut u, mut ev)
+    assert(find_event(m1, cove_sim.EV_CRATE_FLIP, ev) >= 0)
+    run(25u64, mut f, mut u, mut ev)
+    let blocked = tick(cove_sim.REQ_CRATE_PICK, tidx, mut f, mut u, mut ev)
+    assert(find_event(blocked, cove_sim.EV_DECODE_GOOD, ev) == -99)
+    run(20u64, mut f, mut u, mut ev)
+    let good = tick(cove_sim.REQ_CRATE_PICK, tidx, mut f, mut u, mut ev)
+    assert(find_event(good, cove_sim.EV_DECODE_GOOD, ev) == tidx)
+    assert(f[cove_sim.F_BEAR_POSE] == 4.0) // cheer hop
+
+    // DINO submode 0 holds 1.9s enactment lock and advances F_ENACT_T.
+    let _ = tick(cove_sim.REQ_DINO, 0, mut f, mut u, mut ev)
+    assert(f[cove_sim.F_INPUT_LOCK] > 1.8)
+    run(80u64, mut f, mut u, mut ev)
+    assert(f[cove_sim.F_ENACT_T] > 1.0 && f[cove_sim.F_INPUT_LOCK] > 0.3)
+    let early = click_letter(100 + u[cove_sim.U_TARGET].to_i32(), mut f, mut u, mut ev)
+    assert(find_event(early, cove_sim.EV_PICK, ev) == -99)
+    run(45u64, mut f, mut u, mut ev)
+    let ready = click_letter(100 + u[cove_sim.U_TARGET].to_i32(), mut f, mut u, mut ev)
+    assert(find_event(ready, cove_sim.EV_PICK, ev) == 1)
+
+    // HUNT excludes digraph-initial words (61 whale, 64 ship, 65 chin) even at Stage 6 Hard.
+    let _ = tick(cove_sim.REQ_STAGE, 6, mut f, mut u, mut ev)
+    let _ = tick(cove_sim.REQ_DIFF, 2, mut f, mut u, mut ev)
+    let _ = tick(cove_sim.REQ_HUNT, 0, mut f, mut u, mut ev)
+    for _ in 0u64..12u64 {
+        let cnt = u[cove_sim.U_HUNT_COUNT].to_u64()
+        for idx in 0u64..cnt {
+            let hw = u[cove_sim.U_HUNT_WORDS + idx].to_i32()
+            assert(hw != 61 && hw != 64 && hw != 65)
+        }
+        let _ = tick(cove_sim.REQ_HUNT, 0, mut f, mut u, mut ev)
+    }
+}
+
+test "seesaw compare easy MORE-only gap>=2, med MORE/FEWER mix, and story cove 6 zero" {
+    let f = f32s(cove_world.STATE_F32_LEN)
+    let u = u32s(cove_world.STATE_U32_LEN)
+    let ev = events()
+    assert(cove_sim.init(331u32, mut f, mut u) == 0)
+
+    // Easy Seesaw: MORE ONLY (U_NUM_KIND == 0), |right - left| >= 2, and scaled tilt.
+    let _ = tick(cove_sim.REQ_DIFF, 0, mut f, mut u, mut ev)
+    for _ in 0u64..8u64 {
+        let _ = tick(cove_sim.REQ_DINO, 2, mut f, mut u, mut ev)
+        let l = u[cove_sim.U_DINO_LEFT].to_i32()
+        let r = u[cove_sim.U_DINO_RIGHT].to_i32()
+        let gap = if r > l { r - l } else { l - r }
+        assert(u[cove_sim.U_NUM_KIND] == 0u32 && gap >= 2)
+        assert(u[cove_sim.U_TARGET].to_i32() == (if r > l { 1 } else { 0 }))
+        let expect_tilt = cove_world.clamp((r - l).to_f32() * 0.14, -0.35, 0.35)
+        assert(std.f32.abs(f[cove_sim.F_SEESAW_TILT] - expect_tilt) < 0.001)
+    }
+
+    // Medium Seesaw: mixes MORE (0) and FEWER (1) with inverted target tray.
+    let _ = tick(cove_sim.REQ_DIFF, 1, mut f, mut u, mut ev)
+    let saw_more = false
+    let saw_fewer = false
+    for _ in 0u64..10u64 {
+        let _ = tick(cove_sim.REQ_DINO, 2, mut f, mut u, mut ev)
+        let l = u[cove_sim.U_DINO_LEFT].to_i32()
+        let r = u[cove_sim.U_DINO_RIGHT].to_i32()
+        if u[cove_sim.U_NUM_KIND] == 1u32 {
+            saw_fewer = true
+            assert(u[cove_sim.U_TARGET].to_i32() == (if r < l { 1 } else { 0 }))
+            let p = tick(cove_sim.REQ_SEESAW_PICK, u[cove_sim.U_TARGET].to_i32(), mut f, mut u, mut ev)
+            assert(find_event(p, cove_sim.EV_NUM_GOOD, ev) >= 0)
+        } else {
+            saw_more = true
+            assert(u[cove_sim.U_TARGET].to_i32() == (if r > l { 1 } else { 0 }))
+        }
+    }
+    assert(saw_more && saw_fewer)
+
+    // Story Cove Problem 6: "3 bugs - 3 bugs = 0" includes medallion 100 and auto-cycles % 7.
+    let n6 = tick(cove_sim.REQ_STORY_COVE, 6, mut f, mut u, mut ev)
+    let (ok6, id6, _, ans6) = find_event_full(n6, cove_sim.EV_ASK_STORY_COVE, ev)
+    assert(ok6 && id6 == 6 && ans6 == 0 && u[cove_sim.U_NUM_KIND] == 2u32)
+    run(120u64, mut f, mut u, mut ev)
+    assert(floating_slot(100, f) >= 0)
+    assert(click_letter(100, mut f, mut u, mut ev) >= 0)
+    assert(wait_for(cove_sim.EV_STORY_COVE_GOOD, 150u64, mut f, mut u, mut ev) == 0)
+
+    let saw6 = false
+    for _ in 0u64..8u64 {
+        let _ = tick(cove_sim.REQ_STORY_COVE, -1, mut f, mut u, mut ev)
+        if u[cove_sim.U_STORY_COVE_ID] == 6u32 { saw6 = true }
+    }
+    assert(saw6)
+}
+
+test "universal chapter completion unlocks trophies, 18th critter egg, and post-18 accessories" {
+    let f = f32s(cove_world.STATE_F32_LEN)
+    let u = u32s(cove_world.STATE_U32_LEN)
+    let ev = events()
+    assert(cove_sim.init(349u32, mut f, mut u) == 0)
+
+    // Unlock first 17 critters, leave critter #17 locked.
+    for k in 0i32..17i32 {
+        cove_phonics.unlock(cove_phonics.word_order(k), mut u)
+    }
+    u[cove_sim.U_COUNT] = cove_phonics.unlocked_count(u)
+    assert(u[cove_sim.U_COUNT] == 17u32)
+
+    // Enter Biome 3 (Space) chapter via Adventure step 0..3.
+    u[cove_world.U_ADVENTURE_IDX] = 1u32
+    let _ = tick(cove_sim.REQ_ADVENTURE, 0, mut f, mut u, mut ev)
+    for step in 0u32..4u32 {
+        assert(u[cove_sim.U_BIOME] == cove_world.BIOME_SPACE && u[cove_sim.U_CHAPTER_STEP] == step)
+        if u[cove_sim.U_MODE] == cove_sim.STARGRID {
+            if u[cove_world.U_STARGRID_SUBMODE] == 0u32 {
+                run(120u64, mut f, mut u, mut ev)
+                let _ = click_letter(100 + u[cove_sim.U_TARGET].to_i32(), mut f, mut u, mut ev)
+            } else {
+                let need = u[cove_world.U_GRID_TARGET_VAL]
+                for c in 0u32..need {
+                    let _ = tick(cove_sim.REQ_POD_CELL, c.to_i32(), mut f, mut u, mut ev)
+                    run(20u64, mut f, mut u, mut ev)
+                }
+            }
+        } else {
+            if u[cove_sim.U_ROCKET_SUBMODE] == 0u32 {
+                run(120u64, mut f, mut u, mut ev)
+                let _ = click_letter(300 + u[cove_sim.U_TARGET].to_i32(), mut f, mut u, mut ev)
+            } else {
+                let _ = tick(cove_sim.REQ_POD_CELL, 1, mut f, mut u, mut ev)
+            }
+        }
+        if step < 3u32 {
+            assert(wait_for(cove_sim.EV_MODE, 300u64, mut f, mut u, mut ev) >= 0)
+        } else {
+            assert(wait_for(cove_sim.EV_CHAPTER_DONE, 300u64, mut f, mut u, mut ev) == 3)
+        }
+    }
+    assert((u[cove_world.U_TROPHY_MASK] & (1u32 << 3u32)) != 0u32)
+    assert(u[cove_sim.U_COUNT] == 18u32 && u[cove_world.U_ACC_MASK] == 0u32)
+
+    // Complete next chapter in Biome 4 (Dino) -> awards Biome 4 trophy and unlocks Accessory #0!
+    u[cove_world.U_ADVENTURE_IDX] = 3u32
+    let _ = tick(cove_sim.REQ_ADVENTURE, 0, mut f, mut u, mut ev)
+    run(120u64, mut f, mut u, mut ev)
+    assert(u[cove_sim.U_BIOME] == cove_world.BIOME_DINO)
+    for step in 0u32..4u32 {
+        if u[cove_sim.U_MODE] == cove_sim.DINO && u[cove_sim.U_DINO_SUBMODE] == 2u32 {
+            let _ = tick(cove_sim.REQ_SEESAW_PICK, u[cove_sim.U_TARGET].to_i32(), mut f, mut u, mut ev)
+        } else {
+            run(125u64, mut f, mut u, mut ev)
+            let _ = click_letter(100 + u[cove_sim.U_TARGET].to_i32(), mut f, mut u, mut ev)
+        }
+        if step < 3u32 {
+            assert(wait_for(cove_sim.EV_MODE, 300u64, mut f, mut u, mut ev) >= 0)
+        } else {
+            assert(wait_for(cove_sim.EV_CHAPTER_DONE, 300u64, mut f, mut u, mut ev) == 4)
+        }
+    }
+    assert((u[cove_world.U_TROPHY_MASK] & (1u32 << 4u32)) != 0u32)
+    assert(u[cove_world.U_ACC_MASK] == 1u32)
+}
+
+test "sculpt numberblock canonical palette and digraph dovetail brass joiner" {
+    let counts = u32s(2u64)
+    // Digraph body 22 includes brushed-brass joiner (#D4A446) vertices alongside white plaque.
+    assert(cove_sculpt.bake_mesh_info(22, mut counts) == 0)
+    let vc22 = counts[0u64].to_u64()
+    let ic22 = counts[1u64].to_u64()
+    let pos22 = f32s(vc22 * 3u64)
+    let norm22 = f32s(vc22 * 3u64)
+    let col22 = f32s(vc22 * 3u64)
+    let uv22 = f32s(vc22 * 2u64)
+    let idx22 = u32s(ic22)
+    assert(cove_sculpt.bake_mesh_data(22, mut pos22, mut norm22, mut col22, mut uv22, mut idx22) == ic22.to_i32())
+    let saw_brass = false
+    for v in 0u64..vc22 {
+        let cr = col22[v * 3u64]
+        let cg = col22[v * 3u64 + 1u64]
+        let cb = col22[v * 3u64 + 2u64]
+        if cr > 0.50 && cg > 0.25 && cb < 0.15 { saw_brass = true }
+    }
+    assert(saw_brass)
+
+    // Rod 6 (#8B5CF6 lavender) includes golden 5-anchor collar (#FFD23F) vertices.
+    assert(cove_sculpt.bake_mesh_info(15, mut counts) == 0)
+    let vc6 = counts[0u64].to_u64()
+    let ic6 = counts[1u64].to_u64()
+    let pos6 = f32s(vc6 * 3u64)
+    let norm6 = f32s(vc6 * 3u64)
+    let col6 = f32s(vc6 * 3u64)
+    let uv6 = f32s(vc6 * 2u64)
+    let idx6 = u32s(ic6)
+    assert(cove_sculpt.bake_mesh_data(15, mut pos6, mut norm6, mut col6, mut uv6, mut idx6) == ic6.to_i32())
+    let saw_lav = false
+    let saw_gold_collar = false
+    for v in 0u64..vc6 {
+        let cr = col6[v * 3u64]
+        let cg = col6[v * 3u64 + 1u64]
+        let cb = col6[v * 3u64 + 2u64]
+        if cb > 0.70 && cr > 0.18 && cg < 0.20 { saw_lav = true }
+        if cr > 0.80 && cg > 0.50 && cb < 0.10 { saw_gold_collar = true }
+    }
+    assert(saw_lav && saw_gold_collar)
+}

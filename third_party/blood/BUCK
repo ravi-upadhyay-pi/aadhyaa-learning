@@ -1,0 +1,4 @@
+load("@rules_blood//buck2:pkgs.bzl", "blood_packages_download")
+
+# Blood's own packages, such as `//third_party/blood:math`.
+blood_packages_download(name = "blood_packages")

@@ -1,0 +1,672 @@
+/// Procedural Montessori wooden letter, number, and symbol tile baker.
+/// Renders crisp anti-aliased maple tiles (`out_rgba`, sRGB RGBA8, bottom-to-top
+/// `iy=0 -> uv.y=0` matching WebGL `DataTexture` `flipY=false`) and metadata
+/// (`out_meta`: R = bump 128..215, G = roughness 78..150).
+namespace cove_tiles
+
+struct RawSeg {
+    ax: f32
+    ay: f32
+    bx: f32
+    by: f32
+}
+
+struct Pen {
+    segs: Vec<RawSeg>
+    cx: f32
+    cy: f32
+    minx: f32
+    maxx: f32
+    miny: f32
+    maxy: f32
+    has_pt: bool
+}
+
+priv fn pen_new() -> Pen {
+    Pen {
+        segs: [],
+        cx: 0.0,
+        cy: 0.0,
+        minx: 1000.0,
+        maxx: -1000.0,
+        miny: 1000.0,
+        maxy: -1000.0,
+        has_pt: false,
+    }
+}
+
+priv fn pen_bound(mut p: Pen, x: f32, y: f32) {
+    if x < p.minx { p.minx = x }
+    if x > p.maxx { p.maxx = x }
+    if y < p.miny { p.miny = y }
+    if y > p.maxy { p.maxy = y }
+}
+
+priv fn pen_move(mut p: Pen, x: f32, y: f32) {
+    p.cx = x
+    p.cy = y
+    p.has_pt = true
+    pen_bound(mut p, x, y)
+}
+
+priv fn pen_line(mut p: Pen, x: f32, y: f32) {
+    if p.has_pt {
+        p.segs.push(RawSeg { ax: p.cx, ay: p.cy, bx: x, by: y })
+    }
+    p.cx = x
+    p.cy = y
+    p.has_pt = true
+    pen_bound(mut p, x, y)
+}
+
+priv fn pen_dot(mut p: Pen, x: f32, y: f32) {
+    pen_move(mut p, x, y)
+    pen_line(mut p, x, y + 0.001)
+}
+
+priv fn pen_arc(mut p: Pen, cx: f32, cy: f32, rx: f32, ry: f32, a_deg: f32, b_deg: f32, steps: u64, move_first: bool) {
+    let deg2rad = cove_world.PI / 180.0
+    for i in 0u64..(steps + 1u64) {
+        let t = (a_deg + (b_deg - a_deg) * (i.to_f32() / steps.to_f32())) * deg2rad
+        let px = cx + rx * std.f32.cos(t)
+        let py = cy + ry * std.f32.sin(t)
+        if i == 0u64 && move_first {
+            pen_move(mut p, px, py)
+        } else {
+            pen_line(mut p, px, py)
+        }
+    }
+}
+
+priv fn pen_bowl(mut p: Pen) {
+    pen_arc(mut p, 0.5, 0.5, 0.5, 0.5, 0.0, 360.0, 28u64, true)
+}
+
+priv fn pen_hump(mut p: Pen, x: f32, r: f32) {
+    pen_move(mut p, x, 0.0)
+    pen_line(mut p, x, 1.0 - r)
+    pen_arc(mut p, x + r, 1.0 - r, r, r, 180.0, 0.0, 16u64, false)
+    pen_line(mut p, x + 2.0 * r, 0.0)
+}
+
+priv fn trace_letter(id: i32, mut p: Pen) {
+    match id {
+        0 => {
+            pen_bowl(mut p)
+            pen_move(mut p, 1.0, 1.0)
+            pen_line(mut p, 1.0, 0.0)
+        }
+        1 => {
+            pen_move(mut p, 0.0, 1.85)
+            pen_line(mut p, 0.0, 0.0)
+            pen_bowl(mut p)
+        }
+        2 => {
+            pen_arc(mut p, 0.5, 0.5, 0.5, 0.5, 48.0, 312.0, 24u64, true)
+        }
+        3 => {
+            pen_bowl(mut p)
+            pen_move(mut p, 1.0, 1.85)
+            pen_line(mut p, 1.0, 0.0)
+        }
+        4 => {
+            pen_move(mut p, 0.02, 0.52)
+            pen_arc(mut p, 0.5, 0.5, 0.5, 0.5, 2.0, 312.0, 24u64, false)
+        }
+        5 => {
+            pen_arc(mut p, 0.6, 1.5, 0.35, 0.35, 35.0, 180.0, 14u64, true)
+            pen_line(mut p, 0.25, 0.0)
+            pen_move(mut p, -0.1, 1.0)
+            pen_line(mut p, 0.66, 1.0)
+        }
+        6 => {
+            pen_bowl(mut p)
+            pen_move(mut p, 1.0, 1.0)
+            pen_line(mut p, 1.0, -0.32)
+            pen_arc(mut p, 0.5, -0.32, 0.5, 0.5, 0.0, -145.0, 14u64, false)
+        }
+        7 => {
+            pen_move(mut p, 0.0, 1.85)
+            pen_line(mut p, 0.0, 0.0)
+            pen_hump(mut p, 0.0, 0.44)
+        }
+        8 => {
+            pen_move(mut p, 0.0, 1.0)
+            pen_line(mut p, 0.0, 0.0)
+            pen_dot(mut p, 0.0, 1.5)
+        }
+        9 => {
+            pen_move(mut p, 0.4, 1.0)
+            pen_line(mut p, 0.4, -0.4)
+            pen_arc(mut p, 0.02, -0.4, 0.38, 0.38, 0.0, -130.0, 14u64, false)
+            pen_dot(mut p, 0.4, 1.5)
+        }
+        10 => {
+            pen_move(mut p, 0.0, 1.85)
+            pen_line(mut p, 0.0, 0.0)
+            pen_move(mut p, 0.74, 1.0)
+            pen_line(mut p, 0.0, 0.36)
+            pen_move(mut p, 0.27, 0.6)
+            pen_line(mut p, 0.8, 0.0)
+        }
+        11 => {
+            pen_move(mut p, 0.0, 1.85)
+            pen_line(mut p, 0.0, 0.0)
+        }
+        12 => {
+            pen_move(mut p, 0.0, 1.0)
+            pen_line(mut p, 0.0, 0.0)
+            pen_hump(mut p, 0.0, 0.36)
+            pen_hump(mut p, 0.72, 0.36)
+        }
+        13 => {
+            pen_move(mut p, 0.0, 1.0)
+            pen_line(mut p, 0.0, 0.0)
+            pen_hump(mut p, 0.0, 0.44)
+        }
+        14 => {
+            pen_bowl(mut p)
+        }
+        15 => {
+            pen_move(mut p, 0.0, 1.0)
+            pen_line(mut p, 0.0, -0.8)
+            pen_bowl(mut p)
+        }
+        16 => {
+            pen_bowl(mut p)
+            pen_move(mut p, 1.0, 1.0)
+            pen_line(mut p, 1.0, -0.8)
+            pen_line(mut p, 1.24, -0.58)
+        }
+        17 => {
+            pen_move(mut p, 0.0, 1.0)
+            pen_line(mut p, 0.0, 0.0)
+            pen_move(mut p, 0.0, 0.56)
+            pen_arc(mut p, 0.44, 0.56, 0.44, 0.44, 180.0, 48.0, 14u64, false)
+        }
+        18 => {
+            pen_arc(mut p, 0.4, 0.755, 0.33, 0.245, 38.0, 270.0, 16u64, true)
+            pen_arc(mut p, 0.4, 0.255, 0.36, 0.255, 90.0, -142.0, 16u64, false)
+        }
+        19 => {
+            pen_move(mut p, 0.3, 1.55)
+            pen_line(mut p, 0.3, 0.0)
+            pen_move(mut p, -0.08, 1.0)
+            pen_line(mut p, 0.68, 1.0)
+        }
+        20 => {
+            pen_move(mut p, 0.0, 1.0)
+            pen_line(mut p, 0.0, 0.44)
+            pen_arc(mut p, 0.44, 0.44, 0.44, 0.44, 180.0, 360.0, 16u64, false)
+            pen_line(mut p, 0.88, 1.0)
+            pen_move(mut p, 0.88, 1.0)
+            pen_line(mut p, 0.88, 0.0)
+        }
+        21 => {
+            pen_move(mut p, 0.0, 1.0)
+            pen_line(mut p, 0.44, 0.0)
+            pen_line(mut p, 0.88, 1.0)
+        }
+        22 => {
+            pen_move(mut p, 0.0, 1.0)
+            pen_line(mut p, 0.34, 0.0)
+            pen_line(mut p, 0.68, 0.94)
+            pen_line(mut p, 1.02, 0.0)
+            pen_line(mut p, 1.36, 1.0)
+        }
+        23 => {
+            pen_move(mut p, 0.0, 1.0)
+            pen_line(mut p, 0.84, 0.0)
+            pen_move(mut p, 0.84, 1.0)
+            pen_line(mut p, 0.0, 0.0)
+        }
+        24 => {
+            pen_move(mut p, 0.0, 1.0)
+            pen_line(mut p, 0.45, 0.04)
+            pen_move(mut p, 0.9, 1.0)
+            pen_line(mut p, 0.12, -0.8)
+        }
+        _ => {
+            pen_move(mut p, 0.02, 1.0)
+            pen_line(mut p, 0.8, 1.0)
+            pen_line(mut p, 0.0, 0.0)
+            pen_line(mut p, 0.84, 0.0)
+        }
+    }
+}
+
+priv fn trace_digit(d: i32, dx: f32, mut p: Pen) {
+    match d {
+        0 => {
+            pen_arc(mut p, dx + 0.42, 0.7, 0.4, 0.68, 0.0, 360.0, 28u64, true)
+        }
+        1 => {
+            pen_move(mut p, dx + 0.18, 1.1)
+            pen_line(mut p, dx + 0.44, 1.38)
+            pen_line(mut p, dx + 0.44, 0.0)
+            pen_move(mut p, dx + 0.18, 0.0)
+            pen_line(mut p, dx + 0.7, 0.0)
+        }
+        2 => {
+            pen_move(mut p, dx + 0.08, 1.05)
+            pen_arc(mut p, dx + 0.42, 1.04, 0.34, 0.34, 165.0, -20.0, 16u64, false)
+            pen_line(mut p, dx + 0.06, 0.0)
+            pen_line(mut p, dx + 0.78, 0.0)
+        }
+        3 => {
+            pen_arc(mut p, dx + 0.40, 1.04, 0.33, 0.33, 150.0, -90.0, 16u64, true)
+            pen_arc(mut p, dx + 0.40, 0.36, 0.36, 0.36, 90.0, -155.0, 16u64, true)
+        }
+        4 => {
+            pen_move(mut p, dx + 0.62, 0.0)
+            pen_line(mut p, dx + 0.62, 1.38)
+            pen_line(mut p, dx + 0.06, 0.44)
+            pen_line(mut p, dx + 0.80, 0.44)
+        }
+        5 => {
+            pen_move(mut p, dx + 0.72, 1.36)
+            pen_line(mut p, dx + 0.16, 1.36)
+            pen_line(mut p, dx + 0.12, 0.82)
+            pen_arc(mut p, dx + 0.42, 0.44, 0.38, 0.44, 125.0, -145.0, 18u64, false)
+        }
+        6 => {
+            pen_arc(mut p, dx + 0.46, 0.96, 0.38, 0.42, 55.0, 195.0, 14u64, true)
+            pen_line(mut p, dx + 0.08, 0.42)
+            pen_arc(mut p, dx + 0.44, 0.42, 0.36, 0.42, 180.0, 540.0, 24u64, false)
+        }
+        7 => {
+            pen_move(mut p, dx + 0.08, 1.36)
+            pen_line(mut p, dx + 0.76, 1.36)
+            pen_line(mut p, dx + 0.28, 0.0)
+        }
+        8 => {
+            pen_arc(mut p, dx + 0.42, 1.04, 0.30, 0.32, 0.0, 360.0, 24u64, true)
+            pen_arc(mut p, dx + 0.42, 0.38, 0.36, 0.38, 0.0, 360.0, 24u64, true)
+        }
+        _ => {
+            pen_arc(mut p, dx + 0.42, 0.94, 0.35, 0.38, 0.0, 360.0, 24u64, true)
+            pen_move(mut p, dx + 0.77, 0.94)
+            pen_line(mut p, dx + 0.77, 0.42)
+            pen_arc(mut p, dx + 0.42, 0.38, 0.35, 0.38, 0.0, -145.0, 14u64, false)
+        }
+    }
+}
+
+struct Seg {
+    ax: f32
+    ay: f32
+    dx: f32
+    dy: f32
+    inv_len2: f32
+    minx: f32
+    maxx: f32
+    miny: f32
+    maxy: f32
+}
+
+struct Glyph {
+    segs: Vec<Seg>
+    gminx: f32
+    gmaxx: f32
+    gminy: f32
+    gmaxy: f32
+    lw_scale: f32
+    x_stretch: f32
+}
+
+priv fn digraph_pair(id: i32) -> (i32, i32) {
+    match id {
+        200 => (18, 7)  // sh
+        201 => (2, 7)   // ch
+        202 => (19, 7)  // th
+        203 => (2, 10)  // ck
+        204 => (13, 6)  // ng
+        _ => (0, 8)     // ai
+    }
+}
+
+priv fn push_scaled_letter(c: i32, cx_off: f32, x_comp: f32, mut p: Pen) {
+    let sub = pen_new()
+    trace_letter(c, mut sub)
+    let mx = (sub.minx + sub.maxx) * 0.5
+    for i in 0u64..sub.segs.len() {
+        let s = sub.segs[i]
+        let ax = cx_off + (s.ax - mx) * x_comp
+        let bx = cx_off + (s.bx - mx) * x_comp
+        pen_move(mut p, ax, s.ay)
+        pen_line(mut p, bx, s.by)
+    }
+}
+
+priv fn build_glyph(id: i32) -> Glyph {
+    let p = pen_new()
+    let ox: f32 = 0.0
+    let oy: f32 = 0.0
+    let k: f32 = 225.0
+    let lw_scale: f32 = 1.0
+    let x_stretch: f32 = 1.0
+
+    if id < 26 {
+        trace_letter(id, mut p)
+        let span_y = cove_world.max2(p.maxy - p.miny, 0.01)
+        let span_x = cove_world.max2(p.maxx - p.minx, 0.01)
+        k = cove_world.min2(262.0, cove_world.min2(338.0 / span_y, 330.0 / span_x))
+        ox = 256.0 - ((p.minx + p.maxx) * 0.5) * k
+        oy = 256.0 - 14.0 + ((p.miny + p.maxy) * 0.5) * k
+    } else if id >= 200 && id <= 210 {
+        let (c0, c1) = digraph_pair(id)
+        x_stretch = 2.15 / 1.24
+        k = 156.0
+        lw_scale = 0.72
+        let x_comp = 1.24 / 2.15
+        let cx_off = 90.0 / k
+        push_scaled_letter(c0, -cx_off, x_comp, mut p)
+        push_scaled_letter(c1, cx_off, x_comp, mut p)
+        ox = 256.0
+        oy = 334.0
+    } else if id == 220 {
+        ox = 256.0
+        oy = 256.0
+    } else if id == 121 {
+        // '+'
+        pen_move(mut p, 0.085, 0.70)
+        pen_line(mut p, 0.765, 0.70)
+        pen_move(mut p, 0.425, 1.04)
+        pen_line(mut p, 0.425, 0.36)
+        ox = 256.0 - 0.425 * k
+        oy = 256.0 + 0.68 * k - 10.0
+    } else if id == 122 {
+        // '?'
+        pen_arc(mut p, 0.42, 1.04, 0.32, 0.32, 175.0, -50.0, 18u64, true)
+        pen_line(mut p, 0.42, 0.64)
+        pen_line(mut p, 0.42, 0.44)
+        pen_dot(mut p, 0.42, 0.12)
+        ox = 256.0 - 0.425 * k
+        oy = 256.0 + 0.68 * k - 10.0
+    } else if id == 123 {
+        // '-'
+        pen_move(mut p, 0.10, 0.70)
+        pen_line(mut p, 0.75, 0.70)
+        ox = 256.0 - 0.425 * k
+        oy = 256.0 + 0.68 * k - 10.0
+    } else if id == 124 {
+        // '='
+        pen_move(mut p, 0.10, 0.88)
+        pen_line(mut p, 0.75, 0.88)
+        pen_move(mut p, 0.10, 0.52)
+        pen_line(mut p, 0.75, 0.52)
+        ox = 256.0 - 0.425 * k
+        oy = 256.0 + 0.68 * k - 10.0
+    } else {
+        let num = id - 100
+        if num < 10 {
+            trace_digit(num, 0.0, mut p)
+            ox = 256.0 - 0.425 * k
+            oy = 256.0 + 0.68 * k - 10.0
+        } else {
+            k = 178.0
+            lw_scale = 0.78
+            trace_digit(num / 10, 0.0, mut p)
+            trace_digit(num % 10, 1.09, mut p)
+            ox = 256.0 - 0.97 * k
+            oy = 256.0 + 0.68 * k - 10.0
+        }
+    }
+
+    let segs: Vec<Seg> = []
+    let gminx: f32 = 2.0
+    let gmaxx: f32 = -1.0
+    let gminy: f32 = 2.0
+    let gmaxy: f32 = -1.0
+    let inv512: f32 = 1.0 / 512.0
+    for i in 0u64..p.segs.len() {
+        let r = p.segs[i]
+        let ax = (ox + r.ax * k) * inv512
+        let ay = (oy - r.ay * k) * inv512
+        let bx = (ox + r.bx * k) * inv512
+        let by = (oy - r.by * k) * inv512
+        let dx = bx - ax
+        let dy = by - ay
+        let len2 = dx * dx + dy * dy
+        let inv_len2 = if len2 > 1e-10 { 1.0 / len2 } else { 0.0 }
+        let minx = cove_world.min2(ax, bx)
+        let maxx = cove_world.max2(ax, bx)
+        let miny = cove_world.min2(ay, by)
+        let maxy = cove_world.max2(ay, by)
+        if minx < gminx { gminx = minx }
+        if maxx > gmaxx { gmaxx = maxx }
+        if miny < gminy { gminy = miny }
+        if maxy > gmaxy { gmaxy = maxy }
+        segs.push(Seg { ax, ay, dx, dy, inv_len2, minx, maxx, miny, maxy })
+    }
+    Glyph { segs, gminx, gmaxx, gminy, gmaxy, lw_scale, x_stretch }
+}
+
+priv fn glyph_dist(g: Glyph, px: f32, py: f32, max_r: f32) -> f32 {
+    let max_rx = max_r / g.x_stretch
+    if px < g.gminx - max_rx || px > g.gmaxx + max_rx || py < g.gminy - max_r || py > g.gmaxy + max_r {
+        return max_r + 1.0
+    }
+    let best2 = max_r * max_r
+    for i in 0u64..g.segs.len() {
+        let s = g.segs[i]
+        if px >= s.minx - max_rx && px <= s.maxx + max_rx && py >= s.miny - max_r && py <= s.maxy + max_r {
+            let t = if s.inv_len2 == 0.0 {
+                0.0
+            } else {
+                cove_world.clamp(((px - s.ax) * s.dx + (py - s.ay) * s.dy) * s.inv_len2, 0.0, 1.0)
+            }
+            let ex = (px - (s.ax + s.dx * t)) * g.x_stretch
+            let ey = py - (s.ay + s.dy * t)
+            let d2 = ex * ex + ey * ey
+            if d2 < best2 { best2 = d2 }
+        }
+    }
+    std.f32.sqrt(best2)
+}
+
+priv fn heart_sdf(u: f32, v: f32) -> f32 {
+    let sc: f32 = 1.72
+    let px = std.f32.abs(u - 0.5) * sc
+    let py = 0.55 + (0.5 - v) * sc
+    if py + px > 1.0 {
+        return (cove_world.hypot(px - 0.25, py - 0.75) - 0.3535534) / sc
+    }
+    let d1 = px * px + (py - 1.0) * (py - 1.0)
+    let m = cove_world.max2(px + py, 0.0) * 0.5
+    let d2 = (px - m) * (px - m) + (py - m) * (py - m)
+    let sgn: f32 = if px < py { -1.0 } else { 1.0 }
+    std.f32.sqrt(cove_world.min2(d1, d2)) * sgn / sc
+}
+
+priv fn paint_rgb(id: i32) -> (f32, f32, f32) {
+    if id == 220 {
+        (224.0, 45.0, 75.0) // Ruby Heart Red #E02D4B
+    } else if id >= 200 && id <= 219 {
+        (99.0, 52.0, 158.0) // Royal Plum #63349E
+    } else if id == 121 {
+        (27.0, 86.0, 138.0) // '+' Cobalt-Navy #1B568A
+    } else if id == 122 || id == 123 {
+        (201.0, 47.0, 70.0) // '?' / '-' Coral-Crimson #C92F46
+    } else if id == 124 {
+        (99.0, 52.0, 158.0) // '=' Royal Plum #63349E
+    } else if id >= 100 && id <= 150 {
+        (30.0, 46.0, 74.0)  // Bold dark-navy #1E2E4A
+    } else if id == 0 || id == 4 || id == 8 || id == 14 || id == 20 {
+        (201.0, 47.0, 70.0) // Vowels Coral-Crimson #C92F46
+    } else {
+        (27.0, 86.0, 138.0) // Consonants Deep Cobalt-Navy #1B568A
+    }
+}
+
+priv fn blend_rgb(dst: (f32, f32, f32), src: (f32, f32, f32), a: f32) -> (f32, f32, f32) {
+    let (dr, dg, db) = dst
+    let (sr, sg, sb) = src
+    (cove_world.lerp(dr, sr, a), cove_world.lerp(dg, sg, a), cove_world.lerp(db, sb, a))
+}
+
+priv fn valid_tile_id(id: i32) -> bool {
+    (id >= 0 && id < 26)
+        || (id >= 100 && id <= 150)
+        || (id >= 200 && id <= 204)
+        || id == 210
+        || id == 220
+}
+
+priv fn to_u8_byte(v: f32) -> u8 {
+    cove_world.clamp(v + 0.5, 0.0, 255.0).to_u8()
+}
+
+/// Bakes one Montessori maple tile:
+/// - `id`: `0..25` (`a..z`), `100..120` (`0..20`), `121` (`+`), `122` (`?`), `123` (`-`), `124` (`=`).
+/// - `out_rgba`: `size * size * 4` sRGB RGBA8 bytes (row 0 at bottom `uv.y = 0`).
+/// - `out_meta`: `size * size * 4` bytes (`R` = bump 128..215, `G` = roughness 78..150, `B` = 0, `A` = 255).
+pub fn bake_tile(id: i32, size: u32, mut out_rgba: [u8], mut out_meta: [u8]) -> i32 {
+    let n = size.to_u64()
+    if !valid_tile_id(id) || n == 0u64 || out_rgba.len() < n * n * 4u64 || out_meta.len() < n * n * 4u64 {
+        return -1
+    }
+    let g = build_glyph(id)
+    let paint = paint_rgb(id)
+    let inv_n = 1.0 / size.to_f32()
+    let aa = 1.15 * inv_n
+    let inv512: f32 = 1.0 / 512.0
+
+    let r_paint = 38.0 * g.lw_scale * inv512
+    let r_shad = 41.0 * g.lw_scale * inv512
+    let r_hi = 6.5 * g.lw_scale * inv512
+    let r_bump0 = 45.0 * g.lw_scale * inv512
+    let r_bump1 = 42.0 * g.lw_scale * inv512
+    let r_bump2 = 38.0 * g.lw_scale * inv512
+    let r_gloss = 35.0 * g.lw_scale * inv512
+    let r_bar = 4.5 * inv512
+    let bar_y = 460.0 * inv512
+    let shad_dy = 5.0 * inv512
+    let hi_dx = 3.0 * inv512
+    let hi_dy = 9.0 * inv512
+    let seed = id.to_f32() * 0.61
+
+    let is_numeral = id >= 100 && id <= 150
+    for iy in 0u64..n {
+        // DataTexture has flipY = false: iy = 0 maps to uv.y = 0 (bottom, v = 1 in canvas coords).
+        let v = 1.0 - (iy.to_f32() + 0.5) * inv_n
+        let bg = if is_numeral {
+            (
+                cove_world.lerp(255.0, 250.0, v),
+                cove_world.lerp(253.0, 247.0, v),
+                cove_world.lerp(245.0, 236.0, v),
+            )
+        } else {
+            (
+                cove_world.lerp(255.0, 246.0, v),
+                cove_world.lerp(246.0, 226.0, v),
+                cove_world.lerp(226.0, 189.0, v),
+            )
+        }
+        for ix in 0u64..n {
+            let u = (ix.to_f32() + 0.5) * inv_n
+
+            let col = if is_numeral {
+                bg
+            } else {
+                // Subtle maple wood grain streaks running left-to-right.
+                let warp = std.f32.sin(u * 6.283 + seed) * 0.014 + std.f32.sin(u * 13.7 - seed * 1.3) * 0.004
+                let w0 = std.f32.sin((v + warp) * 76.0 + seed * 3.1) * 0.5 + 0.5
+                let w1 = std.f32.sin((v + warp * 0.7) * 142.0 + seed * 1.9 + u * 1.8) * 0.5 + 0.5
+                let streak = (w0 * w0 * w0) * 0.65 + (w1 * w1 * w1 * w1) * 0.35
+                blend_rgb(bg, (176.0, 128.0, 66.0), 0.095 * streak)
+            }
+
+            // Raised frame bevel shadow around all four borders.
+            let edge = cove_world.min2(cove_world.min2(u, 1.0 - u), cove_world.min2(v, 1.0 - v))
+            if edge < 0.055 {
+                let b0 = 1.0 - cove_world.smooth(26.0 * inv512 - aa, 26.0 * inv512 + aa, edge)
+                let b1 = 1.0 - cove_world.smooth(15.0 * inv512 - aa, 15.0 * inv512 + aa, edge)
+                let b2 = 1.0 - cove_world.smooth(7.0 * inv512 - aa, 7.0 * inv512 + aa, edge)
+                col = blend_rgb(col, (92.0, 52.0, 20.0), b0 * 0.05)
+                col = blend_rgb(col, (92.0, 52.0, 20.0), b1 * 0.07)
+                col = blend_rgb(col, (92.0, 52.0, 20.0), b2 * 0.12)
+            }
+
+            // Crisp drop shadow beneath glyph.
+            let bump: f32 = 128.0
+            let rough: f32 = 150.0
+            if id == 220 {
+                let d_shad = heart_sdf(u, v - shad_dy)
+                if d_shad < aa {
+                    let cov_s = 1.0 - cove_world.smooth(-aa, aa, d_shad)
+                    col = blend_rgb(col, (96.0, 56.0, 24.0), cov_s * 0.30)
+                }
+                let d_heart = heart_sdf(u, v)
+                if d_heart < aa {
+                    let cov_p = 1.0 - cove_world.smooth(-aa, aa, d_heart)
+                    col = blend_rgb(col, paint, cov_p)
+                    let depth = cove_world.clamp(-d_heart / 0.08, 0.0, 1.0)
+                    bump = cove_world.lerp(148.0, 212.0, cov_p * (0.4 + 0.6 * depth))
+                    rough = cove_world.lerp(150.0, 78.0, cov_p)
+                    let sheen = cove_world.hypot(u - 0.34, v - 0.34)
+                    if sheen < 0.06 {
+                        let cov_h = (1.0 - cove_world.smooth(0.015, 0.06, sheen)) * cov_p
+                        col = blend_rgb(col, (255.0, 255.0, 255.0), cov_h * 0.34)
+                    }
+                }
+            } else {
+                let d_shad = glyph_dist(g, u, v - shad_dy, r_shad + aa)
+                if d_shad < r_shad + aa {
+                    let cov_s = 1.0 - cove_world.smooth(r_shad - aa, r_shad + aa, d_shad)
+                    col = blend_rgb(col, (96.0, 56.0, 24.0), cov_s * 0.30)
+                }
+
+                // Main painted glyph stroke + relief + gloss.
+                let d_main = glyph_dist(g, u, v, r_bump0 + aa)
+                if d_main < r_paint + aa {
+                    let cov_p = 1.0 - cove_world.smooth(r_paint - aa, r_paint + aa, d_main)
+                    col = blend_rgb(col, paint, cov_p)
+                }
+
+                // Soft upper-left lacquer highlight stroke.
+                let d_hi = glyph_dist(g, u + hi_dx, v + hi_dy, r_hi + aa)
+                if d_hi < r_hi + aa {
+                    let cov_h = 1.0 - cove_world.smooth(r_hi - aa, r_hi + aa, d_hi)
+                    col = blend_rgb(col, (255.0, 255.0, 255.0), cov_h * 0.24)
+                }
+
+                // Baseline disambiguation bar (tells b/d and p/q apart).
+                if id < 121 && v > bar_y - r_bar - aa * 2.0 && v < bar_y + r_bar + aa * 2.0 {
+                    let bx = cove_world.clamp(u, 0.34, 0.66)
+                    let bd = cove_world.hypot(u - bx, v - bar_y)
+                    if bd < r_bar + aa {
+                        let cov_b = 1.0 - cove_world.smooth(r_bar - aa, r_bar + aa, bd)
+                        col = blend_rgb(col, (120.0, 76.0, 34.0), cov_b * 0.42)
+                    }
+                }
+
+                // Relief height (128..215) and roughness (78..150).
+                if d_main < r_bump0 + aa {
+                    let c0 = 1.0 - cove_world.smooth(r_bump0 - aa, r_bump0 + aa, d_main)
+                    let c1 = 1.0 - cove_world.smooth(r_bump1 - aa, r_bump1 + aa, d_main)
+                    let c2 = 1.0 - cove_world.smooth(r_bump2 - aa, r_bump2 + aa, d_main)
+                    let cg = 1.0 - cove_world.smooth(r_gloss - aa, r_gloss + aa, d_main)
+                    let crest = cove_world.clamp(1.0 - d_main / cove_world.max2(r_bump2, 1e-4), 0.0, 1.0)
+                    bump = cove_world.lerp(bump, 142.0, c0)
+                    bump = cove_world.lerp(bump, 168.0, c1)
+                    bump = cove_world.lerp(bump, 208.0 + crest * 7.0, c2)
+                    rough = cove_world.lerp(150.0, 78.0, cg)
+                }
+            }
+
+            let o = (iy * n + ix) * 4u64
+            let (rr, gg, bb) = col
+            out_rgba[o] = to_u8_byte(rr)
+            out_rgba[o + 1u64] = to_u8_byte(gg)
+            out_rgba[o + 2u64] = to_u8_byte(bb)
+            out_rgba[o + 3u64] = 255u8
+
+            out_meta[o] = to_u8_byte(bump)
+            out_meta[o + 1u64] = to_u8_byte(rough)
+            out_meta[o + 2u64] = 0u8
+            out_meta[o + 3u64] = 255u8
+        }
+    }
+    (size * size).to_i32()
+}

@@ -1,0 +1,3628 @@
+/// Letter Cove simulation: sailing, camera, letter & number blocks, critters,
+/// wildlife, particles, multi-biome chapters, adaptive spirals, and all teaching
+/// modes. Everything the renderer needs lives in one flat `f32` block;
+/// everything audio/HUD needs arrives via `u32` state and the event list.
+namespace cove_sim
+
+// ---- u32 state ------------------------------------------------------------
+pub const U_MAGIC: u64 = cove_world.U_MAGIC
+pub const U_FRAME: u64 = cove_world.U_FRAME
+pub const U_MODE: u64 = cove_world.U_MODE
+pub const U_PHASE: u64 = cove_world.U_PHASE
+pub const U_TARGET: u64 = cove_world.U_TARGET
+pub const U_WORD: u64 = cove_world.U_WORD
+pub const U_FILLED: u64 = cove_world.U_FILLED
+pub const U_PART: u64 = cove_world.U_PART
+pub const U_EVENTS: u64 = cove_world.U_EVENTS
+pub const U_MATCHES: u64 = cove_world.U_MATCHES
+pub const U_COUNT: u64 = cove_world.U_COUNT
+pub const U_ROUND: u64 = cove_world.U_ROUND
+pub const U_BEATS: u64 = cove_world.U_BEATS
+pub const U_CHOSEN: u64 = cove_world.U_CHOSEN
+pub const U_LANDED: u64 = cove_world.U_LANDED
+pub const U_FOCUS: u64 = cove_world.U_FOCUS
+pub const U_DIFF: u64 = cove_world.U_DIFF
+pub const U_MISS_CFG: u64 = cove_world.U_MISS_CFG
+pub const U_MISS_SLOT: u64 = cove_world.U_MISS_SLOT
+pub const U_NUM_KIND: u64 = cove_world.U_NUM_KIND
+pub const U_NUM_A: u64 = cove_world.U_NUM_A
+pub const U_NUM_B: u64 = cove_world.U_NUM_B
+pub const U_NUM_THEME: u64 = cove_world.U_NUM_THEME
+pub const U_HUNT_COUNT: u64 = cove_world.U_HUNT_COUNT
+pub const U_HUNT_MATCH_MASK: u64 = cove_world.U_HUNT_MATCH_MASK
+pub const U_HUNT_FOUND_MASK: u64 = cove_world.U_HUNT_FOUND_MASK
+pub const U_STREAK: u64 = cove_world.U_STREAK
+pub const U_HUNT_WORDS: u64 = cove_world.U_HUNT_WORDS
+pub const U_NUM_SOLVE_SLOT: u64 = cove_world.U_NUM_SOLVE_SLOT
+pub const U_BIOME: u64 = cove_world.U_BIOME
+pub const U_PREV_BIOME: u64 = cove_world.U_PREV_BIOME
+pub const U_CHAPTER_STEP: u64 = cove_world.U_CHAPTER_STEP
+pub const U_CHAPTER_TOTAL: u64 = cove_world.U_CHAPTER_TOTAL
+pub const U_PINNED_MODE: u64 = cove_world.U_PINNED_MODE
+pub const U_STAGE: u64 = cove_world.U_STAGE
+pub const U_STAGE_OVERRIDE: u64 = cove_world.U_STAGE_OVERRIDE
+pub const U_MATH_SKILL: u64 = cove_world.U_MATH_SKILL
+pub const U_MATH_OVERRIDE: u64 = cove_world.U_MATH_OVERRIDE
+pub const U_EFF_DIFF: u64 = cove_world.U_EFF_DIFF
+pub const U_SCAFFOLD_STREAK: u64 = cove_world.U_SCAFFOLD_STREAK
+pub const U_ROUND_MISSES: u64 = cove_world.U_ROUND_MISSES
+pub const U_SCAFFOLDED: u64 = cove_world.U_SCAFFOLDED
+pub const U_DECODE_TARGET_IDX: u64 = cove_world.U_DECODE_TARGET_IDX
+pub const U_DECODE_FLIP_IDX: u64 = cove_world.U_DECODE_FLIP_IDX
+pub const U_DECODE_FADE_MASK: u64 = cove_world.U_DECODE_FADE_MASK
+pub const U_DECODE_DIFF_SLOT: u64 = cove_world.U_DECODE_DIFF_SLOT
+pub const U_PEEK_COUNT: u64 = cove_world.U_PEEK_COUNT
+pub const U_GRID_FILLED_MASK: u64 = cove_world.U_GRID_FILLED_MASK
+pub const U_GRID_TARGET_VAL: u64 = cove_world.U_GRID_TARGET_VAL
+pub const U_ROCKET_WHOLE: u64 = cove_world.U_ROCKET_WHOLE
+pub const U_ROCKET_PART_A: u64 = cove_world.U_ROCKET_PART_A
+pub const U_ROCKET_SUBMODE: u64 = cove_world.U_ROCKET_SUBMODE
+pub const U_DINO_SUBMODE: u64 = cove_world.U_DINO_SUBMODE
+pub const U_DINO_LEFT: u64 = cove_world.U_DINO_LEFT
+pub const U_DINO_RIGHT: u64 = cove_world.U_DINO_RIGHT
+pub const U_CPA_STEPDOWN: u64 = cove_world.U_CPA_STEPDOWN
+pub const U_WAVE_READY: u64 = cove_world.U_WAVE_READY
+pub const U_GRAND_WORD: u64 = cove_world.U_GRAND_WORD
+pub const U_GRAND_STEP: u64 = cove_world.U_GRAND_STEP
+pub const U_DECODE_ROLLING_BITS: u64 = cove_world.U_DECODE_ROLLING_BITS
+pub const U_BIOME_UPGRADE: u64 = cove_world.U_BIOME_UPGRADE
+pub const U_STAGE_AUDIO: u64 = cove_world.U_STAGE_AUDIO
+pub const U_STAGE_ENCODE: u64 = cove_world.U_STAGE_ENCODE
+pub const U_STAGE_DECODE: u64 = cove_world.U_STAGE_DECODE
+pub const U_MATH_MASTERY: u64 = cove_world.U_MATH_MASTERY
+pub const U_HEART_UNLOCKED_MASK: u64 = cove_world.U_HEART_UNLOCKED_MASK
+pub const U_UNLOCKED_PAGES: u64 = cove_world.U_UNLOCKED_PAGES
+pub const U_STORY_ID: u64 = cove_world.U_STORY_ID
+pub const U_STORY_PASS: u64 = cove_world.U_STORY_PASS
+pub const U_STORY_TARGET_MASK: u64 = cove_world.U_STORY_TARGET_MASK
+pub const U_STORY_FOUND_MASK: u64 = cove_world.U_STORY_FOUND_MASK
+pub const U_WORD_LEN: u64 = cove_world.U_WORD_LEN
+pub const U_HEART_ID: u64 = cove_world.U_HEART_ID
+pub const U_HEART_TOKENS: u64 = cove_world.U_HEART_TOKENS
+pub const U_HEART_MASK: u64 = cove_world.U_HEART_MASK
+pub const U_WORD_TOKS: u64 = cove_world.U_WORD_TOKS
+pub const U_STORY_CLICK_COUNT: u64 = cove_world.U_STORY_CLICK_COUNT
+pub const U_PATTERN_KIND: u64 = cove_world.U_PATTERN_KIND
+pub const U_PATTERN_MISSING_IDX: u64 = cove_world.U_PATTERN_MISSING_IDX
+pub const U_PATTERN_LEN: u64 = cove_world.U_PATTERN_LEN
+pub const U_PATTERN_SEQ: u64 = cove_world.U_PATTERN_SEQ
+pub const U_STORY_COVE_ID: u64 = cove_world.U_STORY_COVE_ID
+pub const U_STORY_COVE_PHASE: u64 = cove_world.U_STORY_COVE_PHASE
+pub const U_STORY_SCENE_CORRECT: u64 = cove_world.U_STORY_SCENE_CORRECT
+pub const INIT_MAGIC: u32 = 0x4C435633u32
+
+// ---- frame floats ---------------------------------------------------------
+pub const F_TIME: u64 = cove_world.F_TIME
+pub const F_EYE: u64 = cove_world.F_EYE
+pub const F_LOOK: u64 = cove_world.F_LOOK
+pub const F_FOV: u64 = cove_world.F_FOV
+pub const F_FOCUS_X: u64 = cove_world.F_FOCUS_X
+pub const F_FOCUS_Z: u64 = cove_world.F_FOCUS_Z
+pub const F_PHASE_T: u64 = cove_world.F_PHASE_T
+pub const F_JOY: u64 = cove_world.F_JOY
+pub const F_BEAM: u64 = cove_world.F_BEAM
+pub const F_HOVER_KIND: u64 = cove_world.F_HOVER_KIND
+pub const F_HOVER_ID: u64 = cove_world.F_HOVER_ID
+pub const F_MARK: u64 = cove_world.F_MARK
+pub const F_HINT: u64 = cove_world.F_HINT
+pub const F_FLY: u64 = cove_world.F_FLY
+pub const F_SLOT_GLOW: u64 = cove_world.F_SLOT_GLOW
+pub const F_SLOT_HOP: u64 = cove_world.F_SLOT_HOP
+pub const F_GUST: u64 = cove_world.F_GUST
+pub const F_CAM_VEL: u64 = cove_world.F_CAM_VEL
+pub const F_CAM_YAW: u64 = cove_world.F_CAM_YAW
+pub const F_CAM_YAW_V: u64 = cove_world.F_CAM_YAW_V
+pub const F_ORBIT: u64 = cove_world.F_ORBIT
+pub const F_CLUSTER_X: u64 = cove_world.F_CLUSTER_X
+pub const F_IDLE: u64 = cove_world.F_IDLE
+pub const F_NAG: u64 = cove_world.F_NAG
+pub const F_CLUSTER_Z: u64 = cove_world.F_CLUSTER_Z
+pub const F_ASPECT: u64 = cove_world.F_ASPECT
+pub const F_AWAY: u64 = cove_world.F_AWAY
+pub const F_SEESAW_TILT: u64 = cove_world.F_SEESAW_TILT
+pub const F_ROD_OVERFLOW: u64 = cove_world.F_ROD_OVERFLOW
+pub const F_CLAM_OPEN: u64 = cove_world.F_CLAM_OPEN
+pub const F_WAVE_SWEEP: u64 = cove_world.F_WAVE_SWEEP
+pub const F_TRAVEL_T: u64 = cove_world.F_TRAVEL_T
+pub const F_SLOT_GLOW_3: u64 = cove_world.F_SLOT_GLOW_3
+pub const F_SLOT_HOP_3: u64 = cove_world.F_SLOT_HOP_3
+pub const F_CHOICE_DIM: u64 = cove_world.F_CHOICE_DIM
+pub const F_SHUTTER_OPEN: u64 = cove_world.F_SHUTTER_OPEN
+pub const F_INPUT_LOCK: u64 = cove_world.F_INPUT_LOCK
+pub const F_BEAR_POSE: u64 = cove_world.F_BEAR_POSE
+pub const F_BEAR_POSE_T: u64 = cove_world.F_BEAR_POSE_T
+pub const F_ENACT_T: u64 = cove_world.F_ENACT_T
+
+// ---- modes, phases, requests, events --------------------------------------
+pub const TITLE: u32 = cove_world.MODE_TITLE
+pub const SAFARI: u32 = cove_world.MODE_SAFARI
+pub const WORDS: u32 = cove_world.MODE_WORDS
+pub const HOME: u32 = cove_world.MODE_HOME
+pub const MISSING: u32 = cove_world.MODE_MISSING
+pub const HUNT: u32 = cove_world.MODE_HUNT
+pub const NUMBERS: u32 = cove_world.MODE_NUMBERS
+pub const WORLDS: u32 = cove_world.MODE_WORLDS
+pub const DECODE: u32 = cove_world.MODE_DECODE
+pub const HEART: u32 = cove_world.MODE_HEART
+pub const STORY: u32 = cove_world.MODE_STORY
+pub const STARGRID: u32 = cove_world.MODE_STARGRID
+pub const ROCKET: u32 = cove_world.MODE_ROCKET
+pub const DINO: u32 = cove_world.MODE_DINO
+pub const PATTERN: u32 = cove_world.MODE_PATTERN
+pub const STORY_COVE: u32 = cove_world.MODE_STORY_COVE
+
+pub const PLAY: u32 = cove_world.PHASE_PLAY
+pub const COLLECT: u32 = cove_world.PHASE_COLLECT
+pub const CHEER: u32 = cove_world.PHASE_CHEER
+pub const BLEND: u32 = cove_world.PHASE_BLEND
+pub const HATCH: u32 = cove_world.PHASE_HATCH
+pub const PARADE: u32 = cove_world.PHASE_PARADE
+pub const TRAVEL: u32 = cove_world.PHASE_TRAVEL
+pub const READY_BLEND: u32 = cove_world.PHASE_READY_BLEND
+
+pub const REQ_SAFARI: i32 = 1
+pub const REQ_WORDS: i32 = 2
+pub const REQ_HOME: i32 = 3
+pub const REQ_REPLAY: i32 = 4
+pub const REQ_RESTORE: i32 = 5
+pub const REQ_MISSING: i32 = 6
+pub const REQ_HUNT: i32 = 7
+pub const REQ_NUMBERS: i32 = 8
+pub const REQ_DIFF: i32 = 9
+pub const REQ_MISS_POS: i32 = 10
+pub const REQ_HUNT_PICK: i32 = 11
+pub const REQ_ADVENTURE: i32 = 12
+pub const REQ_WORLDS: i32 = 13
+pub const REQ_ENTER_BIOME: i32 = 14
+pub const REQ_DECODE: i32 = 15
+pub const REQ_WAVE_PLAY: i32 = 16
+pub const REQ_CRATE_PICK: i32 = 17
+pub const REQ_STARGRID: i32 = 18
+pub const REQ_ROCKET: i32 = 19
+pub const REQ_DINO: i32 = 20
+pub const REQ_STAGE: i32 = 21
+pub const REQ_MATH_SKILL: i32 = 22
+pub const REQ_PIN_MODE: i32 = 23
+pub const REQ_PEEK_AGAIN: i32 = 24
+pub const REQ_POD_CELL: i32 = 25
+pub const REQ_SEESAW_PICK: i32 = 26
+pub const REQ_CAR_CLICK: i32 = 27
+pub const REQ_NEXT_CHAPTER: i32 = 28
+pub const REQ_HEART: i32 = cove_world.REQ_HEART
+pub const REQ_HEART_STAMP: i32 = cove_world.REQ_HEART_STAMP
+pub const REQ_STORY: i32 = cove_world.REQ_STORY
+pub const REQ_STORY_WORD: i32 = cove_world.REQ_STORY_WORD
+pub const REQ_STORY_SCENE: i32 = cove_world.REQ_STORY_SCENE
+pub const REQ_PATTERN: i32 = cove_world.REQ_PATTERN
+pub const REQ_STORY_COVE: i32 = cove_world.REQ_STORY_COVE
+pub const REQ_PRESET: i32 = cove_world.REQ_PRESET
+pub const REQ_RESET: i32 = cove_world.REQ_RESET
+
+pub const EV_ASK_LETTER: i32 = cove_world.EV_ASK_LETTER
+pub const EV_FOUND: i32 = cove_world.EV_FOUND
+pub const EV_ANCHOR: i32 = cove_world.EV_ANCHOR
+pub const EV_OTHER: i32 = cove_world.EV_OTHER
+pub const EV_ASK_WORD: i32 = cove_world.EV_ASK_WORD
+pub const EV_PICK: i32 = cove_world.EV_PICK
+pub const EV_DOCK: i32 = cove_world.EV_DOCK
+pub const EV_BLEND: i32 = cove_world.EV_BLEND
+pub const EV_WORD: i32 = cove_world.EV_WORD
+pub const EV_HATCH: i32 = cove_world.EV_HATCH
+pub const EV_GREET: i32 = cove_world.EV_GREET
+pub const EV_SPLASH: i32 = cove_world.EV_SPLASH
+pub const EV_SAIL: i32 = cove_world.EV_SAIL
+pub const EV_HINT: i32 = cove_world.EV_HINT
+pub const EV_MODE: i32 = cove_world.EV_MODE
+pub const EV_HOME: i32 = cove_world.EV_HOME
+pub const EV_NEXT: i32 = cove_world.EV_NEXT
+pub const EV_STEP: i32 = cove_world.EV_STEP
+pub const EV_ASK_MISSING: i32 = cove_world.EV_ASK_MISSING
+pub const EV_ASK_HUNT: i32 = cove_world.EV_ASK_HUNT
+pub const EV_HUNT_GOOD: i32 = cove_world.EV_HUNT_GOOD
+pub const EV_HUNT_WRONG: i32 = cove_world.EV_HUNT_WRONG
+pub const EV_ASK_NUMBERS: i32 = cove_world.EV_ASK_NUMBERS
+pub const EV_NUM_GOOD: i32 = cove_world.EV_NUM_GOOD
+pub const EV_DIFF: i32 = cove_world.EV_DIFF
+pub const EV_BIOME: i32 = cove_world.EV_BIOME
+pub const EV_WAVE_SWEEP: i32 = cove_world.EV_WAVE_SWEEP
+pub const EV_ASK_DECODE: i32 = cove_world.EV_ASK_DECODE
+pub const EV_CRATE_FLIP: i32 = cove_world.EV_CRATE_FLIP
+pub const EV_STRETCH: i32 = cove_world.EV_STRETCH
+pub const EV_RESCUE: i32 = cove_world.EV_RESCUE
+pub const EV_DECODE_GOOD: i32 = cove_world.EV_DECODE_GOOD
+pub const EV_ASK_STARGRID: i32 = cove_world.EV_ASK_STARGRID
+pub const EV_STARGRID_PEEK: i32 = cove_world.EV_STARGRID_PEEK
+pub const EV_ASK_ROCKET: i32 = cove_world.EV_ASK_ROCKET
+pub const EV_ROD_BOUNCE: i32 = cove_world.EV_ROD_BOUNCE
+pub const EV_ASK_DINO: i32 = cove_world.EV_ASK_DINO
+pub const EV_SEESAW_HINT: i32 = cove_world.EV_SEESAW_HINT
+pub const EV_TRAVEL: i32 = cove_world.EV_TRAVEL
+pub const EV_CHAPTER_DONE: i32 = cove_world.EV_CHAPTER_DONE
+pub const EV_NUM_STEP: i32 = cove_world.EV_NUM_STEP
+pub const EV_HEART_STAMP: i32 = cove_world.EV_HEART_STAMP
+pub const EV_ASK_HEART: i32 = cove_world.EV_ASK_HEART
+pub const EV_HEART_GOOD: i32 = cove_world.EV_HEART_GOOD
+pub const EV_ASK_STORY: i32 = cove_world.EV_ASK_STORY
+pub const EV_STORY_WORD: i32 = cove_world.EV_STORY_WORD
+pub const EV_UNLOCK_PAGE: i32 = cove_world.EV_UNLOCK_PAGE
+pub const EV_ASK_PATTERN: i32 = cove_world.EV_ASK_PATTERN
+pub const EV_PATTERN_GOOD: i32 = cove_world.EV_PATTERN_GOOD
+pub const EV_ASK_STORY_COVE: i32 = cove_world.EV_ASK_STORY_COVE
+pub const EV_STORY_COVE_GOOD: i32 = cove_world.EV_STORY_COVE_GOOD
+
+pub const DOWN: u32 = 1u32
+pub const PRESSED: u32 = 2u32
+pub const INSIDE: u32 = 4u32
+
+pub const PICK_NONE: i32 = 0
+pub const PICK_LETTER: i32 = 1
+pub const PICK_CRITTER: i32 = 2
+pub const PICK_WATER: i32 = 3
+pub const PICK_PROP: i32 = 4
+
+// Letter states.
+pub const L_HIDDEN: f32 = 0.0
+pub const L_FLOAT: f32 = 1.0
+pub const L_DIVE: f32 = 2.0
+pub const L_FLY: f32 = 3.0
+pub const L_DOCKED: f32 = 4.0
+pub const L_CARRY: f32 = 5.0
+
+// Critter states.
+pub const C_EGG: f32 = 0.0
+pub const C_HATCH: f32 = 1.0
+pub const C_PARADE: f32 = 2.0
+pub const C_HOME: f32 = 3.0
+
+// Particle kinds.
+pub const P_RING: f32 = 0.0
+pub const P_DROP: f32 = 1.0
+pub const P_SPARK: f32 = 2.0
+pub const P_CONFETTI: f32 = 3.0
+pub const P_STAR: f32 = 4.0
+pub const P_PUFF: f32 = 5.0
+
+pub const LETTER_SCALE: f32 = 1.22
+pub const BLOCK_HEIGHT: f32 = 1.90
+pub const LETTER_HIT: f32 = 1.98
+pub const CRITTER_HIT: f32 = 1.75
+pub const HINT_RING: f32 = 7.0
+pub const HINT_FIREFLY: f32 = 12.0
+pub const HINT_RING_EASY: f32 = 5.0
+pub const HINT_RING_STD: f32 = 7.0
+pub const HINT_FIREFLY_EASY: f32 = 10.0
+pub const HINT_FIREFLY_STD: f32 = 12.0
+pub const DECODE_RESCUE_IDLE: f32 = 14.0
+pub const NAG_IDLE: f32 = 9.0
+pub const WAVE_HINT_T: f32 = 0.85
+pub const WAVE_AUTO_T: f32 = 1.15
+pub const TRAVEL_DUR: f32 = 0.40
+
+pub fn letter_at(i: u64) -> u64 { cove_world.LETTER + i * cove_world.LETTER_STRIDE }
+pub fn critter_at(i: u64) -> u64 { cove_world.CRITTER + i * cove_world.CRITTER_STRIDE }
+priv fn wild_at(i: u64) -> u64 { cove_world.WILD + i * cove_world.WILD_STRIDE }
+
+priv fn sin(x: f32) -> f32 { std.f32.sin(x) }
+priv fn cos(x: f32) -> f32 { std.f32.cos(x) }
+
+priv fn emit(kind: i32, a: i32, b: i32, c: i32, mut u: [u32], mut ev: [i32]) {
+    cove_world.emit_ev(kind, a, b, c, mut u, mut ev)
+}
+
+priv fn eff_diff(u: [u32]) -> u32 {
+    u[U_EFF_DIFF]
+}
+
+priv fn damp(p: u64, v: u64, goal: f32, omega: f32, dt: f32, mut f: [f32]) {
+    let d = f[p] - goal
+    let e = std.f32.exp(-omega * dt)
+    let k = (f[v] + omega * d) * dt
+    f[p] = goal + (d + k) * e
+    f[v] = (f[v] - omega * k) * e
+}
+
+priv fn ease(p: u64, goal: f32, rate: f32, dt: f32, mut f: [f32]) {
+    f[p] = goal + (f[p] - goal) * std.f32.exp(-rate * dt)
+}
+
+priv fn ease_angle(p: u64, goal: f32, rate: f32, dt: f32, mut f: [f32]) {
+    let d = cove_world.wrap_angle(goal - f[p])
+    f[p] = cove_world.wrap_angle(f[p] + d * (1.0 - std.f32.exp(-rate * dt)))
+}
+
+priv fn blink(t: f32, seed: f32) -> f32 {
+    let period = 3.1 + seed * 0.37
+    let s = t + seed * 1.7
+    let ph = s - std.f32.floor(s / period) * period
+    if ph < 0.16 { sin(ph / 0.16 * cove_world.PI) } else { 0.0 }
+}
+
+priv fn pop(t: f32) -> f32 {
+    let x = cove_world.clamp(t, 0.0, 1.0)
+    1.0 - std.f32.exp(-6.0 * x) * cos(x * 9.5)
+}
+
+// ---- particles ------------------------------------------------------------
+
+priv fn particle(
+    kind: f32, x: f32, y: f32, z: f32, vx: f32, vy: f32, vz: f32,
+    size: f32, life: f32, rgb: (f32, f32, f32), mut f: [f32], mut u: [u32],
+) {
+    let i = u[U_PART].to_u64() % cove_world.PART_CAP
+    u[U_PART] = ((i + 1u64) % cove_world.PART_CAP).to_u32()
+    let o = cove_world.PART + i * cove_world.PART_STRIDE
+    let (r, g, b) = rgb
+    f[o] = kind
+    f[o + 1u64] = x
+    f[o + 2u64] = y
+    f[o + 3u64] = z
+    f[o + 4u64] = vx
+    f[o + 5u64] = vy
+    f[o + 6u64] = vz
+    f[o + 7u64] = size
+    f[o + 8u64] = 0.0
+    f[o + 9u64] = life
+    f[o + 10u64] = r
+    f[o + 11u64] = g
+    f[o + 12u64] = b
+    f[o + 13u64] = cove_world.rand_range(mut u, 0.0, cove_world.TAU)
+    f[o + 14u64] = cove_world.rand_range(mut u, -7.0, 7.0)
+    f[o + 15u64] = 1.0
+}
+
+priv fn toy_color(i: u32) -> (f32, f32, f32) {
+    match i % 5u32 {
+        0u32 => (0.94, 0.27, 0.20)
+        1u32 => (1.00, 0.68, 0.12)
+        2u32 => (0.10, 0.62, 0.58)
+        3u32 => (0.98, 0.45, 0.58)
+        _ => (0.30, 0.46, 0.88)
+    }
+}
+
+priv fn is_water_biome(biome: u32) -> bool {
+    biome == cove_world.BIOME_REEF || biome == cove_world.BIOME_SANCTUARY
+}
+
+priv fn active_hint_ring(u: [u32]) -> f32 {
+    if u[cove_world.U_AGE_PRESET] == 0u32 { HINT_RING_EASY } else { HINT_RING_STD }
+}
+
+priv fn active_hint_firefly(u: [u32]) -> f32 {
+    if u[cove_world.U_AGE_PRESET] == 0u32 { HINT_FIREFLY_EASY } else { HINT_FIREFLY_STD }
+}
+
+priv fn puff(x: f32, y: f32, z: f32, n: u64, power: f32, mut f: [f32], mut u: [u32]) {
+    for _ in 0u64..n {
+        let a = cove_world.rand_range(mut u, 0.0, cove_world.TAU)
+        let s = cove_world.rand_range(mut u, 0.4, 1.3) * power
+        particle(P_PUFF, x + cos(a) * 0.35, y + 0.15, z + sin(a) * 0.35,
+            cos(a) * s, cove_world.rand_range(mut u, 0.7, 1.8) * power, sin(a) * s,
+            cove_world.rand_range(mut u, 0.22, 0.38) * power, cove_world.rand_range(mut u, 0.55, 0.95),
+            (1.0, 0.97, 0.92), mut f, mut u)
+    }
+}
+
+priv fn splash_or_puff(x: f32, z: f32, power: f32, mut f: [f32], mut u: [u32]) {
+    if is_water_biome(u[U_BIOME]) {
+        splash(x, z, power, mut f, mut u)
+    } else {
+        puff(x, 0.35, z, 5u64, power, mut f, mut u)
+    }
+}
+
+priv fn splash(x: f32, z: f32, power: f32, mut f: [f32], mut u: [u32]) {
+    let y = cove_world.water_height(x, z, f[F_TIME])
+    particle(P_RING, x, y + 0.04, z, 0.0, 0.0, 0.0, 1.5 * power, 1.3, (1.0, 1.0, 1.0), mut f, mut u)
+    let n = (power * 11.0).to_u64()
+    for _ in 0u64..n {
+        let a = cove_world.rand_range(mut u, 0.0, cove_world.TAU)
+        let s = cove_world.rand_range(mut u, 0.8, 2.2) * power
+        particle(P_DROP, x + cos(a) * 0.4, y + 0.1, z + sin(a) * 0.4,
+            cos(a) * s, cove_world.rand_range(mut u, 2.6, 5.0) * power, sin(a) * s,
+            cove_world.rand_range(mut u, 0.07, 0.15), 0.9, (0.86, 0.97, 1.0), mut f, mut u)
+    }
+}
+
+priv fn sparkle(x: f32, y: f32, z: f32, n: u64, spread: f32, mut f: [f32], mut u: [u32]) {
+    for _ in 0u64..n {
+        let a = cove_world.rand_range(mut u, 0.0, cove_world.TAU)
+        let e = cove_world.rand_range(mut u, -0.3, 1.0)
+        let s = cove_world.rand_range(mut u, 0.4, 1.0) * spread
+        particle(P_SPARK, x, y, z, cos(a) * s, e * s + 0.4, sin(a) * s,
+            cove_world.rand_range(mut u, 0.16, 0.34), cove_world.rand_range(mut u, 0.6, 1.2),
+            (1.0, 0.80, 0.32), mut f, mut u)
+    }
+}
+
+priv fn confetti(x: f32, y: f32, z: f32, n: u64, mut f: [f32], mut u: [u32]) {
+    for i in 0u64..n {
+        let a = cove_world.rand_range(mut u, 0.0, cove_world.TAU)
+        let s = cove_world.rand_range(mut u, 0.8, 4.2)
+        let kind = if i % 4u64 == 0u64 { P_STAR } else { P_CONFETTI }
+        particle(kind, x, y, z, cos(a) * s, cove_world.rand_range(mut u, 3.5, 8.5), sin(a) * s,
+            cove_world.rand_range(mut u, 0.13, 0.24), cove_world.rand_range(mut u, 1.7, 2.9),
+            toy_color(i.to_u32()), mut f, mut u)
+    }
+}
+
+priv fn step_particles(dt: f32, mut f: [f32], u: [u32]) {
+    let (_, g_scale, _, _) = cove_world.biome_params(u[U_BIOME])
+    for i in 0u64..cove_world.PART_CAP {
+        let o = cove_world.PART + i * cove_world.PART_STRIDE
+        if f[o + 9u64] > 0.0 {
+            let age = f[o + 8u64] + dt
+            let kind = f[o]
+            if age >= f[o + 9u64] {
+                f[o + 9u64] = 0.0
+                f[o + 15u64] = 0.0
+            } else {
+                let base_g = if kind == P_DROP { 10.5 } else if kind == P_CONFETTI || kind == P_STAR { 5.2 } else if kind == P_PUFF { -0.4 } else { 0.0 }
+                let gravity = base_g * g_scale
+                let drag = if kind == P_DROP { 0.1 } else if kind == P_RING { 0.0 } else if kind == P_PUFF { 2.2 } else { 1.5 }
+                let keep = std.f32.exp(-drag * dt)
+                f[o + 4u64] = f[o + 4u64] * keep
+                f[o + 5u64] = f[o + 5u64] * keep - gravity * dt
+                f[o + 6u64] = f[o + 6u64] * keep
+                f[o + 1u64] = f[o + 1u64] + f[o + 4u64] * dt
+                f[o + 2u64] = f[o + 2u64] + f[o + 5u64] * dt
+                f[o + 3u64] = f[o + 3u64] + f[o + 6u64] * dt
+                f[o + 8u64] = age
+                f[o + 13u64] = f[o + 13u64] + f[o + 14u64] * dt
+                let k = age / f[o + 9u64]
+                f[o + 15u64] = cove_world.smooth(0.0, 0.08, k) * (1.0 - cove_world.smooth(0.55, 1.0, k))
+            }
+        }
+    }
+}
+
+// ---- letters & number blocks ----------------------------------------------
+
+priv fn place_letter(i: u64, id: i32, x: f32, z: f32, delay: f32, mut f: [f32]) {
+    let o = letter_at(i)
+    for k in 0u64..cove_world.LETTER_STRIDE { f[o + k] = 0.0 }
+    f[o] = L_FLOAT
+    f[o + 1u64] = id.to_f32()
+    f[o + 2u64] = x
+    f[o + 3u64] = -3.0
+    f[o + 4u64] = z
+    f[o + 9u64] = -delay
+    f[o + 10u64] = x
+    f[o + 11u64] = z
+    f[o + 23u64] = i.to_f32() * 1.37
+}
+
+priv fn word_len_u(u: [u32]) -> u32 {
+    let n = u[U_WORD_LEN]
+    if n >= 1u32 && n <= 4u32 { n } else { 3u32 }
+}
+
+priv fn complete_mask(u: [u32]) -> u32 {
+    (1u32 << word_len_u(u)) - 1u32
+}
+
+priv fn set_word_toks(len: i32, t0: i32, t1: i32, t2: i32, t3: i32, mut u: [u32]) {
+    u[U_WORD_LEN] = cove_world.clamp(len.to_f32(), 1.0, 4.0).to_u32()
+    u[U_WORD_TOKS] = t0.to_u32()
+    u[U_WORD_TOKS + 1u64] = t1.to_u32()
+    u[U_WORD_TOKS + 2u64] = t2.to_u32()
+    u[U_WORD_TOKS + 3u64] = t3.to_u32()
+}
+
+priv fn place_docked_len(i: u64, id: i32, slot: i32, word_len: i32, mut f: [f32]) {
+    let o = letter_at(i)
+    for k in 0u64..cove_world.LETTER_STRIDE { f[o + k] = 0.0 }
+    let x = cove_world.slot_x_for(slot, word_len)
+    let y = cove_world.PEDESTAL_Y
+    let z = cove_world.PIER_Z
+    f[o] = L_DOCKED
+    f[o + 1u64] = id.to_f32()
+    f[o + 2u64] = x
+    f[o + 3u64] = y
+    f[o + 4u64] = z
+    f[o + 8u64] = LETTER_SCALE
+    f[o + 9u64] = 0.35
+    f[o + 15u64] = x
+    f[o + 16u64] = y
+    f[o + 17u64] = z
+    f[o + 21u64] = slot.to_f32()
+    f[o + 23u64] = i.to_f32() * 1.37
+}
+
+priv fn place_docked(i: u64, id: i32, slot: i32, mut f: [f32]) {
+    place_docked_len(i, id, slot, 3, mut f)
+}
+
+priv fn dive_letters(except: i32, mut f: [f32]) {
+    for i in 0u64..cove_world.LETTER_CAP {
+        let o = letter_at(i)
+        if i.to_i32() != except && f[o] != L_HIDDEN && f[o] != L_DIVE {
+            f[o] = L_DIVE
+            f[o + 9u64] = 0.0
+        }
+    }
+}
+
+priv fn launch(i: u64, x: f32, y: f32, z: f32, dur: f32, mut f: [f32]) {
+    let o = letter_at(i)
+    f[o] = L_FLY
+    f[o + 9u64] = 0.0
+    f[o + 12u64] = f[o + 2u64]
+    f[o + 13u64] = f[o + 3u64]
+    f[o + 14u64] = f[o + 4u64]
+    f[o + 15u64] = x
+    f[o + 16u64] = y
+    f[o + 17u64] = z
+    f[o + 18u64] = dur
+    f[o + 20u64] = 0.0
+}
+
+priv fn next_slot(u: [u32]) -> i32 {
+    let n = word_len_u(u)
+    for s in 0u32..n {
+        if (u[U_FILLED] & (1u32 << s)) == 0u32 { return s.to_i32() }
+    }
+    n.to_i32()
+}
+
+priv fn active_slot_token(u: [u32], slot: i32) -> i32 {
+    if slot < 0 || slot >= word_len_u(u).to_i32() { return -1 }
+    if u[U_MODE] == HEART {
+        return u[U_WORD_TOKS + slot.to_u64()].to_i32()
+    }
+    cove_phonics.word_token(u[U_WORD].to_i32(), slot)
+}
+
+priv fn next_slot_letter(u: [u32]) -> i32 {
+    let s = next_slot(u)
+    active_slot_token(u, s)
+}
+
+priv fn wanted(o: u64, f: [f32], u: [u32]) -> bool {
+    if f[o] != L_FLOAT || u[U_PHASE] != PLAY { return false }
+    let id = f[o + 1u64].to_i32()
+    let mode = u[U_MODE]
+    if mode == SAFARI || mode == MISSING { return id == u[U_TARGET].to_i32() }
+    if mode == NUMBERS || mode == PATTERN || mode == STORY_COVE { return id == 100 + u[U_TARGET].to_i32() }
+    if mode == STARGRID && u[cove_world.U_STARGRID_SUBMODE] == 0u32 { return id == 100 + u[U_TARGET].to_i32() }
+    if mode == ROCKET && u[U_ROCKET_SUBMODE] == 0u32 { return id == 300 + u[U_TARGET].to_i32() }
+    if mode == DINO && u[U_DINO_SUBMODE] != 2u32 { return id == 100 + u[U_TARGET].to_i32() }
+    if mode == HEART {
+        let len = word_len_u(u)
+        let mask = u[U_HEART_MASK]
+        if id == cove_phonics.TOK_HEART && (mask & (u[U_FILLED] ^ complete_mask(u))) != 0u32 {
+            return true
+        }
+        for s in 0u32..len {
+            if (u[U_FILLED] & (1u32 << s)) == 0u32 && (mask & (1u32 << s)) == 0u32 {
+                if u[U_WORD_TOKS + s.to_u64()].to_i32() == id { return true }
+            }
+        }
+        return false
+    }
+    mode == WORDS && id == next_slot_letter(u)
+}
+
+priv fn step_letters(dt: f32, mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    let t = f[F_TIME]
+    let (bob_amp, _, _, _) = cove_world.biome_params(u[U_BIOME])
+    let hover = if f[F_HOVER_KIND] == 1.0 { f[F_HOVER_ID].to_i32() } else { -1 }
+    for i in 0u64..cove_world.LETTER_CAP {
+        let o = letter_at(i)
+        let state = f[o]
+        if state != L_HIDDEN {
+            f[o + 9u64] = f[o + 9u64] + dt
+            let age = f[o + 9u64]
+            let ph = f[o + 23u64]
+            let face = std.f32.atan2(f[F_EYE] - f[o + 2u64], f[F_EYE + 2u64] - f[o + 4u64])
+            let hint = f[F_HINT] >= 1.0 && wanted(o, f, u)
+            ease(o + 20u64, if hint { 1.0 } else { 0.0 }, 5.0, dt, mut f)
+            ease(o + 19u64, if hover == i.to_i32() { 1.0 } else { 0.0 }, 12.0, dt, mut f)
+
+            if state == L_FLOAT {
+                let up = pop(age * 1.15)
+                if age - dt < 0.0 && age >= 0.0 {
+                    splash_or_puff(f[o + 10u64], f[o + 11u64], 0.6, mut f, mut u)
+                }
+                let sea = cove_world.water_height(f[o + 10u64], f[o + 11u64], t) * bob_amp
+                let nudge = f[o + 22u64]
+                f[o + 2u64] = f[o + 10u64]
+                f[o + 4u64] = f[o + 11u64]
+                f[o + 3u64] = if age < 0.0 { -3.0 } else { sea - 3.0 * (1.0 - up) + f[o + 19u64] * 0.22 + f[o + 20u64] * 0.10 * sin(t * 5.0) }
+                f[o + 8u64] = LETTER_SCALE * (1.0 + 0.07 * f[o + 19u64])
+                f[o + 5u64] = face + sin(nudge * 22.0) * nudge * 0.55
+                f[o + 6u64] = sin(t * 0.9 + ph) * 0.045
+                f[o + 7u64] = cos(t * 1.1 + ph) * 0.05 + sin(nudge * 26.0) * nudge * 0.25
+                f[o + 22u64] = cove_world.max2(nudge - dt * 1.3, 0.0)
+            } else if state == L_DIVE {
+                f[o + 3u64] = f[o + 3u64] - dt * (2.0 + age * 12.0)
+                f[o + 8u64] = LETTER_SCALE * (1.0 - cove_world.smooth(0.25, 0.7, age))
+                if age > 0.7 { f[o] = L_HIDDEN }
+            } else if state == L_FLY {
+                let k = cove_world.clamp(age / f[o + 18u64], 0.0, 1.0)
+                let ex = if u[U_MODE] == SAFARI { f[cove_world.BOAT] } else { f[o + 15u64] }
+                let ez = if u[U_MODE] == SAFARI { f[cove_world.BOAT + 2u64] } else { f[o + 17u64] }
+                let e = cove_world.smooth(0.0, 1.0, k)
+                f[o + 2u64] = cove_world.lerp(f[o + 12u64], ex, e)
+                f[o + 4u64] = cove_world.lerp(f[o + 14u64], ez, e)
+                f[o + 3u64] = cove_world.lerp(f[o + 13u64], f[o + 16u64], k) + 4.0 * k * (1.0 - k) * 4.2
+                f[o + 5u64] = if u[U_MODE] == SAFARI { face } else { cove_world.wrap_angle(face) * (1.0 - k) }
+                f[o + 6u64] = cove_world.TAU * cove_world.smooth(0.08, 0.92, k)
+                f[o + 7u64] = 0.0
+                if cove_world.rand_range(mut u, 0.0, 1.0) < dt * 26.0 {
+                    sparkle(f[o + 2u64], f[o + 3u64] + 0.8, f[o + 4u64], 1u64, 0.8, mut f, mut u)
+                }
+                if k >= 1.0 {
+                    f[o + 9u64] = 0.0
+                    f[o + 6u64] = 0.0
+                    if u[U_MODE] == SAFARI {
+                        f[o] = L_CARRY
+                    } else {
+                        let slot = f[o + 21u64].to_i32()
+                        f[o] = L_DOCKED
+                        u[U_LANDED] = u[U_LANDED] | (1u32 << slot.to_u32())
+                        if (u[U_MODE] == WORDS || u[U_MODE] == MISSING) && u[U_LANDED] == complete_mask(u) {
+                            u[U_WAVE_READY] = 1u32
+                        }
+                        if slot >= 0 && slot < 3 { f[F_SLOT_HOP + slot.to_u64()] = 0.35 }
+                        else if slot == 3 { f[F_SLOT_HOP_3] = 0.35 }
+                        sparkle(ex, f[o + 16u64] + 0.3, ez + 0.9, 8u64, 1.8, mut f, mut u)
+                        puff(ex, f[o + 16u64] + 0.1, ez, 5u64, 0.8, mut f, mut u)
+                        emit(EV_DOCK, slot, f[o + 1u64].to_i32(), 0, mut u, mut ev)
+                        // No-spoiler WORDS: only emit EV_NEXT letter spoiler in Easy mode.
+                        if u[U_MODE] == WORDS && eff_diff(u) == cove_phonics.DIFF_EASY && next_slot(u) < word_len_u(u).to_i32() {
+                            emit(EV_NEXT, next_slot_letter(u), 0, 0, mut u, mut ev)
+                        }
+                    }
+                }
+            } else if state == L_DOCKED {
+                let slot = f[o + 21u64].to_i32()
+                let hop: f32 = if slot >= 0 && slot < 3 { f[F_SLOT_HOP + slot.to_u64()] } else { f[F_SLOT_HOP_3] }
+                let settle = std.f32.exp(-age * 7.0) * sin(age * 24.0) * 0.12
+                f[o + 2u64] = f[o + 15u64]
+                f[o + 4u64] = f[o + 17u64]
+                f[o + 3u64] = f[o + 16u64] + cove_world.max2(settle, 0.0) + sin(cove_world.clamp(hop, 0.0, 1.0) * cove_world.PI) * 0.85
+                f[o + 5u64] = 0.0
+                f[o + 6u64] = 0.0
+                f[o + 7u64] = settle * 0.6
+                f[o + 8u64] = LETTER_SCALE * (1.0 + 0.12 * sin(cove_world.clamp(hop, 0.0, 1.0) * cove_world.PI))
+            } else {
+                f[o + 2u64] = f[cove_world.BOAT]
+                f[o + 4u64] = f[cove_world.BOAT + 2u64]
+                f[o + 3u64] = f[o + 16u64] + sin(age * 3.2) * 0.16
+                f[o + 5u64] = face + sin(age * 2.4) * 0.22
+                f[o + 7u64] = sin(age * 3.0) * 0.07
+                f[o + 8u64] = LETTER_SCALE * (1.0 + 0.16 * sin(cove_world.clamp(age * 2.0, 0.0, 1.0) * cove_world.PI))
+            }
+        }
+    }
+    for s in 0u64..3u64 {
+        f[F_SLOT_HOP + s] = cove_world.max2(f[F_SLOT_HOP + s] - dt * 1.9, 0.0)
+    }
+    f[F_SLOT_HOP_3] = cove_world.max2(f[F_SLOT_HOP_3] - dt * 1.9, 0.0)
+}
+
+// ---- rounds ---------------------------------------------------------------
+
+priv fn set_phase(p: u32, mut f: [f32], mut u: [u32]) {
+    u[U_PHASE] = p
+    u[U_BEATS] = 0u32
+    f[F_PHASE_T] = 0.0
+    f[F_IDLE] = 0.0
+    f[F_NAG] = 0.0
+    f[F_HINT] = 0.0
+}
+
+priv fn clear_round_ui_flags(mut f: [f32], mut u: [u32]) {
+    u[U_ROUND_MISSES] = 0u32
+    u[U_SCAFFOLDED] = 0u32
+    u[U_CPA_STEPDOWN] = 0u32
+    u[U_WAVE_READY] = 0u32
+    u[U_DECODE_FLIP_IDX] = 99u32
+    u[U_DECODE_FADE_MASK] = 0u32
+    u[U_DECODE_DIFF_SLOT] = 0u32
+    u[U_HUNT_MATCH_MASK] = 0u32
+    u[U_HUNT_FOUND_MASK] = 0u32
+    f[F_WAVE_SWEEP] = 0.0
+    f[F_ROD_OVERFLOW] = 0.0
+    f[F_SEESAW_TILT] = 0.0
+    f[F_INPUT_LOCK] = 0.0
+    f[F_ENACT_T] = 0.0
+    f[F_BEAR_POSE] = 0.0
+    f[F_BEAR_POSE_T] = 0.0
+    for k in 0u64..4u64 { f[F_CHOICE_DIM + k] = 0.0 }
+}
+
+priv fn pick_distractor(target: i32, a: i32, b: i32, c: i32, d: i32, e: i32, mut u: [u32]) -> i32 {
+    if eff_diff(u) == cove_phonics.DIFF_HARD {
+        cove_phonics.distractor_hard(target, a, b, c, d, e, mut u)
+    } else {
+        cove_phonics.distractor5(a, b, c, d, e, mut u)
+    }
+}
+
+/// Arranges `n` blocks (3..5) in an arc just ahead of the boat. `ids[0..n-1]`
+/// already sit in `f[letter_at(i) + 1]`.
+priv fn layout_cluster(n: u64, mut f: [f32], mut u: [u32]) {
+    let bx = f[cove_world.BOAT]
+    let bz = f[cove_world.BOAT + 2u64]
+    let theta = std.f32.atan2(bz, bx) - 0.62
+    let gx = cos(theta) * 22.5
+    let gz = sin(theta) * 22.5 - 0.5
+    let dx = gx - bx
+    let dz = gz - bz
+    let far = cove_world.max2(cove_world.hypot(dx, dz), 0.1)
+    let reach = cove_world.clamp(far, 10.0, 13.0)
+    let (cx, cz) = cove_world.to_water(bx + dx / far * reach, bz + dz / far * reach, 6.2)
+    let ax = cx - bx
+    let az = cz - bz
+    let l = cove_world.max2(cove_world.hypot(ax, az), 0.1)
+    f[F_CLUSTER_X] = cx
+    f[F_CLUSTER_Z] = cz
+    let spacing: f32 = if n <= 3u64 { 3.9 } else if n == 4u64 { 3.15 } else { 2.72 }
+    let half = (n - 1u64).to_f32() * 0.5
+    for i in 0u64..n {
+        let id = f[letter_at(i) + 1u64].to_i32()
+        let side = (i.to_f32() - half) * spacing
+        let bow = (1.0 - std.f32.abs(i.to_f32() - half) / cove_world.max2(half, 1.0)) * 0.85
+        let px = cx - az / l * side + ax / l * bow
+        let pz = cz + ax / l * side + az / l * bow
+        let (wx, wz) = cove_world.to_water(px, pz, 1.5)
+        place_letter(i, id, wx, wz, 0.25 + i.to_f32() * 0.15, mut f)
+    }
+}
+
+priv fn shuffle_slots(n: u64, mut ids: [i32], mut u: [u32]) {
+    for i in 0u64..n {
+        let j = (cove_world.rand_u32(mut u) % n.to_u32()).to_u64()
+        let tmp = ids[i]
+        ids[i] = ids[j]
+        ids[j] = tmp
+    }
+}
+
+priv fn start_safari_round(target_req: i32, mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    clear_round_ui_flags(mut f, mut u)
+    cove_world.clear_props(mut f)
+    let diff = eff_diff(u)
+    let n: u64 = if diff == cove_phonics.DIFF_EASY { 3u64 } else if diff == cove_phonics.DIFF_MED { 4u64 } else { 5u64 }
+    let target = if target_req >= 0 && target_req < cove_phonics.LETTERS { target_req } else { cove_phonics.next_letter(mut u) }
+    let d1 = pick_distractor(target, target, -1, -1, -1, -1, mut u)
+    let d2 = pick_distractor(target, target, d1, -1, -1, -1, mut u)
+    let d3 = if n > 3u64 { pick_distractor(target, target, d1, d2, -1, -1, mut u) } else { -1 }
+    let d4 = if n > 4u64 { pick_distractor(target, target, d1, d2, d3, -1, mut u) } else { -1 }
+    u[U_TARGET] = target.to_u32()
+    u[U_ROUND] = u[U_ROUND] + 1u32
+    set_phase(PLAY, mut f, mut u)
+
+    let ids: Vec<i32> = [target, d1, d2, d3, d4]
+    shuffle_slots(n, mut ids, mut u)
+    for i in 0u64..n { f[letter_at(i) + 1u64] = ids[i].to_f32() }
+    layout_cluster(n, mut f, mut u)
+    f[F_AWAY] = 0.0
+    emit(EV_ASK_LETTER, target, 0, 0, mut u, mut ev)
+}
+
+priv fn token_span(id: i32) -> f32 {
+    if id >= 200 && id <= 219 {
+        3.22
+    } else if id >= 301 && id <= 310 {
+        let rw = (id - 300).to_f32() * 0.37 + 0.42
+        if rw > 2.05 { rw } else { 2.05 }
+    } else {
+        2.05
+    }
+}
+
+priv fn place_pier_choices(n: u32, ids: [i32], mut f: [f32], mut u: [u32]) {
+    let rot = cove_world.rand_u32(mut u) % n
+    let stride = if n == 4u32 { 3u32 } else if n == 5u32 { 2u32 } else if n == 6u32 { 5u32 } else { 1u32 }
+    let seat_k: Vec<i32> = [0, 0, 0, 0, 0, 0, 0, 0]
+    let seat_w: Vec<f32> = [2.05, 2.05, 2.05, 2.05, 2.05, 2.05, 2.05, 2.05]
+    let sum_w: f32 = 0.0
+    for k in 0u32..n {
+        let seat = (k * stride + rot) % n
+        let w = token_span(ids[k.to_u64()])
+        seat_k[seat.to_u64()] = k.to_i32()
+        seat_w[seat.to_u64()] = w
+        sum_w = sum_w + w
+    }
+    let gap: f32 = if n <= 1u32 {
+        0.0
+    } else {
+        let max_span: f32 = 19.8
+        let want_gap: f32 = 1.55
+        if sum_w + (n - 1u32).to_f32() * want_gap <= max_span {
+            want_gap
+        } else {
+            cove_world.max2(0.50, (max_span - sum_w) / (n - 1u32).to_f32())
+        }
+    }
+    let total = sum_w + (n - 1u32).to_f32() * gap
+    let cursor = -total * 0.5
+    for s in 0u32..n {
+        let k = seat_k[s.to_u64()].to_u64()
+        let w = seat_w[s.to_u64()]
+        let x = cursor + w * 0.5
+        let z = 23.6 - 0.011 * x * x
+        place_letter(k, ids[k], x, z, 0.2 + s.to_f32() * 0.12, mut f)
+        cursor = cursor + w + gap
+    }
+}
+
+priv fn start_word_round(word: i32, mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    clear_round_ui_flags(mut f, mut u)
+    cove_world.clear_props(mut f)
+    let diff = eff_diff(u)
+    let w = if word >= 0 && cove_phonics.is_decodable_word(word) { word } else { cove_phonics.next_word(diff, mut u) }
+    let (len, t0, t1, t2, t3) = cove_phonics.word_tokens(w)
+    u[U_WORD] = w.to_u32()
+    set_word_toks(len, t0, t1, t2, t3, mut u)
+    u[U_FILLED] = 0u32
+    u[U_LANDED] = 0u32
+    u[U_ROUND] = u[U_ROUND] + 1u32
+    set_phase(PLAY, mut f, mut u)
+
+    let d1 = pick_distractor(t0, t0, t1, t2, t3, -1, mut u)
+    let d2 = pick_distractor(t1, t0, t1, t2, t3, d1, mut u)
+    let d3 = if len == 3 && t2 >= cove_phonics.TOK_SH && diff != cove_phonics.DIFF_EASY {
+        cove_phonics.distractor_hard(t2, t0, t1, t2, d1, d2, mut u)
+    } else {
+        pick_distractor(t2, t0, t1, t2, d1, d2, mut u)
+    }
+    let ids: Vec<i32> = []
+    ids.push(t0)
+    ids.push(t1)
+    ids.push(t2)
+    if len >= 4 {
+        ids.push(t3)
+        let n: u32 = if diff == cove_phonics.DIFF_EASY { 5u32 } else { 6u32 }
+        ids.push(d1)
+        if n >= 6u32 { ids.push(d2) }
+        place_pier_choices(n, ids, mut f, mut u)
+    } else {
+        let n: u32 = if diff == cove_phonics.DIFF_EASY { 4u32 } else if diff == cove_phonics.DIFF_MED { 5u32 } else { 6u32 }
+        ids.push(d1)
+        if n >= 5u32 { ids.push(d2) }
+        if n >= 6u32 { ids.push(d3) }
+        place_pier_choices(n, ids, mut f, mut u)
+    }
+    let hint_ch = if diff == cove_phonics.DIFF_EASY { t0 } else { -1 }
+    emit(EV_ASK_WORD, w, hint_ch, 0, mut u, mut ev)
+}
+
+priv fn start_missing_round(mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    clear_round_ui_flags(mut f, mut u)
+    cove_world.clear_props(mut f)
+    let diff = eff_diff(u)
+    let stage = cove_phonics.active_stage(u)
+    let prev_w = u[U_WORD].to_i32()
+    let cfg = u[U_MISS_CFG]
+    let w: i32 = 0
+    let miss_slot: i32 = 0
+
+    if stage >= 5u32 {
+        let cur = u[cove_phonics.CURSOR_MISSING]
+        u[cove_phonics.CURSOR_MISSING] = cur + 1u32
+        w = cove_phonics.missing_word_for_stage(cur.to_i32(), diff, stage)
+        let len = cove_phonics.word_token_len(w)
+        if cfg == cove_phonics.MISS_MIX {
+            miss_slot = (cur % len.to_u32()).to_i32()
+        } else if cfg == cove_phonics.MISS_END {
+            miss_slot = len - 1
+        } else {
+            miss_slot = cfg.to_i32()
+            if miss_slot >= len { miss_slot = len - 1 }
+        }
+    } else if cfg == cove_phonics.MISS_MIX {
+        let cur = u[cove_world.U_CURSOR_LADDER]
+        u[cove_world.U_CURSOR_LADDER] = cur + 1u32
+        let (lw, ls) = cove_phonics.missing_ladder_step(cur)
+        if u[U_ROUND] > 0u32 && lw == prev_w {
+            let cur2 = u[cove_world.U_CURSOR_LADDER]
+            u[cove_world.U_CURSOR_LADDER] = cur2 + 1u32
+            let (lw2, ls2) = cove_phonics.missing_ladder_step(cur2)
+            w = lw2
+            miss_slot = ls2
+        } else {
+            w = lw
+            miss_slot = ls
+        }
+    } else {
+        let cur = u[cove_phonics.CURSOR_MISSING]
+        u[cove_phonics.CURSOR_MISSING] = cur + 1u32
+        w = cove_phonics.missing_word_order(cur.to_i32(), diff)
+        miss_slot = cfg.to_i32()
+    }
+
+    let (len, t0, t1, t2, t3) = cove_phonics.word_tokens(w)
+    let target = cove_phonics.word_token(w, miss_slot)
+
+    u[U_WORD] = w.to_u32()
+    set_word_toks(len, t0, t1, t2, t3, mut u)
+    u[U_MISS_SLOT] = miss_slot.to_u32()
+    u[U_TARGET] = target.to_u32()
+    let full = (1u32 << len.to_u32()) - 1u32
+    let mask = full ^ (1u32 << miss_slot.to_u32())
+    u[U_FILLED] = mask
+    u[U_LANDED] = mask
+    u[U_ROUND] = u[U_ROUND] + 1u32
+    set_phase(PLAY, mut f, mut u)
+
+    // Pre-dock the given blocks on the pedestals (`10..11` for 3-car, `9..11` for 4-car).
+    let dslot: u64 = if len >= 4 { 9u64 } else { 10u64 }
+    for s in 0i32..len {
+        if s != miss_slot {
+            place_docked_len(dslot, cove_phonics.word_token(w, s), s, len, mut f)
+            dslot += 1u64
+        }
+    }
+
+    let n: u32 = if diff == cove_phonics.DIFF_EASY { 3u32 } else if diff == cove_phonics.DIFF_MED { 4u32 } else { 5u32 }
+    let d1 = if target >= cove_phonics.TOK_SH && target <= cove_phonics.TOK_NG {
+        cove_phonics.distractor_hard(target, target, -1, -1, -1, -1, mut u)
+    } else {
+        pick_distractor(target, target, -1, -1, -1, -1, mut u)
+    }
+    let d2 = pick_distractor(target, target, d1, -1, -1, -1, mut u)
+    let d3 = pick_distractor(target, target, d1, d2, -1, -1, mut u)
+    let d4 = pick_distractor(target, target, d1, d2, d3, -1, mut u)
+    let ids: Vec<i32> = [target, d1, d2, d3, d4]
+    place_pier_choices(n, ids, mut f, mut u)
+    emit(EV_ASK_MISSING, w, miss_slot, 0, mut u, mut ev)
+}
+
+priv fn start_decode_round(word_req: i32, mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    clear_round_ui_flags(mut f, mut u)
+    cove_world.clear_props(mut f)
+    let diff = eff_diff(u)
+    let w = if word_req >= 0 && cove_phonics.is_decodable_word(word_req) {
+        word_req
+    } else {
+        cove_phonics.next_decode_word(mut u)
+    }
+    let (len, t0, t1, t2, t3) = cove_phonics.word_tokens(w)
+    let count: u32 = if diff == cove_phonics.DIFF_HARD { 4u32 } else { 3u32 }
+    let foils: Vec<i32> = [0, 0, 0, 0]
+    cove_phonics.pick_decode_foils(w, diff, count, mut u, mut foils)
+    shuffle_slots(count.to_u64(), mut foils, mut u)
+
+    let target_idx: u32 = 0u32
+    for i in 0u64..count.to_u64() {
+        u[U_HUNT_WORDS + i] = foils[i].to_u32()
+        if foils[i] == w { target_idx = i.to_u32() }
+    }
+
+    let full = (1u32 << len.to_u32()) - 1u32
+    u[U_WORD] = w.to_u32()
+    set_word_toks(len, t0, t1, t2, t3, mut u)
+    u[U_TARGET] = w.to_u32()
+    u[U_FILLED] = full
+    u[U_LANDED] = full
+    u[U_HUNT_COUNT] = count
+    u[U_DECODE_TARGET_IDX] = target_idx
+    u[U_ROUND] = u[U_ROUND] + 1u32
+    set_phase(PLAY, mut f, mut u)
+
+    let dock_base: u64 = if len >= 4 { 8u64 } else { 9u64 }
+    for s in 0i32..len {
+        place_docked_len(dock_base + s.to_u64(), cove_phonics.word_token(w, s), s, len, mut f)
+    }
+    let half = (count - 1u32).to_f32() * 0.5
+    for i in 0u64..count.to_u64() {
+        let px = (i.to_f32() - half) * 2.4
+        cove_world.set_prop(i, 1.0, cove_world.PROP_KIND_CRATE, px, 3.8, 15.8, 1.0, foils[i], i.to_i32(), mut f)
+    }
+    emit(EV_ASK_DECODE, w, count.to_i32(), 0, mut u, mut ev)
+}
+
+priv fn start_heart_round(heart_req: i32, mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    clear_round_ui_flags(mut f, mut u)
+    cove_world.clear_props(mut f)
+    let diff = eff_diff(u)
+    let hid = if heart_req >= 0 && heart_req < cove_phonics.HEART_WORDS {
+        heart_req
+    } else {
+        cove_phonics.next_heart_word(mut u)
+    }
+    let (len, t0, t1, t2, t3, mask) = cove_phonics.heart_word_meta(hid)
+    u[U_HEART_ID] = hid.to_u32()
+    u[U_WORD] = hid.to_u32()
+    u[U_TARGET] = hid.to_u32()
+    u[U_HEART_TOKENS] = len.to_u32()
+    u[U_HEART_MASK] = mask.to_u32()
+    set_word_toks(len, t0, t1, t2, t3, mut u)
+
+    let first_tricky: i32 = 99
+    for s in 0i32..len {
+        if (mask & (1 << s)) != 0 && first_tricky == 99 { first_tricky = s }
+    }
+    u[U_MISS_SLOT] = first_tricky.to_u32()
+    u[U_FILLED] = 0u32
+    u[U_LANDED] = 0u32
+    u[U_ROUND] = u[U_ROUND] + 1u32
+    set_phase(PLAY, mut f, mut u)
+
+    let ids: Vec<i32> = []
+    let a: i32 = -1
+    let b: i32 = -1
+    let c: i32 = -1
+    let d: i32 = -1
+    for s in 0i32..len {
+        if (mask & (1 << s)) == 0 {
+            let tok = match s { 0 => t0, 1 => t1, 2 => t2, _ => t3 }
+            ids.push(tok)
+            if a < 0 { a = tok } else if b < 0 { b = tok } else if c < 0 { c = tok } else { d = tok }
+        }
+    }
+    if mask != 0 {
+        ids.push(cove_phonics.TOK_HEART)
+    }
+    let want_n: u64 = if diff == cove_phonics.DIFF_EASY { 3u64 } else if diff == cove_phonics.DIFF_MED { 4u64 } else { 5u64 }
+    if ids.len() >= want_n { want_n = ids.len() + 1u64 }
+    if want_n > 5u64 { want_n = 5u64 }
+    while ids.len() < want_n {
+        let cand = pick_distractor(if a >= 0 { a } else { t0 }, a, b, c, d, -1, mut u)
+        let dup = false
+        for k in 0u64..ids.len() { if ids[k] == cand { dup = true } }
+        if dup {
+            for fall in 0i32..26i32 {
+                let fdup = false
+                for k in 0u64..ids.len() { if ids[k] == fall { fdup = true } }
+                if !fdup { cand = fall; break }
+            }
+        }
+        ids.push(cand)
+    }
+    place_pier_choices(ids.len().to_u32(), ids.view_of(), mut f, mut u)
+    emit(EV_ASK_HEART, hid, len, mask, mut u, mut ev)
+}
+
+priv fn start_story_round(story_req: i32, mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    clear_round_ui_flags(mut f, mut u)
+    cove_world.clear_props(mut f)
+    let sid = if story_req >= 0 && story_req < cove_phonics.STORY_COUNT {
+        story_req
+    } else {
+        cove_phonics.next_story_id(mut u)
+    }
+    let (_, word_count, target_mask, correct_scene) = cove_phonics.story_meta(sid)
+    u[U_STORY_ID] = sid.to_u32()
+    u[U_TARGET] = sid.to_u32()
+    u[U_STORY_PASS] = 0u32
+    u[U_STORY_TARGET_MASK] = target_mask
+    u[U_STORY_FOUND_MASK] = 0u32
+    u[U_STORY_CLICK_COUNT] = 0u32
+    u[U_STORY_SCENE_CORRECT] = correct_scene.to_u32()
+    u[U_HUNT_COUNT] = word_count.to_u32()
+    u[U_ROUND] = u[U_ROUND] + 1u32
+    set_phase(PLAY, mut f, mut u)
+    emit(EV_ASK_STORY, sid, 0, 0, mut u, mut ev)
+}
+
+priv fn start_hunt_round(mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    clear_round_ui_flags(mut f, mut u)
+    cove_world.clear_props(mut f)
+    let diff = eff_diff(u)
+    let stage = cove_phonics.active_stage(u)
+    let cur = u[cove_phonics.CURSOR_HUNT]
+    u[cove_phonics.CURSOR_HUNT] = cur + 1u32
+    let target = cove_phonics.hunt_target_stage(cur.to_i32(), diff, stage)
+    u[U_TARGET] = target.to_u32()
+    u[U_ROUND] = u[U_ROUND] + 1u32
+    set_phase(PLAY, mut f, mut u)
+
+    let total: u64 = if diff == cove_phonics.DIFF_EASY { 4u64 } else if diff == cove_phonics.DIFF_MED { 5u64 } else { 6u64 }
+    let want_matches: u64 = if diff == cove_phonics.DIFF_EASY { 2u64 } else { 3u64 }
+
+    let matches: Vec<i32> = []
+    let others: Vec<i32> = []
+    let fallback: Vec<i32> = []
+    let shift = (cove_world.rand_u32(mut u) % cove_phonics.ALL_WORDS.to_u32()).to_i32()
+    for k in 0i32..cove_phonics.ALL_WORDS {
+        let w = (k + shift) % cove_phonics.ALL_WORDS
+        if !cove_phonics.is_digraph_initial(w) {
+            let st = cove_phonics.all_word_start(w)
+            if st == target {
+                matches.push(w)
+            } else {
+                let ck = (target == 2 && st == 10) || (target == 10 && st == 2)
+                if cove_phonics.is_hunt_safe_distractor(target, st, diff, stage) {
+                    others.push(w)
+                } else if !ck && !cove_phonics.confusable(target, st) {
+                    fallback.push(w)
+                }
+            }
+        }
+    }
+    let mcount = if matches.len() < want_matches { matches.len() } else { want_matches }
+    let cards: Vec<i32> = []
+    for i in 0u64..mcount { cards.push(matches[i]) }
+    let oi: u64 = 0u64
+    while cards.len() < total && oi < others.len() {
+        cards.push(others[oi])
+        oi += 1u64
+    }
+    let fi: u64 = 0u64
+    while cards.len() < total && fi < fallback.len() {
+        cards.push(fallback[fi])
+        fi += 1u64
+    }
+    shuffle_slots(cards.len(), mut cards, mut u)
+
+    let mask: u32 = 0u32
+    for i in 0u64..cards.len() {
+        u[U_HUNT_WORDS + i] = cards[i].to_u32()
+        if cove_phonics.all_word_start(cards[i]) == target { mask = mask | (1u32 << i.to_u32()) }
+    }
+    u[U_HUNT_COUNT] = cards.len().to_u32()
+    u[U_HUNT_MATCH_MASK] = mask
+    u[U_HUNT_FOUND_MASK] = 0u32
+
+    let bx = f[cove_world.BOAT]
+    let bz = f[cove_world.BOAT + 2u64]
+    let yaw = f[cove_world.BOAT + 3u64]
+    let (wx, wz) = cove_world.to_water(bx + sin(yaw) * 6.5, bz + cos(yaw) * 6.5, 2.5)
+    f[F_CLUSTER_X] = wx
+    f[F_CLUSTER_Z] = wz
+    place_letter(0u64, target, wx, wz, 0.15, mut f)
+    emit(EV_ASK_HUNT, target, mcount.to_i32(), 0, mut u, mut ev)
+}
+
+priv fn start_numbers_round(mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    clear_round_ui_flags(mut f, mut u)
+    cove_world.clear_props(mut f)
+    let diff = eff_diff(u)
+    u[U_ROUND] = u[U_ROUND] + 1u32
+    u[U_FILLED] = 0u32
+    u[U_LANDED] = 0u32
+    u[U_NUM_SOLVE_SLOT] = 99u32
+    set_phase(PLAY, mut f, mut u)
+
+    let theme = (u[U_ROUND] - 1u32) % 5u32
+    u[U_NUM_THEME] = theme
+
+    let kind: u32 = if diff == cove_phonics.DIFF_HARD && (u[U_ROUND] % 2u32 == 0u32) { 1u32 } else { 0u32 }
+    u[U_NUM_KIND] = kind
+
+    let max_val: i32 = if diff == cove_phonics.DIFF_EASY { 5 } else if diff == cove_phonics.DIFF_MED { 10 } else { 20 }
+    let min_val: i32 = if diff == cove_phonics.DIFF_HARD && kind == 0u32 { 6 } else { 1 }
+    let a: i32 = 1
+    let b: i32 = 0
+    let target: i32 = 1
+    if kind == 1u32 {
+        a = 1 + (cove_world.rand_u32(mut u) % 6u32).to_i32()
+        b = 1 + (cove_world.rand_u32(mut u) % 5u32).to_i32()
+        target = a + b
+        max_val = 12
+    } else {
+        target = min_val + (cove_world.rand_u32(mut u) % (max_val - min_val + 1).to_u32()).to_i32()
+        a = target
+    }
+    u[U_NUM_A] = a.to_u32()
+    u[U_NUM_B] = b.to_u32()
+    u[U_TARGET] = target.to_u32()
+
+    let n: u32 = if diff == cove_phonics.DIFF_EASY { 3u32 } else if diff == cove_phonics.DIFF_MED { 4u32 } else { 5u32 }
+    let vals: Vec<i32> = [target]
+    while vals.len() < n.to_u64() {
+        let cand: i32 = if diff == cove_phonics.DIFF_HARD {
+            let delta = (cove_world.rand_u32(mut u) % 5u32).to_i32() - 2
+            cove_world.clamp((target + delta).to_f32(), 1.0, max_val.to_f32()).to_i32()
+        } else {
+            1 + (cove_world.rand_u32(mut u) % max_val.to_u32()).to_i32()
+        }
+        let ok = true
+        for k in 0u64..vals.len() { if vals[k] == cand { ok = false } }
+        if !ok && diff == cove_phonics.DIFF_HARD {
+            for off in 1i32..(max_val + 1) {
+                for sign in 0i32..2i32 {
+                    let v = if sign == 0 { target + off } else { target - off }
+                    if v >= 1 && v <= max_val {
+                        let used = false
+                        for k in 0u64..vals.len() { if vals[k] == v { used = true } }
+                        if !used { cand = v; ok = true; break }
+                    }
+                }
+                if ok { break }
+            }
+        }
+        if !ok {
+            for v in 1i32..(max_val + 1) {
+                let used = false
+                for k in 0u64..vals.len() { if vals[k] == v { used = true } }
+                if !used { cand = v; ok = true; break }
+            }
+        }
+        if ok { vals.push(cand) }
+    }
+    let ids: Vec<i32> = []
+    for k in 0u64..vals.len() { ids.push(100 + vals[k]) }
+    place_pier_choices(n, ids, mut f, mut u)
+    emit(EV_ASK_NUMBERS, kind.to_i32(), a, b, mut u, mut ev)
+}
+
+/// Any critter still on its way home is settled there at once.
+priv fn settle_critters(mut f: [f32]) {
+    for i in 0u64..cove_world.CRITTER_CAP {
+        let o = critter_at(i)
+        if f[o] == C_HATCH || f[o] == C_PARADE { rest_home(i, mut f) }
+    }
+}
+
+priv fn rest_home(i: u64, mut f: [f32]) {
+    let o = critter_at(i)
+    f[o] = C_HOME
+    f[o + 1u64] = f[o + 11u64]
+    f[o + 3u64] = f[o + 12u64]
+    f[o + 2u64] = cove_world.terrain_height(f[o + 1u64], f[o + 3u64])
+    f[o + 5u64] = 1.0
+    f[o + 6u64] = -1.0
+    f[o + 13u64] = 2.0 + f[o + 15u64]
+    f[o + 17u64] = f[o + 11u64]
+    f[o + 18u64] = f[o + 12u64]
+}
+
+priv fn park_boat_by_pier(mut f: [f32], u: [u32]) {
+    let b = cove_world.BOAT
+    if u[U_BIOME] == cove_world.BIOME_CITY {
+        f[b] = -9.8
+        f[b + 2u64] = 17.2
+        f[b + 3u64] = 1.48
+        f[b + 6u64] = 0.0
+        f[b + 7u64] = 0.0
+        f[b + 8u64] = -9.8
+        f[b + 9u64] = 17.2
+        f[b + 10u64] = 0.0
+        f[b + 19u64] = 0.0
+        return
+    }
+    if cove_world.hypot(f[b] + 8.6, f[b + 2u64] - 18.6) > 16.0 {
+        f[b] = -12.4
+        f[b + 2u64] = 21.6
+        f[b + 3u64] = 1.6
+    }
+    sail_to(-8.6, 18.6, mut f)
+}
+
+priv fn mode_default_biome(mode: u32) -> u32 {
+    match mode {
+        1u32 | 5u32 | 6u32 | 0u32 => cove_world.BIOME_REEF
+        2u32 | 4u32 | 8u32 => cove_world.BIOME_CITY
+        9u32 | 10u32 => cove_world.BIOME_VILLAGE
+        11u32 | 12u32 => cove_world.BIOME_SPACE
+        13u32 | 14u32 => cove_world.BIOME_DINO
+        _ => cove_world.BIOME_SANCTUARY
+    }
+}
+
+priv fn set_biome(b: u32, mut u: [u32], mut ev: [i32]) {
+    let prev = u[U_BIOME]
+    if prev != b {
+        u[U_PREV_BIOME] = prev
+        u[U_BIOME] = b
+        let up = if b < 6u32 { u[U_BIOME_UPGRADE + b.to_u64()].to_i32() } else { 0 }
+        emit(EV_BIOME, b.to_i32(), prev.to_i32(), up, mut u, mut ev)
+    }
+}
+
+priv fn place_world_hub_globes(mut f: [f32]) {
+    cove_world.clear_props(mut f)
+    for i in 0u64..5u64 {
+        let px = (i.to_f32() - 2.0) * 5.4
+        let pz = -std.f32.abs(i.to_f32() - 2.0) * 1.6
+        cove_world.set_prop(i, 1.0, cove_world.PROP_KIND_SNOWGLOBE, px, 13.8, pz, 1.6, i.to_i32(), i.to_i32(), mut f)
+    }
+}
+
+priv fn enter_mode_internal(mode_in: u32, arg: i32, biome_override: i32, mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    let mode = if mode_in == NUMBERS { STARGRID } else { mode_in }
+    let b = cove_world.BOAT
+    dive_letters(-1, mut f)
+    settle_critters(mut f)
+    cove_world.clear_props(mut f)
+    f[F_INPUT_LOCK] = 0.0
+    f[F_BEAR_POSE] = 0.0
+    f[F_BEAR_POSE_T] = 0.0
+    u[U_MODE] = mode
+    set_phase(PLAY, mut f, mut u)
+    let want_biome = if biome_override >= 0 && biome_override <= 5 {
+        biome_override.to_u32()
+    } else {
+        mode_default_biome(mode)
+    }
+    set_biome(want_biome, mut u, mut ev)
+    emit(EV_MODE, mode.to_i32(), 0, 0, mut u, mut ev)
+    f[b + 10u64] = 0.0
+    if mode == SAFARI {
+        start_safari_round(arg, mut f, mut u, mut ev)
+    } else if mode == WORDS {
+        park_boat_by_pier(mut f, u)
+        start_word_round(arg, mut f, mut u, mut ev)
+    } else if mode == MISSING {
+        if arg >= 0 && arg <= 3 { u[U_MISS_CFG] = arg.to_u32() }
+        park_boat_by_pier(mut f, u)
+        start_missing_round(mut f, mut u, mut ev)
+    } else if mode == DECODE {
+        park_boat_by_pier(mut f, u)
+        start_decode_round(arg, mut f, mut u, mut ev)
+    } else if mode == HEART {
+        park_boat_by_pier(mut f, u)
+        start_heart_round(arg, mut f, mut u, mut ev)
+    } else if mode == STORY {
+        park_boat_by_pier(mut f, u)
+        start_story_round(arg, mut f, mut u, mut ev)
+    } else if mode == HUNT {
+        start_hunt_round(mut f, mut u, mut ev)
+    } else if mode == NUMBERS {
+        park_boat_by_pier(mut f, u)
+        start_numbers_round(mut f, mut u, mut ev)
+    } else if mode == STARGRID {
+        park_boat_by_pier(mut f, u)
+        cove_math.start_stargrid_round(arg, mut f, mut u, mut ev)
+    } else if mode == ROCKET {
+        park_boat_by_pier(mut f, u)
+        cove_math.start_rocket_round(arg, mut f, mut u, mut ev)
+    } else if mode == DINO {
+        park_boat_by_pier(mut f, u)
+        cove_math.start_dino_round(arg, mut f, mut u, mut ev)
+    } else if mode == PATTERN {
+        park_boat_by_pier(mut f, u)
+        cove_math.start_pattern_round(arg, mut f, mut u, mut ev)
+    } else if mode == STORY_COVE {
+        park_boat_by_pier(mut f, u)
+        cove_math.start_story_cove_round(arg, mut f, mut u, mut ev)
+    } else if mode == WORLDS {
+        f[F_ORBIT] = 0.0
+        place_world_hub_globes(mut f)
+    } else {
+        f[F_ORBIT] = 0.0
+    }
+}
+
+priv fn enter_mode(mode: u32, arg: i32, mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    enter_mode_internal(mode, arg, -1, mut f, mut u, mut ev)
+}
+
+priv fn restart_active_mode(mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    let mode = u[U_MODE]
+    if mode == TITLE || mode == HOME || mode == WORLDS { return }
+    dive_letters(-1, mut f)
+    settle_critters(mut f)
+    if mode == SAFARI { start_safari_round(-1, mut f, mut u, mut ev) }
+    else if mode == WORDS { start_word_round(-1, mut f, mut u, mut ev) }
+    else if mode == MISSING { start_missing_round(mut f, mut u, mut ev) }
+    else if mode == DECODE { start_decode_round(-1, mut f, mut u, mut ev) }
+    else if mode == HEART { start_heart_round(-1, mut f, mut u, mut ev) }
+    else if mode == STORY { start_story_round(-1, mut f, mut u, mut ev) }
+    else if mode == HUNT { start_hunt_round(mut f, mut u, mut ev) }
+    else if mode == NUMBERS { start_numbers_round(mut f, mut u, mut ev) }
+    else if mode == STARGRID { cove_math.start_stargrid_round(-1, mut f, mut u, mut ev) }
+    else if mode == ROCKET { cove_math.start_rocket_round(-1, mut f, mut u, mut ev) }
+    else if mode == DINO { cove_math.start_dino_round(-1, mut f, mut u, mut ev) }
+    else if mode == PATTERN { cove_math.start_pattern_round(-1, mut f, mut u, mut ev) }
+    else if mode == STORY_COVE { cove_math.start_story_cove_round(-1, mut f, mut u, mut ev) }
+}
+
+priv fn adventure_biome(idx: u32, u: [u32]) -> u32 {
+    if u[cove_world.U_AGE_PRESET] == 0u32 && u[U_STAGE_AUDIO] < 4u32 {
+        return match idx % 4u32 {
+            0u32 => cove_world.BIOME_REEF
+            1u32 => cove_world.BIOME_SPACE
+            2u32 => cove_world.BIOME_CITY
+            _ => cove_world.BIOME_DINO
+        }
+    }
+    match idx % 6u32 {
+        0u32 => cove_world.BIOME_REEF
+        1u32 => cove_world.BIOME_SPACE
+        2u32 => cove_world.BIOME_CITY
+        3u32 => cove_world.BIOME_DINO
+        4u32 => cove_world.BIOME_VILLAGE
+        _ => cove_world.BIOME_SANCTUARY
+    }
+}
+
+priv fn begin_travel(to_b: u32, travel_mode: u32, travel_arg: i32, gw: i32, mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    let from_b = if u[U_MODE] == WORLDS { cove_world.BIOME_SANCTUARY } else { u[U_BIOME] }
+    u[U_PREV_BIOME] = from_b
+    u[U_BIOME] = from_b
+    u[cove_world.U_TRAVEL_TO_BIOME] = to_b
+    u[cove_world.U_TRAVEL_MODE] = travel_mode
+    u[cove_world.U_TRAVEL_ARG] = (travel_arg + 1000).to_u32()
+    if u[U_MODE] == WORLDS && travel_mode > 0u32 && travel_mode != HOME {
+        u[U_MODE] = travel_mode
+    }
+    dive_letters(-1, mut f)
+    cove_world.clear_props(mut f)
+    f[F_TRAVEL_T] = 0.0
+    f[F_INPUT_LOCK] = 0.0
+    set_phase(TRAVEL, mut f, mut u)
+    emit(EV_TRAVEL, from_b.to_i32(), to_b.to_i32(), gw, mut u, mut ev)
+}
+
+priv fn grand_word_for(total: u32) -> i32 {
+    match (total / 3u32) % 4u32 {
+        0u32 => 32  // fish
+        1u32 => 30  // duck
+        2u32 => 0   // cat
+        _ => 33     // frog
+    }
+}
+
+priv fn grand_story_for(gw: i32) -> i32 {
+    match gw {
+        32 => 5  // king & fish
+        30 => 7  // frog & duck gift
+        0 => 0   // cat sat on mat
+        _ => 6   // frog & drum
+    }
+}
+
+priv fn is_grand_delivery(u: [u32]) -> bool {
+    cove_phonics.active_stage(u) >= 3u32 && (u[U_CHAPTER_TOTAL] % 3u32) == 2u32
+}
+
+priv fn start_grand_delivery_step(step: u32, mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    u[U_CHAPTER_STEP] = step
+    let gw = grand_word_for(u[U_CHAPTER_TOTAL])
+    u[U_GRAND_WORD] = gw.to_u32()
+    u[U_GRAND_STEP] = step
+    if step == 0u32 {
+        enter_mode_internal(SAFARI, cove_phonics.all_word_start(gw), 0, mut f, mut u, mut ev)
+    } else if step == 1u32 {
+        enter_mode_internal(WORDS, gw, 1, mut f, mut u, mut ev)
+    } else if step == 2u32 {
+        enter_mode_internal(DECODE, gw, 1, mut f, mut u, mut ev)
+    } else {
+        enter_mode_internal(STORY, grand_story_for(gw), 2, mut f, mut u, mut ev)
+    }
+}
+
+priv fn start_biome_chapter_step(biome: u32, step: u32, mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    if is_grand_delivery(u) {
+        start_grand_delivery_step(step, mut f, mut u, mut ev)
+        return
+    }
+    u[U_CHAPTER_STEP] = step
+    let gw: i32 = if cove_phonics.active_stage(u) >= 3u32 && step == 0u32 {
+        cove_phonics.word_order((u[U_CHAPTER_TOTAL] % 18u32).to_i32())
+    } else if cove_phonics.active_stage(u) >= 3u32 {
+        u[U_GRAND_WORD].to_i32()
+    } else {
+        -1
+    }
+    if gw >= 0 {
+        u[U_GRAND_WORD] = gw.to_u32()
+        u[U_GRAND_STEP] = step
+    }
+
+    if biome == cove_world.BIOME_REEF {
+        let m = if (step % 2u32) == 0u32 { SAFARI } else { HUNT }
+        enter_mode_internal(m, -1, 0, mut f, mut u, mut ev)
+    } else if biome == cove_world.BIOME_CITY {
+        if step == 0u32 {
+            enter_mode_internal(WORDS, gw, 1, mut f, mut u, mut ev)
+        } else if step == 1u32 {
+            enter_mode_internal(MISSING, -1, 1, mut f, mut u, mut ev)
+        } else {
+            let d_arg = if step == 2u32 && gw >= 0 { gw } else { -1 }
+            enter_mode_internal(DECODE, d_arg, 1, mut f, mut u, mut ev)
+        }
+    } else if biome == cove_world.BIOME_VILLAGE {
+        let m = if (step % 2u32) == 0u32 { HEART } else { STORY }
+        enter_mode_internal(m, -1, 2, mut f, mut u, mut ev)
+    } else if biome == cove_world.BIOME_SPACE {
+        let sk = cove_math.advance_math_skill(mut u)
+        let use_rocket = sk == cove_math.SKILL_BOND_5 || sk == cove_math.SKILL_BOND_10
+            || (sk != cove_math.SKILL_SUBITIZE_5 && sk != cove_math.SKILL_FRAME_10
+                && sk != cove_math.SKILL_TEEN_10_PLUS && (step % 2u32 == 1u32))
+        if use_rocket {
+            enter_mode_internal(ROCKET, -1, 3, mut f, mut u, mut ev)
+        } else {
+            enter_mode_internal(STARGRID, -1, 3, mut f, mut u, mut ev)
+        }
+    } else if biome == cove_world.BIOME_DINO {
+        let _ = cove_math.advance_math_skill(mut u)
+        if step == 3u32 {
+            enter_mode_internal(PATTERN, -1, 4, mut f, mut u, mut ev)
+        } else {
+            enter_mode_internal(DINO, step.to_i32(), 4, mut f, mut u, mut ev)
+        }
+    } else {
+        let _ = cove_math.advance_math_skill(mut u)
+        enter_mode_internal(STORY_COVE, -1, 5, mut f, mut u, mut ev)
+    }
+}
+
+priv fn advance_or_repeat_round(mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    if u[U_PINNED_MODE] != 0u32 {
+        enter_mode(u[U_PINNED_MODE], -1, mut f, mut u, mut ev)
+        return
+    }
+    if u[cove_world.U_ADVENTURE_ACTIVE] != 0u32 {
+        let next_step = u[U_CHAPTER_STEP] + 1u32
+        if next_step < 4u32 {
+            if is_grand_delivery(u) {
+                let want_b = if next_step == 0u32 { cove_world.BIOME_REEF }
+                    else if next_step <= 2u32 { cove_world.BIOME_CITY }
+                    else { cove_world.BIOME_VILLAGE }
+                if u[U_BIOME] != want_b {
+                    begin_travel(want_b, 0u32, next_step.to_i32(), u[U_GRAND_WORD].to_i32(), mut f, mut u, mut ev)
+                } else {
+                    start_grand_delivery_step(next_step, mut f, mut u, mut ev)
+                }
+            } else {
+                start_biome_chapter_step(u[U_BIOME], next_step, mut f, mut u, mut ev)
+            }
+            return
+        }
+        let from_b = u[U_BIOME]
+        u[U_CHAPTER_TOTAL] = u[U_CHAPTER_TOTAL] + 1u32
+        if from_b < 6u32 {
+            u[U_BIOME_UPGRADE + from_b.to_u64()] = u[U_BIOME_UPGRADE + from_b.to_u64()] + 1u32
+        }
+        let trophy_awarded: i32 = 0
+        if from_b < 5u32 {
+            let tbit = 1u32 << from_b
+            if (u[cove_world.U_TROPHY_MASK] & tbit) == 0u32 {
+                u[cove_world.U_TROPHY_MASK] = u[cove_world.U_TROPHY_MASK] | tbit
+                trophy_awarded = 1
+            }
+        }
+        let reward_id: i32 = 255
+        if cove_phonics.unlocked_count(u) < 18u32 {
+            for k in 0i32..18i32 {
+                let cid = cove_phonics.word_order(k)
+                if !cove_phonics.unlocked(cid, u) {
+                    cove_phonics.unlock(cid, mut u)
+                    rest_home(cid.to_u64(), mut f)
+                    u[U_COUNT] = cove_phonics.unlocked_count(u)
+                    reward_id = cid
+                    break
+                }
+            }
+        } else {
+            for a in 0u32..18u32 {
+                let abit = 1u32 << a
+                if (u[cove_world.U_ACC_MASK] & abit) == 0u32 {
+                    u[cove_world.U_ACC_MASK] = u[cove_world.U_ACC_MASK] | abit
+                    reward_id = 100 + a.to_i32()
+                    break
+                }
+            }
+        }
+        let packed_c = (trophy_awarded << 8) | (reward_id & 0xFF)
+        emit(EV_CHAPTER_DONE, from_b.to_i32(), u[U_CHAPTER_TOTAL].to_i32(), packed_c, mut u, mut ev)
+        let next_idx = (u[cove_world.U_ADVENTURE_IDX] + 1u32) % 6u32
+        u[cove_world.U_ADVENTURE_IDX] = next_idx
+        let to_b = if is_grand_delivery(u) { cove_world.BIOME_REEF } else { adventure_biome(next_idx, u) }
+        let gw = if is_grand_delivery(u) {
+            grand_word_for(u[U_CHAPTER_TOTAL])
+        } else if cove_phonics.active_stage(u) >= 3u32 {
+            u[U_GRAND_WORD].to_i32()
+        } else {
+            -1
+        }
+        begin_travel(to_b, 0u32, 0, gw, mut f, mut u, mut ev)
+        return
+    }
+    dive_letters(-1, mut f)
+    restart_active_mode(mut f, mut u, mut ev)
+}
+
+// ---- boat -----------------------------------------------------------------
+
+priv fn chart_x(i: u64) -> f32 { i.to_f32() * cove_world.CHART_CELL - cove_world.NAV_HALF }
+
+priv fn chart_index(x: f32) -> u64 {
+    cove_world.clamp((x + cove_world.NAV_HALF) / cove_world.CHART_CELL + 0.5, 0.0, 45.0).to_u64()
+}
+
+priv fn survey_chart(mut f: [f32]) {
+    let n = cove_world.CHART_N
+    for j in 0u64..n {
+        for i in 0u64..n {
+            let open = cove_world.nav_sdf(chart_x(i), chart_x(j)) > cove_world.NAV_CLEAR + 0.1
+            f[cove_world.CHART + j * n + i] = if open { 1.0 } else { 0.0 }
+        }
+    }
+}
+
+priv fn best_neighbour(i: u64, j: u64, f: [f32]) -> (f32, u64, u64) {
+    let n = cove_world.CHART_N
+    let dist = cove_world.CHART + n * n
+    let best: f32 = 9999.0
+    let bi = i
+    let bj = j
+    for dj in 0u64..3u64 {
+        for di in 0u64..3u64 {
+            let inside = i + di >= 1u64 && j + dj >= 1u64 && i + di <= n && j + dj <= n
+            if inside && !(di == 1u64 && dj == 1u64) {
+                let ci = i + di - 1u64
+                let cj = j + dj - 1u64
+                let d = f[dist + cj * n + ci] + (if di == 1u64 || dj == 1u64 { 1.0 } else { 1.4142 })
+                if d < best {
+                    best = d
+                    bi = ci
+                    bj = cj
+                }
+            }
+        }
+    }
+    (best, bi, bj)
+}
+
+priv fn plot_course(x: f32, z: f32, mut f: [f32]) {
+    let n = cove_world.CHART_N
+    let dist = cove_world.CHART + n * n
+    for c in 0u64..n * n { f[dist + c] = 9999.0 }
+    for j in 0u64..n {
+        for i in 0u64..n {
+            let d = cove_world.hypot(chart_x(i) - x, chart_x(j) - z) / cove_world.CHART_CELL
+            if d < 1.6 && f[cove_world.CHART + j * n + i] > 0.5 { f[dist + j * n + i] = d }
+        }
+    }
+    let sweep: u64 = 0u64
+    let changed = true
+    while changed && sweep < 40u64 {
+        changed = false
+        for c in 0u64..n * n {
+            let k = if sweep % 2u64 == 0u64 { c } else { n * n - 1u64 - c }
+            if f[cove_world.CHART + k] > 0.5 {
+                let (d, _, _) = best_neighbour(k % n, k / n, f)
+                if d < f[dist + k] - 0.001 {
+                    f[dist + k] = d
+                    changed = true
+                }
+            }
+        }
+        sweep += 1u64
+    }
+}
+
+pub fn sail_to(x: f32, z: f32, mut f: [f32]) {
+    let b = cove_world.BOAT
+    let (wx, wz) = cove_world.to_water(x, z, cove_world.NAV_CLEAR + 0.3)
+    f[b + 8u64] = wx
+    f[b + 9u64] = wz
+    f[b + 10u64] = 1.0
+    f[b + 19u64] = 0.0
+    plot_course(wx, wz, mut f)
+}
+
+priv fn course_clear(x: f32, z: f32, tx: f32, tz: f32) -> bool {
+    let d = cove_world.hypot(tx - x, tz - z)
+    let n = (d / 0.8).to_u64() + 1u64
+    for i in 1u64..n {
+        let k = i.to_f32() / n.to_f32()
+        if k * d > 1.2 && cove_world.nav_sdf(cove_world.lerp(x, tx, k), cove_world.lerp(z, tz, k)) < cove_world.NAV_CLEAR - 0.25 {
+            return false
+        }
+    }
+    true
+}
+
+priv fn steer_point(x: f32, z: f32, f: [f32]) -> (f32, f32) {
+    let tx = f[cove_world.BOAT + 8u64]
+    let tz = f[cove_world.BOAT + 9u64]
+    if course_clear(x, z, tx, tz) { return (tx, tz) }
+    let i = chart_index(x)
+    let j = chart_index(z)
+    let ax = tx
+    let az = tz
+    for hop in 0u64..30u64 {
+        let (d, ni, nj) = best_neighbour(i, j, f)
+        if d > 9000.0 { return (ax, az) }
+        i = ni
+        j = nj
+        if hop > 0u64 && !course_clear(x, z, chart_x(i), chart_x(j)) { return (ax, az) }
+        ax = chart_x(i)
+        az = chart_x(j)
+    }
+    (ax, az)
+}
+
+priv fn step_boat(dt: f32, mut f: [f32], mut u: [u32]) {
+    let b = cove_world.BOAT
+    let t = f[F_TIME]
+    let (bob_amp, _, drag_scale, nav_bound) = cove_world.biome_params(u[U_BIOME])
+    let x = f[b]
+    let z = f[b + 2u64]
+    let yaw = f[b + 3u64]
+    let want_speed: f32 = 0.0
+    let want_yaw = yaw
+
+    if f[b + 10u64] > 0.5 {
+        let tx = f[b + 8u64]
+        let tz = f[b + 9u64]
+        let dx = tx - x
+        let dz = tz - z
+        let dist = cove_world.hypot(dx, dz)
+        f[b + 19u64] = f[b + 19u64] + dt
+        if dist < 0.7 || f[b + 19u64] > 30.0 {
+            f[b + 10u64] = 0.0
+        } else {
+            let (px, pz) = steer_point(x, z, f)
+            want_yaw = std.f32.atan2(px - x, pz - z)
+            want_speed = 6.4 * cove_world.clamp(dist / 4.0, 0.22, 1.0)
+        }
+    }
+
+    let turn = cove_world.wrap_angle(want_yaw - yaw)
+    ease(b + 7u64, cove_world.clamp(turn * 2.6, -1.9, 1.9), 7.0, dt, mut f)
+    f[b + 3u64] = cove_world.wrap_angle(yaw + f[b + 7u64] * dt)
+    let align = cove_world.clamp(cos(turn), 0.12, 1.0)
+    ease(b + 6u64, want_speed * align, 1.9 * drag_scale, dt, mut f)
+    let speed = f[b + 6u64]
+    let nx = x + sin(f[b + 3u64]) * speed * dt
+    let nz = z + cos(f[b + 3u64]) * speed * dt
+
+    let d = cove_world.nav_sdf(nx, nz)
+    if d < cove_world.NAV_CLEAR {
+        let (gx, gz) = cove_world.nav_out(nx, nz)
+        let push = cove_world.min2(cove_world.NAV_CLEAR - d, 7.0 * dt)
+        nx += gx * push
+        nz += gz * push
+    }
+    f[b] = cove_world.clamp(nx, -nav_bound, nav_bound)
+    f[b + 2u64] = cove_world.clamp(nz, -nav_bound, nav_bound)
+
+    let sx = sin(f[b + 3u64])
+    let cz = cos(f[b + 3u64])
+    let bow = cove_world.water_height(f[b] + sx * 1.6, f[b + 2u64] + cz * 1.6, t) * bob_amp
+    let stern = cove_world.water_height(f[b] - sx * 1.6, f[b + 2u64] - cz * 1.6, t) * bob_amp
+    let port = cove_world.water_height(f[b] + cz * 0.9, f[b + 2u64] - sx * 0.9, t) * bob_amp
+    let star = cove_world.water_height(f[b] - cz * 0.9, f[b + 2u64] + sx * 0.9, t) * bob_amp
+    let hop = f[b + 18u64]
+    f[b + 1u64] = (bow + stern) * 0.5 + sin(cove_world.clamp(hop, 0.0, 1.0) * cove_world.PI) * 0.55
+    f[b + 18u64] = cove_world.max2(hop - dt * 1.7, 0.0)
+    ease(b + 4u64, -(bow - stern) * 0.42 - speed * 0.013, 6.0, dt, mut f)
+    ease(b + 5u64, (port - star) * 0.45 - f[b + 7u64] * speed * 0.022, 4.0, dt, mut f)
+    ease(b + 11u64, 0.45 + speed * 0.085 + f[F_GUST] * 0.12, 3.0, dt, mut f)
+    ease(b + 15u64, cove_world.clamp(-f[b + 7u64] * 0.35, -0.55, 0.55), 2.5, dt, mut f)
+    ease(b + 20u64, cove_world.clamp(-f[b + 7u64] * 0.4, -0.6, 0.6), 6.0, dt, mut f)
+
+    let lx = f[F_MARK]
+    let lz = f[F_MARK + 1u64]
+    if f[F_HINT] >= 2.0 {
+        lx = f[F_FLY]
+        lz = f[F_FLY + 2u64]
+    } else if (u[U_MODE] == SAFARI || u[U_MODE] == HUNT) && f[F_MARK + 2u64] > 2.0 {
+        lx = f[F_CLUSTER_X]
+        lz = f[F_CLUSTER_Z]
+    } else if u[U_MODE] != SAFARI && u[U_MODE] != HUNT {
+        lx = f[F_EYE]
+        lz = f[F_EYE + 2u64]
+    }
+    let look = cove_world.wrap_angle(std.f32.atan2(lx - f[b], lz - f[b + 2u64]) - f[b + 3u64])
+    ease(b + 12u64, cove_world.clamp(look, -1.25, 1.25), 5.0, dt, mut f)
+    ease(b + 13u64, if u[U_PHASE] == CHEER { -0.28 } else { 0.0 }, 5.0, dt, mut f)
+    f[b + 14u64] = blink(t, 0.4)
+    ease(b + 16u64, if u[U_PHASE] == CHEER || u[U_PHASE] == HATCH { 1.0 } else { 0.0 }, 7.0, dt, mut f)
+
+    f[b + 17u64] = f[b + 17u64] + dt * speed
+    if f[b + 17u64] > 1.15 {
+        f[b + 17u64] = 0.0
+        let side = if (u[U_PART] & 1u32) == 0u32 { 0.75 } else { -0.75 }
+        if is_water_biome(u[U_BIOME]) || u[U_MODE] == TITLE {
+            particle(P_RING, f[b] - sx * 1.9 + cz * side, 0.05, f[b + 2u64] - cz * 1.9 - sx * side,
+                0.0, 0.0, 0.0, 0.95 + speed * 0.09, 1.9, (1.0, 1.0, 1.0), mut f, mut u)
+            if speed > 3.5 {
+                particle(P_DROP, f[b] + sx * 2.1 + cz * side * 0.6, 0.25, f[b + 2u64] + cz * 2.1 - sx * side * 0.6,
+                    cz * side * 1.8 + sx * speed * 0.6, 1.9, -sx * side * 1.8 + cz * speed * 0.6,
+                    0.10, 0.55, (0.9, 0.98, 1.0), mut f, mut u)
+            }
+        } else if u[U_BIOME] == cove_world.BIOME_CITY {
+            puff(f[b] + sx * 1.25, f[b + 1u64] + 2.25, f[b + 2u64] + cz * 1.25, 2u64, 0.75, mut f, mut u)
+        } else {
+            puff(f[b] - sx * 1.2 + cz * side, 0.2, f[b + 2u64] - cz * 1.2 - sx * side, 2u64, 0.65, mut f, mut u)
+        }
+    }
+}
+
+// ---- critters -------------------------------------------------------------
+
+priv fn greet(i: u64, mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    let o = critter_at(i)
+    f[o + 6u64] = 0.0
+    f[o + 19u64] = 1.0
+    f[o + 13u64] = 3.5
+    f[o + 17u64] = f[o + 1u64]
+    f[o + 18u64] = f[o + 3u64]
+    sparkle(f[o + 1u64], f[o + 2u64] + 1.6, f[o + 3u64], 12u64, 2.0, mut f, mut u)
+    emit(EV_GREET, i.to_i32(), 0, 0, mut u, mut ev)
+}
+
+priv fn step_critters(dt: f32, mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    let t = f[F_TIME]
+    let hover = if f[F_HOVER_KIND] == 2.0 { f[F_HOVER_ID].to_i32() } else { -1 }
+    for i in 0u64..cove_world.CRITTER_CAP {
+        let o = critter_at(i)
+        let seed = f[o + 15u64]
+        ease(o + 14u64, if hover == i.to_i32() { 1.0 } else { 0.0 }, 11.0, dt, mut f)
+        ease(o + 19u64, 0.0, 0.7, dt, mut f)
+        f[o + 8u64] = blink(t, seed)
+        let state = f[o]
+        let face = std.f32.atan2(f[F_EYE] - f[o + 1u64], f[F_EYE + 2u64] - f[o + 3u64])
+
+        let leap: f32 = 0.0
+        f[o + 7u64] = 0.0
+        if f[o + 6u64] >= 0.0 {
+            let h = f[o + 6u64] + dt * 1.7
+            if h < 0.16 { f[o + 7u64] = -h / 0.16 }
+            else if h < 0.80 {
+                let k = (h - 0.16) / 0.64
+                leap = 4.0 * k * (1.0 - k)
+                f[o + 7u64] = 0.7 * (1.0 - k)
+            } else { f[o + 7u64] = -sin((h - 0.80) / 0.20 * cove_world.PI) }
+            f[o + 6u64] = if h >= 1.0 { -1.0 } else { h }
+        }
+
+        if state == C_EGG {
+            let q = t * 0.7 + seed * 2.3
+            let beat = q - std.f32.floor(q)
+            let shake = if beat < 0.16 { sin(beat / 0.16 * cove_world.TAU * 2.0) } else { 0.0 }
+            f[o + 16u64] = shake * (0.09 + 0.12 * f[o + 14u64])
+        } else if state == C_HATCH {
+            let age = f[F_PHASE_T]
+            f[o + 1u64] = 0.0
+            f[o + 3u64] = cove_world.PIER_Z
+            f[o + 5u64] = pop(age * 1.5)
+            f[o + 4u64] = sin(age * 2.0) * 0.45 + cove_world.TAU * cove_world.smooth(0.0, 0.9, age)
+            f[o + 2u64] = cove_world.PEDESTAL_Y + BLOCK_HEIGHT + leap * 1.3
+            if f[o + 6u64] < 0.0 { f[o + 6u64] = 0.0 }
+        } else if state == C_PARADE {
+            let gx = if f[o + 3u64] > 10.2 { 0.0 } else { f[o + 11u64] }
+            let gz = if f[o + 3u64] > 10.2 { 10.0 } else { f[o + 12u64] }
+            let dx = gx - f[o + 1u64]
+            let dz = gz - f[o + 3u64]
+            let d = cove_world.max2(cove_world.hypot(dx, dz), 0.001)
+            let go = cove_world.min2(18.0 * dt * (0.45 + leap), d)
+            f[o + 1u64] = f[o + 1u64] + dx / d * go
+            f[o + 3u64] = f[o + 3u64] + dz / d * go
+            ease_angle(o + 4u64, std.f32.atan2(dx, dz), 7.0, dt, mut f)
+            f[o + 5u64] = 1.0
+            f[o + 10u64] = f[o + 10u64] + dt * 9.0
+            let ground = cove_world.terrain_height(f[o + 1u64], f[o + 3u64])
+            let floor = if f[o + 3u64] > 12.2 { cove_world.max2(ground, cove_world.DECK_Y) } else { ground }
+            ease(o + 16u64, floor, 9.0, dt, mut f)
+            f[o + 2u64] = f[o + 16u64] + leap * 1.0
+            if f[o + 6u64] < 0.0 {
+                f[o + 6u64] = 0.0
+                emit(EV_STEP, i.to_i32(), 0, 0, mut u, mut ev)
+            }
+            if f[o + 3u64] <= 10.2 && d < 0.3 {
+                rest_home(i, mut f)
+                greet(i, mut f, mut u, mut ev)
+                emit(EV_HOME, i.to_i32(), 0, 0, mut u, mut ev)
+            }
+        } else {
+            f[o + 13u64] = f[o + 13u64] - dt
+            if f[o + 13u64] <= 0.0 {
+                f[o + 13u64] = cove_world.rand_range(mut u, 3.0, 7.5)
+                f[o + 17u64] = f[o + 11u64] + cove_world.rand_range(mut u, -0.7, 0.7)
+                f[o + 18u64] = f[o + 12u64] + cove_world.rand_range(mut u, -0.6, 0.6)
+                if cove_world.rand_range(mut u, 0.0, 1.0) < 0.35 && f[o + 6u64] < 0.0 { f[o + 6u64] = 0.0 }
+            }
+            let dx = f[o + 17u64] - f[o + 1u64]
+            let dz = f[o + 18u64] - f[o + 3u64]
+            let d = cove_world.hypot(dx, dz)
+            if d > 0.08 {
+                let go = cove_world.min2(0.75 * dt, d)
+                f[o + 1u64] = f[o + 1u64] + dx / d * go
+                f[o + 3u64] = f[o + 3u64] + dz / d * go
+                f[o + 10u64] = f[o + 10u64] + dt * 7.0
+                ease_angle(o + 4u64, std.f32.atan2(dx, dz) * 0.6, 4.0, dt, mut f)
+            } else {
+                ease_angle(o + 4u64, face * 0.7 + sin(t * 0.4 + seed) * 0.35, 2.5, dt, mut f)
+            }
+            f[o + 2u64] = cove_world.terrain_height(f[o + 1u64], f[o + 3u64]) + leap * (0.45 + 0.75 * f[o + 19u64])
+            f[o + 5u64] = 1.0 + 0.08 * f[o + 14u64]
+        }
+        ease(o + 9u64, cove_world.clamp(cove_world.wrap_angle(face - f[o + 4u64]), -0.7, 0.7) + sin(t * 0.55 + seed * 3.0) * 0.22, 4.0, dt, mut f)
+    }
+}
+
+// ---- gulls, golden fish, butterflies --------------------------------------
+
+priv fn step_wildlife(dt: f32, mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    let t = f[F_TIME]
+    for i in 0u64..cove_world.WILD_CAP {
+        let o = wild_at(i)
+        let k = i.to_f32()
+        if i < 6u64 {
+            let home = i >= 4u64
+            let cx = if home { -4.0 } else { -27.0 }
+            let cz = if home { -4.0 } else { 21.0 }
+            let r = if home { 11.0 + k } else { 6.5 + k * 1.9 }
+            let a = t * (0.34 - k * 0.018) + k * 1.9
+            f[o] = 0.0
+            f[o + 1u64] = cx + cos(a) * r
+            f[o + 3u64] = cz + sin(a) * r * 0.8
+            f[o + 2u64] = (if home { 12.5 } else { 11.5 }) + sin(t * 0.5 + k) * 0.9 + k * 0.4
+            f[o + 4u64] = std.f32.atan2(-sin(a), cos(a) * 0.8)
+            f[o + 5u64] = cos(t * 0.5 + k) * 0.10
+            f[o + 6u64] = 0.34
+            let glide = cove_world.smooth(-0.2, 0.5, sin(t * 0.7 + k * 2.1))
+            f[o + 7u64] = sin(t * 7.5 + k) * 0.55 * glide + 0.12
+            f[o + 8u64] = 1.0
+        } else if i < 12u64 {
+            let j = k - 6.0
+            let period = 3.4 + j * 0.45
+            let q = f[o + 10u64] + dt
+            let was = f[o + 10u64]
+            if q > period { q -= period }
+            f[o + 10u64] = q
+            let s = cove_world.clamp(q / 1.25, 0.0, 1.0)
+            let a = j * 1.05 + 0.4
+            let x0 = -24.0 + cos(a) * 3.6
+            let z0 = 19.0 + sin(a) * 3.6
+            let dirx = cos(a + 2.0)
+            let dirz = sin(a + 2.0)
+            f[o] = 1.0
+            f[o + 1u64] = x0 + dirx * (s - 0.5) * 4.2
+            f[o + 3u64] = z0 + dirz * (s - 0.5) * 4.2
+            f[o + 2u64] = -0.5 + 4.0 * s * (1.0 - s) * 3.1
+            f[o + 4u64] = std.f32.atan2(dirx, dirz)
+            f[o + 5u64] = std.f32.atan2(1.0 - 2.0 * s, 0.42)
+            f[o + 6u64] = 0.0
+            f[o + 7u64] = sin(t * 17.0 + j) * 0.4
+            f[o + 8u64] = if s > 0.0 && s < 1.0 { 1.0 } else { 0.0 }
+            let near = cove_world.hypot(f[cove_world.BOAT] - x0, f[cove_world.BOAT + 2u64] - z0) < 24.0
+            if (was < 0.08 && q >= 0.08) || (was < 1.17 && q >= 1.17) {
+                if near && (is_water_biome(u[U_BIOME]) || u[U_MODE] == TITLE) {
+                    splash(f[o + 1u64], f[o + 3u64], 0.7, mut f, mut u)
+                    if was < 0.5 { emit(EV_SPLASH, 25, 0, 0, mut u, mut ev) }
+                }
+            }
+        } else {
+            let j = k - 12.0
+            let a = t * 0.31 + j * 1.7
+            f[o] = 2.0
+            f[o + 1u64] = sin(a) * (6.5 + j) + sin(a * 2.7) * 1.1
+            f[o + 3u64] = 1.5 + cos(a * 1.3 + j) * 6.0
+            f[o + 2u64] = cove_world.terrain_height(f[o + 1u64], f[o + 3u64]) + 2.3 + sin(t * 1.9 + j) * 0.4
+            f[o + 4u64] = std.f32.atan2(cos(a) * 6.5, -sin(a * 1.3 + j) * 7.8)
+            f[o + 5u64] = 0.0
+            f[o + 6u64] = 0.0
+            f[o + 7u64] = sin(t * 15.0 + j * 2.0)
+            f[o + 8u64] = 1.0
+        }
+    }
+}
+
+// ---- camera ---------------------------------------------------------------
+
+priv fn step_camera(dt: f32, snap: bool, mut f: [f32], u: [u32]) {
+    let b = cove_world.BOAT
+    let bx = f[b]
+    let bz = f[b + 2u64]
+    let t = f[F_TIME]
+    let mode = u[U_MODE]
+    let phase = u[U_PHASE]
+    let far = cove_world.clamp(1.55 / cove_world.max2(f[F_ASPECT], 0.4), 1.0, 2.2)
+    let ex: f32 = 0.0
+    let ey: f32 = 0.0
+    let ez: f32 = 0.0
+    let lx: f32 = 0.0
+    let ly: f32 = 0.0
+    let lz: f32 = 0.0
+    let fov: f32 = 42.0
+    let omega: f32 = 2.3
+
+    if phase == TRAVEL {
+        let tr = f[F_TRAVEL_T]
+        lx = 0.0
+        ly = 4.0 + sin(tr * cove_world.PI) * 5.0
+        lz = 14.0
+        ex = bx - 10.0 * far
+        ey = 10.0 + sin(tr * cove_world.PI) * 10.0
+        ez = bz + 18.0 * far
+        omega = 1.5
+    } else if mode == TITLE {
+        let a = sin(t * 0.16) * 0.10
+        lx = 0.0
+        ly = 1.65
+        lz = 17.0
+        ex = sin(a) * 31.0 * far
+        ez = lz + cos(a) * 31.0 * far
+        ey = 9.8 * far
+        omega = 1.15
+    } else if mode == WORLDS {
+        f[F_ORBIT] = f[F_ORBIT] + dt
+        let a = 0.16 * sin(f[F_ORBIT] * 0.25)
+        lx = 0.0
+        ly = 3.2
+        lz = 4.0
+        ex = sin(a) * 16.0 * far
+        ey = 10.2 * far
+        ez = cos(a) * 27.0 * far
+        fov = 44.0
+        omega = 1.4
+    } else if mode == SAFARI {
+        let want = std.f32.atan2(f[F_CLUSTER_X] - bx, f[F_CLUSTER_Z] - bz)
+        let near = cove_world.hypot(f[F_CLUSTER_X] - bx, f[F_CLUSTER_Z] - bz)
+        let hold = phase != PLAY || near < 5.5
+        let goal = if hold { f[F_CAM_YAW] } else { f[F_CAM_YAW] + cove_world.wrap_angle(want - f[F_CAM_YAW]) }
+        damp(F_CAM_YAW, F_CAM_YAW_V, goal, 1.5, dt, mut f)
+        let y = f[F_CAM_YAW]
+        if phase == PLAY {
+            let lead = cove_world.clamp(near * 0.68, 3.5, 8.0)
+            let pull: f32 = if eff_diff(u) == cove_phonics.DIFF_HARD { 1.10 } else { 1.0 }
+            ex = bx - (sin(y) * 11.4 + cos(y) * 4.0) * far * pull
+            ez = bz - (cos(y) * 11.4 - sin(y) * 4.0) * far * pull
+            ey = 8.4 * far * pull
+            lx = bx + sin(y) * lead - cos(y) * 1.5
+            lz = bz + cos(y) * lead + sin(y) * 1.5
+            ly = 0.95
+        } else {
+            f[F_ORBIT] = f[F_ORBIT] + dt * 0.42
+            let a = y + cove_world.PI + 0.9 * sin(f[F_ORBIT] * 0.9)
+            ex = bx + sin(a) * 12.0 * far
+            ez = bz + cos(a) * 12.0 * far
+            ey = 5.2
+            lx = bx
+            lz = bz
+            ly = 3.5
+        }
+    } else if mode == HUNT {
+        let want = std.f32.atan2(f[F_CLUSTER_X] - bx, f[F_CLUSTER_Z] - bz)
+        let goal = f[F_CAM_YAW] + cove_world.wrap_angle(want - f[F_CAM_YAW])
+        damp(F_CAM_YAW, F_CAM_YAW_V, goal, 1.5, dt, mut f)
+        let y = f[F_CAM_YAW]
+        ex = bx - (sin(y) * 12.6 + cos(y) * 3.2) * far
+        ez = bz - (cos(y) * 12.6 - sin(y) * 3.2) * far
+        ey = 8.1 * far
+        lx = (bx + f[F_CLUSTER_X]) * 0.5
+        lz = (bz + f[F_CLUSTER_Z]) * 0.5
+        ly = -0.45
+    } else if mode == WORDS && phase == PARADE {
+        let o = critter_at(u[U_FOCUS].to_u64())
+        lx = f[o + 1u64] * 0.9
+        ly = f[o + 16u64] * 0.6 + 1.2
+        lz = f[o + 3u64]
+        ex = lx * 0.75 + 2.5
+        ey = ly + 6.2
+        ez = lz + 13.0 * far
+        omega = 1.7
+    } else if mode == WORDS || mode == MISSING || mode == NUMBERS || mode == DECODE || mode == HEART || mode == STORY || mode == STARGRID || mode == ROCKET || mode == DINO || mode == PATTERN || mode == STORY_COVE {
+        let stage_view = mode == NUMBERS || mode == DECODE || mode == STORY || mode == STARGRID || mode == ROCKET || mode == DINO || mode == PATTERN || mode == STORY_COVE
+        let panorama_view = stage_view && mode != STORY_COVE
+        let story_pass2 = mode == STORY && u[U_STORY_PASS] >= 1u32
+        lx = 0.0
+        ly = if story_pass2 { 1.45 } else if panorama_view { 2.65 } else if stage_view { 2.0 } else { 2.55 }
+        lz = 18.8
+        let a: f32 = 0.0
+        let r: f32 = if story_pass2 { 21.8 } else if panorama_view { 21.2 } else if stage_view { 20.6 } else { 20.2 }
+        ey = if story_pass2 { 6.85 } else if panorama_view { 6.25 } else if stage_view { 9.2 } else { 6.50 }
+        if phase == BLEND {
+            r = 13.2
+            ey = 5.2
+            ly = 3.0
+            lz = 17.6
+        } else if phase == HATCH {
+            a = 0.62 * sin(f[F_PHASE_T] * 0.85)
+            r = 13.4
+            ey = 5.4
+            ly = 3.8
+            lz = 17.4
+        }
+        ex = lx + sin(a) * r * far
+        ez = lz + cos(a) * r * far
+        ey = ey * (0.5 + 0.5 * far)
+        omega = 1.9
+    } else {
+        f[F_ORBIT] = f[F_ORBIT] + dt
+        let a = 0.24 * sin(f[F_ORBIT] * 0.14)
+        lx = 0.0
+        ly = 1.9
+        lz = 0.4
+        ex = sin(a) * 21.0 * far
+        ez = lz + cos(a) * 21.0 * far
+        ey = 11.6 * far
+        fov = 40.0
+        omega = 1.6
+    }
+
+    ey = cove_world.max2(ey, cove_world.terrain_height(ex, ez) + 2.4)
+    if snap {
+        f[F_EYE] = ex
+        f[F_EYE + 1u64] = ey
+        f[F_EYE + 2u64] = ez
+        f[F_LOOK] = lx
+        f[F_LOOK + 1u64] = ly
+        f[F_LOOK + 2u64] = lz
+        f[F_FOV] = fov
+        for k in 0u64..6u64 { f[F_CAM_VEL + k] = 0.0 }
+        return
+    }
+    damp(F_EYE, F_CAM_VEL, ex, omega, dt, mut f)
+    damp(F_EYE + 1u64, F_CAM_VEL + 1u64, ey, omega, dt, mut f)
+    damp(F_EYE + 2u64, F_CAM_VEL + 2u64, ez, omega, dt, mut f)
+    damp(F_LOOK, F_CAM_VEL + 3u64, lx, omega * 1.35, dt, mut f)
+    damp(F_LOOK + 1u64, F_CAM_VEL + 4u64, ly, omega * 1.35, dt, mut f)
+    damp(F_LOOK + 2u64, F_CAM_VEL + 5u64, lz, omega * 1.35, dt, mut f)
+    ease(F_FOV, fov, 2.0, dt, mut f)
+    let floor = cove_world.terrain_height(f[F_EYE], f[F_EYE + 2u64]) + 1.6
+    if f[F_EYE + 1u64] < floor { f[F_EYE + 1u64] = floor }
+}
+
+// ---- pointer --------------------------------------------------------------
+
+priv fn ray_miss(ray: [f32], x: f32, y: f32, z: f32, r: f32) -> f32 {
+    let ox = x - ray[1u64]
+    let oy = y - ray[2u64]
+    let oz = z - ray[3u64]
+    let along = ox * ray[4u64] + oy * ray[5u64] + oz * ray[6u64]
+    if along <= 0.0 { return 9.0 }
+    let d2 = ox * ox + oy * oy + oz * oz - along * along
+    let k = std.f32.sqrt(cove_world.max2(d2, 0.0)) / r
+    if k > 1.0 { 9.0 } else { k }
+}
+
+pub fn pick(ray: [f32], f: [f32], u: [u32]) -> (i32, i32) {
+    let best: f32 = 8.0
+    let kind = PICK_NONE
+    let id: i32 = -1
+    let m = u[U_MODE]
+    let can_pick_block = (u[U_PHASE] == PLAY || u[U_PHASE] == READY_BLEND) && (
+        m == SAFARI || m == WORDS || m == MISSING || m == NUMBERS || m == HUNT || m == HEART || m == PATTERN || m == STORY_COVE
+        || (m == STARGRID && u[cove_world.U_STARGRID_SUBMODE] == 0u32)
+        || (m == ROCKET && u[U_ROCKET_SUBMODE] == 0u32)
+        || (m == DINO && u[U_DINO_SUBMODE] != 2u32)
+    )
+    if can_pick_block && u[U_PHASE] == PLAY {
+        for i in 0u64..cove_world.LETTER_CAP {
+            let o = letter_at(i)
+            if f[o] == L_FLOAT && f[o + 9u64] > 0.25 {
+                let k = ray_miss(ray, f[o + 2u64], f[o + 3u64] + 1.2, f[o + 4u64], LETTER_HIT)
+                if k < best {
+                    best = k
+                    kind = PICK_LETTER
+                    id = i.to_i32()
+                }
+            }
+        }
+    }
+    if kind == PICK_NONE && (u[U_PHASE] == PLAY || u[U_PHASE] == READY_BLEND) && (m == DECODE || m == WORDS || m == MISSING || m == HEART) {
+        for i in 0u64..cove_world.LETTER_CAP {
+            let o = letter_at(i)
+            if f[o] == L_DOCKED {
+                let k = ray_miss(ray, f[o + 2u64], f[o + 3u64] + 0.9, f[o + 4u64], 1.4)
+                if k < best {
+                    best = k
+                    kind = PICK_LETTER
+                    id = i.to_i32()
+                }
+            }
+        }
+        if kind == PICK_NONE && m == DECODE {
+            for i in 0u64..u[U_HUNT_COUNT].to_u64() {
+                let po = cove_world.prop_at(i)
+                if f[po + cove_world.PROP_ACTIVE] > 0.5 {
+                    let k = ray_miss(ray, f[po + cove_world.PROP_X], f[po + cove_world.PROP_Y] + 0.6, f[po + cove_world.PROP_Z], 1.5)
+                    if k < best {
+                        best = k
+                        kind = PICK_PROP
+                        id = i.to_i32()
+                    }
+                }
+            }
+        }
+    }
+    if kind == PICK_NONE && m != TITLE && m != WORLDS {
+        let r = if m == HOME { CRITTER_HIT } else { 0.95 }
+        for i in 0u64..cove_world.CRITTER_CAP {
+            let o = critter_at(i)
+            if f[o] == C_HOME || (f[o] == C_EGG && m == HOME) {
+                let k = ray_miss(ray, f[o + 1u64], f[o + 2u64] + 0.9, f[o + 3u64], r)
+                if k < best {
+                    best = k
+                    kind = PICK_CRITTER
+                    id = i.to_i32()
+                }
+            }
+        }
+    }
+    if kind == PICK_NONE && ray[5u64] < -0.02 && m != TITLE && m != WORLDS { kind = PICK_WATER }
+    (kind, id)
+}
+
+priv fn award_match(mut u: [u32]) {
+    u[U_MATCHES] = u[U_MATCHES] + 1u32
+    u[U_STREAK] = u[U_STREAK] + 1u32
+}
+
+priv fn popcount_6(mask: u32) -> i32 {
+    let c: i32 = 0
+    for i in 0u32..6u32 {
+        if (mask & (1u32 << i)) != 0u32 { c += 1 }
+    }
+    c
+}
+
+priv fn trigger_car_phoneme(slot: i32, mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    let m = u[U_MODE]
+    if m != WORDS && m != MISSING && m != DECODE && m != HEART { return }
+    let len = word_len_u(u).to_i32()
+    if slot < 0 || slot >= len { return }
+    if (u[U_LANDED] & (1u32 << slot.to_u32())) == 0u32 { return }
+    let ch = active_slot_token(u, slot)
+    if slot < 3 {
+        f[F_SLOT_HOP + slot.to_u64()] = 0.65
+        f[F_SLOT_GLOW + slot.to_u64()] = 1.0
+    } else {
+        f[F_SLOT_HOP_3] = 0.65
+        f[F_SLOT_GLOW_3] = 1.0
+    }
+    emit(EV_BLEND, slot, ch, 0, mut u, mut ev)
+}
+
+priv fn stamp_heart_slot(slot_req: i32, mut f: [f32], mut u: [u32], mut ev: [i32]) -> bool {
+    if u[U_MODE] != HEART || u[U_PHASE] != PLAY { return false }
+    let hid = u[U_HEART_ID].to_i32()
+    let len = word_len_u(u).to_i32()
+    let mask = u[U_HEART_MASK]
+    let target_slot: i32 = -1
+    if mask == 0u32 {
+        if slot_req >= 0 && slot_req < len && (u[U_FILLED] & (1u32 << slot_req.to_u32())) == 0u32 {
+            target_slot = slot_req
+        } else {
+            for s in 0i32..len {
+                if (u[U_FILLED] & (1u32 << s.to_u32())) == 0u32 { target_slot = s; break }
+            }
+        }
+        if target_slot < 0 {
+            emit(EV_HEART_STAMP, 0, hid, 1, mut u, mut ev)
+            return false
+        }
+        let tok = u[U_WORD_TOKS + target_slot.to_u64()].to_i32()
+        u[U_FILLED] = u[U_FILLED] | (1u32 << target_slot.to_u32())
+        u[U_LANDED] = u[U_LANDED] | (1u32 << target_slot.to_u32())
+        place_docked_len(8u64 + target_slot.to_u64(), tok, target_slot, len, mut f)
+        if target_slot < 3 { f[F_SLOT_HOP + target_slot.to_u64()] = 0.65 } else { f[F_SLOT_HOP_3] = 0.65 }
+        sparkle(cove_world.slot_x_for(target_slot, len), cove_world.PEDESTAL_Y + 0.6, cove_world.PIER_Z, 10u64, 1.8, mut f, mut u)
+        emit(EV_HEART_STAMP, target_slot, hid, 1, mut u, mut ev)
+        return true
+    }
+
+    if slot_req >= 0 && slot_req < len && (mask & (1u32 << slot_req.to_u32())) != 0u32 && (u[U_FILLED] & (1u32 << slot_req.to_u32())) == 0u32 {
+        target_slot = slot_req
+    } else if slot_req < 0 {
+        for s in 0i32..len {
+            if (mask & (1u32 << s.to_u32())) != 0u32 && (u[U_FILLED] & (1u32 << s.to_u32())) == 0u32 {
+                target_slot = s
+                break
+            }
+        }
+    }
+    if target_slot < 0 { return false }
+    let tok = u[U_WORD_TOKS + target_slot.to_u64()].to_i32()
+    u[U_FILLED] = u[U_FILLED] | (1u32 << target_slot.to_u32())
+    u[U_LANDED] = u[U_LANDED] | (1u32 << target_slot.to_u32())
+    place_docked_len(8u64 + target_slot.to_u64(), tok, target_slot, len, mut f)
+    if target_slot < 3 { f[F_SLOT_HOP + target_slot.to_u64()] = 0.65 } else { f[F_SLOT_HOP_3] = 0.65 }
+    sparkle(cove_world.slot_x_for(target_slot, len), cove_world.PEDESTAL_Y + 0.6, cove_world.PIER_Z, 12u64, 2.0, mut f, mut u)
+    emit(EV_HEART_STAMP, target_slot, hid, 0, mut u, mut ev)
+    true
+}
+
+priv fn handle_story_word(idx: i32, mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    if u[U_MODE] != STORY || u[U_PHASE] != PLAY { return }
+    let sid = u[U_STORY_ID].to_i32()
+    let (_, word_count, target_mask, _) = cove_phonics.story_meta(sid)
+    if idx < 0 || idx >= word_count { return }
+    f[F_IDLE] = 0.0
+    f[F_NAG] = 0.0
+    u[U_STORY_CLICK_COUNT] = u[U_STORY_CLICK_COUNT] + 1u32
+    let bit = 1u32 << idx.to_u32()
+
+    if u[U_STORY_PASS] == 0u32 {
+        if (target_mask & bit) != 0u32 {
+            u[U_STORY_FOUND_MASK] = u[U_STORY_FOUND_MASK] | bit
+            sparkle(0.0, 2.6, cove_world.PIER_Z, 8u64, 1.5, mut f, mut u)
+            emit(EV_STORY_WORD, idx, 1, sid, mut u, mut ev)
+            if (u[U_STORY_FOUND_MASK] & target_mask) == target_mask {
+                u[U_STORY_PASS] = 1u32
+                u[U_HUNT_FOUND_MASK] = 0u32
+                emit(EV_ASK_STORY, sid, 1, 0, mut u, mut ev)
+            }
+        } else {
+            emit(EV_STORY_WORD, idx, 0, sid, mut u, mut ev)
+        }
+        return
+    }
+
+    let seen = (u[U_HUNT_FOUND_MASK] & bit) != 0u32
+    if seen {
+        u[U_HUNT_FOUND_MASK] = u[U_HUNT_FOUND_MASK] ^ bit
+        emit(EV_STORY_WORD, idx, 3, sid, mut u, mut ev)
+    } else {
+        u[U_HUNT_FOUND_MASK] = u[U_HUNT_FOUND_MASK] | bit
+        emit(EV_STORY_WORD, idx, 2, sid, mut u, mut ev)
+    }
+}
+
+priv fn handle_story_scene(opt: i32, mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    if u[U_MODE] != STORY || u[U_PHASE] != PLAY || opt < 0 || opt > 2 { return }
+    let sid = u[U_STORY_ID].to_i32()
+    let correct = u[U_STORY_SCENE_CORRECT].to_i32()
+    f[F_IDLE] = 0.0
+    f[F_NAG] = 0.0
+    if opt == correct {
+        u[U_UNLOCKED_PAGES] = u[U_UNLOCKED_PAGES] | (1u32 << sid.to_u32())
+        award_match(mut u)
+        cove_phonics.update_reading_mastery(2u32, u[U_ROUND_MISSES] == 0u32, -1, mut u)
+        emit(EV_UNLOCK_PAGE, sid, 1, opt, mut u, mut ev)
+        set_phase(CHEER, mut f, mut u)
+        f[F_JOY] = 1.0
+        confetti(0.0, 4.4, cove_world.PIER_Z, 64u64, mut f, mut u)
+    } else {
+        u[U_ROUND_MISSES] = u[U_ROUND_MISSES] + 1u32
+        f[F_CHOICE_DIM + opt.to_u64()] = 0.58
+        f[F_BEAR_POSE] = 2.0
+        f[F_BEAR_POSE_T] = 0.0
+        emit(EV_UNLOCK_PAGE, sid, 0, opt, mut u, mut ev)
+    }
+}
+
+priv fn rescue_decode(mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    let w = u[U_WORD].to_i32()
+    let target_idx = u[U_DECODE_TARGET_IDX].to_i32()
+    u[U_SCAFFOLDED] = 1u32
+    cove_phonics.update_reading_mastery(2u32, false, w, mut u)
+    emit(EV_RESCUE, target_idx, w, 1, mut u, mut ev)
+    set_phase(CHEER, mut f, mut u)
+    f[F_JOY] = 1.0
+    confetti(0.0, 4.2, cove_world.PIER_Z, 44u64, mut f, mut u)
+}
+
+priv fn click_crate(idx: i32, mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    if f[F_INPUT_LOCK] > 0.0 { return }
+    if u[U_MODE] != DECODE || u[U_PHASE] != PLAY || idx < 0 || idx.to_u32() >= u[U_HUNT_COUNT] { return }
+    let w = u[U_WORD].to_i32()
+    let target_idx = u[U_DECODE_TARGET_IDX].to_i32()
+    f[F_IDLE] = 0.0
+    f[F_NAG] = 0.0
+
+    if idx == target_idx {
+        f[F_INPUT_LOCK] = 0.28
+        let unassisted: i32 = if u[U_ROUND_MISSES] == 0u32 && u[U_SCAFFOLDED] == 0u32 { 1 } else { 0 }
+        cove_phonics.update_reading_mastery(2u32, unassisted == 1, w, mut u)
+        if unassisted == 1 { award_match(mut u) }
+        emit(EV_DECODE_GOOD, idx, w, unassisted, mut u, mut ev)
+        set_phase(CHEER, mut f, mut u)
+        f[F_JOY] = 1.0
+        confetti(0.0, 4.2, cove_world.PIER_Z, 56u64, mut f, mut u)
+        return
+    }
+
+    u[U_ROUND_MISSES] = u[U_ROUND_MISSES] + 1u32
+    let misses = u[U_ROUND_MISSES]
+    let clicked_word = u[U_HUNT_WORDS + idx.to_u64()].to_i32()
+    let diff_slot = cove_phonics.first_diff_slot(w, clicked_word)
+    u[U_DECODE_FLIP_IDX] = idx.to_u32()
+    u[U_DECODE_DIFF_SLOT] = diff_slot.to_u32()
+    f[F_BEAR_POSE] = 2.0
+    f[F_BEAR_POSE_T] = 0.0
+
+    if misses == 1u32 {
+        f[F_INPUT_LOCK] = 0.60
+        u[U_DECODE_FADE_MASK] = 0u32
+        emit(EV_CRATE_FLIP, idx, clicked_word, diff_slot, mut u, mut ev)
+    } else if misses == 2u32 {
+        f[F_INPUT_LOCK] = 0.28
+        u[U_DECODE_FADE_MASK] = u[U_DECODE_FADE_MASK] | (1u32 << idx.to_u32())
+        if idx >= 0 && idx < 4 { f[F_CHOICE_DIM + idx.to_u64()] = 0.58 }
+        emit(EV_STRETCH, w, 2, idx, mut u, mut ev)
+    } else {
+        f[F_INPUT_LOCK] = 0.28
+        rescue_decode(mut f, mut u, mut ev)
+    }
+}
+
+priv fn click_letter(i: u64, mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    let o = letter_at(i)
+    let id = f[o + 1u64].to_i32()
+    let mode = u[U_MODE]
+    f[F_INPUT_LOCK] = 0.28
+    f[F_MARK] = f[o + 2u64]
+    f[F_MARK + 1u64] = f[o + 4u64]
+    f[F_MARK + 2u64] = 0.0
+
+    if (mode == DECODE || mode == WORDS || mode == MISSING || mode == HEART) && f[o] == L_DOCKED {
+        trigger_car_phoneme(f[o + 21u64].to_i32(), mut f, mut u, mut ev)
+        return
+    }
+    if mode == HUNT {
+        f[o + 22u64] = 0.5
+        emit(EV_ASK_HUNT, u[U_TARGET].to_i32(), popcount_6(u[U_HUNT_MATCH_MASK]), 1, mut u, mut ev)
+        return
+    }
+    if mode == SAFARI {
+        if id == u[U_TARGET].to_i32() {
+            cove_phonics.record_match(id, mut u)
+            cove_phonics.update_reading_mastery(0u32, true, -1, mut u)
+            award_match(mut u)
+            u[U_CHOSEN] = i.to_u32()
+            dive_letters(i.to_i32(), mut f)
+            set_phase(COLLECT, mut f, mut u)
+            sail_to(f[o + 2u64], f[o + 4u64], mut f)
+            sparkle(f[o + 2u64], f[o + 3u64] + 1.6, f[o + 4u64], 10u64, 2.0, mut f, mut u)
+            emit(EV_FOUND, id, 0, 0, mut u, mut ev)
+            return
+        }
+    } else if mode == MISSING {
+        let slot = u[U_MISS_SLOT].to_i32()
+        let len = word_len_u(u).to_i32()
+        if (u[U_FILLED] & (1u32 << slot.to_u32())) == 0u32 && id == u[U_TARGET].to_i32() {
+            if id < 26 { cove_phonics.record_match(id, mut u) }
+            award_match(mut u)
+            u[U_FILLED] = u[U_FILLED] | (1u32 << slot.to_u32())
+            f[o + 21u64] = slot.to_f32()
+            launch(i, cove_world.slot_x_for(slot, len), cove_world.PEDESTAL_Y, cove_world.PIER_Z, 0.90, mut f)
+            splash_or_puff(f[o + 10u64], f[o + 11u64], 0.8, mut f, mut u)
+            f[F_IDLE] = 0.0
+            f[F_NAG] = 0.0
+            f[F_HINT] = 0.0
+            emit(EV_PICK, slot, id, 0, mut u, mut ev)
+            return
+        }
+    } else if mode == HEART {
+        let len = word_len_u(u).to_i32()
+        let mask = u[U_HEART_MASK]
+        if id == cove_phonics.TOK_HEART && mask != 0u32 {
+            if stamp_heart_slot(-1, mut f, mut u, mut ev) {
+                if (mask & (u[U_FILLED] ^ complete_mask(u))) == 0u32 {
+                    f[o] = L_DIVE
+                    f[o + 9u64] = 0.0
+                } else {
+                    f[o + 22u64] = 0.6
+                }
+            }
+            return
+        }
+        for s in 0u32..len.to_u32() {
+            if (u[U_FILLED] & (1u32 << s)) == 0u32 && (mask & (1u32 << s)) == 0u32
+                && u[U_WORD_TOKS + s.to_u64()].to_i32() == id {
+                u[U_FILLED] = u[U_FILLED] | (1u32 << s)
+                f[o + 21u64] = s.to_f32()
+                launch(i, cove_world.slot_x_for(s.to_i32(), len), cove_world.PEDESTAL_Y, cove_world.PIER_Z, 0.90, mut f)
+                splash_or_puff(f[o + 10u64], f[o + 11u64], 0.8, mut f, mut u)
+                f[F_IDLE] = 0.0
+                f[F_NAG] = 0.0
+                f[F_HINT] = 0.0
+                emit(EV_PICK, s.to_i32(), id, 0, mut u, mut ev)
+                return
+            }
+        }
+    } else if mode == NUMBERS {
+        if u[U_FILLED] == 0u32 && id == 100 + u[U_TARGET].to_i32() {
+            award_match(mut u)
+            u[U_FILLED] = 2u32
+            u[U_NUM_SOLVE_SLOT] = i.to_u32()
+            f[o + 21u64] = 1.0
+            dive_letters(i.to_i32(), mut f)
+            launch(i, cove_world.slot_x(1), cove_world.PEDESTAL_Y, cove_world.PIER_Z, 0.88, mut f)
+            splash_or_puff(f[o + 10u64], f[o + 11u64], 0.8, mut f, mut u)
+            f[F_IDLE] = 0.0
+            f[F_NAG] = 0.0
+            f[F_HINT] = 0.0
+            emit(EV_PICK, 1, id, 0, mut u, mut ev)
+            return
+        }
+    } else if mode == STARGRID && u[cove_world.U_STARGRID_SUBMODE] == 0u32 {
+        let target = u[U_TARGET].to_i32()
+        if u[U_FILLED] == 0u32 && id == 100 + target {
+            award_match(mut u)
+            let sk = if target <= 5 { cove_math.SKILL_SUBITIZE_5 } else if target <= 10 { cove_math.SKILL_FRAME_10 } else { cove_math.SKILL_TEEN_10_PLUS }
+            cove_math.record_math_outcome(sk, u[U_ROUND_MISSES] == 0u32 && u[U_PEEK_COUNT] < 2u32, mut u)
+            u[U_FILLED] = 2u32
+            u[U_NUM_SOLVE_SLOT] = i.to_u32()
+            f[o + 21u64] = 1.0
+            dive_letters(i.to_i32(), mut f)
+            launch(i, cove_world.slot_x(1), cove_world.PEDESTAL_Y, cove_world.PIER_Z, 0.88, mut f)
+            splash_or_puff(f[o + 10u64], f[o + 11u64], 0.8, mut f, mut u)
+            f[F_IDLE] = 0.0
+            f[F_NAG] = 0.0
+            f[F_HINT] = 0.0
+            emit(EV_PICK, 1, id, 0, mut u, mut ev)
+            return
+        }
+        u[U_ROUND_MISSES] = u[U_ROUND_MISSES] + 1u32
+        if i < 4u64 && u[U_ROUND_MISSES] >= 2u32 { f[F_CHOICE_DIM + i] = 0.58 }
+        if u[U_ROUND_MISSES] >= 2u32 {
+            u[U_CPA_STEPDOWN] = 1u32
+            f[F_SHUTTER_OPEN] = 1.0
+            emit(EV_STARGRID_PEEK, u[U_PEEK_COUNT].to_i32(), 1, 0, mut u, mut ev)
+        }
+        f[o + 22u64] = 1.0
+        f[F_BEAR_POSE] = 2.0
+        f[F_BEAR_POSE_T] = 0.0
+        emit(EV_OTHER, id, 100 + target, 0, mut u, mut ev)
+        return
+    } else if mode == ROCKET && u[U_ROCKET_SUBMODE] == 0u32 {
+        let want = u[U_TARGET].to_i32()
+        let whole = u[U_ROCKET_WHOLE].to_i32()
+        let part_a = u[U_ROCKET_PART_A].to_i32()
+        let tried = id - 300
+        if u[U_FILLED] == 0u32 && tried == want {
+            f[F_ROD_OVERFLOW] = 0.0
+            award_match(mut u)
+            let sk = if whole <= 5 { cove_math.SKILL_BOND_5 } else { cove_math.SKILL_BOND_10 }
+            cove_math.record_math_outcome(sk, u[U_ROUND_MISSES] == 0u32, mut u)
+            u[U_FILLED] = 2u32
+            u[U_NUM_SOLVE_SLOT] = i.to_u32()
+            f[o + 21u64] = 1.0
+            dive_letters(i.to_i32(), mut f)
+            launch(i, cove_world.slot_x(1), cove_world.PEDESTAL_Y, cove_world.PIER_Z, 0.88, mut f)
+            splash_or_puff(f[o + 10u64], f[o + 11u64], 0.8, mut f, mut u)
+            f[F_IDLE] = 0.0
+            f[F_NAG] = 0.0
+            f[F_HINT] = 0.0
+            emit(EV_PICK, 1, id, 0, mut u, mut ev)
+            return
+        }
+        let overflow = (part_a + tried) - whole
+        f[F_ROD_OVERFLOW] = overflow.to_f32()
+        f[o + 22u64] = 1.0
+        f[F_BEAR_POSE] = 2.0
+        f[F_BEAR_POSE_T] = 0.0
+        u[U_ROUND_MISSES] = u[U_ROUND_MISSES] + 1u32
+        if u[U_ROUND_MISSES] >= 2u32 {
+            if i < 4u64 { f[F_CHOICE_DIM + i] = 0.58 }
+            cove_math.reveal_rocket_cpa_pips(mut f, mut u)
+            u[U_SCAFFOLD_STREAK] = u[U_SCAFFOLD_STREAK] + 1u32
+            cove_phonics.recompute_eff_diff(mut u)
+        }
+        emit(EV_ROD_BOUNCE, tried, want, overflow, mut u, mut ev)
+        return
+    } else if mode == DINO && u[U_DINO_SUBMODE] != 2u32 {
+        let sub = u[U_DINO_SUBMODE]
+        let target = u[U_TARGET].to_i32()
+        if u[U_FILLED] == 0u32 && id == 100 + target {
+            award_match(mut u)
+            let sk = if sub == 1u32 { cove_math.SKILL_SUB_RAFT_0 } else { cove_math.SKILL_COMPARE_QTY }
+            cove_math.record_math_outcome(sk, u[U_ROUND_MISSES] == 0u32, mut u)
+            if sub == 3u32 { cove_math.apply_dino_balance_solve(mut f, mut u) }
+            u[U_FILLED] = 2u32
+            u[U_NUM_SOLVE_SLOT] = i.to_u32()
+            f[o + 21u64] = 1.0
+            dive_letters(i.to_i32(), mut f)
+            launch(i, cove_world.slot_x(1), cove_world.PEDESTAL_Y, cove_world.PIER_Z, 0.88, mut f)
+            splash_or_puff(f[o + 10u64], f[o + 11u64], 0.8, mut f, mut u)
+            f[F_IDLE] = 0.0
+            f[F_NAG] = 0.0
+            f[F_HINT] = 0.0
+            emit(EV_PICK, 1, id, 0, mut u, mut ev)
+            return
+        }
+        u[U_ROUND_MISSES] = u[U_ROUND_MISSES] + 1u32
+        if i < 4u64 && u[U_ROUND_MISSES] >= 2u32 { f[F_CHOICE_DIM + i] = 0.58 }
+        f[o + 22u64] = 1.0
+        f[F_BEAR_POSE] = 2.0
+        f[F_BEAR_POSE_T] = 0.0
+        if sub == 3u32 {
+            let left = u[U_DINO_LEFT].to_i32()
+            let right = u[U_DINO_RIGHT].to_i32()
+            let tried = id - 100
+            let dir = if right + tried > left { 1 } else if right + tried < left { -1 } else { 0 }
+            emit(EV_SEESAW_HINT, dir, left, right + tried, mut u, mut ev)
+        }
+        emit(EV_OTHER, id, 100 + target, 0, mut u, mut ev)
+        return
+    } else if mode == PATTERN {
+        let target = u[U_TARGET].to_i32()
+        if u[U_FILLED] == 0u32 && id == 100 + target {
+            award_match(mut u)
+            let pk = u[U_PATTERN_KIND]
+            let sk = if pk >= 5u32 { cove_math.SKILL_SKIP_2_5_10 } else { cove_math.SKILL_PATTERN_AB }
+            cove_math.record_math_outcome(sk, u[U_ROUND_MISSES] == 0u32, mut u)
+            cove_math.apply_pattern_solve(mut f, u)
+            u[U_FILLED] = 2u32
+            u[U_NUM_SOLVE_SLOT] = i.to_u32()
+            f[o + 21u64] = 1.0
+            dive_letters(i.to_i32(), mut f)
+            launch(i, cove_world.slot_x(1), cove_world.PEDESTAL_Y, cove_world.PIER_Z, 0.88, mut f)
+            splash_or_puff(f[o + 10u64], f[o + 11u64], 0.8, mut f, mut u)
+            f[F_IDLE] = 0.0
+            f[F_NAG] = 0.0
+            f[F_HINT] = 0.0
+            emit(EV_PICK, 1, id, 0, mut u, mut ev)
+            return
+        }
+        u[U_ROUND_MISSES] = u[U_ROUND_MISSES] + 1u32
+        if i < 4u64 && u[U_ROUND_MISSES] >= 2u32 { f[F_CHOICE_DIM + i] = 0.58 }
+        f[o + 22u64] = 1.0
+        f[F_BEAR_POSE] = 2.0
+        f[F_BEAR_POSE_T] = 0.0
+        emit(EV_OTHER, id, 100 + target, 0, mut u, mut ev)
+        return
+    } else if mode == STORY_COVE {
+        let target = u[U_TARGET].to_i32()
+        if u[U_FILLED] == 0u32 && id == 100 + target {
+            award_match(mut u)
+            cove_math.record_math_outcome(cove_math.SKILL_STORY_COVE, u[U_ROUND_MISSES] == 0u32, mut u)
+            u[U_FILLED] = 2u32
+            u[U_NUM_SOLVE_SLOT] = i.to_u32()
+            f[o + 21u64] = 1.0
+            dive_letters(i.to_i32(), mut f)
+            launch(i, cove_world.slot_x(1), cove_world.PEDESTAL_Y, cove_world.PIER_Z, 0.88, mut f)
+            splash_or_puff(f[o + 10u64], f[o + 11u64], 0.8, mut f, mut u)
+            f[F_IDLE] = 0.0
+            f[F_NAG] = 0.0
+            f[F_HINT] = 0.0
+            emit(EV_PICK, 1, id, 0, mut u, mut ev)
+            return
+        }
+        u[U_ROUND_MISSES] = u[U_ROUND_MISSES] + 1u32
+        if i < 4u64 && u[U_ROUND_MISSES] >= 2u32 { f[F_CHOICE_DIM + i] = 0.58 }
+        f[o + 22u64] = 1.0
+        f[F_BEAR_POSE] = 2.0
+        f[F_BEAR_POSE_T] = 0.0
+        emit(EV_OTHER, id, 100 + target, 0, mut u, mut ev)
+        return
+    } else {
+        let len = word_len_u(u).to_i32()
+        for s in 0u32..len.to_u32() {
+            if (u[U_FILLED] & (1u32 << s)) == 0u32 && cove_phonics.word_token(u[U_WORD].to_i32(), s.to_i32()) == id {
+                u[U_FILLED] = u[U_FILLED] | (1u32 << s)
+                f[o + 21u64] = s.to_f32()
+                launch(i, cove_world.slot_x_for(s.to_i32(), len), cove_world.PEDESTAL_Y, cove_world.PIER_Z, 0.95, mut f)
+                splash_or_puff(f[o + 10u64], f[o + 11u64], 0.8, mut f, mut u)
+                f[F_IDLE] = 0.0
+                f[F_NAG] = 0.0
+                f[F_HINT] = 0.0
+                emit(EV_PICK, s.to_i32(), id, 0, mut u, mut ev)
+                return
+            }
+        }
+    }
+
+    let ring_t = active_hint_ring(u)
+    u[U_ROUND_MISSES] = u[U_ROUND_MISSES] + 1u32
+    if i < 4u64 && u[U_ROUND_MISSES] >= 2u32 { f[F_CHOICE_DIM + i] = 0.58 }
+    f[o + 22u64] = 1.0
+    f[F_BEAR_POSE] = 2.0
+    f[F_BEAR_POSE_T] = 0.0
+    f[F_IDLE] = cove_world.max2(f[F_IDLE], ring_t - 2.2)
+    f[F_NAG] = 0.0
+    let want = if mode == SAFARI || mode == MISSING { u[U_TARGET].to_i32() }
+        else if mode == NUMBERS || mode == PATTERN || mode == STORY_COVE { 100 + u[U_TARGET].to_i32() }
+        else { next_slot_letter(u) }
+    emit(EV_OTHER, id, want, 0, mut u, mut ev)
+}
+
+priv fn click_hunt_card(idx: i32, mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    if f[F_INPUT_LOCK] > 0.0 { return }
+    if u[U_MODE] != HUNT || u[U_PHASE] != PLAY || idx < 0 || idx.to_u32() >= u[U_HUNT_COUNT] { return }
+    f[F_INPUT_LOCK] = 0.28
+    let w = u[U_HUNT_WORDS + idx.to_u64()].to_i32()
+    let bit = 1u32 << idx.to_u32()
+    let target = u[U_TARGET].to_i32()
+    let st = cove_phonics.all_word_start(w)
+    f[F_IDLE] = 0.0
+    f[F_NAG] = 0.0
+    if st == target {
+        if (u[U_HUNT_FOUND_MASK] & bit) != 0u32 {
+            emit(EV_WORD, w, 1, 0, mut u, mut ev)
+            return
+        }
+        u[U_HUNT_FOUND_MASK] = u[U_HUNT_FOUND_MASK] | bit
+        let all_done = if u[U_HUNT_FOUND_MASK] == u[U_HUNT_MATCH_MASK] { 1 } else { 0 }
+        sparkle(f[F_CLUSTER_X], 2.0, f[F_CLUSTER_Z], 12u64, 2.2, mut f, mut u)
+        emit(EV_HUNT_GOOD, idx, w, all_done, mut u, mut ev)
+        if all_done == 1 {
+            cove_phonics.record_match(target, mut u)
+            cove_phonics.update_reading_mastery(0u32, true, -1, mut u)
+            award_match(mut u)
+            set_phase(CHEER, mut f, mut u)
+            f[F_JOY] = 1.0
+            f[cove_world.BOAT + 18u64] = 1.0
+            confetti(f[F_CLUSTER_X], 3.8, f[F_CLUSTER_Z], 42u64, mut f, mut u)
+        }
+    } else {
+        u[U_ROUND_MISSES] = u[U_ROUND_MISSES] + 1u32
+        if idx >= 0 && idx < 4 && u[U_ROUND_MISSES] >= 2u32 { f[F_CHOICE_DIM + idx.to_u64()] = 0.58 }
+        f[F_BEAR_POSE] = 2.0
+        f[F_BEAR_POSE_T] = 0.0
+        emit(EV_HUNT_WRONG, idx, w, st, mut u, mut ev)
+    }
+}
+
+priv fn click(kind: i32, id: i32, ray: [f32], mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    if kind == PICK_NONE { return }
+    if kind != PICK_WATER && f[F_INPUT_LOCK] > 0.0 { return }
+    if kind == PICK_LETTER {
+        click_letter(id.to_u64(), mut f, mut u, mut ev)
+    } else if kind == PICK_PROP {
+        if u[U_MODE] == DECODE { click_crate(id, mut f, mut u, mut ev) }
+    } else if kind == PICK_CRITTER {
+        f[F_INPUT_LOCK] = 0.28
+        if f[critter_at(id.to_u64())] == C_HOME {
+            if f[critter_at(id.to_u64()) + 6u64] < 0.0 { greet(id.to_u64(), mut f, mut u, mut ev) }
+        } else {
+            u[cove_world.U_ADVENTURE_ACTIVE] = 0u32
+            enter_mode(WORDS, id, mut f, mut u, mut ev)
+        }
+    } else if kind == PICK_WATER {
+        let k = -ray[2u64] / ray[5u64]
+        let x = ray[1u64] + ray[4u64] * k
+        let z = ray[3u64] + ray[6u64] * k
+        f[F_MARK] = x
+        f[F_MARK + 1u64] = z
+        f[F_MARK + 2u64] = 0.0
+        if (u[U_MODE] == SAFARI || u[U_MODE] == HUNT) && u[U_PHASE] == PLAY {
+            sail_to(x, z, mut f)
+            f[F_MARK] = f[cove_world.BOAT + 8u64]
+            f[F_MARK + 1u64] = f[cove_world.BOAT + 9u64]
+            emit(EV_SAIL, 0, 0, 0, mut u, mut ev)
+        }
+        if (is_water_biome(u[U_BIOME]) || u[U_MODE] == TITLE) && cove_world.land_sdf(f[F_MARK], f[F_MARK + 1u64]) > 0.2 {
+            splash(f[F_MARK], f[F_MARK + 1u64], 0.55, mut f, mut u)
+            emit(EV_SPLASH, 40, 0, 0, mut u, mut ev)
+        }
+    }
+}
+
+// ---- game flow ------------------------------------------------------------
+
+priv fn beat(n: u32, at: f32, f: [f32], mut u: [u32]) -> bool {
+    let bit = 1u32 << n
+    if f[F_PHASE_T] < at || (u[U_BEATS] & bit) != 0u32 { return false }
+    u[U_BEATS] = u[U_BEATS] | bit
+    true
+}
+
+priv fn repeat_prompt(mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    f[F_NAG] = 0.0
+    if u[U_PHASE] != PLAY { return }
+    let m = u[U_MODE]
+    if m == SAFARI { emit(EV_ASK_LETTER, u[U_TARGET].to_i32(), 1, 0, mut u, mut ev) }
+    else if m == WORDS && next_slot(u) < word_len_u(u).to_i32() {
+        let hint_ch = if eff_diff(u) == cove_phonics.DIFF_EASY { next_slot_letter(u) } else { -1 }
+        emit(EV_ASK_WORD, u[U_WORD].to_i32(), hint_ch, 1, mut u, mut ev)
+    }
+    else if m == MISSING { emit(EV_ASK_MISSING, u[U_WORD].to_i32(), u[U_MISS_SLOT].to_i32(), 1, mut u, mut ev) }
+    else if m == DECODE { emit(EV_ASK_DECODE, u[U_WORD].to_i32(), u[U_HUNT_COUNT].to_i32(), 1, mut u, mut ev) }
+    else if m == HEART { emit(EV_ASK_HEART, u[U_HEART_ID].to_i32(), u[U_HEART_TOKENS].to_i32(), u[U_HEART_MASK].to_i32(), mut u, mut ev) }
+    else if m == STORY { emit(EV_ASK_STORY, u[U_STORY_ID].to_i32(), u[U_STORY_PASS].to_i32(), 1, mut u, mut ev) }
+    else if m == HUNT { emit(EV_ASK_HUNT, u[U_TARGET].to_i32(), popcount_6(u[U_HUNT_MATCH_MASK]), 1, mut u, mut ev) }
+    else if m == NUMBERS { emit(EV_ASK_NUMBERS, u[U_NUM_KIND].to_i32(), u[U_NUM_A].to_i32(), u[U_NUM_B].to_i32(), mut u, mut ev) }
+    else if m == STARGRID { emit(EV_ASK_STARGRID, u[cove_world.U_STARGRID_SUBMODE].to_i32(), u[U_GRID_TARGET_VAL].to_i32(), u[cove_world.U_STARGRID_PREFILLED].to_i32(), mut u, mut ev) }
+    else if m == ROCKET { emit(EV_ASK_ROCKET, u[U_ROCKET_SUBMODE].to_i32(), u[U_ROCKET_WHOLE].to_i32(), u[U_ROCKET_PART_A].to_i32(), mut u, mut ev) }
+    else if m == DINO {
+        let sub = u[U_DINO_SUBMODE]
+        if sub < 2u32 { emit(EV_ASK_DINO, sub.to_i32(), u[U_NUM_A].to_i32(), u[U_NUM_B].to_i32(), mut u, mut ev) }
+        else { emit(EV_ASK_DINO, sub.to_i32(), u[U_DINO_LEFT].to_i32(), u[U_DINO_RIGHT].to_i32(), mut u, mut ev) }
+    }
+    else if m == PATTERN { emit(EV_ASK_PATTERN, u[U_PATTERN_KIND].to_i32(), u[U_TARGET].to_i32(), u[U_PATTERN_MISSING_IDX].to_i32(), mut u, mut ev) }
+    else if m == STORY_COVE { emit(EV_ASK_STORY_COVE, u[U_STORY_COVE_ID].to_i32(), u[U_STORY_COVE_PHASE].to_i32(), u[U_TARGET].to_i32(), mut u, mut ev) }
+}
+
+priv fn step_hints(dt: f32, mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    let m = u[U_MODE]
+    if m == DECODE && u[U_PHASE] == PLAY {
+        f[F_IDLE] = f[F_IDLE] + dt
+        if f[F_IDLE] >= DECODE_RESCUE_IDLE {
+            rescue_decode(mut f, mut u, mut ev)
+        }
+        f[F_HINT] = 0.0
+        ease(F_FLY + 3u64, 0.0, 4.0, dt, mut f)
+        return
+    }
+
+    let playing = u[U_PHASE] == PLAY && (
+        m == SAFARI
+        || (m == MISSING && (u[U_FILLED] & (1u32 << u[U_MISS_SLOT])) == 0u32)
+        || (m == NUMBERS && u[U_FILLED] == 0u32)
+        || (m == PATTERN && u[U_FILLED] == 0u32)
+        || (m == STORY_COVE && u[U_FILLED] == 0u32)
+        || (m == HEART && u[U_LANDED] != complete_mask(u))
+        || (m == WORDS && next_slot(u) < word_len_u(u).to_i32())
+        || (m == STARGRID && u[cove_world.U_STARGRID_SUBMODE] == 0u32 && u[U_FILLED] == 0u32)
+        || (m == ROCKET && u[U_ROCKET_SUBMODE] == 0u32 && u[U_FILLED] == 0u32)
+        || (m == DINO && u[U_DINO_SUBMODE] != 2u32 && u[U_FILLED] == 0u32)
+    )
+    if !playing {
+        f[F_HINT] = 0.0
+        ease(F_FLY + 3u64, 0.0, 4.0, dt, mut f)
+        return
+    }
+    if f[F_INPUT_LOCK] <= 0.0 {
+        f[F_IDLE] = f[F_IDLE] + dt
+        f[F_NAG] = f[F_NAG] + dt
+    }
+    let ring_t = active_hint_ring(u)
+    let fly_t = active_hint_firefly(u)
+    let level = if f[F_IDLE] >= fly_t { 2.0 } else if f[F_IDLE] >= ring_t { 1.0 } else { 0.0 }
+    if level > f[F_HINT] {
+        if level == 2.0 {
+            f[F_FLY] = f[cove_world.BOAT]
+            f[F_FLY + 1u64] = 3.5
+            f[F_FLY + 2u64] = f[cove_world.BOAT + 2u64]
+        }
+        emit(EV_HINT, level.to_i32(), 0, 0, mut u, mut ev)
+    }
+    f[F_HINT] = level
+    if f[F_NAG] > NAG_IDLE { repeat_prompt(mut f, mut u, mut ev) }
+
+    if level >= 2.0 {
+        for i in 0u64..cove_world.LETTER_CAP {
+            let o = letter_at(i)
+            if wanted(o, f, u) {
+                let a = f[F_TIME] * 2.6
+                ease(F_FLY, f[o + 2u64] + cos(a) * 1.5, 2.2, dt, mut f)
+                ease(F_FLY + 1u64, f[o + 3u64] + 2.7 + sin(a * 1.7) * 0.35, 2.2, dt, mut f)
+                ease(F_FLY + 2u64, f[o + 4u64] + sin(a) * 1.1, 2.2, dt, mut f)
+            }
+        }
+        if cove_world.rand_range(mut u, 0.0, 1.0) < dt * 14.0 {
+            sparkle(f[F_FLY], f[F_FLY + 1u64], f[F_FLY + 2u64], 1u64, 0.4, mut f, mut u)
+        }
+    }
+    ease(F_FLY + 3u64, if level >= 2.0 { 1.0 } else { 0.0 }, 4.0, dt, mut f)
+}
+
+priv fn trigger_wave_sweep(mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    let m = u[U_MODE]
+    let w = u[U_WORD].to_i32()
+    let len = word_len_u(u).to_i32()
+    if m == DECODE && u[U_PHASE] == PLAY {
+        f[F_WAVE_SWEEP] = 1.0
+        emit(EV_WAVE_SWEEP, w, 0, 0, mut u, mut ev)
+        for s in 0i32..len {
+            if s < 3 {
+                f[F_SLOT_HOP + s.to_u64()] = 0.8
+                f[F_SLOT_GLOW + s.to_u64()] = 1.0
+            } else {
+                f[F_SLOT_HOP_3] = 0.8
+                f[F_SLOT_GLOW_3] = 1.0
+            }
+        }
+        return
+    }
+    if m != WORDS && m != MISSING { return }
+    if u[U_LANDED] != complete_mask(u) { return }
+    if u[U_PHASE] == BLEND {
+        f[F_PHASE_T] = 0.0
+        u[U_BEATS] = 0u32
+        f[F_WAVE_SWEEP] = 0.0
+        emit(EV_WAVE_SWEEP, w, 1, 0, mut u, mut ev)
+        return
+    }
+    dive_letters_keep_docked(mut f)
+    f[F_WAVE_SWEEP] = 0.0
+    set_phase(BLEND, mut f, mut u)
+    let b = cove_world.BOAT
+    puff(f[b] + sin(f[b + 3u64]) * 1.25, f[b + 1u64] + 2.25, f[b + 2u64] + cos(f[b + 3u64]) * 1.25, 6u64, 1.0, mut f, mut u)
+    emit(EV_WAVE_SWEEP, w, 0, 0, mut u, mut ev)
+}
+
+priv fn dive_letters_keep_docked(mut f: [f32]) {
+    for i in 0u64..cove_world.LETTER_CAP {
+        let o = letter_at(i)
+        if f[o] == L_FLOAT {
+            f[o] = L_DIVE
+            f[o + 9u64] = 0.0
+        }
+    }
+}
+
+priv fn step_flow(dt: f32, mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    let b = cove_world.BOAT
+    f[F_PHASE_T] = f[F_PHASE_T] + dt
+    let t = f[F_PHASE_T]
+    let mode = u[U_MODE]
+
+    if u[U_PHASE] == TRAVEL {
+        let tt = cove_world.clamp(t / TRAVEL_DUR, 0.0, 1.0)
+        f[F_TRAVEL_T] = tt
+        let to_b = u[cove_world.U_TRAVEL_TO_BIOME]
+        if tt >= 0.5 && u[U_BIOME] != to_b {
+            set_biome(to_b, mut u, mut ev)
+        }
+        if t >= TRAVEL_DUR {
+            f[F_TRAVEL_T] = 0.0
+            if u[U_BIOME] != to_b { set_biome(to_b, mut u, mut ev) }
+            let tm = u[cove_world.U_TRAVEL_MODE]
+            let ta = u[cove_world.U_TRAVEL_ARG].to_i32() - 1000
+            u[cove_world.U_TRAVEL_MODE] = 0u32
+            u[cove_world.U_TRAVEL_ARG] = 1000u32
+            if tm == 0u32 {
+                let step_idx = if ta >= 0 { ta.to_u32() } else { 0u32 }
+                start_biome_chapter_step(to_b, step_idx, mut f, mut u, mut ev)
+            } else {
+                enter_mode_internal(tm, ta, to_b.to_i32(), mut f, mut u, mut ev)
+            }
+        }
+        return
+    }
+
+    if u[U_PHASE] == PLAY && (mode == DINO || mode == STORY_COVE || mode == PATTERN) {
+        f[F_ENACT_T] = cove_world.min2(f[F_ENACT_T] + dt, 10.0)
+    }
+    cove_math.step_stargrid(dt, mut f, mut u)
+
+    if mode == SAFARI {
+        let o = letter_at(u[U_CHOSEN].to_u64())
+        if u[U_PHASE] == PLAY {
+            let away = cove_world.hypot(f[F_CLUSTER_X] - f[b], f[F_CLUSTER_Z] - f[b + 2u64])
+            f[F_AWAY] = if away > 19.0 && f[b + 10u64] < 0.5 { f[F_AWAY] + dt } else { 0.0 }
+            if f[F_AWAY] > 0.8 {
+                f[F_AWAY] = 0.0
+                let n: u64 = if eff_diff(u) == cove_phonics.DIFF_EASY { 3u64 } else if eff_diff(u) == cove_phonics.DIFF_MED { 4u64 } else { 5u64 }
+                layout_cluster(n, mut f, mut u)
+            }
+        } else if u[U_PHASE] == COLLECT {
+            let near = cove_world.hypot(f[o + 2u64] - f[b], f[o + 4u64] - f[b + 2u64])
+            if f[o] == L_FLOAT && (near < 4.2 || t > 0.15) {
+                f[b + 10u64] = 0.0
+                launch(u[U_CHOSEN].to_u64(), f[b], 4.7, f[b + 2u64], 0.25, mut f)
+                splash(f[o + 10u64], f[o + 11u64], 1.0, mut f, mut u)
+                emit(EV_SPLASH, 70, 0, 0, mut u, mut ev)
+            }
+            if f[o] == L_CARRY {
+                set_phase(CHEER, mut f, mut u)
+                f[F_ORBIT] = 0.0
+                f[F_JOY] = 1.0
+                f[b + 18u64] = 1.0
+                confetti(f[b], 5.0, f[b + 2u64], 40u64, mut f, mut u)
+                emit(EV_ANCHOR, u[U_TARGET].to_i32(), 0, 0, mut u, mut ev)
+            }
+        } else if u[U_PHASE] == CHEER && t > 0.95 {
+            sparkle(f[o + 2u64], f[o + 3u64] + 1.1, f[o + 4u64], 16u64, 3.0, mut f, mut u)
+            f[o] = L_HIDDEN
+            advance_or_repeat_round(mut f, mut u, mut ev)
+        }
+    } else if mode == WORDS || mode == MISSING {
+        let w = u[U_WORD].to_i32()
+        let len = word_len_u(u).to_i32()
+        let full = complete_mask(u)
+        if u[U_PHASE] == PLAY {
+            if u[U_LANDED] == full {
+                u[U_WAVE_READY] = 1u32
+                dive_letters_keep_docked(mut f)
+                set_phase(READY_BLEND, mut f, mut u)
+            }
+        } else if u[U_PHASE] == READY_BLEND {
+            u[U_WAVE_READY] = 1u32
+            if beat(0u32, WAVE_HINT_T, f, mut u) {
+                f[F_HINT] = 1.0
+                emit(EV_HINT, 1, 0, 0, mut u, mut ev)
+            }
+            if t >= WAVE_AUTO_T {
+                trigger_wave_sweep(mut f, mut u, mut ev)
+            }
+        } else if u[U_PHASE] == BLEND {
+            // Snappy left-to-right connected phonation sweep (EV_WAVE_SWEEP only, zero EV_BLEND!).
+            f[F_WAVE_SWEEP] = cove_world.clamp((t - 0.10) / 0.80, 0.0, 1.0)
+            let step_dt: f32 = if len >= 4 { 0.18 } else { 0.24 }
+            for s in 0u32..len.to_u32() {
+                if beat(s, 0.10 + s.to_f32() * step_dt, f, mut u) {
+                    if s < 3u32 {
+                        f[F_SLOT_HOP + s.to_u64()] = 1.0
+                        f[F_SLOT_GLOW + s.to_u64()] = 1.0
+                    } else {
+                        f[F_SLOT_HOP_3] = 1.0
+                        f[F_SLOT_GLOW_3] = 1.0
+                    }
+                    sparkle(cove_world.slot_x_for(s.to_i32(), len), 2.4, cove_world.PIER_Z + 1.2, 6u64, 1.4, mut f, mut u)
+                }
+                if beat(s + 4u32, 0.82 + s.to_f32() * 0.04, f, mut u) {
+                    if s < 3u32 {
+                        f[F_SLOT_HOP + s.to_u64()] = 1.0
+                        f[F_SLOT_GLOW + s.to_u64()] = 1.0
+                    } else {
+                        f[F_SLOT_HOP_3] = 1.0
+                        f[F_SLOT_GLOW_3] = 1.0
+                    }
+                }
+            }
+            if beat(8u32, 0.90, f, mut u) { emit(EV_WORD, w, 0, 0, mut u, mut ev) }
+            if t > 1.25 {
+                u[U_WAVE_READY] = 0u32
+                f[F_WAVE_SWEEP] = 0.0
+                cove_phonics.update_reading_mastery(1u32, true, w, mut u)
+                set_phase(HATCH, mut f, mut u)
+                if mode == WORDS && w < cove_phonics.CRITTER_WORDS {
+                    let o = critter_at(w.to_u64())
+                    f[o] = C_HATCH
+                    f[o + 5u64] = 0.0
+                    f[o + 6u64] = 0.0
+                    f[o + 19u64] = 1.0
+                    cove_phonics.unlock(w, mut u)
+                    u[U_COUNT] = cove_phonics.unlocked_count(u)
+                    u[U_FOCUS] = w.to_u32()
+                    award_match(mut u)
+                    emit(EV_HATCH, w, 0, 0, mut u, mut ev)
+                } else {
+                    if w < cove_phonics.CRITTER_WORDS && !cove_phonics.unlocked(w, u) {
+                        cove_phonics.unlock(w, mut u)
+                        u[U_COUNT] = cove_phonics.unlocked_count(u)
+                        rest_home(w.to_u64(), mut f)
+                        emit(EV_HATCH, w, 1, 0, mut u, mut ev)
+                    }
+                }
+                f[F_JOY] = 1.0
+                f[b + 18u64] = 1.0
+                confetti(0.0, 4.6, cove_world.PIER_Z, 72u64, mut f, mut u)
+                sparkle(0.0, 4.6, cove_world.PIER_Z, 26u64, 4.5, mut f, mut u)
+            }
+        } else if u[U_PHASE] == HATCH {
+            if mode == WORDS && w < cove_phonics.CRITTER_WORDS {
+                let o = critter_at(w.to_u64())
+                if beat(0u32, 0.65, f, mut u) { emit(EV_WORD, w, 1, 0, mut u, mut ev) }
+                if t > 1.30 {
+                    set_phase(PARADE, mut f, mut u)
+                    f[o] = C_PARADE
+                    f[o + 3u64] = cove_world.PIER_Z - 1.0
+                    f[o + 16u64] = f[o + 2u64]
+                    f[o + 6u64] = -1.0
+                    dive_letters(-1, mut f)
+                }
+            } else if t > 1.15 {
+                advance_or_repeat_round(mut f, mut u, mut ev)
+            }
+        } else if u[U_PHASE] == PARADE {
+            let o = critter_at(w.to_u64())
+            if f[o] != C_HOME { f[F_PHASE_T] = 0.0 }
+            else if t > 0.45 { advance_or_repeat_round(mut f, mut u, mut ev) }
+        }
+    } else if mode == HEART {
+        if u[U_PHASE] == PLAY {
+            if u[U_LANDED] == complete_mask(u) {
+                let hid = u[U_HEART_ID].to_i32()
+                let is_reg: i32 = if u[U_HEART_MASK] == 0u32 { 1 } else { 0 }
+                u[U_HEART_UNLOCKED_MASK] = u[U_HEART_UNLOCKED_MASK] | (1u32 << hid.to_u32())
+                cove_phonics.update_reading_mastery(1u32, true, -1, mut u)
+                award_match(mut u)
+                dive_letters_keep_docked(mut f)
+                set_phase(CHEER, mut f, mut u)
+                f[F_JOY] = 1.0
+                confetti(0.0, 4.4, cove_world.PIER_Z, 60u64, mut f, mut u)
+                emit(EV_HEART_GOOD, hid, is_reg, 0, mut u, mut ev)
+            }
+        } else if u[U_PHASE] == CHEER && t > 1.15 {
+            advance_or_repeat_round(mut f, mut u, mut ev)
+        }
+    } else if mode == STORY {
+        if u[U_PHASE] == CHEER && t > 1.15 {
+            advance_or_repeat_round(mut f, mut u, mut ev)
+        }
+    } else if mode == DECODE {
+        if u[U_PHASE] == CHEER && t > 1.15 {
+            advance_or_repeat_round(mut f, mut u, mut ev)
+        }
+    } else if mode == HUNT {
+        if u[U_PHASE] == CHEER && t > 1.15 {
+            advance_or_repeat_round(mut f, mut u, mut ev)
+        }
+    } else if mode == NUMBERS {
+        if u[U_PHASE] == PLAY {
+            if u[U_LANDED] == 2u32 {
+                set_phase(CHEER, mut f, mut u)
+                f[F_SLOT_HOP + 1u64] = 1.0
+                f[F_SLOT_GLOW + 1u64] = 1.0
+                f[F_JOY] = 1.0
+                f[b + 18u64] = 1.0
+                confetti(0.0, 4.4, cove_world.PIER_Z, 64u64, mut f, mut u)
+                sparkle(0.0, 3.6, cove_world.PIER_Z, 22u64, 3.5, mut f, mut u)
+                emit(EV_NUM_GOOD, u[U_TARGET].to_i32(), u[U_NUM_KIND].to_i32(), u[U_NUM_A].to_i32(), mut u, mut ev)
+            }
+        } else if u[U_PHASE] == CHEER && t > 1.15 {
+            advance_or_repeat_round(mut f, mut u, mut ev)
+        }
+    } else if mode == STARGRID {
+        if u[U_PHASE] == PLAY {
+            if u[cove_world.U_STARGRID_SUBMODE] == 0u32 && u[U_LANDED] == 2u32 {
+                set_phase(CHEER, mut f, mut u)
+                f[F_SHUTTER_OPEN] = 1.0
+                f[F_SLOT_HOP + 1u64] = 1.0
+                f[F_SLOT_GLOW + 1u64] = 1.0
+                f[F_JOY] = 1.0
+                confetti(0.0, 4.4, cove_world.PIER_Z, 56u64, mut f, mut u)
+                emit(EV_NUM_GOOD, u[U_TARGET].to_i32(), 0, u[U_TARGET].to_i32(), mut u, mut ev)
+            }
+        } else if u[U_PHASE] == CHEER && t > 1.15 {
+            advance_or_repeat_round(mut f, mut u, mut ev)
+        }
+    } else if mode == ROCKET {
+        if u[U_PHASE] == PLAY {
+            if u[U_ROCKET_SUBMODE] == 0u32 && u[U_LANDED] == 2u32 {
+                set_phase(CHEER, mut f, mut u)
+                f[F_SLOT_HOP + 1u64] = 1.0
+                f[F_SLOT_GLOW + 1u64] = 1.0
+                f[F_JOY] = 1.0
+                puff(0.0, 2.2, 15.8, 6u64, 1.1, mut f, mut u)
+                confetti(0.0, 4.4, cove_world.PIER_Z, 60u64, mut f, mut u)
+                emit(EV_NUM_GOOD, u[U_ROCKET_WHOLE].to_i32(), 1, u[U_ROCKET_PART_A].to_i32(), mut u, mut ev)
+            }
+        } else if u[U_PHASE] == CHEER && t > 1.15 {
+            advance_or_repeat_round(mut f, mut u, mut ev)
+        }
+    } else if mode == DINO {
+        if u[U_PHASE] == PLAY {
+            if u[U_DINO_SUBMODE] != 2u32 && u[U_LANDED] == 2u32 {
+                set_phase(CHEER, mut f, mut u)
+                f[F_SLOT_HOP + 1u64] = 1.0
+                f[F_SLOT_GLOW + 1u64] = 1.0
+                f[F_JOY] = 1.0
+                confetti(0.0, 4.4, cove_world.PIER_Z, 60u64, mut f, mut u)
+                let sub = u[U_DINO_SUBMODE].to_i32()
+                if sub < 2 {
+                    emit(EV_NUM_GOOD, u[U_TARGET].to_i32(), u[U_NUM_KIND].to_i32(), u[U_NUM_A].to_i32(), mut u, mut ev)
+                } else {
+                    emit(EV_NUM_GOOD, u[U_DINO_LEFT].to_i32(), 3, u[U_DINO_RIGHT].to_i32(), mut u, mut ev)
+                }
+            }
+        } else if u[U_PHASE] == CHEER && t > 1.15 {
+            advance_or_repeat_round(mut f, mut u, mut ev)
+        }
+    } else if mode == PATTERN {
+        if u[U_PHASE] == PLAY {
+            if u[U_LANDED] == 2u32 {
+                set_phase(CHEER, mut f, mut u)
+                f[F_SLOT_HOP + 1u64] = 1.0
+                f[F_SLOT_GLOW + 1u64] = 1.0
+                f[F_JOY] = 1.0
+                confetti(0.0, 4.4, cove_world.PIER_Z, 60u64, mut f, mut u)
+                emit(EV_PATTERN_GOOD, u[U_TARGET].to_i32(), u[U_PATTERN_KIND].to_i32(), 0, mut u, mut ev)
+            }
+        } else if u[U_PHASE] == CHEER && t > 1.15 {
+            advance_or_repeat_round(mut f, mut u, mut ev)
+        }
+    } else if mode == STORY_COVE {
+        if u[U_PHASE] == PLAY {
+            if u[U_LANDED] == 2u32 {
+                set_phase(CHEER, mut f, mut u)
+                f[F_SLOT_HOP + 1u64] = 1.0
+                f[F_SLOT_GLOW + 1u64] = 1.0
+                f[F_JOY] = 1.0
+                confetti(0.0, 4.4, cove_world.PIER_Z, 60u64, mut f, mut u)
+                emit(EV_STORY_COVE_GOOD, u[U_TARGET].to_i32(), u[U_STORY_COVE_ID].to_i32(), 0, mut u, mut ev)
+            }
+        } else if u[U_PHASE] == CHEER && t > 1.15 {
+            advance_or_repeat_round(mut f, mut u, mut ev)
+        }
+    }
+
+    let center_slot_mode = mode == NUMBERS || mode == STARGRID || mode == ROCKET || mode == DINO || mode == PATTERN
+    let next = if center_slot_mode || mode == STORY_COVE { 1 } else { next_slot(u) }
+    let slot_mode = mode == WORDS || mode == MISSING || mode == HEART
+    ease(F_CLAM_OPEN, if mode == HUNT && u[U_PHASE] == PLAY { 1.0 } else { 0.0 }, 5.0, dt, mut f)
+    for s in 0u64..3u64 {
+        let on = u[U_PHASE] == PLAY && (
+            (slot_mode && s.to_i32() == next)
+            || (center_slot_mode && s == 1u64)
+        )
+        ease(F_SLOT_GLOW + s, if on { 0.45 + 0.25 * sin(f[F_TIME] * 3.4) } else { 0.0 }, if u[U_PHASE] == BLEND { 2.4 } else { 6.0 }, dt, mut f)
+    }
+    let on3 = u[U_PHASE] == PLAY && slot_mode && word_len_u(u) >= 4u32 && next == 3
+    ease(F_SLOT_GLOW_3, if on3 { 0.45 + 0.25 * sin(f[F_TIME] * 3.4) } else { 0.0 }, if u[U_PHASE] == BLEND { 2.4 } else { 6.0 }, dt, mut f)
+}
+
+// ---- entry points ---------------------------------------------------------
+
+pub fn init(seed: u32, mut f: [f32], mut u: [u32]) -> i32 {
+    if f.len() < cove_world.STATE_F32_LEN || u.len() < cove_world.STATE_U32_LEN { return -1 }
+    for i in 0u64..cove_world.STATE_F32_LEN { f[i] = 0.0 }
+    for i in 0u64..cove_world.STATE_U32_LEN { u[i] = 0u32 }
+    u[U_MAGIC] = INIT_MAGIC
+    u[1u64] = if seed == 0u32 { 0x51A7C07Eu32 } else { seed }
+    u[U_DIFF] = cove_phonics.DIFF_EASY
+    u[U_EFF_DIFF] = cove_phonics.DIFF_EASY
+    u[U_MISS_CFG] = cove_phonics.MISS_MIX
+    u[U_STAGE_OVERRIDE] = 255u32
+    u[U_MATH_OVERRIDE] = 255u32
+    u[U_DECODE_FLIP_IDX] = 99u32
+    u[U_GRAND_WORD] = 0u32
+    u[cove_world.U_AGE_PRESET] = 1u32
+    u[cove_world.U_TRAVEL_ARG] = 1000u32
+    survey_chart(mut f)
+    let b = cove_world.BOAT
+    f[b] = -15.4
+    f[b + 2u64] = 15.0
+    f[b + 3u64] = 1.25
+    f[b + 11u64] = 0.5
+    f[F_ASPECT] = 1.7778
+    f[F_CLUSTER_X] = 0.0
+    f[F_CLUSTER_Z] = 24.0
+    f[F_CAM_YAW] = 1.6
+    f[F_MARK + 2u64] = 9.0
+    for i in 0u64..cove_world.CRITTER_CAP {
+        let o = critter_at(i)
+        let (x, z) = cove_world.paddock(i.to_i32())
+        f[o + 1u64] = x
+        f[o + 2u64] = cove_world.terrain_height(x, z)
+        f[o + 3u64] = z
+        f[o + 5u64] = 1.0
+        f[o + 6u64] = -1.0
+        f[o + 11u64] = x
+        f[o + 12u64] = z
+        f[o + 15u64] = i.to_f32() * 0.61
+        f[o + 17u64] = x
+        f[o + 18u64] = z
+    }
+    for i in 6u64..12u64 { f[wild_at(i) + 10u64] = 0.62 + (i - 6u64).to_f32() * 0.55 }
+    for i in 0u64..10u64 {
+        let id = match i { 0u64 => 11, 1u64 => 4, 2u64 => 19, 3u64 => 19, 4u64 => 4, 5u64 => 17, 6u64 => 2, 7u64 => 14, 8u64 => 21, _ => 4 }
+        let x = (i.to_f32() - 4.5) * 2.42 + (if i < 6u64 { -0.62 } else { 0.62 })
+        let arc = std.f32.abs(i.to_f32() - 4.5) - 4.5
+        place_letter(i, id, x, 26.4 + arc * 0.28, 1.3 + i.to_f32() * 0.09, mut f)
+    }
+    step_camera(0.016, true, mut f, u)
+    f[F_EYE] = -7.0
+    f[F_EYE + 1u64] = 41.0
+    f[F_EYE + 2u64] = 66.0
+    f[F_LOOK + 1u64] = 0.0
+    f[F_LOOK + 2u64] = 3.0
+    0
+}
+
+priv fn restore(packed: i32, mut f: [f32], mut u: [u32]) {
+    let bits = packed.to_u32()
+    for i in 0u64..cove_world.CRITTER_CAP {
+        if ((bits >> i.to_u32()) & 1u32) == 1u32 {
+            cove_phonics.unlock(i.to_i32(), mut u)
+            rest_home(i, mut f)
+        }
+    }
+    u[U_COUNT] = cove_phonics.unlocked_count(u)
+    u[cove_phonics.CURSOR_LETTER] = (bits >> 18u32) & 0xFFFu32
+}
+
+priv fn update_bear(dt: f32, mut f: [f32], u: [u32]) {
+    f[F_BEAR_POSE_T] = f[F_BEAR_POSE_T] + dt
+    let phase = u[U_PHASE]
+    let mode = u[U_MODE]
+    let want: f32 = if phase == TRAVEL {
+        6.0
+    } else if phase == HATCH {
+        5.0
+    } else if phase == CHEER || phase == BLEND || phase == PARADE {
+        4.0
+    } else if f[F_BEAR_POSE] == 2.0 && f[F_BEAR_POSE_T] < 0.65 {
+        2.0
+    } else if mode == STARGRID && u[cove_world.U_STARGRID_SUBMODE] == 0u32 && phase == PLAY && f[F_SHUTTER_OPEN] < 0.5 {
+        3.0
+    } else if f[F_HOVER_KIND] == 1.0 || f[F_HOVER_KIND] == 2.0 || f[F_HOVER_KIND] == 4.0 {
+        1.0
+    } else {
+        0.0
+    }
+    if want != f[F_BEAR_POSE] {
+        f[F_BEAR_POSE] = want
+        f[F_BEAR_POSE_T] = 0.0
+    }
+}
+
+priv fn apply_age_preset(preset: i32, mut u: [u32]) {
+    let p = cove_world.clamp(preset.to_f32(), 0.0, 3.0).to_u32()
+    u[cove_world.U_AGE_PRESET] = p
+    if p == 0u32 {
+        u[U_DIFF] = cove_phonics.DIFF_EASY
+        u[U_STAGE] = 0u32
+        u[U_MATH_SKILL] = cove_math.SKILL_SUBITIZE_5
+        u[U_MISS_CFG] = cove_phonics.MISS_START
+    } else if p == 1u32 {
+        u[U_DIFF] = cove_phonics.DIFF_MED
+        u[U_STAGE] = 1u32
+        u[U_MATH_SKILL] = cove_math.SKILL_FRAME_10
+        u[U_MISS_CFG] = cove_phonics.MISS_MIX
+    } else if p == 2u32 {
+        u[U_DIFF] = cove_phonics.DIFF_MED
+        u[U_STAGE] = 3u32
+        u[U_MATH_SKILL] = cove_math.SKILL_COMPARE_QTY
+        u[U_MISS_CFG] = cove_phonics.MISS_MIX
+    } else {
+        u[U_DIFF] = cove_phonics.DIFF_HARD
+        u[U_STAGE] = 5u32
+        u[U_MATH_SKILL] = cove_math.SKILL_BOND_10
+        u[U_MISS_CFG] = cove_phonics.MISS_MIX
+    }
+    u[U_STAGE_OVERRIDE] = 255u32
+    u[U_MATH_OVERRIDE] = 255u32
+    u[U_SCAFFOLD_STREAK] = 0u32
+    cove_phonics.recompute_eff_diff(mut u)
+}
+
+priv fn reset_progress(mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    let keep_seed = u[1u64]
+    let keep_preset = u[cove_world.U_AGE_PRESET]
+    let keep_diff = u[U_DIFF]
+    let keep_miss = u[U_MISS_CFG]
+    let keep_st_ovr = u[U_STAGE_OVERRIDE]
+    let keep_ma_ovr = u[U_MATH_OVERRIDE]
+    let keep_pin = u[U_PINNED_MODE]
+    let keep_mode = u[U_MODE]
+    let keep_biome = u[U_BIOME]
+    let keep_aspect = f[F_ASPECT]
+
+    let _ = init(keep_seed, mut f, mut u)
+    f[F_ASPECT] = keep_aspect
+    u[cove_world.U_AGE_PRESET] = keep_preset
+    u[U_DIFF] = keep_diff
+    u[U_MISS_CFG] = keep_miss
+    u[U_STAGE_OVERRIDE] = keep_st_ovr
+    u[U_MATH_OVERRIDE] = keep_ma_ovr
+    u[U_PINNED_MODE] = keep_pin
+    u[U_STAGE] = if keep_st_ovr <= 7u32 { keep_st_ovr } else if keep_preset == 0u32 { 0u32 } else if keep_preset == 1u32 { 1u32 } else if keep_preset == 2u32 { 3u32 } else { 5u32 }
+    u[U_MATH_SKILL] = if keep_ma_ovr <= 9u32 { keep_ma_ovr } else if keep_preset == 0u32 { 0u32 } else if keep_preset == 1u32 { 1u32 } else if keep_preset == 2u32 { 2u32 } else { 4u32 }
+    cove_phonics.recompute_eff_diff(mut u)
+
+    if keep_mode != TITLE && keep_mode != WORLDS {
+        enter_mode_internal(keep_mode, -1, keep_biome.to_i32(), mut f, mut u, mut ev)
+    }
+    emit(EV_DIFF, u[U_DIFF].to_i32(), u[U_MISS_CFG].to_i32(), 0, mut u, mut ev)
+}
+
+priv fn enter_biome_req(arg: i32, mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    let raw_b = if arg < 16 { arg } else { arg >> 4 }
+    let buoy = if arg < 16 { 0 } else { arg & 15 }
+    let b = cove_world.clamp(raw_b.to_f32(), 0.0, 5.0).to_u32()
+    u[cove_world.U_ADVENTURE_ACTIVE] = 0u32
+    let mode = match b {
+        0u32 => if buoy == 1 { HUNT } else { SAFARI }
+        1u32 => if buoy == 1 { DECODE } else { WORDS }
+        2u32 => if buoy == 1 { STORY } else { HEART }
+        3u32 => if buoy == 1 { ROCKET } else { STARGRID }
+        4u32 => if buoy == 1 { PATTERN } else { DINO }
+        _ => if buoy == 1 { STORY_COVE } else { HOME }
+    }
+    let from_worlds = u[U_MODE] == WORLDS
+    if from_worlds && b == cove_world.BIOME_SANCTUARY {
+        enter_mode_internal(mode, -1, b.to_i32(), mut f, mut u, mut ev)
+    } else if from_worlds || (u[U_MODE] != TITLE && u[U_BIOME] != b) {
+        begin_travel(b, mode, -1, -1, mut f, mut u, mut ev)
+    } else {
+        enter_mode_internal(mode, -1, b.to_i32(), mut f, mut u, mut ev)
+    }
+}
+
+priv fn handle_request(req: i32, arg: i32, mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    if req == REQ_SAFARI {
+        u[cove_world.U_ADVENTURE_ACTIVE] = 0u32
+        enter_mode(SAFARI, -1, mut f, mut u, mut ev)
+    } else if req == REQ_WORDS {
+        u[cove_world.U_ADVENTURE_ACTIVE] = 0u32
+        enter_mode(WORDS, arg, mut f, mut u, mut ev)
+    } else if req == REQ_HOME {
+        u[cove_world.U_ADVENTURE_ACTIVE] = 0u32
+        if u[U_MODE] != TITLE && u[U_MODE] != WORLDS && u[U_BIOME] != cove_world.BIOME_SANCTUARY {
+            begin_travel(cove_world.BIOME_SANCTUARY, HOME, -1, -1, mut f, mut u, mut ev)
+        } else {
+            enter_mode(HOME, -1, mut f, mut u, mut ev)
+        }
+    } else if req == REQ_MISSING {
+        u[cove_world.U_ADVENTURE_ACTIVE] = 0u32
+        enter_mode(MISSING, arg, mut f, mut u, mut ev)
+    } else if req == REQ_HUNT {
+        u[cove_world.U_ADVENTURE_ACTIVE] = 0u32
+        enter_mode(HUNT, -1, mut f, mut u, mut ev)
+    } else if req == REQ_NUMBERS {
+        u[cove_world.U_ADVENTURE_ACTIVE] = 0u32
+        enter_mode(NUMBERS, -1, mut f, mut u, mut ev)
+    } else if req == REQ_DECODE {
+        u[cove_world.U_ADVENTURE_ACTIVE] = 0u32
+        enter_mode(DECODE, arg, mut f, mut u, mut ev)
+    } else if req == REQ_HEART {
+        u[cove_world.U_ADVENTURE_ACTIVE] = 0u32
+        enter_mode(HEART, arg, mut f, mut u, mut ev)
+    } else if req == REQ_HEART_STAMP {
+        if f[F_INPUT_LOCK] <= 0.0 {
+            if stamp_heart_slot(arg, mut f, mut u, mut ev) { f[F_INPUT_LOCK] = 0.28 }
+        }
+    } else if req == REQ_STORY {
+        u[cove_world.U_ADVENTURE_ACTIVE] = 0u32
+        enter_mode(STORY, arg, mut f, mut u, mut ev)
+    } else if req == REQ_STORY_WORD {
+        if f[F_INPUT_LOCK] <= 0.0 {
+            f[F_INPUT_LOCK] = 0.28
+            handle_story_word(arg, mut f, mut u, mut ev)
+        }
+    } else if req == REQ_STORY_SCENE {
+        if f[F_INPUT_LOCK] <= 0.0 {
+            f[F_INPUT_LOCK] = 0.28
+            handle_story_scene(arg, mut f, mut u, mut ev)
+        }
+    } else if req == REQ_PATTERN {
+        u[cove_world.U_ADVENTURE_ACTIVE] = 0u32
+        enter_mode(PATTERN, arg, mut f, mut u, mut ev)
+    } else if req == REQ_STORY_COVE {
+        u[cove_world.U_ADVENTURE_ACTIVE] = 0u32
+        enter_mode(STORY_COVE, arg, mut f, mut u, mut ev)
+    } else if req == REQ_STARGRID {
+        u[cove_world.U_ADVENTURE_ACTIVE] = 0u32
+        enter_mode(STARGRID, arg, mut f, mut u, mut ev)
+    } else if req == REQ_ROCKET {
+        u[cove_world.U_ADVENTURE_ACTIVE] = 0u32
+        enter_mode(ROCKET, arg, mut f, mut u, mut ev)
+    } else if req == REQ_DINO {
+        u[cove_world.U_ADVENTURE_ACTIVE] = 0u32
+        enter_mode(DINO, arg, mut f, mut u, mut ev)
+    } else if req == REQ_WORLDS {
+        u[cove_world.U_ADVENTURE_ACTIVE] = 0u32
+        enter_mode(WORLDS, -1, mut f, mut u, mut ev)
+    } else if req == REQ_ENTER_BIOME {
+        enter_biome_req(arg, mut f, mut u, mut ev)
+    } else if req == REQ_ADVENTURE {
+        if u[U_PINNED_MODE] != 0u32 {
+            u[cove_world.U_ADVENTURE_ACTIVE] = 0u32
+            enter_mode(u[U_PINNED_MODE], -1, mut f, mut u, mut ev)
+        } else {
+            u[cove_world.U_ADVENTURE_ACTIVE] = 1u32
+            let b = adventure_biome(u[cove_world.U_ADVENTURE_IDX], u)
+            let to_b = if is_grand_delivery(u) { cove_world.BIOME_REEF } else { b }
+            let gw = if is_grand_delivery(u) { grand_word_for(u[U_CHAPTER_TOTAL]) } else { -1 }
+            if u[U_MODE] != TITLE && (u[U_MODE] == WORLDS || u[U_BIOME] != to_b) {
+                begin_travel(to_b, 0u32, 0, gw, mut f, mut u, mut ev)
+            } else {
+                start_biome_chapter_step(to_b, 0u32, mut f, mut u, mut ev)
+            }
+        }
+    } else if req == REQ_NEXT_CHAPTER {
+        if u[U_PINNED_MODE] != 0u32 {
+            enter_mode(u[U_PINNED_MODE], -1, mut f, mut u, mut ev)
+        } else {
+            u[cove_world.U_ADVENTURE_ACTIVE] = 1u32
+            let next_idx = (u[cove_world.U_ADVENTURE_IDX] + 1u32) % 6u32
+            u[cove_world.U_ADVENTURE_IDX] = next_idx
+            let b = adventure_biome(next_idx, u)
+            let to_b = if is_grand_delivery(u) { cove_world.BIOME_REEF } else { b }
+            let gw = if is_grand_delivery(u) { grand_word_for(u[U_CHAPTER_TOTAL]) } else { -1 }
+            if u[U_MODE] != TITLE && (u[U_MODE] == WORLDS || u[U_BIOME] != to_b) {
+                begin_travel(to_b, 0u32, 0, gw, mut f, mut u, mut ev)
+            } else {
+                start_biome_chapter_step(to_b, 0u32, mut f, mut u, mut ev)
+            }
+        }
+    } else if req == REQ_REPLAY {
+        repeat_prompt(mut f, mut u, mut ev)
+    } else if req == REQ_RESTORE {
+        restore(arg, mut f, mut u)
+    } else if req == REQ_DIFF {
+        let d = cove_world.clamp(arg.to_f32(), 0.0, 2.0).to_u32()
+        u[U_DIFF] = d
+        u[U_SCAFFOLD_STREAK] = 0u32
+        cove_phonics.recompute_eff_diff(mut u)
+        emit(EV_DIFF, d.to_i32(), u[U_MISS_CFG].to_i32(), u[U_STREAK].to_i32(), mut u, mut ev)
+        restart_active_mode(mut f, mut u, mut ev)
+    } else if req == REQ_PRESET {
+        apply_age_preset(arg, mut u)
+        emit(EV_DIFF, u[U_DIFF].to_i32(), u[U_MISS_CFG].to_i32(), u[U_STREAK].to_i32(), mut u, mut ev)
+        restart_active_mode(mut f, mut u, mut ev)
+    } else if req == REQ_RESET {
+        reset_progress(mut f, mut u, mut ev)
+    } else if req == REQ_MISS_POS {
+        let p = cove_world.clamp(arg.to_f32(), 0.0, 3.0).to_u32()
+        u[U_MISS_CFG] = p
+        emit(EV_DIFF, u[U_DIFF].to_i32(), p.to_i32(), u[U_STREAK].to_i32(), mut u, mut ev)
+        if u[U_MODE] == MISSING {
+            dive_letters(-1, mut f)
+            start_missing_round(mut f, mut u, mut ev)
+        } else {
+            u[cove_world.U_ADVENTURE_ACTIVE] = 0u32
+            enter_mode(MISSING, p.to_i32(), mut f, mut u, mut ev)
+        }
+    } else if req == REQ_HUNT_PICK {
+        click_hunt_card(arg, mut f, mut u, mut ev)
+    } else if req == REQ_CRATE_PICK {
+        click_crate(arg, mut f, mut u, mut ev)
+    } else if req == REQ_WAVE_PLAY {
+        if f[F_INPUT_LOCK] <= 0.0 {
+            f[F_INPUT_LOCK] = 0.28
+            trigger_wave_sweep(mut f, mut u, mut ev)
+        }
+    } else if req == REQ_CAR_CLICK {
+        if f[F_INPUT_LOCK] <= 0.0 {
+            f[F_INPUT_LOCK] = 0.28
+            trigger_car_phoneme(arg, mut f, mut u, mut ev)
+        }
+    } else if req == REQ_STAGE {
+        if arg >= 0 && arg <= 7 {
+            u[U_STAGE_OVERRIDE] = arg.to_u32()
+            u[U_STAGE] = arg.to_u32()
+        } else {
+            u[U_STAGE_OVERRIDE] = 255u32
+        }
+    } else if req == REQ_MATH_SKILL {
+        if arg >= 0 && arg <= 9 {
+            u[U_MATH_OVERRIDE] = arg.to_u32()
+            u[U_MATH_SKILL] = arg.to_u32()
+        } else {
+            u[U_MATH_OVERRIDE] = 255u32
+        }
+    } else if req == REQ_PIN_MODE {
+        if arg > 0 && arg <= 15 {
+            let pm = if arg.to_u32() == NUMBERS { STARGRID } else { arg.to_u32() }
+            u[U_PINNED_MODE] = pm
+            u[cove_world.U_ADVENTURE_ACTIVE] = 0u32
+            enter_mode(pm, -1, mut f, mut u, mut ev)
+        } else {
+            u[U_PINNED_MODE] = 0u32
+        }
+    } else if req == REQ_PEEK_AGAIN {
+        cove_math.handle_peek_again(mut f, mut u, mut ev)
+    } else if req == REQ_POD_CELL {
+        if f[F_INPUT_LOCK] <= 0.0 {
+            let m = u[U_MODE]
+            if m == STARGRID {
+                f[F_INPUT_LOCK] = 0.28
+                if cove_math.handle_pod_cell_stargrid(arg, mut f, mut u, mut ev) {
+                    set_phase(CHEER, mut f, mut u)
+                    f[F_JOY] = 1.0
+                    confetti(0.0, 4.4, cove_world.PIER_Z, 56u64, mut f, mut u)
+                }
+            } else if m == ROCKET {
+                f[F_INPUT_LOCK] = 0.28
+                if cove_math.handle_pod_cell_rocket(arg, mut f, mut u, mut ev) {
+                    set_phase(CHEER, mut f, mut u)
+                    f[F_JOY] = 1.0
+                    puff(0.0, 2.2, 15.8, 6u64, 1.1, mut f, mut u)
+                    confetti(0.0, 4.4, cove_world.PIER_Z, 60u64, mut f, mut u)
+                }
+            }
+        }
+    } else if req == REQ_SEESAW_PICK {
+        if f[F_INPUT_LOCK] <= 0.0 {
+            f[F_INPUT_LOCK] = 0.28
+            if cove_math.handle_seesaw_pick(arg, mut f, mut u, mut ev) {
+                set_phase(CHEER, mut f, mut u)
+                f[F_JOY] = 1.0
+                confetti(0.0, 4.4, cove_world.PIER_Z, 56u64, mut f, mut u)
+            } else {
+                f[F_BEAR_POSE] = 2.0
+                f[F_BEAR_POSE_T] = 0.0
+            }
+        }
+    }
+}
+
+pub fn step(input: [f32], flags: u32, req: i32, arg: i32, mut f: [f32], mut u: [u32], mut ev: [i32]) -> i32 {
+    if input.len() < cove_world.INPUT_LEN || f.len() < cove_world.STATE_F32_LEN
+        || u.len() < cove_world.STATE_U32_LEN || ev.len() < cove_world.EVENT_CAP * cove_world.EVENT_STRIDE {
+        return -1
+    }
+    if u[U_MAGIC] != INIT_MAGIC { return -2 }
+    let dt = cove_world.clamp(input[0u64], 0.0005, 0.05)
+    f[F_TIME] = f[F_TIME] + dt
+    f[1u64] = dt
+    f[F_ASPECT] = cove_world.clamp(input[7u64], 0.4, 3.0)
+    u[U_FRAME] = u[U_FRAME] + 1u32
+    u[U_EVENTS] = 0u32
+    let t = f[F_TIME]
+    f[F_BEAM] = cove_world.wrap_angle(t * 0.55)
+    f[F_GUST] = sin(t * 0.7) * 0.6 + sin(t * 1.9 + 1.0) * 0.4
+    f[F_MARK + 2u64] = f[F_MARK + 2u64] + dt
+    f[F_JOY] = cove_world.max2(f[F_JOY] - dt * 0.4, 0.0)
+    f[F_INPUT_LOCK] = cove_world.max2(f[F_INPUT_LOCK] - dt, 0.0)
+
+    if req != 0 { handle_request(req, arg, mut f, mut u, mut ev) }
+
+    let kind = PICK_NONE
+    let id: i32 = -1
+    if (flags & INSIDE) != 0u32 {
+        let (k, i) = pick(input, f, u)
+        kind = k
+        id = i
+    }
+    f[F_HOVER_KIND] = kind.to_f32()
+    f[F_HOVER_ID] = id.to_f32()
+    if (flags & PRESSED) != 0u32 { click(kind, id, input, mut f, mut u, mut ev) }
+
+    step_flow(dt, mut f, mut u, mut ev)
+    step_hints(dt, mut f, mut u, mut ev)
+    step_boat(dt, mut f, mut u)
+    step_letters(dt, mut f, mut u, mut ev)
+    step_critters(dt, mut f, mut u, mut ev)
+    step_wildlife(dt, mut f, mut u, mut ev)
+    step_particles(dt, mut f, u)
+    update_bear(dt, mut f, u)
+    step_camera(dt, false, mut f, u)
+
+    f[F_FOCUS_X] = f[F_LOOK]
+    f[F_FOCUS_Z] = f[F_LOOK + 2u64]
+    u[U_EVENTS].to_i32()
+}

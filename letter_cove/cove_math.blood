@@ -1,0 +1,796 @@
+/// Early Math core (`cove_math`): 10-skill CPA spiral, Outer Space Star-Grid
+/// (`5/10-frames` + Teens `11..20` + Fill-the-Pod), Rocket Numberblock Gantry
+/// (missing addend with overhang bounce, CPA step-down, and single-click
+/// partitioning), and Dino Valley Wagons (`+/-`, `0` remainder) + Seesaw.
+namespace cove_math
+
+pub const SKILL_SUBITIZE_5: u32 = 0u32
+pub const SKILL_FRAME_10: u32 = 1u32
+pub const SKILL_COMPARE_QTY: u32 = 2u32
+pub const SKILL_BOND_5: u32 = 3u32
+pub const SKILL_BOND_10: u32 = 4u32
+pub const SKILL_SUB_RAFT_0: u32 = 5u32
+pub const SKILL_PATTERN_AB: u32 = 6u32
+pub const SKILL_SKIP_2_5_10: u32 = 7u32
+pub const SKILL_TEEN_10_PLUS: u32 = 8u32
+pub const SKILL_STORY_COVE: u32 = 9u32
+
+priv fn exp(x: f32) -> f32 { std.f32.exp(x) }
+
+pub fn active_math_skill(u: [u32]) -> u32 {
+    if u[cove_world.U_MATH_OVERRIDE] <= 9u32 {
+        u[cove_world.U_MATH_OVERRIDE]
+    } else {
+        u[cove_world.U_MATH_SKILL]
+    }
+}
+
+priv fn recompute_eff_diff(mut u: [u32]) {
+    let base = u[cove_world.U_DIFF]
+    if u[cove_world.U_SCAFFOLD_STREAK] >= 2u32 && base > 0u32 {
+        u[cove_world.U_EFF_DIFF] = base - 1u32
+    } else {
+        u[cove_world.U_EFF_DIFF] = base
+    }
+}
+
+pub fn record_math_outcome(skill: u32, unassisted: bool, mut u: [u32]) {
+    let s = if skill > 9u32 { 9u64 } else { skill.to_u64() }
+    if unassisted {
+        let cur = u[cove_world.U_MATH_MASTERY + s]
+        if cur < 20u32 { u[cove_world.U_MATH_MASTERY + s] = cur + 1u32 }
+        u[cove_world.U_SCAFFOLD_STREAK] = 0u32
+    } else {
+        u[cove_world.U_SCAFFOLD_STREAK] = u[cove_world.U_SCAFFOLD_STREAK] + 1u32
+    }
+    recompute_eff_diff(mut u)
+}
+
+/// 10-skill math spiral: advances 3 steps, revisits lowest-mastery skill on step 4.
+pub fn advance_math_skill(mut u: [u32]) -> u32 {
+    if u[cove_world.U_MATH_OVERRIDE] <= 9u32 {
+        let sk = u[cove_world.U_MATH_OVERRIDE]
+        u[cove_world.U_MATH_SKILL] = sk
+        return sk
+    }
+    let step = u[cove_world.U_MATH_SPIRAL_STEP]
+    u[cove_world.U_MATH_SPIRAL_STEP] = step + 1u32
+    let preset = u[cove_world.U_AGE_PRESET]
+    if (step % 4u32) == 3u32 {
+        let best_k: u32 = 0u32
+        let best_m: u32 = 999u32
+        let lim: u32 = if preset == 0u32 { 4u32 } else if preset == 1u32 { 6u32 } else { 7u32 }
+        for k in 0u32..lim {
+            let sk = match k {
+                0u32 => SKILL_SUBITIZE_5
+                1u32 => SKILL_FRAME_10
+                2u32 => SKILL_COMPARE_QTY
+                3u32 => SKILL_BOND_5
+                4u32 => SKILL_SUB_RAFT_0
+                5u32 => SKILL_BOND_10
+                _ => SKILL_TEEN_10_PLUS
+            }
+            let m = u[cove_world.U_MATH_MASTERY + sk.to_u64()]
+            if m < best_m {
+                best_m = m
+                best_k = sk
+            }
+        }
+        u[cove_world.U_MATH_SKILL] = best_k
+        return best_k
+    }
+    let cur = u[cove_world.U_MATH_SKILL]
+    let next = if preset == 0u32 {
+        match cur {
+            0u32 => SKILL_BOND_5
+            3u32 => SKILL_FRAME_10
+            1u32 => SKILL_COMPARE_QTY
+            2u32 => SKILL_SUB_RAFT_0
+            _ => SKILL_SUBITIZE_5
+        }
+    } else if preset == 1u32 {
+        match cur {
+            0u32 => SKILL_BOND_5
+            3u32 => SKILL_FRAME_10
+            1u32 => SKILL_COMPARE_QTY
+            2u32 => SKILL_BOND_10
+            4u32 => SKILL_SUB_RAFT_0
+            _ => SKILL_SUBITIZE_5
+        }
+    } else {
+        match cur {
+            0u32 => SKILL_BOND_5
+            3u32 => SKILL_FRAME_10
+            1u32 => SKILL_COMPARE_QTY
+            2u32 => SKILL_BOND_10
+            4u32 => SKILL_SUB_RAFT_0
+            5u32 => SKILL_TEEN_10_PLUS
+            _ => SKILL_SUBITIZE_5
+        }
+    }
+    u[cove_world.U_MATH_SKILL] = next
+    next
+}
+
+priv fn place_choice(i: u64, id: i32, x: f32, z: f32, delay: f32, mut f: [f32]) {
+    let o = cove_world.LETTER + i * cove_world.LETTER_STRIDE
+    for k in 0u64..cove_world.LETTER_STRIDE { f[o + k] = 0.0 }
+    f[o] = 1.0 // L_FLOAT
+    f[o + 1u64] = id.to_f32()
+    f[o + 2u64] = x
+    f[o + 3u64] = -3.0
+    f[o + 4u64] = z
+    f[o + 9u64] = -delay
+    f[o + 10u64] = x
+    f[o + 11u64] = z
+    f[o + 23u64] = i.to_f32() * 1.37
+}
+
+priv fn token_span(id: i32) -> f32 {
+    if id >= 200 && id <= 219 {
+        2.95
+    } else if id >= 301 && id <= 310 {
+        let rw = (id - 300).to_f32() * 0.37 + 0.42
+        if rw > 2.05 { rw } else { 2.05 }
+    } else {
+        2.05
+    }
+}
+
+priv fn place_pier_choices(n: u32, ids: [i32], mut f: [f32], mut u: [u32]) {
+    let rot = cove_world.rand_u32(mut u) % n
+    let stride = if n == 4u32 { 3u32 } else if n == 5u32 { 2u32 } else if n == 6u32 { 5u32 } else { 1u32 }
+    let seat_k: Vec<i32> = [0, 0, 0, 0, 0, 0, 0, 0]
+    let seat_w: Vec<f32> = [2.05, 2.05, 2.05, 2.05, 2.05, 2.05, 2.05, 2.05]
+    let sum_w: f32 = 0.0
+    for k in 0u32..n {
+        let seat = (k * stride + rot) % n
+        let w = token_span(ids[k.to_u64()])
+        seat_k[seat.to_u64()] = k.to_i32()
+        seat_w[seat.to_u64()] = w
+        sum_w = sum_w + w
+    }
+    let gap: f32 = if n <= 1u32 {
+        0.0
+    } else {
+        let max_span: f32 = 17.8
+        let want_gap: f32 = 1.25
+        if sum_w + (n - 1u32).to_f32() * want_gap <= max_span {
+            want_gap
+        } else {
+            cove_world.max2(0.50, (max_span - sum_w) / (n - 1u32).to_f32())
+        }
+    }
+    let total = sum_w + (n - 1u32).to_f32() * gap
+    let cursor = -total * 0.5
+    for s in 0u32..n {
+        let k = seat_k[s.to_u64()].to_u64()
+        let w = seat_w[s.to_u64()]
+        let x = cursor + w * 0.5
+        let z = 23.6 - 0.011 * x * x
+        place_choice(k, ids[k], x, z, 0.2 + s.to_f32() * 0.12, mut f)
+        cursor = cursor + w + gap
+    }
+}
+
+priv fn build_num_choices(
+    target_val: i32, min_v: i32, max_v: i32, n: u32, id_base: i32,
+    hard: bool, force_zero: bool, mut u: [u32],
+) -> Vec<i32> {
+    let vals: Vec<i32> = [target_val]
+    if force_zero && target_val != 0 && min_v == 0 && n > 1u32 {
+        vals.push(0)
+    }
+    while vals.len() < n.to_u64() {
+        let span = (max_v - min_v + 1).to_u32()
+        let cand: i32 = if hard {
+            let delta = (cove_world.rand_u32(mut u) % 5u32).to_i32() - 2
+            cove_world.clamp((target_val + delta).to_f32(), min_v.to_f32(), max_v.to_f32()).to_i32()
+        } else {
+            min_v + (cove_world.rand_u32(mut u) % span).to_i32()
+        }
+        let ok = true
+        for k in 0u64..vals.len() { if vals[k] == cand { ok = false } }
+        if !ok {
+            for off in 1i32..(max_v - min_v + 2) {
+                for sign in 0i32..2i32 {
+                    let v = if sign == 0 { target_val + off } else { target_val - off }
+                    if v >= min_v && v <= max_v {
+                        let used = false
+                        for k in 0u64..vals.len() { if vals[k] == v { used = true } }
+                        if !used { cand = v; ok = true; break }
+                    }
+                }
+                if ok { break }
+            }
+        }
+        if ok { vals.push(cand) } else { break }
+    }
+    let ids: Vec<i32> = []
+    for k in 0u64..vals.len() { ids.push(id_base + vals[k]) }
+    ids
+}
+
+priv fn reset_math_round_flags(mut f: [f32], mut u: [u32]) {
+    u[cove_world.U_PHASE] = cove_world.PHASE_PLAY
+    u[cove_world.U_BEATS] = 0u32
+    f[cove_world.F_PHASE_T] = 0.0
+    f[cove_world.F_IDLE] = 0.0
+    f[cove_world.F_NAG] = 0.0
+    f[cove_world.F_HINT] = 0.0
+    u[cove_world.U_ROUND] = u[cove_world.U_ROUND] + 1u32
+    u[cove_world.U_FILLED] = 0u32
+    u[cove_world.U_LANDED] = 0u32
+    u[cove_world.U_ROUND_MISSES] = 0u32
+    u[cove_world.U_SCAFFOLDED] = 0u32
+    u[cove_world.U_CPA_STEPDOWN] = 0u32
+    u[cove_world.U_WAVE_READY] = 0u32
+    f[cove_world.F_ROD_OVERFLOW] = 0.0
+    f[cove_world.F_SEESAW_TILT] = 0.0
+    f[cove_world.F_SHUTTER_AGE] = 0.0
+    f[cove_world.F_INPUT_LOCK] = 0.0
+    f[cove_world.F_ENACT_T] = 0.0
+    for k in 0u64..4u64 { f[cove_world.F_CHOICE_DIM + k] = 0.0 }
+    cove_world.clear_props(mut f)
+}
+
+// ---- Outer Space: Peek-a-Boo Star-Grid (MODE_STARGRID = 11) ---------------
+
+priv fn stargrid_pos(i: u64, teens: bool) -> (f32, f32, f32) {
+    if teens {
+        let pod = i / 10u64
+        let j = i % 10u64
+        let col = (j % 5u64).to_f32()
+        let row_y: f32 = if j < 5u64 { 4.90 } else { 3.58 }
+        let base_x: f32 = if pod == 0u64 { -3.82 } else { 1.10 }
+        (base_x + col * 0.68, row_y, 15.76)
+    } else {
+        let col = (i % 5u64).to_f32()
+        let row_y: f32 = if i < 5u64 { 4.90 } else { 3.58 }
+        ((col - 2.0) * 1.10, row_y, 15.76)
+    }
+}
+
+pub fn stargrid_flash_dur(diff: u32) -> f32 {
+    if diff == 0u32 { 2.2 } else if diff == 1u32 { 2.0 } else { 1.8 }
+}
+
+pub fn start_stargrid_round(submode_req: i32, mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    reset_math_round_flags(mut f, mut u)
+    let diff = u[cove_world.U_EFF_DIFF]
+    let skill = active_math_skill(u)
+    let submode: u32 = if submode_req == 0 || submode_req == 1 {
+        submode_req.to_u32()
+    } else if u[cove_world.U_GRID_TARGET_VAL] == 0u32 {
+        0u32
+    } else {
+        1u32 - (u[cove_world.U_STARGRID_SUBMODE] & 1u32)
+    }
+    u[cove_world.U_STARGRID_SUBMODE] = submode
+    u[cove_world.U_PEEK_COUNT] = 0u32
+
+    if submode == 0u32 {
+        let min_v: i32 = if skill == SKILL_TEEN_10_PLUS || diff == 2u32 { 11 }
+            else if skill == SKILL_FRAME_10 || diff == 1u32 { 4 }
+            else { 1 }
+        let max_v: i32 = if skill == SKILL_TEEN_10_PLUS || diff == 2u32 { 20 }
+            else if skill == SKILL_FRAME_10 || diff == 1u32 { 10 }
+            else { 5 }
+        let target = min_v + (cove_world.rand_u32(mut u) % (max_v - min_v + 1).to_u32()).to_i32()
+        u[cove_world.U_TARGET] = target.to_u32()
+        u[cove_world.U_GRID_TARGET_VAL] = target.to_u32()
+        u[cove_world.U_STARGRID_PREFILLED] = target.to_u32()
+        let mask: u32 = if target >= 20 { 0xFFFFFu32 } else { (1u32 << target.to_u32()) - 1u32 }
+        u[cove_world.U_GRID_FILLED_MASK] = mask
+
+        let teens = target > 10
+        for i in 0u64..target.to_u64() {
+            let (px, py, pz) = stargrid_pos(i, teens)
+            let kind = if (teens && i < 10u64) || (!teens && i < 5u64) {
+                cove_world.PROP_KIND_STAR_GEM_A
+            } else {
+                cove_world.PROP_KIND_STAR_GEM_B
+            }
+            cove_world.set_prop(i, 1.0, kind, px, py, pz, 0.85, kind, i.to_i32(), mut f)
+        }
+        f[cove_world.F_SHUTTER_OPEN] = 1.0
+        let n: u32 = if diff == 0u32 { 3u32 } else if diff == 1u32 { 4u32 } else { 5u32 }
+        let ids = build_num_choices(target, min_v, max_v, n, 100, diff == 2u32, false, mut u)
+        place_pier_choices(n, ids.view_of(), mut f, mut u)
+        cove_world.emit_ev(cove_world.EV_ASK_STARGRID, 0, target, 0, mut u, mut ev)
+    } else {
+        let target: i32 = if diff == 0u32 {
+            3 + (cove_world.rand_u32(mut u) % 3u32).to_i32()
+        } else {
+            if (u[cove_world.U_ROUND] % 2u32) == 0u32 { 10 } else { 6 + (cove_world.rand_u32(mut u) % 5u32).to_i32() }
+        }
+        let prefilled: i32 = if target == 10 && diff > 0u32 && (u[cove_world.U_ROUND] % 2u32) == 0u32 {
+            3 + (cove_world.rand_u32(mut u) % 5u32).to_i32()
+        } else {
+            0
+        }
+        u[cove_world.U_TARGET] = target.to_u32()
+        u[cove_world.U_GRID_TARGET_VAL] = target.to_u32()
+        u[cove_world.U_STARGRID_PREFILLED] = prefilled.to_u32()
+        u[cove_world.U_GRID_FILLED_MASK] = if prefilled > 0 { (1u32 << prefilled.to_u32()) - 1u32 } else { 0u32 }
+        for i in 0u64..10u64 {
+            let (px, py, pz) = stargrid_pos(i, false)
+            let kind = if i < 5u64 { cove_world.PROP_KIND_STAR_GEM_A } else { cove_world.PROP_KIND_STAR_GEM_B }
+            let act: f32 = if i.to_i32() < prefilled { 1.0 } else { 0.0 }
+            cove_world.set_prop(i, act, kind, px, py, pz, 0.85, kind, i.to_i32(), mut f)
+        }
+        f[cove_world.F_SHUTTER_OPEN] = 1.0
+        cove_world.emit_ev(cove_world.EV_ASK_STARGRID, 1, target, prefilled, mut u, mut ev)
+    }
+}
+
+pub fn step_stargrid(dt: f32, mut f: [f32], mut u: [u32]) {
+    if u[cove_world.U_MODE] != cove_world.MODE_STARGRID || u[cove_world.U_PHASE] != cove_world.PHASE_PLAY {
+        return
+    }
+    if u[cove_world.U_STARGRID_SUBMODE] != 0u32 {
+        f[cove_world.F_SHUTTER_OPEN] = 1.0
+        return
+    }
+    let stay_open = u[cove_world.U_PEEK_COUNT] >= 2u32 || u[cove_world.U_ROUND_MISSES] >= 2u32
+    if stay_open {
+        f[cove_world.F_SHUTTER_OPEN] = f[cove_world.F_SHUTTER_OPEN] + (1.0 - f[cove_world.F_SHUTTER_OPEN]) * (1.0 - exp(-8.0 * dt))
+    } else {
+        f[cove_world.F_SHUTTER_AGE] = f[cove_world.F_SHUTTER_AGE] + dt
+        let dur = stargrid_flash_dur(u[cove_world.U_EFF_DIFF])
+        let goal: f32 = if f[cove_world.F_SHUTTER_AGE] < dur { 1.0 } else { 0.0 }
+        f[cove_world.F_SHUTTER_OPEN] = f[cove_world.F_SHUTTER_OPEN] + (goal - f[cove_world.F_SHUTTER_OPEN]) * (1.0 - exp(-10.0 * dt))
+        if f[cove_world.F_SHUTTER_AGE] >= dur && f[cove_world.F_SHUTTER_OPEN] < 0.02 {
+            f[cove_world.F_SHUTTER_OPEN] = 0.0
+        }
+    }
+}
+
+pub fn handle_peek_again(mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    if u[cove_world.U_MODE] != cove_world.MODE_STARGRID || u[cove_world.U_PHASE] != cove_world.PHASE_PLAY {
+        return
+    }
+    u[cove_world.U_PEEK_COUNT] = u[cove_world.U_PEEK_COUNT] + 1u32
+    f[cove_world.F_SHUTTER_OPEN] = 1.0
+    f[cove_world.F_SHUTTER_AGE] = 0.0
+    let stay_open = if u[cove_world.U_PEEK_COUNT] >= 2u32 || u[cove_world.U_ROUND_MISSES] >= 2u32 { 1 } else { 0 }
+    cove_world.emit_ev(cove_world.EV_STARGRID_PEEK, u[cove_world.U_PEEK_COUNT].to_i32(), stay_open, 0, mut u, mut ev)
+}
+
+pub fn handle_pod_cell_stargrid(cell: i32, mut f: [f32], mut u: [u32], mut ev: [i32]) -> bool {
+    if u[cove_world.U_STARGRID_SUBMODE] != 1u32 || u[cove_world.U_PHASE] != cove_world.PHASE_PLAY {
+        return false
+    }
+    let cap: i32 = if u[cove_world.U_GRID_TARGET_VAL] > 10u32 { 20 } else { 10 }
+    let mask = u[cove_world.U_GRID_FILLED_MASK]
+    let slot: i32 = -1
+    if cell >= 0 && cell < cap && (mask & (1u32 << cell.to_u32())) == 0u32 {
+        slot = cell
+    } else {
+        for s in 0i32..cap {
+            if (mask & (1u32 << s.to_u32())) == 0u32 { slot = s; break }
+        }
+    }
+    if slot < 0 { return false }
+    mask = mask | (1u32 << slot.to_u32())
+    u[cove_world.U_GRID_FILLED_MASK] = mask
+    f[cove_world.prop_at(slot.to_u64()) + cove_world.PROP_ACTIVE] = 1.0
+
+    let filled: i32 = 0
+    for s in 0i32..cap {
+        if (mask & (1u32 << s.to_u32())) != 0u32 { filled += 1 }
+    }
+    let target = u[cove_world.U_GRID_TARGET_VAL].to_i32()
+    let anchor = if filled == 5 { 5 } else if filled == 10 { 10 } else { 0 }
+    cove_world.emit_ev(cove_world.EV_NUM_STEP, filled, target, anchor, mut u, mut ev)
+    if filled >= target {
+        let sk = if target <= 5 { SKILL_SUBITIZE_5 } else { SKILL_FRAME_10 }
+        record_math_outcome(sk, u[cove_world.U_ROUND_MISSES] == 0u32, mut u)
+        cove_world.emit_ev(cove_world.EV_NUM_GOOD, filled, 0, u[cove_world.U_STARGRID_PREFILLED].to_i32(), mut u, mut ev)
+        return true
+    }
+    false
+}
+
+// ---- Outer Space: Rocket Numberblock Gantry (MODE_ROCKET = 12) ------------
+
+pub fn start_rocket_round(submode_req: i32, mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    reset_math_round_flags(mut f, mut u)
+    let diff = u[cove_world.U_EFF_DIFF]
+    let skill = active_math_skill(u)
+    let submode: u32 = if submode_req == 0 || submode_req == 1 {
+        submode_req.to_u32()
+    } else if u[cove_world.U_ROUND] <= 1u32 || (u[cove_world.U_AGE_PRESET] == 0u32 && u[cove_world.U_MATH_OVERRIDE] > 9u32) {
+        0u32
+    } else {
+        1u32 - (u[cove_world.U_ROCKET_SUBMODE] & 1u32)
+    }
+    u[cove_world.U_ROCKET_SUBMODE] = submode
+    let whole: i32 = if skill == SKILL_BOND_5 || diff == 0u32 {
+        3 + (cove_world.rand_u32(mut u) % 3u32).to_i32()
+    } else {
+        5 + (cove_world.rand_u32(mut u) % 6u32).to_i32()
+    }
+    u[cove_world.U_ROCKET_WHOLE] = whole.to_u32()
+
+    if submode == 0u32 {
+        let part_a = 1 + (cove_world.rand_u32(mut u) % (whole - 1).to_u32()).to_i32()
+        let want = whole - part_a
+        u[cove_world.U_ROCKET_PART_A] = part_a.to_u32()
+        u[cove_world.U_TARGET] = want.to_u32()
+        cove_world.set_prop(0u64, 1.0, cove_world.PROP_KIND_ROD_UNIT, -1.6, 3.8, 15.8, part_a.to_f32(), part_a, whole, mut f)
+        let n: u32 = if diff == 0u32 { 3u32 } else if diff == 1u32 { 4u32 } else { 5u32 }
+        let max_rod: i32 = if whole <= 5 { 5 } else { 10 }
+        let ids = build_num_choices(want, 1, max_rod, n, 300, diff == 2u32, false, mut u)
+        place_pier_choices(n, ids.view_of(), mut f, mut u)
+        cove_world.emit_ev(cove_world.EV_ASK_ROCKET, 0, whole, part_a, mut u, mut ev)
+    } else {
+        u[cove_world.U_ROCKET_PART_A] = 0u32
+        u[cove_world.U_TARGET] = whole.to_u32()
+        cove_world.set_prop(0u64, 1.0, cove_world.PROP_KIND_ROD_UNIT, 0.0, 3.8, 15.8, whole.to_f32(), whole, whole, mut f)
+        cove_world.emit_ev(cove_world.EV_ASK_ROCKET, 1, whole, 0, mut u, mut ev)
+    }
+}
+
+pub fn reveal_rocket_cpa_pips(mut f: [f32], mut u: [u32]) {
+    if u[cove_world.U_CPA_STEPDOWN] != 0u32 { return }
+    u[cove_world.U_CPA_STEPDOWN] = 1u32
+    let whole = u[cove_world.U_ROCKET_WHOLE].to_i32()
+    let part_a = u[cove_world.U_ROCKET_PART_A].to_i32()
+    for i in 0i32..whole {
+        let idx = (i + 1).to_u64()
+        let kind = if i < part_a { cove_world.PROP_KIND_STAR_GEM_A } else { cove_world.PROP_KIND_STAR_GEM_B }
+        let col = (i % 5).to_f32()
+        let row_y: f32 = if i < 5 { 5.35 } else { 4.55 }
+        cove_world.set_prop(idx, 1.0, kind, (col - 2.0) * 0.90, row_y, 15.8, 0.65, kind, i, mut f)
+    }
+}
+
+pub fn handle_pod_cell_rocket(cut_pos: i32, mut f: [f32], mut u: [u32], mut ev: [i32]) -> bool {
+    if u[cove_world.U_ROCKET_SUBMODE] != 1u32 || u[cove_world.U_PHASE] != cove_world.PHASE_PLAY {
+        return false
+    }
+    let whole = u[cove_world.U_ROCKET_WHOLE].to_i32()
+    if cut_pos < 1 || cut_pos >= whole { return false }
+    let part_a = cut_pos
+    let part_b = whole - cut_pos
+    u[cove_world.U_ROCKET_PART_A] = part_a.to_u32()
+    cove_world.set_prop(0u64, 1.0, cove_world.PROP_KIND_ROD_UNIT, -1.5, 3.8, 15.8, part_a.to_f32(), part_a, 0, mut f)
+    cove_world.set_prop(1u64, 1.0, cove_world.PROP_KIND_ROD_UNIT, 1.5, 3.8, 15.8, part_b.to_f32(), part_b, 1, mut f)
+    let sk = if whole <= 5 { SKILL_BOND_5 } else { SKILL_BOND_10 }
+    record_math_outcome(sk, u[cove_world.U_ROUND_MISSES] == 0u32, mut u)
+    cove_world.emit_ev(cove_world.EV_NUM_GOOD, whole, 1, part_a, mut u, mut ev)
+    true
+}
+
+// ---- Dino Valley: Wagons (+/-, 0) & Fossil Balance Seesaw (MODE_DINO = 13)
+
+pub fn start_dino_round(submode_req: i32, mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    reset_math_round_flags(mut f, mut u)
+    let diff = u[cove_world.U_EFF_DIFF]
+    let submode: u32 = if submode_req >= 0 && submode_req <= 3 {
+        submode_req.to_u32()
+    } else {
+        (u[cove_world.U_DINO_SUBMODE] + 1u32) % 4u32
+    }
+    u[cove_world.U_DINO_SUBMODE] = submode
+    let n: u32 = if diff == 0u32 { 3u32 } else if diff == 1u32 { 4u32 } else { 5u32 }
+
+    if submode == 0u32 {
+        let a = if diff == 0u32 { 1 + (cove_world.rand_u32(mut u) % 3u32).to_i32() } else { 2 + (cove_world.rand_u32(mut u) % 5u32).to_i32() }
+        let b = if diff == 0u32 { 1 + (cove_world.rand_u32(mut u) % 2u32).to_i32() } else { 1 + (cove_world.rand_u32(mut u) % 5u32).to_i32() }
+        let target = a + b
+        u[cove_world.U_NUM_KIND] = 1u32
+        u[cove_world.U_NUM_A] = a.to_u32()
+        u[cove_world.U_NUM_B] = b.to_u32()
+        u[cove_world.U_TARGET] = target.to_u32()
+        f[cove_world.F_ENACT_T] = 0.0
+        f[cove_world.F_INPUT_LOCK] = 1.9
+        for i in 0i32..target {
+            let group = if i < a { 0 } else { 1 }
+            let px = (i.to_f32() - (target - 1).to_f32() * 0.5) * 0.72
+            cove_world.set_prop(i.to_u64(), 1.0, cove_world.PROP_KIND_DINO_BABY, px, 3.8, 15.8, 0.85, group, group, mut f)
+        }
+        let ids = build_num_choices(target, 1, 12, n, 100, diff == 2u32, false, mut u)
+        place_pier_choices(n, ids.view_of(), mut f, mut u)
+        cove_world.emit_ev(cove_world.EV_ASK_DINO, 0, a, b, mut u, mut ev)
+    } else if submode == 1u32 {
+        let a = if diff == 0u32 { 2 + (cove_world.rand_u32(mut u) % 4u32).to_i32() } else { 3 + (cove_world.rand_u32(mut u) % 7u32).to_i32() }
+        let make_zero = (u[cove_world.U_ROUND] % 3u32) == 0u32 || (cove_world.rand_u32(mut u) % 3u32) == 0u32
+        let b = if make_zero { a } else { 1 + (cove_world.rand_u32(mut u) % a.to_u32()).to_i32() }
+        let target = a - b
+        u[cove_world.U_NUM_KIND] = 2u32
+        u[cove_world.U_NUM_A] = a.to_u32()
+        u[cove_world.U_NUM_B] = b.to_u32()
+        u[cove_world.U_TARGET] = target.to_u32()
+        f[cove_world.F_ENACT_T] = 0.0
+        f[cove_world.F_INPUT_LOCK] = 1.9
+        for i in 0i32..a {
+            let off = i >= target
+            let px = if off { 1.8 + (i - target).to_f32() * 0.65 } else { -2.2 + i.to_f32() * 0.65 }
+            cove_world.set_prop(i.to_u64(), 1.0, cove_world.PROP_KIND_DINO_BABY, px, 3.8, 15.8, 0.85, if off { 2 } else { 0 }, if off { 1 } else { 0 }, mut f)
+        }
+        let ids = build_num_choices(target, 0, 10, n, 100, diff == 2u32, true, mut u)
+        place_pier_choices(n, ids.view_of(), mut f, mut u)
+        cove_world.emit_ev(cove_world.EV_ASK_DINO, 1, a, b, mut u, mut ev)
+    } else if submode == 2u32 {
+        let min_g: i32 = if diff == 0u32 { 1 } else { 2 }
+        let span_g: u32 = if diff == 0u32 { 5u32 } else { 7u32 }
+        let left = min_g + (cove_world.rand_u32(mut u) % span_g).to_i32()
+        let right = min_g + (cove_world.rand_u32(mut u) % span_g).to_i32()
+        if diff == 0u32 {
+            let d = if right > left { right - left } else { left - right }
+            if d < 2 {
+                let shift = (cove_world.rand_u32(mut u) % 5u32).to_i32()
+                for k in 0i32..5i32 {
+                    let cand = 1 + ((k + shift) % 5)
+                    let cd = if cand > left { cand - left } else { left - cand }
+                    if cd >= 2 { right = cand; break }
+                }
+            }
+        } else if right == left {
+            right = min_g + ((right - min_g + 1) % span_g.to_i32())
+        }
+        let ask_fewer = diff >= 1u32 && ((u[cove_world.U_ROUND] % 5u32) == 1u32 || (u[cove_world.U_ROUND] % 5u32) == 3u32)
+        u[cove_world.U_NUM_KIND] = if ask_fewer { 1u32 } else { 0u32 }
+        u[cove_world.U_DINO_LEFT] = left.to_u32()
+        u[cove_world.U_DINO_RIGHT] = right.to_u32()
+        u[cove_world.U_TARGET] = if ask_fewer {
+            if right < left { 1u32 } else { 0u32 }
+        } else {
+            if right > left { 1u32 } else { 0u32 }
+        }
+        f[cove_world.F_SEESAW_TILT] = cove_world.clamp((right - left).to_f32() * 0.14, -0.35, 0.35)
+        for i in 0i32..left {
+            cove_world.set_prop(i.to_u64(), 1.0, cove_world.PROP_KIND_AMBER_GEM, -2.55 + (i % 3).to_f32() * 0.50, 3.84 + (i / 3).to_f32() * 0.34, 15.8, 0.72, 0, 0, mut f)
+        }
+        for i in 0i32..right {
+            cove_world.set_prop((left + i).to_u64(), 1.0, cove_world.PROP_KIND_AMBER_GEM, 1.55 + (i % 3).to_f32() * 0.50, 3.84 + (i / 3).to_f32() * 0.34, 15.8, 0.72, 1, 1, mut f)
+        }
+        cove_world.emit_ev(cove_world.EV_ASK_DINO, 2, left, right, mut u, mut ev)
+    } else {
+        let left = if diff == 0u32 { 3 + (cove_world.rand_u32(mut u) % 3u32).to_i32() } else { 4 + (cove_world.rand_u32(mut u) % 5u32).to_i32() }
+        let max_d = if left - 1 < 4 { left - 1 } else { 4 }
+        let delta = 1 + (cove_world.rand_u32(mut u) % max_d.to_u32()).to_i32()
+        let right = left - delta
+        u[cove_world.U_DINO_LEFT] = left.to_u32()
+        u[cove_world.U_DINO_RIGHT] = right.to_u32()
+        u[cove_world.U_TARGET] = delta.to_u32()
+        f[cove_world.F_SEESAW_TILT] = cove_world.clamp((right - left).to_f32() * 0.14, -0.35, 0.35)
+        for i in 0i32..left {
+            cove_world.set_prop(i.to_u64(), 1.0, cove_world.PROP_KIND_AMBER_GEM, -2.55 + (i % 3).to_f32() * 0.50, 3.84 + (i / 3).to_f32() * 0.34, 15.8, 0.72, 0, 0, mut f)
+        }
+        for i in 0i32..right {
+            cove_world.set_prop((left + i).to_u64(), 1.0, cove_world.PROP_KIND_AMBER_GEM, 1.55 + (i % 3).to_f32() * 0.50, 3.84 + (i / 3).to_f32() * 0.34, 15.8, 0.72, 1, 1, mut f)
+        }
+        let ids = build_num_choices(delta, 1, 6, n, 100, diff == 2u32, false, mut u)
+        place_pier_choices(n, ids.view_of(), mut f, mut u)
+        cove_world.emit_ev(cove_world.EV_ASK_DINO, 3, left, right, mut u, mut ev)
+    }
+}
+
+pub fn handle_seesaw_pick(tray: i32, mut f: [f32], mut u: [u32], mut ev: [i32]) -> bool {
+    if u[cove_world.U_MODE] != cove_world.MODE_DINO || u[cove_world.U_DINO_SUBMODE] != 2u32 || u[cove_world.U_PHASE] != cove_world.PHASE_PLAY {
+        return false
+    }
+    let want = u[cove_world.U_TARGET].to_i32()
+    let left = u[cove_world.U_DINO_LEFT].to_i32()
+    let right = u[cove_world.U_DINO_RIGHT].to_i32()
+    if tray == want {
+        record_math_outcome(SKILL_COMPARE_QTY, u[cove_world.U_ROUND_MISSES] == 0u32, mut u)
+        cove_world.emit_ev(cove_world.EV_NUM_GOOD, if tray == 0 { left } else { right }, 2, tray, mut u, mut ev)
+        return true
+    }
+    u[cove_world.U_ROUND_MISSES] = u[cove_world.U_ROUND_MISSES] + 1u32
+    cove_world.emit_ev(cove_world.EV_SEESAW_HINT, if right > left { 1 } else { -1 }, left, right, mut u, mut ev)
+    false
+}
+
+pub fn apply_dino_balance_solve(mut f: [f32], mut u: [u32]) {
+    let left = u[cove_world.U_DINO_LEFT].to_i32()
+    let prev_right = u[cove_world.U_DINO_RIGHT].to_i32()
+    for i in prev_right..left {
+        cove_world.set_prop((left + i).to_u64(), 1.0, cove_world.PROP_KIND_AMBER_GEM, 1.55 + (i % 3).to_f32() * 0.50, 3.84 + (i / 3).to_f32() * 0.34, 15.8, 0.72, 1, 1, mut f)
+    }
+    u[cove_world.U_DINO_RIGHT] = left.to_u32()
+    f[cove_world.F_SEESAW_TILT] = 0.0
+}
+
+// ---- Dino Patterns & Skip-Counting (MODE_PATTERN = 14) --------------------
+
+priv fn build_step_choices(target_val: i32, step: i32, min_v: i32, max_v: i32, n: u32, mut u: [u32]) -> Vec<i32> {
+    let vals: Vec<i32> = [target_val]
+    let offs: [i32; 6] = [step, -step, step * 2, -step * 2, step * 3, -step * 3]
+    let shift = (cove_world.rand_u32(mut u) % 6u32).to_i32()
+    for k in 0i32..6i32 {
+        if vals.len() >= n.to_u64() { break }
+        let cand = target_val + offs[((k + shift) % 6).to_u64()]
+        if cand >= min_v && cand <= max_v && (cand < 21 || cand > 24) {
+            let dup = false
+            for j in 0u64..vals.len() { if vals[j] == cand { dup = true } }
+            if !dup { vals.push(cand) }
+        }
+    }
+    let v = min_v
+    while vals.len() < n.to_u64() && v <= max_v {
+        if v < 21 || v > 24 {
+            let dup = false
+            for j in 0u64..vals.len() { if vals[j] == v { dup = true } }
+            if !dup { vals.push(v) }
+        }
+        v += step
+    }
+    let ids: Vec<i32> = []
+    for k in 0u64..vals.len() { ids.push(100 + vals[k]) }
+    ids
+}
+
+pub fn start_pattern_round(kind_req: i32, mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    reset_math_round_flags(mut f, mut u)
+    let diff = u[cove_world.U_EFF_DIFF]
+    let skill = active_math_skill(u)
+    let kind: u32 = if kind_req >= 0 && kind_req <= 7 {
+        kind_req.to_u32()
+    } else if skill == SKILL_SKIP_2_5_10 {
+        let cur = u[cove_world.U_PATTERN_CURSOR]
+        u[cove_world.U_PATTERN_CURSOR] = cur + 1u32
+        5u32 + (cur % 3u32)
+    } else if u[cove_world.U_AGE_PRESET] == 0u32 && u[cove_world.U_MATH_OVERRIDE] > 9u32 {
+        let cur = u[cove_world.U_PATTERN_CURSOR]
+        u[cove_world.U_PATTERN_CURSOR] = cur + 1u32
+        cur % 2u32
+    } else {
+        let cur = u[cove_world.U_PATTERN_CURSOR]
+        u[cove_world.U_PATTERN_CURSOR] = cur + 1u32
+        cur % 8u32
+    }
+    u[cove_world.U_PATTERN_KIND] = kind
+
+    let seq: Vec<i32> = [0, 0, 0, 0, 0, 0, 0]
+    let len: i32 = 6
+    if kind == 0u32 {
+        let a = 1 + (cove_world.rand_u32(mut u) % 4u32).to_i32()
+        let b = (a % 4) + 1
+        len = 6
+        for i in 0i32..6i32 { seq[i.to_u64()] = if (i % 2) == 0 { a } else { b } }
+    } else if kind == 1u32 {
+        let a = 1 + (cove_world.rand_u32(mut u) % 4u32).to_i32()
+        let b = (a % 4) + 1
+        len = 6
+        for i in 0i32..6i32 { seq[i.to_u64()] = if (i % 3) == 2 { b } else { a } }
+    } else if kind == 2u32 {
+        let a = 1 + (cove_world.rand_u32(mut u) % 4u32).to_i32()
+        let b = (a % 4) + 1
+        len = 6
+        for i in 0i32..6i32 { seq[i.to_u64()] = if (i % 3) == 0 { a } else { b } }
+    } else if kind == 3u32 {
+        let a = 1 + (cove_world.rand_u32(mut u) % 5u32).to_i32()
+        let b = (a % 5) + 1
+        let c = (b % 5) + 1
+        len = 6
+        for i in 0i32..6i32 {
+            let m = i % 3
+            seq[i.to_u64()] = if m == 0 { a } else if m == 1 { b } else { c }
+        }
+    } else if kind == 4u32 {
+        let st = 1 + (cove_world.rand_u32(mut u) % 4u32).to_i32()
+        len = 5
+        for i in 0i32..5i32 { seq[i.to_u64()] = st + i }
+    } else if kind == 5u32 {
+        len = 7
+        for i in 0i32..7i32 { seq[i.to_u64()] = (i + 1) * 2 }
+    } else if kind == 6u32 {
+        len = 7
+        for i in 0i32..7i32 { seq[i.to_u64()] = (i + 1) * 5 }
+    } else {
+        len = 5
+        for i in 0i32..5i32 { seq[i.to_u64()] = (i + 1) * 10 }
+    }
+
+    let missing_idx = if diff == 0u32 { len - 1 } else { len - 1 - (u[cove_world.U_ROUND] % 2u32).to_i32() }
+    let target = seq[missing_idx.to_u64()]
+    u[cove_world.U_PATTERN_LEN] = len.to_u32()
+    u[cove_world.U_PATTERN_MISSING_IDX] = missing_idx.to_u32()
+    for i in 0i32..7i32 {
+        u[cove_world.U_PATTERN_SEQ + i.to_u64()] = if i < len { seq[i.to_u64()].to_u32() } else { 0u32 }
+    }
+    u[cove_world.U_TARGET] = target.to_u32()
+    u[cove_world.U_NUM_A] = seq[0u64].to_u32()
+    u[cove_world.U_NUM_B] = seq[1u64].to_u32()
+    u[cove_world.U_NUM_THEME] = (u[cove_world.U_ROUND] - 1u32) % 5u32
+
+    let prop_kind = if kind == 4u32 { cove_world.PROP_KIND_ROD_UNIT } else { cove_world.PROP_KIND_AMBER_GEM }
+    let half = (len - 1).to_f32() * 0.5
+    for i in 0i32..len {
+        let px = (i.to_f32() - half) * 1.35
+        let act: f32 = if i == missing_idx { 0.0 } else { 1.0 }
+        let val = seq[i.to_u64()]
+        let grp = if prop_kind == cove_world.PROP_KIND_ROD_UNIT && val > 10 { 10 } else { val }
+        cove_world.set_prop(i.to_u64(), act, prop_kind, px, 3.8, 15.8, 0.72, grp, i, mut f)
+    }
+
+    let n: u32 = if diff == 0u32 { 3u32 } else { 4u32 }
+    let ids = if kind == 6u32 {
+        build_step_choices(target, 5, 5, 50, n, mut u)
+    } else if kind == 7u32 {
+        build_step_choices(target, 10, 10, 50, n, mut u)
+    } else if kind == 5u32 {
+        build_step_choices(target, 2, 2, 18, n, mut u)
+    } else if kind < 4u32 {
+        build_num_choices(target, 1, 5, n, 100, diff == 2u32, false, mut u)
+    } else {
+        build_num_choices(target, 1, 10, n, 100, diff == 2u32, false, mut u)
+    }
+    place_pier_choices(n, ids.view_of(), mut f, mut u)
+    cove_world.emit_ev(cove_world.EV_ASK_PATTERN, kind.to_i32(), target, missing_idx, mut u, mut ev)
+}
+
+pub fn apply_pattern_solve(mut f: [f32], u: [u32]) {
+    let midx = u[cove_world.U_PATTERN_MISSING_IDX].to_u64()
+    if midx < cove_world.PROP_CAP {
+        f[cove_world.prop_at(midx) + cove_world.PROP_ACTIVE] = 1.0
+    }
+}
+
+// ---- Critter Sanctuary: Two-Phase Story Cove (MODE_STORY_COVE = 15) ------
+
+pub fn story_cove_meta(id: i32) -> (bool, i32, i32, i32) {
+    match id {
+        0 => (false, 2, 1, 3)  // 2 cats + 1 cat = 3
+        1 => (false, 3, 2, 5)  // 3 pigs + 2 pigs = 5
+        2 => (true, 4, 2, 2)   // 4 bugs - 2 bugs = 2
+        3 => (false, 3, 2, 5)  // 3 hens + 2 hens = 5
+        4 => (true, 5, 2, 3)   // 5 frogs - 2 frogs = 3
+        5 => (false, 4, 3, 7)  // 4 ducks + 3 ducks = 7
+        _ => (true, 3, 3, 0)   // 3 bugs - 3 bugs = 0
+    }
+}
+
+pub fn start_story_cove_round(id_req: i32, mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    reset_math_round_flags(mut f, mut u)
+    let diff = u[cove_world.U_EFF_DIFF]
+    let st = if u[cove_world.U_STAGE_OVERRIDE] <= 7u32 { u[cove_world.U_STAGE_OVERRIDE] } else { u[cove_world.U_STAGE] }
+    let id: i32 = if id_req >= 0 && id_req <= 6 {
+        id_req
+    } else {
+        let cur = u[cove_world.U_STORY_COVE_CURSOR]
+        u[cove_world.U_STORY_COVE_CURSOR] = cur + 1u32
+        (cur % 7u32).to_i32()
+    }
+    let (is_sub, a, b, ans) = story_cove_meta(id)
+    let phase: u32 = if u[cove_world.U_STAGE_OVERRIDE] <= 7u32 {
+        if st >= 4u32 { 1u32 } else { 0u32 }
+    } else if st >= 4u32 || diff == 2u32 || u[cove_world.U_AGE_PRESET] >= 2u32 {
+        1u32
+    } else {
+        0u32
+    }
+
+    u[cove_world.U_STORY_COVE_ID] = id.to_u32()
+    u[cove_world.U_STORY_COVE_PHASE] = phase
+    u[cove_world.U_NUM_KIND] = if is_sub { 2u32 } else { 1u32 }
+    u[cove_world.U_NUM_A] = a.to_u32()
+    u[cove_world.U_NUM_B] = b.to_u32()
+    u[cove_world.U_TARGET] = ans.to_u32()
+    u[cove_world.U_NUM_THEME] = (id % 5).to_u32()
+    f[cove_world.F_ENACT_T] = 0.0
+    f[cove_world.F_INPUT_LOCK] = 1.9
+
+    let total_props = if is_sub { a } else { ans }
+    for i in 0i32..total_props {
+        let grp = if is_sub {
+            if i >= ans { 2 } else { 0 }
+        } else {
+            if i < a { 0 } else { 1 }
+        }
+        let px = (i.to_f32() - (total_props - 1).to_f32() * 0.5) * 0.85
+        cove_world.set_prop(i.to_u64(), 1.0, cove_world.PROP_KIND_DINO_BABY, px, 3.8, 15.8, 0.80, grp, grp, mut f)
+    }
+
+    let n: u32 = if diff == 0u32 { 3u32 } else { 4u32 }
+    let min_v: i32 = if ans == 0 { 0 } else { 1 }
+    let max_v: i32 = if ans == 0 { 9 } else { 10 }
+    let ids = build_num_choices(ans, min_v, max_v, n, 100, diff == 2u32, false, mut u)
+    place_pier_choices(n, ids.view_of(), mut f, mut u)
+    cove_world.emit_ev(cove_world.EV_ASK_STORY_COVE, id, phase.to_i32(), ans, mut u, mut ev)
+}

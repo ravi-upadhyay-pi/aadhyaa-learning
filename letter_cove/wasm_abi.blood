@@ -1,0 +1,50 @@
+/// The eight exports JavaScript calls. No imports; every buffer is caller-owned
+/// linear memory that JavaScript reads in place.
+namespace cove_wasm
+
+@export("cove_layout")
+pub fn cove_layout(mut out: [u32]) -> i32 {
+    cove_world.write_layout(mut out)
+}
+
+@export("cove_bake_terrain")
+pub fn cove_bake_terrain(size: u32, mut out_field: [f32], mut out_color: [f32]) -> i32 {
+    cove_world.bake_terrain(size, mut out_field, mut out_color)
+}
+
+@export("cove_bake_material")
+pub fn cove_bake_material(id: i32, size: u32, mut out_rgba: [u8], mut out_orm: [u8]) -> i32 {
+    cove_world.bake_material(id, size, mut out_rgba, mut out_orm)
+}
+
+@export("cove_bake_tile")
+pub fn cove_bake_tile(id: i32, size: u32, mut out_rgba: [u8], mut out_meta: [u8]) -> i32 {
+    cove_tiles.bake_tile(id, size, mut out_rgba, mut out_meta)
+}
+
+@export("cove_bake_mesh_info")
+pub fn cove_bake_mesh_info(id: i32, mut out_counts: [u32]) -> i32 {
+    cove_sculpt.bake_mesh_info(id, mut out_counts)
+}
+
+@export("cove_bake_mesh_data")
+pub fn cove_bake_mesh_data(
+    id: i32,
+    mut out_pos: [f32],
+    mut out_norm: [f32],
+    mut out_col: [f32],
+    mut out_uv: [f32],
+    mut out_idx: [u32],
+) -> i32 {
+    cove_sculpt.bake_mesh_data(id, mut out_pos, mut out_norm, mut out_col, mut out_uv, mut out_idx)
+}
+
+@export("cove_init")
+pub fn cove_init(seed: u32, mut f: [f32], mut u: [u32]) -> i32 {
+    cove_sim.init(seed, mut f, mut u)
+}
+
+@export("cove_step")
+pub fn cove_step(input: [f32], flags: u32, req: i32, arg: i32, mut f: [f32], mut u: [u32], mut ev: [i32]) -> i32 {
+    cove_sim.step(input, flags, req, arg, mut f, mut u, mut ev)
+}

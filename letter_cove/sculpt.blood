@@ -1,0 +1,1024 @@
+/// Procedural 3D mesh sculptor in Blood (`cove_sculpt`).
+/// Builds vertex-colored, AO-shaded, watertight triangle meshes with sanitized
+/// finite unit normals and exports them into caller-owned WASM buffers.
+namespace cove_sculpt
+
+pub struct MeshBuf {
+    pub pos: Vec<f32>
+    pub norm: Vec<f32>
+    pub col: Vec<f32>
+    pub uv: Vec<f32>
+    pub idx: Vec<u32>
+}
+
+@derive(Copy)
+pub struct Paint {
+    pub lo: math.Vec3
+    pub hi: math.Vec3
+    pub gradient: bool
+    pub apply_ao: bool
+}
+
+struct Part {
+    pos: Vec<f32>
+    norm: Vec<f32>
+    uv: Vec<f32>
+    col: Vec<f32>
+    idx: Vec<u32>
+    has_col: bool
+}
+
+priv fn srgb_ch(byte: u32) -> f32 {
+    let c = (byte & 0xFFu32).to_f32() / 255.0
+    if c <= 0.04045 {
+        c / 12.92
+    } else {
+        std.f32.pow((c + 0.055) / 1.055, 2.4)
+    }
+}
+
+pub fn rgb_hex(hex: u32) -> math.Vec3 {
+    math.Vec3.new(srgb_ch(hex >> 16u32), srgb_ch(hex >> 8u32), srgb_ch(hex))
+}
+
+pub fn Paint.solid(hex: u32) -> Paint {
+    let c = rgb_hex(hex)
+    Paint { lo: c, hi: c, gradient: false, apply_ao: true }
+}
+
+pub fn Paint.grad(lo_hex: u32, hi_hex: u32) -> Paint {
+    Paint { lo: rgb_hex(lo_hex), hi: rgb_hex(hi_hex), gradient: true, apply_ao: false }
+}
+
+pub fn Paint.unlit_white() -> Paint {
+    let c = math.Vec3.ONE
+    Paint { lo: c, hi: c, gradient: false, apply_ao: false }
+}
+
+pub fn MeshBuf.new() -> MeshBuf {
+    MeshBuf { pos: [], norm: [], col: [], uv: [], idx: [] }
+}
+
+pub fn MeshBuf.vertex_count(m: MeshBuf) -> u32 {
+    (m.pos.len() / 3u64).to_u32()
+}
+
+pub fn MeshBuf.index_count(m: MeshBuf) -> u32 {
+    m.idx.len().to_u32()
+}
+
+priv fn part_new(has_col: bool) -> Part {
+    Part { pos: [], norm: [], uv: [], col: [], idx: [], has_col }
+}
+
+priv fn part_push_v(mut p: Part, pos: math.Vec3, norm: math.Vec3, u: f32, v: f32, col: math.Vec3) {
+    p.pos.push(pos.x)
+    p.pos.push(pos.y)
+    p.pos.push(pos.z)
+    p.norm.push(norm.x)
+    p.norm.push(norm.y)
+    p.norm.push(norm.z)
+    p.uv.push(u)
+    p.uv.push(v)
+    if p.has_col {
+        p.col.push(col.x)
+        p.col.push(col.y)
+        p.col.push(col.z)
+    }
+}
+
+priv fn part_push_tri(mut p: Part, a: u32, b: u32, c: u32) {
+    p.idx.push(a)
+    p.idx.push(b)
+    p.idx.push(c)
+}
+
+priv fn sanitize_norm(n: math.Vec3) -> math.Vec3 {
+    if !n.is_finite() { return math.Vec3.Y }
+    let len2 = n.length_sq()
+    if len2 <= 1e-10 { return math.Vec3.Y }
+    n.scale(1.0 / std.f32.sqrt(len2))
+}
+
+priv fn fin_or(x: f32, fallback: f32) -> f32 {
+    if std.f32.is_finite(x) { x } else { fallback }
+}
+
+pub fn MeshBuf.sanitize(mut m: MeshBuf) {
+    let n_verts = m.pos.len() / 3u64
+    for i in 0u64..m.pos.len() { m.pos[i] = fin_or(m.pos[i], 0.0) }
+    for i in 0u64..m.col.len() { m.col[i] = fin_or(m.col[i], 1.0) }
+    for i in 0u64..m.uv.len() { m.uv[i] = fin_or(m.uv[i], 0.0) }
+    for i in 0u64..n_verts {
+        let o = i * 3u64
+        let n = sanitize_norm(math.Vec3.new(m.norm[o], m.norm[o + 1u64], m.norm[o + 2u64]))
+        m.norm[o] = n.x
+        m.norm[o + 1u64] = n.y
+        m.norm[o + 2u64] = n.z
+    }
+}
+
+priv fn commit(mut m: MeshBuf, p: Part, paint: Paint, xf: math.Transform) {
+    let nv = p.pos.len() / 3u64
+    if nv == 0u64 { return }
+    let min_y = p.pos[1u64]
+    let max_y = p.pos[1u64]
+    for i in 1u64..nv {
+        let y = p.pos[i * 3u64 + 1u64]
+        if y < min_y { min_y = y }
+        if y > max_y { max_y = y }
+    }
+    let span_y = cove_world.max2(max_y - min_y, 1e-5)
+    let m3 = xf.matrix3()
+    let det = m3.determinant()
+    let norm_m = match m3.try_inverse() {
+        .Some(inv) => inv.transpose()
+        .None => math.Mat3.IDENTITY
+    }
+    let base = (m.pos.len() / 3u64).to_u32()
+
+    for i in 0u64..nv {
+        let o = i * 3u64
+        let lp = math.Vec3.new(p.pos[o], p.pos[o + 1u64], p.pos[o + 2u64])
+        let ln = math.Vec3.new(p.norm[o], p.norm[o + 1u64], p.norm[o + 2u64])
+        let wp = xf.transform_point3(lp)
+        let wn = sanitize_norm(norm_m.mul_vec3(ln))
+        let k = cove_world.clamp((lp.y - min_y) / span_y, 0.0, 1.0)
+        let ao = if paint.apply_ao { 0.86 + 0.16 * k } else { 1.0 }
+        let c = if p.has_col {
+            math.Vec3.new(p.col[o], p.col[o + 1u64], p.col[o + 2u64]).scale(ao)
+        } else if paint.gradient {
+            paint.lo.lerp(paint.hi, k)
+        } else {
+            paint.lo.scale(ao)
+        }
+        m.pos.push(wp.x)
+        m.pos.push(wp.y)
+        m.pos.push(wp.z)
+        m.norm.push(wn.x)
+        m.norm.push(wn.y)
+        m.norm.push(wn.z)
+        m.col.push(c.x)
+        m.col.push(c.y)
+        m.col.push(c.z)
+        m.uv.push(p.uv[i * 2u64])
+        m.uv.push(p.uv[i * 2u64 + 1u64])
+    }
+
+    let nt = p.idx.len() / 3u64
+    for i in 0u64..nt {
+        let o = i * 3u64
+        let a = base + p.idx[o]
+        let b = base + p.idx[o + 1u64]
+        let c = base + p.idx[o + 2u64]
+        m.idx.push(a)
+        if det < 0.0 {
+            m.idx.push(c)
+            m.idx.push(b)
+        } else {
+            m.idx.push(b)
+            m.idx.push(c)
+        }
+    }
+}
+
+priv fn xf_pos(x: f32, y: f32, z: f32) -> math.Transform {
+    math.Transform.from_translation(math.Vec3.new(x, y, z))
+}
+
+priv fn xf_euler(px: f32, py: f32, pz: f32, rx: f32, ry: f32, rz: f32) -> math.Transform {
+    let q = math.Quat.from_euler(math.EulerRot.Xyz, rx, ry, rz)
+    math.Transform.from_rotation_translation(q, math.Vec3.new(px, py, pz))
+}
+
+// ---- Geometry primitives --------------------------------------------------
+
+priv fn box_uv_axes(drop: i32, sx: f32, sy: f32, sz: f32, p: math.Vec3) -> (f32, f32) {
+    let a0: i32 = if drop == 0 { 1 } else { 0 }
+    let a1: i32 = if drop == 2 { 1 } else { 2 }
+    let s0 = if a0 == 0 { sx } else if a0 == 1 { sy } else { sz }
+    let s1 = if a1 == 0 { sx } else if a1 == 1 { sy } else { sz }
+    let p0 = if a0 == 0 { p.x } else if a0 == 1 { p.y } else { p.z }
+    let p1 = if a1 == 0 { p.x } else if a1 == 1 { p.y } else { p.z }
+    if s0 <= s1 { (p0 * 1.1, p1 * 0.55) } else { (p1 * 1.1, p0 * 0.55) }
+}
+
+pub fn MeshBuf.add_box(mut m: MeshBuf, w: f32, h: f32, d: f32, rad: f32, seg: u32, paint: Paint, xf: math.Transform) {
+    let p = part_new(false)
+    let hx = w * 0.5
+    let hy = h * 0.5
+    let hz = d * 0.5
+    let r = cove_world.clamp(rad, 0.001, cove_world.min2(hx, cove_world.min2(hy, hz)) * 0.98)
+    let s = if seg < 1u32 { 1u32 } else { seg }
+    let grid = 2u32 * s + 2u32
+
+    for face in 0u32..6u32 {
+        let (u_ax, v_ax, w_ax, drop): (math.Vec3, math.Vec3, math.Vec3, i32) = match face {
+            0u32 => (math.Vec3.X, math.Vec3.Y, math.Vec3.Z, 2)
+            1u32 => (math.Vec3.NEG_X, math.Vec3.Y, math.Vec3.NEG_Z, 2)
+            2u32 => (math.Vec3.NEG_Z, math.Vec3.Y, math.Vec3.X, 0)
+            3u32 => (math.Vec3.Z, math.Vec3.Y, math.Vec3.NEG_X, 0)
+            4u32 => (math.Vec3.X, math.Vec3.NEG_Z, math.Vec3.Y, 1)
+            _ => (math.Vec3.X, math.Vec3.Z, math.Vec3.NEG_Y, 1)
+        }
+        let cu = std.f32.abs(u_ax.x) * (hx - r) + std.f32.abs(u_ax.y) * (hy - r) + std.f32.abs(u_ax.z) * (hz - r)
+        let cv = std.f32.abs(v_ax.x) * (hx - r) + std.f32.abs(v_ax.y) * (hy - r) + std.f32.abs(v_ax.z) * (hz - r)
+        let cw = std.f32.abs(w_ax.x) * (hx - r) + std.f32.abs(w_ax.y) * (hy - r) + std.f32.abs(w_ax.z) * (hz - r)
+        let base = (p.pos.len() / 3u64).to_u32()
+
+        for iv in 0u32..grid {
+            let (dv, bv): (f32, f32) = if iv <= s {
+                (-1.0 + iv.to_f32() / s.to_f32(), -cv)
+            } else {
+                ((iv - s - 1u32).to_f32() / s.to_f32(), cv)
+            }
+            for iu in 0u32..grid {
+                let (du, bu): (f32, f32) = if iu <= s {
+                    (-1.0 + iu.to_f32() / s.to_f32(), -cu)
+                } else {
+                    ((iu - s - 1u32).to_f32() / s.to_f32(), cu)
+                }
+                let dir = u_ax.scale(du).add(v_ax.scale(dv)).add(w_ax)
+                let n = sanitize_norm(dir)
+                let center = u_ax.scale(bu).add(v_ax.scale(bv)).add(w_ax.scale(cw))
+                let vp = center.add(n.scale(r))
+                let (uu, vv) = box_uv_axes(drop, w, h, d, vp)
+                part_push_v(mut p, vp, n, uu, vv, math.Vec3.ONE)
+            }
+        }
+        for iv in 0u32..(grid - 1u32) {
+            for iu in 0u32..(grid - 1u32) {
+                let a = base + iv * grid + iu
+                let b = a + 1u32
+                let c = a + grid
+                let dd = c + 1u32
+                part_push_tri(mut p, a, b, dd)
+                part_push_tri(mut p, a, dd, c)
+            }
+        }
+    }
+    commit(mut m, p, paint, xf)
+}
+
+priv fn blob_part(
+    sx: f32, sy: f32, sz: f32, taper: f32, lean: f32,
+    seg_u: u32, seg_v: u32, phi_start: f32, phi_len: f32,
+    has_col: bool, col: math.Vec3,
+) -> Part {
+    let p = part_new(has_col)
+    let su = if seg_u < 3u32 { 3u32 } else { seg_u }
+    let sv = if seg_v < 2u32 { 2u32 } else { seg_v }
+    let stride = su + 1u32
+
+    for j in 0u32..(sv + 1u32) {
+        let vf = j.to_f32() / sv.to_f32()
+        let theta = phi_start + vf * phi_len
+        // Polar angle from bottom (-Y) to top (+Y): 0 -> PI.
+        let polar = vf * cove_world.PI
+        let sin_p = std.f32.sin(polar)
+        let cos_p = std.f32.cos(polar)
+        let ny = -cos_p
+        let w = 1.0 - taper * ny * 0.5
+        let dw_sin = cos_p * w - 0.5 * taper * sin_p * sin_p
+        let _unused = theta
+
+        for i in 0u32..(su + 1u32) {
+            let uf = i.to_f32() / su.to_f32()
+            let az = phi_start + uf * phi_len
+            let sin_a = std.f32.sin(az)
+            let cos_a = std.f32.cos(az)
+
+            let px = sin_p * sin_a * w * sx
+            let py = ny * sy
+            let pz = sin_p * cos_a * w * sz + lean * ny
+
+            let n = if j == 0u32 {
+                math.Vec3.NEG_Y
+            } else if j == sv {
+                math.Vec3.Y
+            } else {
+                let d_az = math.Vec3.new(sin_p * cos_a * w * sx, 0.0, -sin_p * sin_a * w * sz)
+                let d_po = math.Vec3.new(dw_sin * sin_a * sx, sin_p * sy, dw_sin * cos_a * sz + lean * sin_p)
+                sanitize_norm(d_az.cross(d_po))
+            }
+            part_push_v(mut p, math.Vec3.new(px, py, pz), n, uf, vf, col)
+        }
+    }
+
+    for j in 0u32..sv {
+        for i in 0u32..su {
+            let a = j * stride + i
+            let b = a + 1u32
+            let c = a + stride
+            let d = c + 1u32
+            if j > 0u32 { part_push_tri(mut p, a, b, d) }
+            if j + 1u32 < sv { part_push_tri(mut p, a, d, c) }
+        }
+    }
+    p
+}
+
+pub fn MeshBuf.add_blob(
+    mut m: MeshBuf, sx: f32, sy: f32, sz: f32, taper: f32, lean: f32,
+    seg_u: u32, seg_v: u32, paint: Paint, xf: math.Transform,
+) {
+    let p = blob_part(sx, sy, sz, taper, lean, seg_u, seg_v, 0.0, cove_world.TAU, false, math.Vec3.ONE)
+    commit(mut m, p, paint, xf)
+}
+
+pub fn MeshBuf.add_sphere(mut m: MeshBuf, r: f32, seg_u: u32, seg_v: u32, paint: Paint, xf: math.Transform) {
+    m.add_blob(r, r, r, 0.0, 0.0, seg_u, seg_v, paint, xf)
+}
+
+pub fn MeshBuf.add_torus(
+    mut m: MeshBuf, big_r: f32, tube_r: f32, radial_seg: u32, tube_seg: u32,
+    arc: f32, paint: Paint, xf: math.Transform,
+) {
+    let p = part_new(false)
+    let rs = if radial_seg < 3u32 { 3u32 } else { radial_seg }
+    let ts = if tube_seg < 3u32 { 3u32 } else { tube_seg }
+    let stride = rs + 1u32
+    for i in 0u32..(ts + 1u32) {
+        let uf = i.to_f32() / ts.to_f32()
+        let u = uf * arc
+        let cu = std.f32.cos(u)
+        let su = std.f32.sin(u)
+        for j in 0u32..(rs + 1u32) {
+            let vf = j.to_f32() / rs.to_f32()
+            let v = vf * cove_world.TAU
+            let cv = std.f32.cos(v)
+            let sv = std.f32.sin(v)
+            let rr = big_r + tube_r * cv
+            let vp = math.Vec3.new(rr * cu, rr * su, tube_r * sv)
+            let vn = sanitize_norm(math.Vec3.new(cv * cu, cv * su, sv))
+            part_push_v(mut p, vp, vn, uf, vf, math.Vec3.ONE)
+        }
+    }
+    for i in 0u32..ts {
+        for j in 0u32..rs {
+            let a = i * stride + j
+            let b = a + stride
+            let c = a + 1u32
+            let d = b + 1u32
+            part_push_tri(mut p, a, b, d)
+            part_push_tri(mut p, a, d, c)
+        }
+    }
+    commit(mut m, p, paint, xf)
+}
+
+priv fn catmull_rom(p0: f32, p1: f32, p2: f32, p3: f32, t: f32) -> f32 {
+    let t2 = t * t
+    let t3 = t2 * t
+    0.5 * ((2.0 * p1)
+        + (-p0 + p2) * t
+        + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * t2
+        + (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * t3)
+}
+
+priv fn sample_spline(pr: [f32], py: [f32], steps: u32) -> (Vec<f32>, Vec<f32>) {
+    let n = pr.len()
+    let out_r: Vec<f32> = []
+    let out_y: Vec<f32> = []
+    if n < 2u64 || steps == 0u32 {
+        for i in 0u64..n { out_r.push(pr[i]); out_y.push(py[i]) }
+        return (out_r, out_y)
+    }
+    let segs = (n - 1u64).to_f32()
+    for s in 0u32..(steps + 1u32) {
+        let u = s.to_f32() / steps.to_f32()
+        let p = u * segs
+        let idx = std.f32.floor(p).to_u64()
+        if idx >= n - 1u64 { idx = n - 2u64 }
+        let t = p - idx.to_f32()
+        let i0 = if idx == 0u64 { 0u64 } else { idx - 1u64 }
+        let i1 = idx
+        let i2 = idx + 1u64
+        let i3 = if idx + 2u64 >= n { n - 1u64 } else { idx + 2u64 }
+        out_r.push(cove_world.max2(catmull_rom(pr[i0], pr[i1], pr[i2], pr[i3], t), 0.0))
+        out_y.push(catmull_rom(py[i0], py[i1], py[i2], py[i3], t))
+    }
+    (out_r, out_y)
+}
+
+priv fn lathe_part(pr: [f32], py: [f32], seg: u32) -> Part {
+    let p = part_new(false)
+    let m = pr.len()
+    if m < 2u64 { return p }
+    let s = if seg < 3u32 { 3u32 } else { seg }
+    let stride = s + 1u32
+
+    for j in 0u64..m {
+        let r = pr[j]
+        let y = py[j]
+        let vf = j.to_f32() / (m - 1u64).to_f32()
+        let prev = if j == 0u64 { 0u64 } else { j - 1u64 }
+        let next = if j + 1u64 >= m { m - 1u64 } else { j + 1u64 }
+        let dr = pr[next] - pr[prev]
+        let dy = py[next] - py[prev]
+        let len2 = dr * dr + dy * dy
+        let (nr, ny): (f32, f32) = if len2 > 1e-10 {
+            let inv = 1.0 / std.f32.sqrt(len2)
+            (dy * inv, -dr * inv)
+        } else {
+            (1.0, 0.0)
+        }
+
+        for i in 0u32..(s + 1u32) {
+            let uf = i.to_f32() / s.to_f32()
+            let phi = uf * cove_world.TAU
+            let sp = std.f32.sin(phi)
+            let cp = std.f32.cos(phi)
+            let vp = math.Vec3.new(r * sp, y, r * cp)
+            let vn = if r < 1e-5 {
+                math.Vec3.new(0.0, if ny >= 0.0 { 1.0 } else { -1.0 }, 0.0)
+            } else {
+                sanitize_norm(math.Vec3.new(nr * sp, ny, nr * cp))
+            }
+            part_push_v(mut p, vp, vn, uf, vf, math.Vec3.ONE)
+        }
+    }
+
+    for j in 0u64..(m - 1u64) {
+        for i in 0u32..s {
+            let a = j.to_u32() * stride + i
+            let b = a + stride
+            let c = a + 1u32
+            let d = b + 1u32
+            if pr[j] > 1e-5 || pr[j + 1u64] > 1e-5 {
+                if pr[j] > 1e-5 { part_push_tri(mut p, a, c, d) }
+                if pr[j + 1u64] > 1e-5 { part_push_tri(mut p, a, d, b) }
+            }
+        }
+    }
+    p
+}
+
+pub fn MeshBuf.add_lathe(
+    mut m: MeshBuf, profile_r: [f32], profile_y: [f32],
+    steps: u32, seg: u32, smooth_spline: bool, paint: Paint, xf: math.Transform,
+) {
+    let (sr, sy) = if smooth_spline {
+        sample_spline(profile_r, profile_y, steps)
+    } else {
+        let rr: Vec<f32> = []
+        let yy: Vec<f32> = []
+        for i in 0u64..profile_r.len() { rr.push(profile_r[i]); yy.push(profile_y[i]) }
+        (rr, yy)
+    }
+    let p = lathe_part(sr.view_of(), sy.view_of(), seg)
+    commit(mut m, p, paint, xf)
+}
+
+priv fn build_capsule_profile(r: f32, len: f32, cap_seg: u32) -> (Vec<f32>, Vec<f32>) {
+    let cs = if cap_seg < 2u32 { 2u32 } else { cap_seg }
+    let half = len * 0.5
+    let pr: Vec<f32> = []
+    let py: Vec<f32> = []
+    for k in 0u32..(cs + 1u32) {
+        let a = (k.to_f32() / cs.to_f32()) * (cove_world.PI * 0.5)
+        pr.push(r * std.f32.sin(a))
+        py.push(-half - r * std.f32.cos(a))
+    }
+    for k in 0u32..(cs + 1u32) {
+        let a = (k.to_f32() / cs.to_f32()) * (cove_world.PI * 0.5)
+        pr.push(r * std.f32.cos(a))
+        py.push(half + r * std.f32.sin(a))
+    }
+    (pr, py)
+}
+
+pub fn MeshBuf.add_capsule(
+    mut m: MeshBuf, r: f32, len: f32, cap_seg: u32, rad_seg: u32, paint: Paint, xf: math.Transform,
+) {
+    let (pr, py) = build_capsule_profile(r, len, cap_seg)
+    let p = lathe_part(pr.view_of(), py.view_of(), rad_seg)
+    commit(mut m, p, paint, xf)
+}
+
+priv fn add_raft_capsule(
+    mut m: MeshBuf, r: f32, len: f32, cap_seg: u32, rad_seg: u32,
+    body_hex: u32, end_hex: u32, xf: math.Transform,
+) {
+    let (pr, py) = build_capsule_profile(r, len, cap_seg)
+    let p = lathe_part(pr.view_of(), py.view_of(), rad_seg)
+    let body_c = rgb_hex(body_hex)
+    let end_c = rgb_hex(end_hex)
+    let min_y = -(len * 0.5 + r)
+    let span = cove_world.max2(len + 2.0 * r, 1e-5)
+    let nv = p.pos.len() / 3u64
+    p.has_col = true
+    for i in 0u64..nv {
+        let y = p.pos[i * 3u64 + 1u64]
+        let q = (y - min_y) / span
+        let c = if std.f32.abs(q - 0.5) > 0.465 { end_c } else { body_c }
+        p.col.push(c.x)
+        p.col.push(c.y)
+        p.col.push(c.z)
+    }
+    let white_ao = Paint { lo: math.Vec3.ONE, hi: math.Vec3.ONE, gradient: false, apply_ao: false }
+    commit(mut m, p, white_ao, xf)
+}
+
+/// Bevelled rounded-rectangle window frame lying in local XY, rising along `+Z`.
+pub fn MeshBuf.add_ring_frame_rect(
+    mut m: MeshBuf, outer_hx: f32, outer_hy: f32, hole_hx: f32, hole_hy: f32,
+    outer_r: f32, hole_r: f32, depth: f32, bevel_xy: f32, bevel_z: f32,
+    paint: Paint, xf: math.Transform,
+) {
+    let p = part_new(false)
+    let cseg: u32 = 8u32
+    let stations = 4u32 * (cseg + 1u32)
+    let rings: u32 = 11u32
+    let ox_off = outer_hx - outer_r
+    let oy_off = outer_hy - outer_r
+    let ix_off = hole_hx - hole_r
+    let iy_off = hole_hy - hole_r
+
+    // Cross-section profile points `(t_radial in 0..1 from inner to outer, z, nr, nz)`.
+    // t_radial interpolates from inner contour (0) to outer contour (1) with inset/outset bevels.
+    for st in 0u32..(stations + 1u32) {
+        let wrap = st % stations
+        let corner = wrap / (cseg + 1u32)
+        let sub = wrap % (cseg + 1u32)
+        let ang = (corner.to_f32() + sub.to_f32() / cseg.to_f32()) * (cove_world.PI * 0.5)
+        let nx = std.f32.cos(ang)
+        let ny = std.f32.sin(ang)
+        let (sx, sy): (f32, f32) = match corner {
+            0u32 => (1.0, 1.0)
+            1u32 => (-1.0, 1.0)
+            2u32 => (-1.0, -1.0)
+            _ => (1.0, -1.0)
+        }
+        let ox = sx * ox_off + nx * outer_r
+        let oy = sy * oy_off + ny * outer_r
+        let ix = sx * ix_off + nx * hole_r
+        let iy = sy * iy_off + ny * hole_r
+        let nxy = math.Vec3.new(nx, ny, 0.0)
+        let uf = st.to_f32() / stations.to_f32()
+
+        // 11 cross-section rings: inner wall -> inner bevel (3) -> front face (2) -> outer bevel (3) -> outer wall (2).
+        for ri in 0u32..rings {
+            let (px, py, pz, vn): (f32, f32, f32, math.Vec3) = match ri {
+                0u32 => (ix, iy, 0.0, nxy.neg())
+                1u32 => (ix, iy, depth, nxy.neg())
+                2u32 => {
+                    let a = cove_world.PI * 0.5 * 0.333
+                    let off = bevel_xy * (1.0 - std.f32.cos(a))
+                    (ix + nx * off, iy + ny * off, depth + bevel_z * std.f32.sin(a),
+                     sanitize_norm(math.Vec3.new(-nx * std.f32.cos(a), -ny * std.f32.cos(a), std.f32.sin(a))))
+                }
+                3u32 => {
+                    let a = cove_world.PI * 0.5 * 0.667
+                    let off = bevel_xy * (1.0 - std.f32.cos(a))
+                    (ix + nx * off, iy + ny * off, depth + bevel_z * std.f32.sin(a),
+                     sanitize_norm(math.Vec3.new(-nx * std.f32.cos(a), -ny * std.f32.cos(a), std.f32.sin(a))))
+                }
+                4u32 => (ix + nx * bevel_xy, iy + ny * bevel_xy, depth + bevel_z, math.Vec3.Z)
+                5u32 => (ox - nx * bevel_xy, oy - ny * bevel_xy, depth + bevel_z, math.Vec3.Z)
+                6u32 => {
+                    let a = cove_world.PI * 0.5 * 0.333
+                    let off = bevel_xy * (1.0 - std.f32.sin(a))
+                    (ox - nx * off, oy - ny * off, depth + bevel_z * std.f32.cos(a),
+                     sanitize_norm(math.Vec3.new(nx * std.f32.sin(a), ny * std.f32.sin(a), std.f32.cos(a))))
+                }
+                7u32 => {
+                    let a = cove_world.PI * 0.5 * 0.667
+                    let off = bevel_xy * (1.0 - std.f32.sin(a))
+                    (ox - nx * off, oy - ny * off, depth + bevel_z * std.f32.cos(a),
+                     sanitize_norm(math.Vec3.new(nx * std.f32.sin(a), ny * std.f32.sin(a), std.f32.cos(a))))
+                }
+                8u32 => (ox, oy, depth, nxy)
+                9u32 => (ox, oy, 0.0, nxy)
+                _ => (ox, oy, 0.0, math.Vec3.NEG_Z)
+            }
+            part_push_v(mut p, math.Vec3.new(px, py, pz), vn, uf, ri.to_f32() / 10.0, math.Vec3.ONE)
+        }
+    }
+
+    for st in 0u32..stations {
+        for ri in 0u32..9u32 {
+            let a = ri + st * rings
+            let b = a + rings
+            let c = a + 1u32
+            let d = b + 1u32
+            part_push_tri(mut p, a, c, d)
+            part_push_tri(mut p, a, d, b)
+        }
+    }
+    commit(mut m, p, paint, xf)
+}
+
+pub fn MeshBuf.add_ring_frame(
+    mut m: MeshBuf, outer_h: f32, hole_h: f32, outer_r: f32, hole_r: f32,
+    depth: f32, bevel_xy: f32, bevel_z: f32, paint: Paint, xf: math.Transform,
+) {
+    m.add_ring_frame_rect(outer_h, outer_h, hole_h, hole_h, outer_r, hole_r, depth, bevel_xy, bevel_z, paint, xf)
+}
+
+priv fn add_plane(mut m: MeshBuf, w: f32, h: f32, paint: Paint, xf: math.Transform) {
+    let p = part_new(false)
+    let hx = w * 0.5
+    let hy = h * 0.5
+    part_push_v(mut p, math.Vec3.new(-hx, -hy, 0.0), math.Vec3.Z, 0.0, 0.0, math.Vec3.ONE)
+    part_push_v(mut p, math.Vec3.new(hx, -hy, 0.0), math.Vec3.Z, 1.0, 0.0, math.Vec3.ONE)
+    part_push_v(mut p, math.Vec3.new(hx, hy, 0.0), math.Vec3.Z, 1.0, 1.0, math.Vec3.ONE)
+    part_push_v(mut p, math.Vec3.new(-hx, hy, 0.0), math.Vec3.Z, 0.0, 1.0, math.Vec3.ONE)
+    part_push_tri(mut p, 0u32, 1u32, 2u32)
+    part_push_tri(mut p, 0u32, 2u32, 3u32)
+    commit(mut m, p, paint, xf)
+}
+
+priv fn add_bevelled_star(
+    mut m: MeshBuf, r_out: f32, r_in: f32, points: u32, half_d: f32, bevel: f32,
+    paint: Paint, xf: math.Transform,
+) {
+    let p = part_new(false)
+    let n_pts = points * 2u32
+    let sx: Vec<f32> = []
+    let sy: Vec<f32> = []
+    for i in 0u32..n_pts {
+        let a = i.to_f32() * (cove_world.PI / points.to_f32())
+        let r = if i % 2u32 == 0u32 { r_out } else { r_in }
+        sx.push(-std.f32.sin(a) * r)
+        sy.push(std.f32.cos(a) * r)
+    }
+
+    let cap_scale: f32 = 0.84
+    let bz = half_d + bevel
+
+    // Front and back flat star caps around center (0, 0, +-bz).
+    let front_c = (p.pos.len() / 3u64).to_u32()
+    part_push_v(mut p, math.Vec3.new(0.0, 0.0, bz), math.Vec3.Z, 0.5, 0.5, math.Vec3.ONE)
+    for i in 0u32..n_pts {
+        let px = sx[i.to_u64()] * cap_scale
+        let py = sy[i.to_u64()] * cap_scale
+        part_push_v(mut p, math.Vec3.new(px, py, bz), math.Vec3.Z, px * 0.5 + 0.5, py * 0.5 + 0.5, math.Vec3.ONE)
+    }
+    for i in 0u32..n_pts {
+        let j = (i + 1u32) % n_pts
+        part_push_tri(mut p, front_c, front_c + 1u32 + i, front_c + 1u32 + j)
+    }
+
+    let back_c = (p.pos.len() / 3u64).to_u32()
+    part_push_v(mut p, math.Vec3.new(0.0, 0.0, -bz), math.Vec3.NEG_Z, 0.5, 0.5, math.Vec3.ONE)
+    for i in 0u32..n_pts {
+        let px = sx[i.to_u64()] * cap_scale
+        let py = sy[i.to_u64()] * cap_scale
+        part_push_v(mut p, math.Vec3.new(px, py, -bz), math.Vec3.NEG_Z, px * 0.5 + 0.5, py * 0.5 + 0.5, math.Vec3.ONE)
+    }
+    for i in 0u32..n_pts {
+        let j = (i + 1u32) % n_pts
+        part_push_tri(mut p, back_c, back_c + 1u32 + j, back_c + 1u32 + i)
+    }
+
+    // Bevelled edge walls per star segment (sharp creases at star tips and valleys).
+    let rings: u32 = 8u32
+    for i in 0u32..n_pts {
+        let j = (i + 1u32) % n_pts
+        let x0 = sx[i.to_u64()]
+        let y0 = sy[i.to_u64()]
+        let x1 = sx[j.to_u64()]
+        let y1 = sy[j.to_u64()]
+        let enx = y1 - y0
+        let eny = -(x1 - x0)
+        let n2 = sanitize_norm(math.Vec3.new(enx, eny, 0.0))
+        let base = (p.pos.len() / 3u64).to_u32()
+
+        for ri in 0u32..rings {
+            let (sc, zz, nz_mix): (f32, f32, f32) = match ri {
+                0u32 => (cap_scale, bz, 1.0)
+                1u32 => (cove_world.lerp(cap_scale, 1.0, 0.30), half_d + bevel * 0.87, 0.87)
+                2u32 => (cove_world.lerp(cap_scale, 1.0, 0.72), half_d + bevel * 0.50, 0.50)
+                3u32 => (1.0, half_d, 0.0)
+                4u32 => (1.0, -half_d, 0.0)
+                5u32 => (cove_world.lerp(cap_scale, 1.0, 0.72), -half_d - bevel * 0.50, -0.50)
+                6u32 => (cove_world.lerp(cap_scale, 1.0, 0.30), -half_d - bevel * 0.87, -0.87)
+                _ => (cap_scale, -bz, -1.0)
+            }
+            let r_mix = std.f32.sqrt(cove_world.max2(1.0 - nz_mix * nz_mix, 0.0))
+            let vn = sanitize_norm(math.Vec3.new(n2.x * r_mix, n2.y * r_mix, nz_mix))
+            part_push_v(mut p, math.Vec3.new(x0 * sc, y0 * sc, zz), vn, 0.0, ri.to_f32() / 7.0, math.Vec3.ONE)
+            part_push_v(mut p, math.Vec3.new(x1 * sc, y1 * sc, zz), vn, 1.0, ri.to_f32() / 7.0, math.Vec3.ONE)
+        }
+        for ri in 0u32..(rings - 1u32) {
+            let a = base + ri * 2u32
+            let b = a + 1u32
+            let c = a + 2u32
+            let d = a + 3u32
+            part_push_tri(mut p, a, c, d)
+            part_push_tri(mut p, a, d, b)
+        }
+    }
+    commit(mut m, p, paint, xf)
+}
+
+priv fn add_eyes(mut m: MeshBuf, gap: f32, r: f32, y: f32, z: f32) {
+    let dark = Paint.solid(0x1b1013u32)
+    let glint = Paint.unlit_white()
+    for side in 0i32..2i32 {
+        let sx = if side == 0 { -gap } else { gap }
+        m.add_blob(r * 0.86, r * 1.08, r * 0.62, 0.0, 0.0, 14u32, 10u32, dark, xf_pos(sx, y, z))
+        m.add_blob(r * 0.34, r * 0.34, r * 0.21, 0.0, 0.0, 10u32, 8u32, glint, xf_pos(sx + r * 0.26, y + r * 0.42, z + r * 0.44))
+    }
+}
+
+// ---- Exact mesh IDs 0..7 --------------------------------------------------
+
+priv fn add_plaque_frames(
+    mut m: MeshBuf, outer_hx: f32, outer_hy: f32, hole_hx: f32, hole_hy: f32,
+    half_z: f32, paint: Paint,
+) {
+    for k in 0i32..2i32 {
+        let sign: f32 = if k == 0 { 1.0 } else { -1.0 }
+        let ry: f32 = if k == 0 { 0.0 } else { cove_world.PI }
+        let xf = xf_euler(0.0, 0.0, sign * (half_z - 0.018), 0.0, ry, 0.0)
+        m.add_ring_frame_rect(outer_hx, outer_hy, hole_hx, hole_hy, 0.20, 0.13, 0.036, 0.024, 0.030, paint, xf)
+    }
+}
+
+priv fn add_front_back_planes(mut m: MeshBuf, w: f32, h: f32, z: f32) {
+    let white = Paint.unlit_white()
+    add_plane(mut m, w, h, white, xf_euler(0.0, 0.0, z, 0.0, 0.0, 0.0))
+    add_plane(mut m, w, h, white, xf_euler(0.0, 0.0, -z, 0.0, cove_world.PI, 0.0))
+}
+
+priv fn bake_letter_body(mut m: MeshBuf) {
+    let half: f32 = 0.78
+    let half_z: f32 = 0.18
+    let white = Paint.solid(0xffffffu32)
+    m.add_box(1.56, 1.56, 0.36, 0.095, 4u32, white, math.Transform.IDENTITY)
+    add_plaque_frames(mut m, half, half, 0.60, 0.60, half_z, white)
+}
+
+priv fn bake_letter_tiles(mut m: MeshBuf) {
+    add_front_back_planes(mut m, 1.24, 1.24, 0.18 + 0.010)
+}
+
+priv fn bake_raft(mut m: MeshBuf) {
+    for k in -2i32..3i32 {
+        let len = 1.62 - std.f32.abs(k.to_f32()) * 0.12
+        let xf = xf_euler(k.to_f32() * 0.37, 0.0, 0.0, cove_world.PI * 0.5, 0.0, 0.0)
+        add_raft_capsule(mut m, 0.19, len, 6u32, 18u32, 0xd39a5eu32, 0xf6dcaeu32, xf)
+    }
+    let bar_paint = Paint.solid(0xf4e2bdu32)
+    m.add_box(1.95, 0.09, 0.15, 0.04, 3u32, bar_paint, xf_pos(0.0, 0.19, -0.62))
+    m.add_box(1.95, 0.09, 0.15, 0.04, 3u32, bar_paint, xf_pos(0.0, 0.19, 0.62))
+}
+
+priv fn bake_apple(mut m: MeshBuf) {
+    let pr: [f32; 8] = [0.0, 0.22, 0.46, 0.66, 0.70, 0.52, 0.24, 0.0]
+    let py: [f32; 8] = [0.16, 0.05, 0.12, 0.50, 0.86, 1.18, 1.20, 1.02]
+    m.add_lathe(pr, py, 36u32, 32u32, true, Paint.grad(0xc42022u32, 0xff5a3cu32), math.Transform.IDENTITY)
+    m.add_capsule(0.048, 0.42, 4u32, 12u32, Paint.solid(0x7a4a28u32), xf_euler(0.05, 1.22, 0.0, 0.0, 0.0, -0.22))
+    m.add_blob(0.26, 0.05, 0.13, 0.15, 0.0, 18u32, 12u32, Paint.grad(0x4c9a35u32, 0x9ad84fu32), xf_euler(0.32, 1.36, 0.02, 0.30, 0.20, 0.35))
+}
+
+priv fn bake_starfish(mut m: MeshBuf) {
+    let coral = Paint.grad(0xff6b35u32, 0xffb347u32)
+    m.add_blob(0.34, 0.34, 0.19, 0.0, 0.0, 22u32, 14u32, coral, xf_pos(0.0, 0.62, 0.0))
+    for k in 0i32..5i32 {
+        let a = k.to_f32() * (cove_world.TAU / 5.0)
+        let cx = -std.f32.sin(a) * 0.34
+        let cy = 0.62 + std.f32.cos(a) * 0.34
+        m.add_blob(0.16, 0.42, 0.14, 0.55, 0.0, 18u32, 12u32, coral, xf_euler(cx, cy, 0.0, 0.0, 0.0, a))
+    }
+}
+
+priv fn bake_ladybug(mut m: MeshBuf) {
+    m.add_blob(0.55, 0.42, 0.62, 0.15, 0.0, 28u32, 18u32, Paint.grad(0xd82824u32, 0xff5a48u32), xf_pos(0.0, 0.42, 0.0))
+    let dark = Paint.solid(0x2b2030u32)
+    m.add_sphere(0.26, 18u32, 14u32, dark, xf_pos(0.0, 0.46, 0.48))
+    m.add_sphere(0.11, 14u32, 10u32, dark, xf_pos(-0.22, 0.72, 0.06))
+    m.add_sphere(0.11, 14u32, 10u32, dark, xf_pos(0.22, 0.72, 0.06))
+    m.add_sphere(0.11, 14u32, 10u32, dark, xf_pos(-0.28, 0.64, -0.24))
+    m.add_sphere(0.11, 14u32, 10u32, dark, xf_pos(0.28, 0.64, -0.24))
+}
+
+priv fn bake_golden_star(mut m: MeshBuf) {
+    add_bevelled_star(mut m, 0.76, 0.34, 5u32, 0.11, 0.07, Paint.grad(0xf29f1du32, 0xffe05au32), xf_pos(0.0, 0.74, 0.0))
+}
+
+priv fn bake_beach_ball(mut m: MeshBuf) {
+    let r: f32 = 0.68
+    let xf = xf_pos(0.0, 0.72, 0.0)
+    let white_ao = Paint { lo: math.Vec3.ONE, hi: math.Vec3.ONE, gradient: false, apply_ao: true }
+    for seg in 0i32..6i32 {
+        let hex: u32 = match seg {
+            0 => 0xe84a38u32
+            2 => 0xffc53bu32
+            4 => 0x1f9a92u32
+            _ => 0xfff6e3u32
+        }
+        let p = blob_part(r, r, r, 0.0, 0.0, 8u32, 24u32, seg.to_f32() * (cove_world.TAU / 6.0), cove_world.TAU / 6.0, true, rgb_hex(hex))
+        commit(mut m, p, white_ao, xf)
+    }
+    let blue = Paint.solid(0x3b70c4u32)
+    m.add_blob(0.22, 0.077, 0.22, 0.0, 0.0, 18u32, 10u32, blue, xf_pos(0.0, 0.72 + 0.52, 0.0))
+    m.add_blob(0.22, 0.077, 0.22, 0.0, 0.0, 18u32, 10u32, blue, xf_pos(0.0, 0.72 - 0.52, 0.0))
+}
+
+// ---- Material Separation Pact meshes 8..21 --------------------------------
+
+/// Mesh 8: Rounded numeral medallion pebble disc (r=0.86, depth=0.34, chamfered rim).
+priv fn bake_medallion_body(mut m: MeshBuf) {
+    let pr: [f32; 7] = [0.0, 0.74, 0.84, 0.86, 0.86, 0.84, 0.74]
+    let py: [f32; 7] = [-0.17, -0.17, -0.12, -0.04, 0.04, 0.12, 0.17]
+    // Complete closed profile by closing top center.
+    let pr_full: [f32; 8] = [0.0, 0.74, 0.84, 0.86, 0.86, 0.84, 0.74, 0.0]
+    let py_full: [f32; 8] = [-0.17, -0.17, -0.12, -0.04, 0.04, 0.12, 0.17, 0.17]
+    let _unused = (pr, py)
+    let white = Paint.solid(0xffffffu32)
+    m.add_lathe(pr_full, py_full, 20u32, 36u32, false, white, xf_euler(0.0, 0.0, 0.0, cove_world.PI * 0.5, 0.0, 0.0))
+    m.add_torus(0.79, 0.045, 10u32, 36u32, cove_world.TAU, white, xf_pos(0.0, 0.0, 0.145))
+    m.add_torus(0.79, 0.045, 10u32, 36u32, cove_world.TAU, white, xf_pos(0.0, 0.0, -0.145))
+}
+
+priv fn add_disc_uv(mut m: MeshBuf, r: f32, z: f32, flip_z: bool) {
+    let p = part_new(false)
+    let seg: u32 = 32u32
+    let n = if flip_z { math.Vec3.NEG_Z } else { math.Vec3.Z }
+    part_push_v(mut p, math.Vec3.new(0.0, 0.0, z), n, 0.5, 0.5, math.Vec3.ONE)
+    for i in 0u32..(seg + 1u32) {
+        let a = (i.to_f32() / seg.to_f32()) * cove_world.TAU
+        let ca = std.f32.cos(a)
+        let sa = std.f32.sin(a)
+        let x = ca * r
+        let y = sa * r
+        let u = if flip_z { 0.5 - ca * 0.48 } else { 0.5 + ca * 0.48 }
+        let v = 0.5 + sa * 0.48
+        part_push_v(mut p, math.Vec3.new(x, y, z), n, u, v, math.Vec3.ONE)
+    }
+    for i in 0u32..seg {
+        if flip_z {
+            part_push_tri(mut p, 0u32, 1u32 + i + 1u32, 1u32 + i)
+        } else {
+            part_push_tri(mut p, 0u32, 1u32 + i, 1u32 + i + 1u32)
+        }
+    }
+    commit(mut m, p, Paint.unlit_white(), math.Transform.IDENTITY)
+}
+
+/// Mesh 9: Front/back circular UV planes for numeral medallions (`tileMaterial(100..124)`).
+priv fn bake_medallion_tiles(mut m: MeshBuf) {
+    add_disc_uv(mut m, 0.72, 0.178, false)
+    add_disc_uv(mut m, 0.72, -0.178, true)
+}
+
+priv fn rod_hex(n: i32) -> u32 {
+    match n {
+        1 => 0xE84A38u32  // red
+        2 => 0xF48C25u32  // orange
+        3 => 0xFFC636u32  // yellow
+        4 => 0x3CB049u32  // green
+        5 => 0x20A8A0u32  // aqua-cyan
+        6 => 0x8B5CF6u32  // lavender
+        7 => 0xEC4899u32  // berry-pink
+        8 => 0x3B66D4u32  // cobalt
+        9 => 0x64748Bu32  // slate-blue
+        _ => 0xFFF6E3u32  // cream
+    }
+}
+
+/// Meshes 10..19: Proportional unit-grooved Numberblock rods (1..10), length = n * 0.56,
+/// with carved unit grooves, a distinct 5-anchor collar for n >= 6, and front unit pips.
+priv fn bake_rod(n: i32, mut m: MeshBuf) {
+    let unit: f32 = 0.56
+    let total = n.to_f32() * unit
+    let body_paint = Paint.solid(rod_hex(n))
+    let pip_paint = Paint.solid(if n == 10 { 0xE84A38u32 } else { 0xfff6e3u32 })
+    let collar_paint = Paint.solid(0xFFD23Fu32)
+    let y_mid: f32 = 0.26
+
+    if n > 1 {
+        m.add_box(total - 0.08, 0.36, 0.36, 0.04, 3u32, body_paint, xf_pos(0.0, y_mid, 0.0))
+    }
+    for u in 0i32..n {
+        let ux = -total * 0.5 + (u.to_f32() + 0.5) * unit
+        m.add_box(0.50, 0.52, 0.52, 0.055, 3u32, body_paint, xf_pos(ux, y_mid, 0.0))
+        m.add_blob(0.085, 0.085, 0.04, 0.0, 0.0, 12u32, 8u32, pip_paint, xf_pos(ux, y_mid, 0.255))
+    }
+    if n >= 6 {
+        let x5 = -total * 0.5 + 5.0 * unit
+        m.add_box(0.07, 0.58, 0.58, 0.02, 2u32, collar_paint, xf_pos(x5, y_mid, 0.0))
+    }
+}
+
+/// Mesh 20: Mystery Cargo Crate with wooden slats and brass corner brackets.
+priv fn bake_cargo_crate(mut m: MeshBuf) {
+    let inner = Paint.solid(0xb0723au32)
+    let slat = Paint.solid(0xdc9e5du32)
+    let brass = Paint.solid(0xf2b544u32)
+    m.add_box(1.16, 1.06, 1.16, 0.05, 3u32, inner, xf_pos(0.0, 0.55, 0.0))
+    // Horizontal & vertical rim slats on front/back/sides.
+    for s in 0i32..2i32 {
+        let sign = if s == 0 { -1.0 } else { 1.0 }
+        for r in 0i32..2i32 {
+            let y: f32 = if r == 0 { 0.14 } else { 0.96 }
+            m.add_box(1.26, 0.14, 0.10, 0.03, 2u32, slat, xf_pos(0.0, y, sign * 0.57))
+            m.add_box(0.10, 0.14, 1.26, 0.03, 2u32, slat, xf_pos(sign * 0.57, y, 0.0))
+        }
+        m.add_box(1.18, 0.12, 0.08, 0.025, 2u32, slat, xf_euler(0.0, 0.55, sign * 0.57, 0.0, 0.0, 0.65))
+        m.add_box(0.08, 0.12, 1.18, 0.025, 2u32, slat, xf_euler(sign * 0.57, 0.55, 0.0, 0.65, 0.0, 0.0))
+    }
+    // 8 brass corner brackets.
+    for ix in 0i32..2i32 {
+        let sx: f32 = if ix == 0 { -0.56 } else { 0.56 }
+        for iz in 0i32..2i32 {
+            let sz: f32 = if iz == 0 { -0.56 } else { 0.56 }
+            for iy in 0i32..2i32 {
+                let sy: f32 = if iy == 0 { 0.10 } else { 1.00 }
+                m.add_box(0.18, 0.18, 0.18, 0.03, 2u32, brass, xf_pos(sx, sy, sz))
+            }
+        }
+    }
+}
+
+/// Mesh 21: Faceted Amber Fossil Gem / Star-Gem crystal.
+priv fn bake_gem(mut m: MeshBuf) {
+    let pr: [f32; 6] = [0.0, 0.34, 0.52, 0.52, 0.34, 0.0]
+    let py: [f32; 6] = [0.0, 0.22, 0.48, 0.68, 0.94, 1.14]
+    m.add_lathe(pr, py, 10u32, 6u32, false, Paint.grad(0xe87b1au32, 0xffe066u32), math.Transform.IDENTITY)
+}
+
+/// Mesh 22: Double-wide digraph wooden tile plaque (width=2.65, height=1.56, depth=0.36).
+priv fn bake_digraph_body(mut m: MeshBuf) {
+    let half_w: f32 = 1.325
+    let half_h: f32 = 0.78
+    let half_z: f32 = 0.18
+    let white = Paint.solid(0xffffffu32)
+    let brass = Paint.solid(0xD4A446u32)
+    m.add_box(2.65, 1.56, 0.36, 0.095, 4u32, white, math.Transform.IDENTITY)
+    add_plaque_frames(mut m, half_w, half_h, 1.06, 0.60, half_z, white)
+    // Brushed-brass dovetail joiner bars at top/bottom center seam.
+    m.add_box(0.14, 0.14, 0.40, 0.02, 2u32, brass, xf_pos(0.0, 0.73, 0.0))
+    m.add_box(0.14, 0.14, 0.40, 0.02, 2u32, brass, xf_pos(0.0, -0.73, 0.0))
+}
+
+/// Mesh 23: Double-wide digraph tile planes (width=2.15, height=1.24, front/back UV [0,1]).
+priv fn bake_digraph_tiles(mut m: MeshBuf) {
+    add_front_back_planes(mut m, 2.15, 1.24, 0.18 + 0.010)
+}
+
+/// Builds mesh `id` (`0..23`). Returns `true` if `id` is valid.
+pub fn build_mesh(id: i32, mut m: MeshBuf) -> bool {
+    if id >= 10 && id <= 19 {
+        bake_rod(id - 9, mut m)
+        m.sanitize()
+        return true
+    }
+    match id {
+        0 => bake_letter_body(mut m)
+        1 => bake_letter_tiles(mut m)
+        2 => bake_raft(mut m)
+        3 => bake_apple(mut m)
+        4 => bake_starfish(mut m)
+        5 => bake_ladybug(mut m)
+        6 => bake_golden_star(mut m)
+        7 => bake_beach_ball(mut m)
+        8 => bake_medallion_body(mut m)
+        9 => bake_medallion_tiles(mut m)
+        20 => bake_cargo_crate(mut m)
+        21 => bake_gem(mut m)
+        22 => bake_digraph_body(mut m)
+        23 => bake_digraph_tiles(mut m)
+        _ => return false
+    }
+    m.sanitize()
+    true
+}
+
+pub fn bake_mesh_info(id: i32, mut out_counts: [u32]) -> i32 {
+    if out_counts.len() < 2u64 { return -1 }
+    let m = MeshBuf.new()
+    if !build_mesh(id, mut m) { return -1 }
+    out_counts[0u64] = m.vertex_count()
+    out_counts[1u64] = m.index_count()
+    0
+}
+
+pub fn bake_mesh_data(
+    id: i32,
+    mut out_pos: [f32],
+    mut out_norm: [f32],
+    mut out_col: [f32],
+    mut out_uv: [f32],
+    mut out_idx: [u32],
+) -> i32 {
+    let m = MeshBuf.new()
+    if !build_mesh(id, mut m) { return -1 }
+    let vc = m.pos.len()
+    let uvc = m.uv.len()
+    let ic = m.idx.len()
+    if out_pos.len() < vc || out_norm.len() < vc || out_col.len() < vc || out_uv.len() < uvc || out_idx.len() < ic {
+        return -1
+    }
+    for i in 0u64..vc {
+        out_pos[i] = m.pos[i]
+        out_norm[i] = m.norm[i]
+        out_col[i] = m.col[i]
+    }
+    for i in 0u64..uvc { out_uv[i] = m.uv[i] }
+    for i in 0u64..ic { out_idx[i] = m.idx[i] }
+    ic.to_i32()
+}

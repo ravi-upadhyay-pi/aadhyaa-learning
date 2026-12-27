@@ -1,0 +1,144 @@
+load("@rules_blood//buck2:defs.bzl", "blood_library", "blood_test", "blood_wasm")
+load("@rules_rolldown//:defs.bzl", "rolldown_bundle", "rolldown_dev", "rolldown_lib", "rolldown_test")
+
+# The game's rules, written in Blood.
+
+blood_library(
+    name = "cove_world",
+    srcs = ["world.blood"],
+    deps = [
+        "//third_party/blood:materials",
+        "//third_party/blood:noise",
+    ],
+)
+
+blood_library(
+    name = "cove_phonics",
+    srcs = ["phonics.blood"],
+    deps = [":cove_world"],
+)
+
+blood_library(
+    name = "cove_math",
+    srcs = ["cove_math.blood"],
+    deps = [":cove_world"],
+)
+
+blood_library(
+    name = "cove_tiles",
+    srcs = ["tiles.blood"],
+    deps = [":cove_world"],
+)
+
+blood_library(
+    name = "cove_sculpt",
+    srcs = ["sculpt.blood"],
+    deps = [
+        ":cove_world",
+        "//third_party/blood:math",
+    ],
+)
+
+blood_library(
+    name = "cove_sim",
+    srcs = ["sim.blood"],
+    deps = [
+        ":cove_math",
+        ":cove_phonics",
+        ":cove_world",
+    ],
+)
+
+blood_test(
+    name = "cove_sim_test",
+    srcs = ["sim_tests.blood"],
+    deps = [
+        ":cove_math",
+        ":cove_phonics",
+        ":cove_sculpt",
+        ":cove_sim",
+        ":cove_tiles",
+        ":cove_world",
+    ],
+)
+
+blood_wasm(
+    name = "cove_wasm",
+    srcs = ["wasm_abi.blood"],
+    ffi_symbols = [
+        "cove_bake_material",
+        "cove_bake_mesh_data",
+        "cove_bake_mesh_info",
+        "cove_bake_terrain",
+        "cove_bake_tile",
+        "cove_init",
+        "cove_layout",
+        "cove_step",
+    ],
+    release = True,
+    deps = [
+        ":cove_sculpt",
+        ":cove_sim",
+        ":cove_tiles",
+        ":cove_world",
+    ],
+)
+
+# The page, drawing, and sound, written in JavaScript.
+
+rolldown_lib(
+    name = "web",
+    srcs = [
+        "anchors.js",
+        "audio.js",
+        "blocks.js",
+        "bridge.js",
+        "hud.js",
+        "main.js",
+        "stage25d.js",
+    ],
+    exports = {".": "main.js"},
+)
+
+STATIC_FILES = {
+    "cove.wasm": ":cove_wasm",
+    "index.html": "index.html",
+} | {
+    file: file
+    for file in glob([
+        "audio/**",
+        "img/**/*.webp",
+    ])
+}
+
+rolldown_bundle(
+    name = "app",
+    entries = {"app": ":web"},
+    minify = True,
+    static_files = STATIC_FILES,
+    visibility = ["PUBLIC"],
+)
+
+# buck2 run //letter_cove:dev
+rolldown_dev(
+    name = "dev",
+    entries = {"app": ":web"},
+    static_files = STATIC_FILES,
+)
+
+rolldown_test(
+    name = "web_test",
+    srcs = ["web.test.js"],
+    associates = [":web"],
+    env = "node",
+    static_files = STATIC_FILES,
+)
+
+# Plays the game in an installed browser.
+rolldown_test(
+    name = "browser_test",
+    srcs = ["game.browser.test.js"],
+    associates = [":web"],
+    env = "browser",
+    static_files = STATIC_FILES,
+)

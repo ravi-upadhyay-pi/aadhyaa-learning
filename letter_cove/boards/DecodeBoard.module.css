@@ -1,0 +1,61 @@
+.phonemeBar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 1.5vw, 18px);
+  padding: clamp(12px, 1.8vh, 20px) clamp(20px, 3vw, 34px);
+  border-radius: var(--ui-radius-lg);
+  border: 4px solid var(--ui-cream);
+  background: linear-gradient(180deg, #fffdf7 0%, #f6e2be 100%);
+  box-shadow: 0 8px 0 var(--ui-wood-dark), 0 16px 30px rgba(48, 25, 8, 0.3);
+}
+
+.phonemeChip {
+  width: clamp(72px, 9.5vw, 102px);
+  height: clamp(86px, 11vw, 118px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 4px 10px;
+  border-radius: var(--ui-radius-sm);
+  border: 3px solid rgba(148, 96, 44, 0.28);
+  background: #fffdf5;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.phonemeChip:active {
+  transform: scale(0.94);
+  border-color: var(--ui-sky);
+}
+
+.glyphWrap {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.soundDot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--ui-sky);
+  box-shadow: 0 2px 0 var(--ui-sky-deep);
+}
+
+.choiceGrid {
+  width: 100%;
+  max-width: 780px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(14px, 2.2vw, 26px);
+}
+
+.picChoice {
+  width: 100%;
+  height: clamp(168px, 30vh, 248px);
+  padding: 3px;
+}

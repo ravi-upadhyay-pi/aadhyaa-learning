@@ -1,0 +1,54 @@
+import { For, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { ChoiceTile, PictureCard, resolveChoiceState } from "@aadhyaa/ui";
+import { SoundGlyph } from "../components/Glyph";
+import type { SafariRound } from "../engine/types";
+import { wordPicture } from "../shared/pictures";
+import layout from "./BoardLayout.module.css";
+import styles from "./SafariBoard.module.css";
+import type { BoardProps, ReadingBoardCallbacks } from "./types";
+
+/** Floating bubble phoneme safari with anchor photo reward reveal on solve. */
+export function SafariBoard(props: BoardProps<SafariRound, ReadingBoardCallbacks>): JSX.Element {
+  return (
+    <div class={layout.board} data-testid="board-safari">
+      <Show when={props.round.solved && wordPicture(props.round.anchorWord)}>
+        {(picture) => (
+          <div class={styles.rewardWrap} data-testid="safari-anchor-reward">
+            <PictureCard
+              src={picture()}
+              alt={props.round.anchorWord}
+              fit="contain"
+              aspect="square"
+              caption={props.round.anchorWord}
+              class={styles.rewardCard}
+            />
+          </div>
+        )}
+      </Show>
+      <div class={styles.bubbleField} role="group" aria-label="Letter bubbles">
+        <For each={props.round.choices}>
+          {(letter, idx) => (
+            <ChoiceTile
+              variant="bubble"
+              state={resolveChoiceState({
+                isTarget: letter === props.round.targetLetter,
+                isWrong: props.round.wrongPicked.includes(letter),
+                solved: props.round.solved,
+                misses: props.misses,
+              })}
+              correct={letter === props.round.targetLetter}
+              disabled={props.round.solved}
+              style={{ "animation-delay": `${idx() * 0.25}s` }}
+              testId={`safari-bubble-${letter}`}
+              aria-label={`Letter ${letter}`}
+              onSelect={() => props.cb.onAnswer(letter)}
+            >
+              <SoundGlyph sound={letter} />
+            </ChoiceTile>
+          )}
+        </For>
+      </div>
+    </div>
+  );
+}

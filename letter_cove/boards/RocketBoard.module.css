@@ -1,0 +1,146 @@
+.rocketPanel {
+  width: min(760px, 100%);
+  padding: clamp(16px, 2.4vh, 26px) clamp(18px, 3vw, 32px);
+  border-radius: var(--ui-radius-lg);
+  border: 4px solid rgba(224, 242, 254, 0.9);
+  background: rgba(20, 34, 72, 0.78);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 10px 0 rgba(12, 22, 52, 0.72), 0 20px 38px rgba(10, 16, 40, 0.42);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(14px, 2vh, 22px);
+}
+
+.equationRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 1.6vw, 18px);
+}
+
+.eqPill,
+.eqBlank,
+.eqWhole {
+  min-width: clamp(54px, 6.8vw, 72px);
+  height: clamp(54px, 6.8vw, 72px);
+  padding: 0 12px;
+  border-radius: var(--ui-radius-sm);
+  border: 3px solid var(--ui-cream);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(28px, 3.6vw, 40px);
+  font-weight: 900;
+  color: var(--ui-cream);
+  text-shadow: 0 2px 3px rgba(18, 30, 52, 0.45);
+}
+
+.eqBlank {
+  border-style: dashed;
+  border-color: var(--ui-gold);
+  background: rgba(251, 191, 36, 0.22);
+  color: var(--ui-gold);
+}
+
+.eqBlank[data-slot-state="solved"] {
+  border-style: solid;
+  border-color: var(--ui-emerald);
+  color: var(--ui-cream);
+  box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.4);
+}
+
+.eqWhole {
+  background: var(--ui-cream);
+  color: var(--ui-ink);
+  text-shadow: none;
+}
+
+.eqOp {
+  font-size: clamp(28px, 3.6vw, 40px);
+  font-weight: 900;
+  color: var(--ui-cream);
+}
+
+.fuelTrack {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 1.8vw, 18px);
+}
+
+.rocketIcon {
+  width: clamp(56px, 7.5vw, 84px);
+  height: clamp(56px, 7.5vw, 84px);
+  object-fit: contain;
+  flex: none;
+  transition: transform 0.4s cubic-bezier(0.24, 1.5, 0.45, 1);
+}
+
+.fuelTrack[data-solved="true"] .rocketIcon {
+  transform: translateY(-10px) rotate(10deg) scale(1.12);
+}
+
+.fuelBar {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: clamp(4px, 0.7vw, 8px);
+  padding: 10px;
+  border-radius: var(--ui-radius-md);
+  background: rgba(255, 255, 255, 0.14);
+  border: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+.fuelUnit {
+  flex: 1;
+  height: clamp(40px, 6.2vh, 58px);
+  border-radius: 10px;
+  border: 3px solid rgba(255, 253, 245, 0.9);
+  box-shadow: inset 0 -4px 0 rgba(18, 30, 52, 0.18);
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.fuelEmpty {
+  background: rgba(255, 255, 255, 0.12);
+  border: 3px dashed rgba(251, 191, 36, 0.72);
+  box-shadow: none;
+}
+
+.rodTile {
+  width: clamp(94px, 12.5vw, 126px);
+  height: clamp(94px, 12.5vw, 126px);
+}
+
+.rodContent {
+  width: 100%;
+  height: 100%;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.rodNum {
+  width: 60%;
+  height: 60%;
+}
+
+.miniRod {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+
+.rodDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  border: 1.5px solid rgba(48, 25, 8, 0.35);
+}

@@ -1,7 +1,8 @@
-import { BIOME } from '../shared/bridge.ts';
 import { LETTERS, TWO_LETTER_SOUNDS } from '../shared/tiles.ts';
 import { Sound } from '../sound/sound.ts';
 import type { VoicePart } from '../sound/voice.ts';
+
+const WORLDS = [0, 1, 2, 3, 4, 5] as const;
 
 const failures: string[] = [];
 addEventListener('unhandledrejection', (event) => failures.push(String(event.reason)));
@@ -18,7 +19,7 @@ sound.unlock();
 sound.mixer.context = realContext;
 if (!resumed) failures.push('unlock() did not resume a suspended AudioContext');
 
-for (const world of Object.values(BIOME)) sound.update(world);
+for (const world of WORLDS) sound.update(world);
 
 const { effects } = sound;
 effects.harp(3, 6);

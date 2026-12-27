@@ -1,47 +1,14 @@
-load("@rules_blood//buck2:defs.bzl", "blood_library", "blood_test", "blood_wasm")
-load("@rules_rolldown//:defs.bzl", "rolldown_bundle", "rolldown_dev", "rolldown_lib", "rolldown_test")
+load("@rolldown_plugin_solid//:defs.bzl", "solid_bundle", "solid_dev", "solid_lib", "solid_test")
+load("@rules_rolldown//:defs.bzl", "rolldown_lib", "rolldown_test")
 
-# The game's rules, written in Blood.
-
-RULES = glob(
-    ["rules/*.blood"],
-    exclude = ["rules/wasm_abi.blood"],
-)
-
-blood_library(
-    name = "cove",
-    srcs = RULES,
-)
-
-blood_test(
-    name = "rules_test",
-    srcs = RULES + glob(["rules/tests/*.blood"]),
-)
-
-blood_wasm(
-    name = "cove_wasm",
-    srcs = ["rules/wasm_abi.blood"],
-    cpu = "-mno-simd128",
-    ffi_symbols = [
-        "cove_init",
-        "cove_layout",
-        "cove_stage_layout",
-        "cove_step",
-    ],
-    release = True,
-    deps = [":cove"],
-)
-
-# The page, drawing, and sound, written in TypeScript.
-
-# What the other parts share: the connection to the rules, words, letters, and pictures.
+# Shared word lists, stories, glyphs, pictures, and storage helpers.
 rolldown_lib(
     name = "shared",
     srcs = glob(["shared/*.ts"]),
     typecheck = True,
 )
 
-# The voice, the effects, and the background sounds.
+# Recorded voices, Web Audio effects, and world ambience.
 rolldown_lib(
     name = "sound",
     srcs = glob(["sound/*.ts"]),
@@ -49,23 +16,7 @@ rolldown_lib(
     deps = [":shared"],
 )
 
-# The painted worlds, and the answers in them.
-rolldown_lib(
-    name = "stage",
-    srcs = glob(["stage/*.ts"]),
-    typecheck = True,
-    deps = [":shared"],
-)
-
-# The board, the buttons, and the settings.
-rolldown_lib(
-    name = "hud",
-    srcs = glob(["hud/*.ts"]),
-    typecheck = True,
-    deps = [":shared"],
-)
-
-# Pure TypeScript game engine and curriculum rules.
+# Pure TypeScript game engine, round generators, session state, and narration.
 rolldown_lib(
     name = "engine",
     srcs = glob(["engine/*.ts"]),
@@ -76,25 +27,42 @@ rolldown_lib(
     ],
 )
 
-# What buttons ask for, what the game says, and saved progress.
-rolldown_lib(
-    name = "game",
-    srcs = glob(["game/*.ts"]),
-    typecheck = True,
-    deps = [":shared"],
-)
-
-rolldown_lib(
-    name = "web",
-    srcs = ["main.ts"] + glob(["styles/*.css"]),
-    exports = {".": "main.ts"},
+# Modular Solid v2 UI shell, controller, components, and 12 activity boards.
+solid_lib(
+    name = "ui",
+    srcs = glob([
+        "boards/*.tsx",
+        "boards/*.ts",
+        "boards/*.module.css",
+        "components/*.tsx",
+        "components/*.module.css",
+        "controller/*.ts",
+    ]) + [
+        "App.tsx",
+        "App.module.css",
+    ],
+    exports = {".": "App.tsx"},
+    module_name = "@aadhyaa/letter_cove_ui",
+    prebundle = True,
     typecheck = True,
     deps = [
-        ":game",
-        ":hud",
+        ":engine",
         ":shared",
         ":sound",
-        ":stage",
+        "//ui:ui",
+        "@third_party//npm/scopes/solidjs/web:web",
+        "@third_party//npm/solid-js:solid-js",
+    ],
+)
+
+solid_lib(
+    name = "web",
+    srcs = ["main.tsx"],
+    exports = {".": "main.tsx"},
+    typecheck = True,
+    deps = [
+        ":ui",
+        "@third_party//npm/scopes/solidjs/web:web",
     ],
 )
 
@@ -103,7 +71,6 @@ OLDEST_BROWSER = "safari15.6"
 
 STATIC_FILES = {
     "apple-touch-icon.png": "apple-touch-icon.png",
-    "cove.wasm": ":cove_wasm",
     "index.html": "index.html",
     "manifest.json": "manifest.json",
 } | {
@@ -114,17 +81,17 @@ STATIC_FILES = {
     ])
 }
 
-rolldown_bundle(
+solid_bundle(
     name = "app",
     entries = {"app": ":web"},
     minify = True,
-    target = OLDEST_BROWSER,
     static_files = STATIC_FILES,
+    target = OLDEST_BROWSER,
     visibility = ["PUBLIC"],
 )
 
 # buck2 run //letter_cove:dev
-rolldown_dev(
+solid_dev(
     name = "dev",
     entries = {"app": ":web"},
     static_files = STATIC_FILES,
@@ -133,7 +100,10 @@ rolldown_dev(
 
 rolldown_test(
     name = "engine_test",
-    srcs = ["tests/engine.test.ts"],
+    srcs = [
+        "tests/engine.test.ts",
+        "tests/voice_queue.test.ts",
+    ],
     associates = [
         ":engine",
         ":shared",
@@ -143,38 +113,38 @@ rolldown_test(
 )
 
 rolldown_test(
-    name = "web_test",
-    srcs = glob(
-        ["tests/*.ts"],
-        exclude = [
-            "tests/*.browser.test.ts",
-            "tests/engine.test.ts",
-            "tests/start_game.ts",
-        ],
-    ),
-    associates = [
-        ":game",
-        ":shared",
-        ":sound",
-    ],
-    env = "node",
-    static_files = STATIC_FILES | {
-        "dist": ":app",
-    } | {
-        file: file
-        for file in glob(["rules/*.blood"])
-    },
-)
-
-# Plays the game in an installed browser.
-rolldown_test(
-    name = "browser_test",
-    srcs = glob(["tests/*.browser.test.ts"]) + ["tests/start_game.ts"],
+    name = "sound_browser_test",
+    srcs = ["tests/sound.browser.test.ts"],
     associates = [
         ":shared",
         ":sound",
-        ":web",
     ],
     env = "browser",
     static_files = STATIC_FILES,
+)
+
+solid_test(
+    name = "ui_dom_test",
+    srcs = ["tests/ui.dom.test.tsx"],
+    associates = [":engine"],
+    env = "happy-dom",
+    deps = [
+        ":ui",
+        "@third_party//npm/scopes/solidjs/testing-library:testing-library",
+        "@third_party//npm/scopes/solidjs/web:web",
+        "@third_party//npm/solid-js:solid-js",
+    ],
+)
+
+solid_test(
+    name = "browser_test",
+    srcs = ["tests/cove.browser.test.tsx"],
+    env = "browser",
+    static_files = STATIC_FILES,
+    deps = [
+        ":ui",
+        "@third_party//npm/scopes/solidjs/testing-library:testing-library",
+        "@third_party//npm/scopes/solidjs/web:web",
+        "@third_party//npm/solid-js:solid-js",
+    ],
 )

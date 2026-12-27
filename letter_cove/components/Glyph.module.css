@@ -1,0 +1,28 @@
+.glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 72%;
+  height: 72%;
+  pointer-events: none;
+}
+
+.wide {
+  width: 88%;
+}
+
+.emblem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 74%;
+  height: 74%;
+  pointer-events: none;
+}
+
+.glyph svg,
+.emblem svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}

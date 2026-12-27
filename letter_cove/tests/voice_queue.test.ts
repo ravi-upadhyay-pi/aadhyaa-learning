@@ -12,10 +12,18 @@ test("voice_speechAndClips_ducksMusicAndUsesEnUsFallback", async () => {
   const prevSynth = g.speechSynthesis;
   const prevUtt = g.SpeechSynthesisUtterance;
 
+  const createdGains: MockGain[] = [];
+
   class MockGain {
+    target: unknown = null;
+    disconnected = 0;
     gain = { value: 1, setValueAtTime() {}, linearRampToValueAtTime() {} };
-    connect() {
+    connect(target?: unknown) {
+      this.target = target ?? null;
       return this;
+    }
+    disconnect() {
+      this.disconnected++;
     }
   }
   class MockSource {
@@ -59,7 +67,11 @@ test("voice_speechAndClips_ducksMusicAndUsesEnUsFallback", async () => {
     const fakeMixer = {
       context: {
         currentTime: 0,
-        createGain: () => new MockGain(),
+        createGain: () => {
+          const node = new MockGain();
+          createdGains.push(node);
+          return node;
+        },
         createBufferSource: () => new MockSource(),
       },
       voice: new MockGain(),
@@ -74,18 +86,28 @@ test("voice_speechAndClips_ducksMusicAndUsesEnUsFallback", async () => {
       get: async (_ctx: AudioContext, n: string) => fakeClips.get(n) ?? null,
     };
 
-    // Act: speak an unrecorded phrase (falls back to Web Speech en-US) and a recorded clip
+    // Act: speak an unrecorded phrase, a recorded clip, and an aborted gap line
     voice.say({ kind: "prompt", parts: [{ say: "Tap any picture!" }] });
     await new Promise((r) => setTimeout(r, 30));
     voice.say({ kind: "celebration", parts: [{ clip: "great_job", say: "Great job!" }] });
     await new Promise((r) => setTimeout(r, 40));
+    voice.say({ kind: "prompt", parts: [{ gap: 200 }] });
+    await new Promise((r) => setTimeout(r, 10));
+    voice.stop();
+    await new Promise((r) => setTimeout(r, 70));
 
-    // Assert: music ducking toggled on/off per utterance, en-US preserved, clip bypassed Web Speech
+    // Assert: music ducking toggled on/off per utterance, en-US preserved, clip bypassed Web Speech, and every line GainNode disconnected
+    const lineGains = createdGains.filter((node) => node.target === fakeMixer.voice);
     assert.equal(utterances.length, 1);
     assert.equal(utterances[0].text, "Tap any picture!");
     assert.equal(utterances[0].lang, "en-US");
     assert.equal(clipStarted, 1);
-    assert.deepEqual(talkingTransitions, [true, false, true, false]);
+    assert.deepEqual(talkingTransitions, [true, false, true, false, true, false]);
+    assert.equal(lineGains.length, 3);
+    assert.ok(
+      lineGains.every((node) => node.disconnected === 1),
+      `expected every per-line GainNode disconnected once, got ${lineGains.map((n) => n.disconnected).join(",")}`,
+    );
   } finally {
     g.speechSynthesis = prevSynth;
     g.SpeechSynthesisUtterance = prevUtt;

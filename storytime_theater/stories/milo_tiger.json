@@ -581,7 +581,7 @@
         "props": [
           {
             "id": "prop_lantern",
-            "x": 44,
+            "x": 35,
             "y": 4,
             "slot": 1,
             "motion": "glow"

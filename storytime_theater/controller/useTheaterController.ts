@@ -42,6 +42,7 @@ export interface TheaterTiming {
 
 export interface TheaterAppProps {
   initialCatalog?: StoryCatalog;
+  catalog?: () => StoryCatalog | null;
   initialStory?: StoryDef;
   storyId?: string;
   audio?: TheaterAudioPort;
@@ -117,9 +118,11 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
     wordLang: wordLang(),
     stars: stars(),
   });
-  const [catalog, setCatalog] = createSignal<StoryCatalog | null>(
+  const hasExternalCatalog = untrack(() => Boolean(props.catalog));
+  const [localCatalog, setLocalCatalog] = createSignal<StoryCatalog | null>(
     untrack(() => props.initialCatalog) ?? null,
   );
+  const catalog = (): StoryCatalog | null => (props.catalog ? props.catalog() : localCatalog());
   const initialStory = untrack(() => props.initialStory);
   const [session, setSession] = createSignal<TheaterSession | null>(
     initialStory ? createSession(initialStory) : null,
@@ -482,12 +485,12 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
     if (initial) speakNode(initial);
     else if (props.storyId) void openStoryById(props.storyId);
     const catalogAbort = new AbortController();
-    if (!catalog()) {
+    if (!hasExternalCatalog && !localCatalog()) {
       fetch(storyAsset("stories/catalog.json", assetBase), { signal: catalogAbort.signal })
         .then((resp) => (resp.ok ? (resp.json() as Promise<StoryCatalog>) : Promise.reject()))
         .then((data) => {
           if (catalogAbort.signal.aborted) return;
-          setCatalog(data);
+          setLocalCatalog(data);
           if (props.onExitStory || props.storyId) return;
           const params = new URLSearchParams(window.location.search);
           const langParam = params.get("lang");

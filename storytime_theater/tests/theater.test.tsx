@@ -679,3 +679,110 @@ await runTest("TheaterAudio_speak_routesEnglishToMesmTtsAndKannadaToWebSpeech", 
     win.SpeechSynthesisUtterance = prevUtt;
   }
 });
+
+await runTest("SkyCelestialLayer_paintedAndOpenSkyBackdrops_suppressesDuplicateOrbsOnlyWherePainted", () => {
+  // Arrange: build a multi-beat story spanning painted-celestial and open-sky backdrops
+  const beats: Array<{
+    backdrop: string;
+    timeOfDay: "morning" | "afternoon" | "sunset" | "twilight" | "night";
+    expectSun: boolean;
+    expectMoon: boolean;
+  }> = [
+    { backdrop: "bg_hillside", timeOfDay: "morning", expectSun: false, expectMoon: false },
+    { backdrop: "bg_rainy_garden", timeOfDay: "afternoon", expectSun: false, expectMoon: false },
+    { backdrop: "bg_park", timeOfDay: "morning", expectSun: false, expectMoon: false },
+    { backdrop: "bg_twilight_hill", timeOfDay: "sunset", expectSun: false, expectMoon: false },
+    { backdrop: "bg_twilight_hill", timeOfDay: "twilight", expectSun: false, expectMoon: false },
+    { backdrop: "bg_starry_camp", timeOfDay: "night", expectSun: false, expectMoon: false },
+    { backdrop: "bg_porch", timeOfDay: "morning", expectSun: true, expectMoon: false },
+    { backdrop: "bg_porch", timeOfDay: "twilight", expectSun: true, expectMoon: true },
+    { backdrop: "bg_brook", timeOfDay: "afternoon", expectSun: true, expectMoon: false },
+    { backdrop: "bg_brook", timeOfDay: "twilight", expectSun: true, expectMoon: true },
+    { backdrop: "bg_cozy_kitchen", timeOfDay: "morning", expectSun: false, expectMoon: false },
+  ];
+  const nodes: StoryDef["nodes"] = {
+    end: { kind: "curtain_call", takeaway_rhyme: "Done!" },
+  };
+  beats.forEach((beat, idx) => {
+    nodes[`b${idx}`] = {
+      kind: "beat",
+      backdrop: beat.backdrop,
+      time_of_day: beat.timeOfDay,
+      atmosphere: "sunbeams",
+      speaker: "milo",
+      text: `Beat ${idx}`,
+      stage: { puppets: [{ id: "milo", x: 50, y: 0, motion: "idle_breathe" }] },
+      next: idx + 1 < beats.length ? `b${idx + 1}` : "end",
+    };
+  });
+  const skyStory: StoryDef = {
+    schema_version: 1,
+    id: "sky_check",
+    title: "Sky Check",
+    entry: "b0",
+    nodes,
+  };
+  const audio = new RecordingAudio();
+  render(() => <TheaterApp initialCatalog={FIXTURE_CATALOG} initialStory={skyStory} audio={audio} />);
+
+  // Act + Assert: walk every beat and verify sun/moon suppression matches backdrop art
+  for (let i = 0; i < beats.length; i++) {
+    const beat = beats[i];
+    const sunOpacity = Number(screen.getByTestId("sky-sun").style.opacity);
+    const moonOpacity = Number(screen.getByTestId("sky-moon").style.opacity);
+    assert(
+      (sunOpacity > 0) === beat.expectSun,
+      `expected sun visible=${beat.expectSun} on ${beat.backdrop}/${beat.timeOfDay}, got opacity=${sunOpacity}`,
+    );
+    assert(
+      (moonOpacity > 0) === beat.expectMoon,
+      `expected moon visible=${beat.expectMoon} on ${beat.backdrop}/${beat.timeOfDay}, got opacity=${moonOpacity}`,
+    );
+    if (i + 1 < beats.length) {
+      fireEvent.click(screen.getByTestId("next-btn"));
+      flush();
+    }
+  }
+});
+
+await runTest("useTheaterController_withReactiveCatalogProp_skipsCatalogFetchAndUsesLiveCatalog", async () => {
+  // Arrange: spy on fetch while mounting TheaterApp with a null-starting reactive catalog accessor
+  const fetchedUrls: string[] = [];
+  const origFetch = globalThis.fetch;
+  globalThis.fetch = (async (input: RequestInfo | URL) => {
+    fetchedUrls.push(String(input));
+    return new Response("{}", { status: 200 });
+  }) as typeof fetch;
+  const [liveCatalog, setLiveCatalog] = createSignal<StoryCatalog | null>(null);
+  const audio = new RecordingAudio();
+
+  try {
+    const { container } = render(() => (
+      <TheaterApp catalog={liveCatalog} initialStory={FIXTURE_STORY} audio={audio} />
+    ));
+    flush();
+    await new Promise((resolve) => setTimeout(resolve, 10));
+
+    // Assert: no duplicate catalog.json fetch was fired
+    assert(
+      !fetchedUrls.some((url) => url.includes("catalog.json")),
+      `expected no catalog.json fetch when reactive catalog prop is passed, got: ${fetchedUrls.join(", ")}`,
+    );
+
+    // Act: populate external catalog signal and tap Milo puppet
+    setLiveCatalog(FIXTURE_CATALOG);
+    flush();
+    const milo = container.querySelector('[data-puppet="milo"]') as HTMLButtonElement | null;
+    assert(milo !== null, "expected milo puppet");
+    fireEvent.click(milo);
+    flush();
+
+    // Assert: controller reads live catalog reactions reactively
+    assert(
+      audio.spoken.some((req) => req.text === FIXTURE_CATALOG.puppet_reactions.milo),
+      "expected puppet reaction from reactive catalog signal",
+    );
+  } finally {
+    globalThis.fetch = origFetch;
+  }
+});

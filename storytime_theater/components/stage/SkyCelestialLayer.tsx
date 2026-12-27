@@ -62,18 +62,29 @@ const MOON_ARC: Record<TimeOfDay, CelestialPose> = {
 };
 
 const CLOUD_SPECS: readonly CloudSpec[] = [
-  { top: "8%", width: "164px", height: "48px", delay: "-6s", dur: "42s" },
-  { top: "17%", width: "210px", height: "58px", delay: "-22s", dur: "56s" },
-  { top: "11%", width: "132px", height: "40px", delay: "-34s", dur: "48s" },
-  { top: "23%", width: "178px", height: "50px", delay: "-14s", dur: "62s" },
+  { top: "5%", width: "260px", height: "84px", delay: "-6s", dur: "46s" },
+  { top: "14%", width: "320px", height: "102px", delay: "-22s", dur: "58s" },
+  { top: "8%", width: "230px", height: "74px", delay: "-34s", dur: "52s" },
+  { top: "20%", width: "285px", height: "90px", delay: "-14s", dur: "64s" },
 ];
+
+// Suppress CSS celestial orbs on backdrops whose artwork already paints a sun or moon.
+const PAINTED_SUN_BACKDROPS = new Set([
+  "bg_hillside",
+  "bg_rainy_garden",
+  "bg_park",
+  "bg_twilight_hill",
+]);
+const PAINTED_MOON_BACKDROPS = new Set(["bg_starry_camp", "bg_twilight_hill"]);
 
 export function SkyCelestialLayer(props: SkyCelestialLayerProps): JSX.Element {
   const isIndoor = (): boolean => isIndoorBackdrop(props.backdrop);
+  const sunAllowed = (): boolean => !isIndoor() && !PAINTED_SUN_BACKDROPS.has(props.backdrop);
+  const moonAllowed = (): boolean => !isIndoor() && !PAINTED_MOON_BACKDROPS.has(props.backdrop);
   const sunStyle = (): JSX.CSSProperties =>
-    celestialStyle(SUN_ARC[props.timeOfDay], isIndoor() ? 0 : 1);
+    celestialStyle(SUN_ARC[props.timeOfDay], sunAllowed() ? 1 : 0);
   const moonStyle = (): JSX.CSSProperties =>
-    celestialStyle(MOON_ARC[props.timeOfDay], isIndoor() ? 0 : 1);
+    celestialStyle(MOON_ARC[props.timeOfDay], moonAllowed() ? 1 : 0);
   const warmClouds = (): boolean =>
     props.clouds === "fluffy" &&
     (props.timeOfDay === "sunrise" || props.timeOfDay === "sunset");
@@ -94,9 +105,10 @@ export function SkyCelestialLayer(props: SkyCelestialLayerProps): JSX.Element {
       </For>
       <div
         class={[styles.sun, { [styles.sunSunset]: props.timeOfDay === "sunset" || props.timeOfDay === "sunrise" }]}
+        data-testid="sky-sun"
         style={sunStyle()}
       />
-      <div class={styles.moon} style={moonStyle()}>
+      <div class={styles.moon} data-testid="sky-moon" style={moonStyle()}>
         <svg viewBox="0 0 64 64" class={styles.moonSvg}>
           <path
             d="M41 9C27.2 11.4 17 23.4 17 37.8c0 12.2 7.5 22.7 18.2 27.1C20.4 64 8.5 51.8 8.5 36.8 8.5 21.1 21.3 8.5 37 8.5c1.4 0 2.7.2 4 .5Z"

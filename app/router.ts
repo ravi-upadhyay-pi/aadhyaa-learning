@@ -27,11 +27,12 @@ export function parseUrlState(search: string): ParsedUrlState {
   return { route: { view: "home" }, lang };
 }
 
-/** Builds a clean relative URL path + search reflecting `route` while preserving unrelated params. */
+/** Builds a clean relative URL reflecting `route`, stripping startup-only `lang` while keeping unrelated params. */
 export function routeToRelativeUrl(route: AppRoute, pathname: string, currentSearch: string): string {
   const params = new URLSearchParams(currentSearch);
   params.delete("story");
   params.delete("activity");
+  params.delete("lang");
   if (route.view === "story") params.set("story", route.storyId);
   else if (route.view === "activity") params.set("activity", route.activityId);
   const query = params.toString();

@@ -271,7 +271,11 @@ await runTest("router_urlQueryParams_deepLinksStoryActivityAndLangCleanly", () =
   assert(fallbackParsed.route.view === "home", "unknown activity must fall back to home");
 
   assert(routeToRelativeUrl({ view: "story", storyId: "kiki_wagon" }, "/", "") === "/?story=kiki_wagon", "expected story URL");
-  assert(routeToRelativeUrl({ view: "home" }, "/", "?story=kiki_wagon") === "/", "expected clean home URL");
+  assert(routeToRelativeUrl({ view: "home" }, "/", "?story=kiki_wagon&lang=kn") === "/", "expected clean home URL without startup lang");
+  assert(
+    routeToRelativeUrl({ view: "story", storyId: "kiki_wagon" }, "/", "?lang=kn&ref=home") === "/?ref=home&story=kiki_wagon",
+    "expected lang stripped while unrelated params preserved",
+  );
 
   // Deep-link mount verification for ?activity=counting
   window.history.replaceState(null, "", "/?activity=counting");
@@ -284,4 +288,44 @@ await runTest("router_urlQueryParams_deepLinksStoryActivityAndLangCleanly", () =
     />
   ));
   assert(screen.getByTestId("board-counting") !== null, "expected counting board from ?activity=counting");
+});
+
+await runTest("App_popstateAfterManualLangSwitch_preservesUserWordLang", () => {
+  // Arrange: boot app on a ?story=...&lang=kn deep link
+  window.history.replaceState(null, "", "/?story=milo_tiger&lang=kn");
+  const audio = new RecordingTheaterAudio();
+  render(() => (
+    <App
+      initialCatalog={FIXTURE_CATALOG}
+      initialStories={{ milo_tiger: FIXTURE_MILO_STORY }}
+      initialState={createDefaultAppState()}
+      theaterAudio={audio}
+      seed={2026}
+    />
+  ));
+  assert(screen.getByTestId("theater-play") !== null, "expected deep-linked story");
+
+  // Act: return Home (stripping ?lang=kn), switch language manually to EN, then simulate browser Back to ?story=...&lang=kn
+  fireEvent.click(screen.getByTestId("home-btn"));
+  flush();
+  assert(window.location.search === "", `expected startup lang stripped on Home, got "${window.location.search}"`);
+  assert(
+    screen.getByTestId("word-lang-toggle").textContent === "ಕನ್ನಡ",
+    "expected startup lang=kn initially active",
+  );
+  fireEvent.click(screen.getByTestId("word-lang-toggle"));
+  flush();
+  assert(screen.getByTestId("word-lang-toggle").textContent === "EN", "expected manual switch to EN");
+  window.history.replaceState(null, "", "/?story=milo_tiger&lang=kn");
+  window.dispatchEvent(new PopStateEvent("popstate"));
+  flush();
+  assert(screen.getByTestId("theater-play") !== null, "expected popstate to restore story route");
+  fireEvent.click(screen.getByTestId("home-btn"));
+  flush();
+
+  // Assert: manual EN selection survived popstate without reverting to kn
+  assert(
+    screen.getByTestId("word-lang-toggle").textContent === "EN",
+    `expected EN preserved after popstate, got "${screen.getByTestId("word-lang-toggle").textContent}"`,
+  );
 });

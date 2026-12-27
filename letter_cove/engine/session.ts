@@ -33,20 +33,36 @@ export function createProgress(): ProgressState {
   };
 }
 
-export function loadProgress(): ProgressState {
-  const parsed = readStorageJson<Partial<ProgressState>>(PROGRESS_STORAGE_KEY);
+/** Normalizes partial or untrusted progress data onto valid default array lengths and shapes. */
+export function normalizeProgress(raw: Partial<ProgressState> | null | undefined): ProgressState {
   const base = createProgress();
-  if (!parsed) return base;
+  if (!raw) return base;
   return {
     ...base,
-    ...parsed,
-    readingAudio: Array.isArray(parsed.readingAudio) && parsed.readingAudio.length === 8 ? parsed.readingAudio : base.readingAudio,
-    readingEncode: Array.isArray(parsed.readingEncode) && parsed.readingEncode.length === 8 ? parsed.readingEncode : base.readingEncode,
-    readingDecode: Array.isArray(parsed.readingDecode) && parsed.readingDecode.length === 8 ? parsed.readingDecode : base.readingDecode,
-    mathMastery: Array.isArray(parsed.mathMastery) && parsed.mathMastery.length === 10 ? parsed.mathMastery : base.mathMastery,
-    hatchedCritters: Array.isArray(parsed.hatchedCritters) ? parsed.hatchedCritters : [],
-    completedStories: Array.isArray(parsed.completedStories) ? parsed.completedStories : [],
+    ...raw,
+    readingAudio:
+      Array.isArray(raw.readingAudio) && raw.readingAudio.length === 8
+        ? [...raw.readingAudio]
+        : base.readingAudio,
+    readingEncode:
+      Array.isArray(raw.readingEncode) && raw.readingEncode.length === 8
+        ? [...raw.readingEncode]
+        : base.readingEncode,
+    readingDecode:
+      Array.isArray(raw.readingDecode) && raw.readingDecode.length === 8
+        ? [...raw.readingDecode]
+        : base.readingDecode,
+    mathMastery:
+      Array.isArray(raw.mathMastery) && raw.mathMastery.length === 10
+        ? [...raw.mathMastery]
+        : base.mathMastery,
+    hatchedCritters: Array.isArray(raw.hatchedCritters) ? [...raw.hatchedCritters] : [],
+    completedStories: Array.isArray(raw.completedStories) ? [...raw.completedStories] : [],
   };
+}
+
+export function loadProgress(): ProgressState {
+  return normalizeProgress(readStorageJson<Partial<ProgressState>>(PROGRESS_STORAGE_KEY));
 }
 
 export function saveProgress(progress: ProgressState): void {

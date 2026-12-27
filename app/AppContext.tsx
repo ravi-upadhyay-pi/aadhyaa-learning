@@ -197,7 +197,6 @@ export function AppProvider(props: AppProviderProps): JSX.Element {
     }
     const onPopState = (): void => {
       const parsed = parseUrlState(window.location.search);
-      if (parsed.lang) setWordLang(parsed.lang);
       setShowSettings(false);
       theaterAudio.stopSpeech();
       coveSound.voice.stop();

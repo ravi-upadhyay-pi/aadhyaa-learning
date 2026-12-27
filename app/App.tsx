@@ -44,7 +44,7 @@ function AppShell(): JSX.Element {
       <Match when={storyRoute()}>
         {(cur) => (
           <TheaterApp
-            initialCatalog={ctx.catalog() ?? undefined}
+            catalog={ctx.catalog}
             initialStory={ctx.initialStoryFor(cur().storyId)}
             storyId={cur().storyId}
             audio={ctx.theaterAudio}

@@ -98,6 +98,7 @@
   border: 2px solid rgba(148, 96, 44, 0.35);
   background: #fffdf5;
   color: var(--ui-ink-warm);
+  font-family: var(--ui-font-kannada);
   font-size: 14px;
   font-weight: 800;
   transition: transform 0.12s ease, background-color 0.14s ease, border-color 0.14s ease;

@@ -1,5 +1,4 @@
-import { assert } from "@aadhyaa/core";
-import { MESM_SAMPLE_RATE, MesmTtsClient, supportsWasmSimd } from "@aadhyaa/tts";
+import { assert, MESM_SAMPLE_RATE, MesmTtsClient, supportsWasmSimd } from "@aadhyaa/core";
 
 function computeRms(samples: Float32Array): number {
   let sumSq = 0;

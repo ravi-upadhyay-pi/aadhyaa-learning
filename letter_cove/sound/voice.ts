@@ -41,6 +41,7 @@ export interface VoiceOptions {
 }
 
 const FADE_SECONDS = 0.035;
+const FADE_DISCONNECT_MS = Math.ceil(FADE_SECONDS * 1000) + 10;
 const BLEND_SECONDS = 1.1;
 // Stop consonants must be trimmed short so "b" does not ring into "buh".
 const SHORT_SOUNDS = new Set(["b", "c", "d", "g", "j", "k", "p", "q", "t"]);
@@ -85,21 +86,24 @@ export class Voice {
 
   private async speakLine(parts: VoicePart[], signal: AbortSignal): Promise<void> {
     const { context, voice } = this.mixer;
-    if (!context) return;
+    if (!context || signal.aborted) return;
     const output = context.createGain();
     output.gain.value = 1;
     output.connect(voice);
-    signal.addEventListener(
-      "abort",
-      () => {
-        output.gain.setValueAtTime(1, context.currentTime);
-        output.gain.linearRampToValueAtTime(0, context.currentTime + FADE_SECONDS);
-      },
-      { once: true },
-    );
-    for (const part of parts) {
-      if (signal.aborted) return;
-      await this.speakPart(part, output, signal);
+    const onAbort = (): void => {
+      output.gain.setValueAtTime(1, context.currentTime);
+      output.gain.linearRampToValueAtTime(0, context.currentTime + FADE_SECONDS);
+    };
+    signal.addEventListener("abort", onAbort, { once: true });
+    try {
+      for (const part of parts) {
+        if (signal.aborted) return;
+        await this.speakPart(part, output, signal);
+      }
+    } finally {
+      signal.removeEventListener("abort", onAbort);
+      if (signal.aborted) setTimeout(() => output.disconnect(), FADE_DISCONNECT_MS);
+      else output.disconnect();
     }
   }
 

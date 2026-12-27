@@ -22,9 +22,20 @@
 .stars {
   width: 22px;
   height: 22px;
-  border-radius: 50%;
-  background: radial-gradient(circle, #fff8d1 0%, #ffd046 65%, #e58d1a 100%);
-  box-shadow: 0 2px 6px rgba(48, 25, 8, 0.25);
+  clip-path: polygon(
+    50% 0%,
+    61% 35%,
+    98% 35%,
+    68% 57%,
+    79% 91%,
+    50% 70%,
+    21% 91%,
+    32% 57%,
+    2% 35%,
+    39% 35%
+  );
+  background: linear-gradient(155deg, #fff9d6 0%, #ffd24d 58%, #f09a1e 100%);
+  filter: drop-shadow(0 2px 4px rgba(138, 78, 12, 0.35));
 }
 
 .once {

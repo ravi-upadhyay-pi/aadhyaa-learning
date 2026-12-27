@@ -6,7 +6,7 @@ import {
   writeStorageJson,
   type SoundSwitches,
 } from "@aadhyaa/core";
-import { createProgress, type ProgressState } from "@aadhyaa/letter_cove_ui";
+import { createProgress, normalizeProgress, type ProgressState } from "@aadhyaa/letter_cove_ui";
 import type { WordLang } from "@aadhyaa/storytime_ui";
 
 export const APP_STORAGE_KEY = "aadhyaa_learning_v2";
@@ -95,32 +95,6 @@ function readLegacyState(): UnifiedAppState | null {
 }
 
 function normalizeAppState(raw: Partial<UnifiedAppState>): UnifiedAppState {
-  const base = createProgress();
-  const cove = raw.coveProgress;
-  const coveProgress: ProgressState = cove
-    ? {
-        ...base,
-        ...cove,
-        readingAudio:
-          Array.isArray(cove.readingAudio) && cove.readingAudio.length === 8
-            ? [...cove.readingAudio]
-            : base.readingAudio,
-        readingEncode:
-          Array.isArray(cove.readingEncode) && cove.readingEncode.length === 8
-            ? [...cove.readingEncode]
-            : base.readingEncode,
-        readingDecode:
-          Array.isArray(cove.readingDecode) && cove.readingDecode.length === 8
-            ? [...cove.readingDecode]
-            : base.readingDecode,
-        mathMastery:
-          Array.isArray(cove.mathMastery) && cove.mathMastery.length === 10
-            ? [...cove.mathMastery]
-            : base.mathMastery,
-        hatchedCritters: Array.isArray(cove.hatchedCritters) ? [...cove.hatchedCritters] : [],
-        completedStories: Array.isArray(cove.completedStories) ? [...cove.completedStories] : [],
-      }
-    : base;
   const sw = raw.switches;
   const wordLang: WordLang =
     raw.wordLang === "kn" || raw.wordLang === "both" ? raw.wordLang : "en";
@@ -133,6 +107,6 @@ function normalizeAppState(raw: Partial<UnifiedAppState>): UnifiedAppState {
     },
     wordLang,
     storyStars: raw.storyStars && typeof raw.storyStars === "object" ? { ...raw.storyStars } : {},
-    coveProgress,
+    coveProgress: normalizeProgress(raw.coveProgress),
   };
 }

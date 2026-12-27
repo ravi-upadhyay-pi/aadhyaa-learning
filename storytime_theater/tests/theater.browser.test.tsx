@@ -112,16 +112,24 @@ async function run(): Promise<void> {
     // Switch audio to instant completion for full playthrough verification
     audio.autoComplete = true;
 
-    // Advance open -> s1_morning: Milo stays mounted (exact same DOM node)
+    // Advance open -> s1_melon_watch: Milo stays mounted (exact same DOM node) and moves to 42%
     clickAndFlush(screen.getByTestId("next-btn"));
     const miloAfterBeat2 = container.querySelector('[data-puppet="milo"]') as HTMLButtonElement | null;
     assert(miloBefore === miloAfterBeat2, "milo DOM node must persist across beats without remount");
+    assert(
+      miloAfterBeat2?.style.left === "42%",
+      `expected milo to move to 42%, got ${miloAfterBeat2?.style.left}`,
+    );
+    assert(
+      screen.getByTestId("word-pop").textContent?.includes("MELONS!"),
+      "expected MELONS! WordPop in s1_melon_watch",
+    );
     const babuOnBeat2 = await waitFor(
       () => container.querySelector('[data-puppet="babu"]') as HTMLButtonElement | null,
-      "babu on s1_morning",
+      "babu on s1_melon_watch",
     );
 
-    // Advance s1_morning -> s1_prank_idea: departing Babu enters exiting lifecycle before unmount
+    // Advance s1_melon_watch -> s1_bored_prank: departing Babu enters exiting lifecycle before unmount
     clickAndFlush(screen.getByTestId("next-btn"));
     const babuExiting = container.querySelector('[data-puppet="babu"]') as HTMLButtonElement | null;
     assert(babuExiting === babuOnBeat2, "exiting babu must stay mounted while walking off-screen");
@@ -130,7 +138,22 @@ async function run(): Promise<void> {
       `expected babu data-lifecycle=exiting, got ${babuExiting?.getAttribute("data-lifecycle")}`,
     );
 
-    // Advance s1_prank_idea -> p1_judge: compact bottom ChoiceDock with zero overflow
+    // Advance s1_bored_prank -> s2_rain_prank: afternoon raindrops + RAIN! WordPop
+    clickAndFlush(screen.getByTestId("next-btn"));
+    await waitFor(
+      () => (screen.getByTestId("atmosphere-layer").getAttribute("data-atmosphere") === "raindrops" ? true : null),
+      "raindrops in s2_rain_prank",
+    );
+    assert(
+      screen.getByTestId("sky-layer").getAttribute("data-time-of-day") === "afternoon",
+      "expected afternoon sky in s2_rain_prank",
+    );
+    assert(
+      screen.getByTestId("word-pop").textContent?.includes("RAIN!"),
+      "expected RAIN! WordPop in s2_rain_prank",
+    );
+
+    // Advance s2_rain_prank -> p1_predict: compact caption-free ChoiceDock with zero overflow
     clickAndFlush(screen.getByTestId("next-btn"));
     const choiceTray = await waitFor(() => screen.queryByTestId("choice-tray"), "pause 1 choice dock");
     assert(choiceTray.textContent?.trim() === "", "choice dock must stay caption-free");
@@ -140,66 +163,77 @@ async function run(): Promise<void> {
       `choice dock overflows viewport: ${JSON.stringify(trayRect)}`,
     );
     assert(trayRect.height <= 145, `expected compact choice dock, got height ${trayRect.height}`);
-    const firstChoice = screen.getByTestId("choice-not_good") as HTMLButtonElement;
+    const firstChoice = screen.getByTestId("choice-bouncy_cub") as HTMLButtonElement;
     assert(
       firstChoice.offsetWidth >= 92 && firstChoice.offsetHeight >= 74,
       `choice button below compact toddler target: ${firstChoice.offsetWidth}x${firstChoice.offsetHeight}`,
     );
 
-    // Pick wise -> reply auto-advances to s2_rain_prank (raindrops + RAIN!)
+    // Pick bouncy_cub -> reply auto-advances to s3_branch_cub (sunset + fireflies + Stripes enters to 76%)
     clickAndFlush(firstChoice);
     await waitFor(
-      () => (screen.getByTestId("atmosphere-layer").getAttribute("data-atmosphere") === "raindrops" ? true : null),
-      "raindrops in s2_rain_prank",
+      () => (screen.getByTestId("atmosphere-layer").getAttribute("data-atmosphere") === "fireflies" ? true : null),
+      "fireflies in s3_branch_cub",
     );
     assert(
-      screen.getByTestId("word-pop").textContent?.includes("RAIN!"),
-      "expected RAIN! WordPop in s2_rain_prank",
+      screen.getByTestId("sky-layer").getAttribute("data-time-of-day") === "sunset",
+      "expected sunset sky in s3_branch_cub",
+    );
+    const stripesBeforeMove = await waitFor(
+      () => container.querySelector('[data-puppet="stripes"]') as HTMLButtonElement | null,
+      "stripes on s3_branch_cub",
+    );
+    await waitFor(
+      () => (stripesBeforeMove.style.left === "76%" ? true : null),
+      "stripes enter arrival at 76%",
     );
 
-    // Advance p2_empathy -> pick upset -> auto-advance to s3_twilight_stripes (twilight + fireflies + TIGER!)
-    clickAndFlush(await waitFor(() => screen.queryByTestId("next-btn"), "s2_rain_prank next"));
-    clickAndFlush(await waitFor(() => screen.queryByTestId("choice-upset"), "p2_empathy upset"));
-    await waitFor(
-      () => (screen.getByTestId("atmosphere-layer").getAttribute("data-atmosphere") === "fireflies" ? true : null),
-      "fireflies in s3_twilight_stripes",
-    );
+    // Advance s3_branch_cub -> s3_real_alarm: Stripes moves smoothly to 82% (same DOM node) + TIGER! WordPop
+    clickAndFlush(await waitFor(() => screen.queryByTestId("next-btn"), "s3_branch_cub next"));
+    const stripesAfterMove = container.querySelector('[data-puppet="stripes"]') as HTMLButtonElement | null;
+    assert(stripesBeforeMove === stripesAfterMove, "stripes DOM node must persist when moving across beats");
     assert(
-      screen.getByTestId("sky-layer").getAttribute("data-time-of-day") === "twilight",
-      "expected twilight sky in s3_twilight_stripes",
+      stripesAfterMove?.style.left === "82%",
+      `expected stripes to move smoothly to 82%, got ${stripesAfterMove?.style.left}`,
     );
     assert(
       screen.getByTestId("word-pop").textContent?.includes("TIGER!"),
-      "expected TIGER! WordPop in s3_twilight_stripes",
+      "expected TIGER! WordPop in s3_real_alarm",
     );
 
-    // Advance p3_predict -> stay_put -> s4_branch_wait (Nani at 18%) -> s4_dusk_meet (Nani moves to 82%, same DOM node!)
-    clickAndFlush(await waitFor(() => screen.queryByTestId("next-btn"), "s3_twilight_stripes next"));
-    clickAndFlush(await waitFor(() => screen.queryByTestId("choice-stay_put"), "p3_predict stay_put"));
-    const naniBeforeMove = await waitFor(
-      () => container.querySelector('[data-puppet="nani"]') as HTMLButtonElement | null,
-      "nani on s4_branch_wait",
-    );
-    await new Promise((resolve) => setTimeout(resolve, 40));
-    const naniLeftBefore = naniBeforeMove.style.left;
-    clickAndFlush(await waitFor(() => screen.queryByTestId("next-btn"), "s4_branch_wait next"));
-    const naniAfterMove = container.querySelector('[data-puppet="nani"]') as HTMLButtonElement | null;
-    assert(naniBeforeMove === naniAfterMove, "nani DOM node must persist when moving across beats");
+    // Advance s3_real_alarm -> s4_nobody_believes (twilight sky, Stripes exits) -> s4_lantern_check -> p2_decide
+    clickAndFlush(await waitFor(() => screen.queryByTestId("next-btn"), "s3_real_alarm next"));
     assert(
-      naniAfterMove?.style.left === "82%" && naniLeftBefore !== "82%",
-      `expected nani to move smoothly to 82% (was ${naniLeftBefore}, now ${naniAfterMove?.style.left})`,
+      screen.getByTestId("sky-layer").getAttribute("data-time-of-day") === "twilight",
+      "expected twilight sky in s4_nobody_believes",
     );
+    assert(
+      container.querySelector('[data-puppet="stripes"]')?.getAttribute("data-lifecycle") === "exiting",
+      "expected departing stripes to enter exiting lifecycle",
+    );
+    clickAndFlush(await waitFor(() => screen.queryByTestId("next-btn"), "s4_nobody_believes next"));
+    await waitFor(
+      () => container.querySelector('[data-prop="prop_lantern"]'),
+      "lantern prop in s4_lantern_check",
+    );
+    clickAndFlush(await waitFor(() => screen.queryByTestId("next-btn"), "s4_lantern_check next"));
 
-    // Advance s4_dusk_meet -> p4_decide -> tricky 2-beat uh-oh auto-advances to RewindCrank -> spin back
-    clickAndFlush(await waitFor(() => screen.queryByTestId("next-btn"), "s4_dusk_meet next"));
-    clickAndFlush(await waitFor(() => screen.queryByTestId("choice-blame_bird"), "p4_decide blame_bird"));
+    // Pick purple_hippo_fib -> tricky 2-beat uh-oh auto-advances to RewindCrank -> spin back to p2_decide
+    clickAndFlush(
+      await waitFor(() => screen.queryByTestId("choice-purple_hippo_fib"), "p2_decide purple_hippo_fib"),
+    );
     const crank = await waitFor(() => screen.queryByTestId("rewind-crank"), "rewind crank");
     clickAndFlush(crank);
-    const tellTruth = await waitFor(() => screen.queryByTestId("choice-tell_truth"), "restored p4_decide");
+    const tellTruth = await waitFor(() => screen.queryByTestId("choice-tell_truth"), "restored p2_decide");
 
-    // Pick wise -> s5_honest -> s6_sunrise_feast (sunrise + petals) -> Curtain Call
+    // Pick wise -> s5_brave_truth (TRUTH!) -> s5_trust_hug -> s6_sunrise_feast (sunrise + petals) -> Curtain Call
     clickAndFlush(tellTruth);
-    clickAndFlush(await waitFor(() => screen.queryByTestId("next-btn"), "s5_honest next"));
+    await waitFor(
+      () => (screen.queryByTestId("word-pop")?.textContent?.includes("TRUTH!") ? true : null),
+      "TRUTH! WordPop in s5_brave_truth",
+    );
+    clickAndFlush(await waitFor(() => screen.queryByTestId("next-btn"), "s5_brave_truth next"));
+    clickAndFlush(await waitFor(() => screen.queryByTestId("next-btn"), "s5_trust_hug next"));
     await waitFor(
       () => (screen.getByTestId("atmosphere-layer").getAttribute("data-atmosphere") === "petals" ? true : null),
       "petals in s6_sunrise_feast",

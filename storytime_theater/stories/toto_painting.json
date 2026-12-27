@@ -28,34 +28,46 @@
       "kind": "beat",
       "transition": "curtain_open",
       "backdrop": "bg_park",
+      "time_of_day": "morning",
+      "clouds": "fluffy",
       "atmosphere": "sunbeams",
       "speaker": "barnaby",
-      "text": "Quack-quack, Aadhyaa! It's Art Show Day! Little Toto Duckling is painting in the park—and about to discover how teamwork turns an oops into magic!",
+      "text": "Quack-quack, Aadhyaa! Morning sunshine is glowing for Art Show Day—and little Toto Duckling is painting something super bright in the park!",
       "stage": {
         "props": [
           {
             "id": "prop_sun_painting",
-            "slot": 2
+            "x": 58,
+            "y": 0,
+            "slot": 2,
+            "motion": "idle"
           }
         ],
         "puppets": [
           {
             "id": "toto",
+            "x": 32,
+            "y": 0,
             "slot": 1,
-            "motion": "enter_pop",
-            "facing": "right"
+            "scale": 0.88,
+            "facing": "right",
+            "enter": "hop_left",
+            "travel": "waddle",
+            "motion": "wave"
           }
         ]
       },
-      "next": "s1_park_sun"
+      "next": "s1_sunny_brush"
     },
-    "s1_park_sun": {
+    "s1_sunny_brush": {
       "kind": "beat",
       "backdrop": "bg_park",
+      "time_of_day": "morning",
+      "clouds": "fluffy",
       "atmosphere": "sunbeams",
       "speaker": "toto",
       "sfx": "puppetHop",
-      "text": "Swish, swash! Toto paints a bright golden sun for the hillside art show. It has cheerful rays, and Toto flaps his wings proudly!",
+      "text": "Swish, swash, golden sun! One shiny ray, two shiny rays, wiggle-tail done! Wait till everyone sees this at the hillside art show!",
       "word_pop": {
         "text": "SUN!",
         "kn": "ಸೂರ್ಯ!",
@@ -66,15 +78,22 @@
         "props": [
           {
             "id": "prop_sun_painting",
-            "slot": 2
+            "x": 58,
+            "y": 0,
+            "slot": 2,
+            "motion": "glow"
           }
         ],
         "puppets": [
           {
             "id": "toto",
+            "x": 38,
+            "y": 0,
             "slot": 1,
-            "motion": "hop_happy",
-            "facing": "right"
+            "scale": 0.88,
+            "facing": "right",
+            "travel": "waddle",
+            "motion": "spin_joy"
           }
         ]
       },
@@ -83,10 +102,12 @@
     "s1_clumsy_splat": {
       "kind": "beat",
       "backdrop": "bg_park",
+      "time_of_day": "morning",
+      "clouds": "fluffy",
       "atmosphere": "sunbeams",
-      "speaker": "narrator",
+      "speaker": "rocco",
       "sfx": "splat",
-      "text": "Excited Rocco Hedgehog trots over bringing fresh blue paint to share—WHOOPS! Rocco's spiky shoe trips on a tree root! SPLAT! Blue paint splashes across Toto's sun!",
+      "text": "Special paint delivery, Toto! Whoa—tree root! Wobble, boing, splat! Oh my whiskers, blue paint splashed right across your golden sun!",
       "word_pop": {
         "text": "SPLAT!",
         "kn": "ಬಣ್ಣ!",
@@ -97,62 +118,48 @@
         "props": [
           {
             "id": "prop_splashed_painting",
-            "slot": 2
+            "x": 54,
+            "y": 0,
+            "slot": 2,
+            "motion": "wiggle"
           }
         ],
         "puppets": [
           {
             "id": "toto",
+            "x": 30,
+            "y": 0,
             "slot": 1,
+            "scale": 0.88,
             "expr": "worried",
-            "motion": "tilt_surprised",
-            "facing": "right"
+            "facing": "right",
+            "travel": "waddle",
+            "motion": "tilt_surprised"
           },
           {
             "id": "rocco",
+            "x": 76,
+            "y": 0,
             "slot": 3,
-            "motion": "wobble_uhoh",
-            "facing": "left"
+            "scale": 0.94,
+            "facing": "left",
+            "enter": "hop_right",
+            "travel": "walk",
+            "motion": "wobble_uhoh"
           }
         ]
       },
-      "next": "p1_empathy"
-    },
-    "p1_empathy": {
-      "kind": "pause",
-      "pause_kind": "empathy",
-      "prompt": "Oh dear! Rocco wasn't trying to be mean—he just tripped by accident! Still, look at Toto's droopy beak and sad wings. How does Toto feel right now?",
-      "choices": [
-        {
-          "id": "sad_upset",
-          "outcome": "wise",
-          "spoken": "Surprised and sad about his painting.",
-          "art": {
-            "badge": "emo_sad",
-            "puppet": "toto_worried"
-          },
-          "reply": "Yes, Aadhyaa! Even when it's an accident, seeing your hard work splashed makes your heart feel sad.",
-          "next": "s2_rocco_sorry"
-        },
-        {
-          "id": "giggly",
-          "outcome": "hint_retry",
-          "spoken": "Super giggly!",
-          "art": {
-            "badge": "emo_happy",
-            "puppet": "toto"
-          },
-          "reply": "Look at Toto's sad little eyes—he worked hard on his golden sun, so he feels surprised and sad! Tap that face!"
-        }
-      ]
+      "next": "s2_rocco_sorry"
     },
     "s2_rocco_sorry": {
       "kind": "beat",
       "backdrop": "bg_park",
+      "time_of_day": "morning",
+      "clouds": "fluffy",
       "atmosphere": "sunbeams",
       "speaker": "rocco",
       "sfx": "chimeWarm",
-      "text": "Rocco hurries over with gentle paws: Oh no, Toto! I tripped on the root—I'm SO sorry I splashed your beautiful sun! Can I help fix it with you?",
+      "text": "Oh no, Toto! My clumsy boots tripped on the root—I'm so, so sorry I splashed your beautiful sun! Please let me help fix it with you!",
       "word_pop": {
         "text": "SORRY!",
         "kn": "ಕ್ಷಮಿಸಿ!",
@@ -163,178 +170,357 @@
         "props": [
           {
             "id": "prop_splashed_painting",
-            "slot": 2
+            "x": 52,
+            "y": 0,
+            "slot": 2,
+            "motion": "idle"
           }
         ],
         "puppets": [
           {
             "id": "toto",
+            "x": 30,
+            "y": 0,
             "slot": 1,
+            "scale": 0.88,
             "expr": "worried",
-            "motion": "droop_sad",
-            "facing": "right"
+            "facing": "right",
+            "travel": "waddle",
+            "motion": "droop_sad"
           },
           {
             "id": "rocco",
+            "x": 70,
+            "y": 0,
             "slot": 3,
-            "motion": "firm_stand",
-            "facing": "left"
+            "scale": 0.94,
+            "facing": "left",
+            "travel": "walk",
+            "motion": "firm_stand"
           }
         ]
       },
-      "next": "p2_judge"
+      "next": "p1_judge"
     },
-    "p2_judge": {
+    "p1_judge": {
       "kind": "pause",
       "pause_kind": "judge",
-      "prompt": "Rocco said I'm sorry right away and offered to help fix his clumsy accident! Good choice, or not-so-good choice?",
+      "prompt": "Rocco tripped by accident, said sorry right away, and offered to help fix the painting! What do you think about Rocco's sorry?",
       "choices": [
         {
-          "id": "good",
+          "id": "kind_sorry",
           "outcome": "wise",
-          "spoken": "Good choice!",
+          "spoken": "Saying sorry and helping is super kind!",
           "art": {
             "badge": "badge_good",
             "puppet": "rocco"
           },
-          "reply": "You got it, Aadhyaa! Saying sorry and offering to help shows a super kind heart!",
-          "next": "s3_treehouse_plan"
+          "reply": "You got it, Aadhyaa! Owning an accident and offering to help shows a super kind heart!",
+          "next": "s3_branch_kind"
         },
         {
-          "id": "not_good",
+          "id": "too_messy",
           "outcome": "guide",
-          "spoken": "Not-so-good choice!",
+          "spoken": "That blue splash looks way too messy!",
           "art": {
             "badge": "badge_not_good",
             "prop": "prop_splashed_painting"
           },
-          "reply": "The splash was an oopsie—but saying sorry and trying to fix it is actually a wonderful, kind choice! Let's climb up to the treehouse art nook!",
-          "next": "s3_treehouse_talk"
+          "reply": "That blue splash sure was messy—and Rocco's warm sorry is how friends start fixing an oops! Let's head up to Kiki's treehouse!",
+          "next": "s3_branch_messy"
         }
       ]
     },
-    "s3_treehouse_plan": {
+    "s3_branch_kind": {
       "kind": "beat",
       "backdrop": "bg_treehouse",
+      "time_of_day": "afternoon",
+      "clouds": "fluffy",
       "atmosphere": "petals",
       "speaker": "kiki",
       "sfx": "puppetHop",
-      "text": "Kiki Bunny waves from the leafy treehouse art nook: Come on up, Toto and Rocco! I have giant brushes and every bright color up here!",
+      "text": "Art rescue team to the treehouse! Come on up, Toto and Rocco—I've got giant brushes and every bright paint color waiting!",
       "stage": {
         "props": [
           {
             "id": "prop_splashed_painting",
-            "slot": 2
+            "x": 54,
+            "y": 0,
+            "slot": 2,
+            "motion": "idle"
           }
         ],
         "puppets": [
           {
             "id": "toto",
+            "x": 18,
+            "y": 0,
             "slot": 0,
+            "scale": 0.88,
             "expr": "worried",
-            "motion": "enter_slide_l",
-            "facing": "right"
+            "facing": "right",
+            "enter": "walk_left",
+            "travel": "waddle",
+            "motion": "idle_breathe"
           },
           {
             "id": "kiki",
+            "x": 38,
+            "y": 0,
             "slot": 1,
-            "motion": "hop_happy",
-            "facing": "right"
+            "scale": 0.96,
+            "facing": "right",
+            "enter": "pop",
+            "travel": "hop",
+            "motion": "wave"
           },
           {
             "id": "rocco",
+            "x": 78,
+            "y": 0,
             "slot": 3,
-            "motion": "enter_slide_r",
-            "facing": "left"
+            "scale": 0.94,
+            "facing": "left",
+            "enter": "walk_right",
+            "travel": "walk",
+            "motion": "talk_bob"
           }
         ]
       },
-      "next": "s3_look_splash"
+      "next": "s3_toto_stares"
     },
-    "s3_treehouse_talk": {
+    "s3_branch_messy": {
       "kind": "beat",
       "backdrop": "bg_treehouse",
+      "time_of_day": "afternoon",
+      "clouds": "fluffy",
       "atmosphere": "petals",
       "speaker": "kiki",
       "sfx": "puppetHop",
-      "text": "Kiki Bunny welcomes them up into the cozy treehouse: Accidents happen to everybody, Toto—and Rocco really wants to help with my big art paints!",
+      "text": "Welcome up to my treehouse art nook! Accidents happen to every single artist, Toto—and Rocco really wants to help with my giant paints!",
       "stage": {
         "props": [
           {
             "id": "prop_splashed_painting",
-            "slot": 2
+            "x": 54,
+            "y": 0,
+            "slot": 2,
+            "motion": "idle"
           }
         ],
         "puppets": [
           {
             "id": "toto",
+            "x": 18,
+            "y": 0,
             "slot": 0,
+            "scale": 0.88,
             "expr": "worried",
-            "motion": "enter_slide_l",
-            "facing": "right"
+            "facing": "right",
+            "enter": "walk_left",
+            "travel": "waddle",
+            "motion": "idle_breathe"
           },
           {
             "id": "kiki",
+            "x": 38,
+            "y": 0,
             "slot": 1,
-            "motion": "talk_bob",
-            "facing": "right"
+            "scale": 0.96,
+            "facing": "right",
+            "enter": "pop",
+            "travel": "hop",
+            "motion": "talk_bob"
           },
           {
             "id": "rocco",
+            "x": 78,
+            "y": 0,
             "slot": 3,
-            "motion": "enter_slide_r",
-            "facing": "left"
+            "scale": 0.94,
+            "facing": "left",
+            "enter": "walk_right",
+            "travel": "walk",
+            "motion": "droop_sad"
           }
         ]
       },
-      "next": "s3_look_splash"
+      "next": "s3_toto_stares"
     },
-    "s3_look_splash": {
+    "s3_toto_stares": {
       "kind": "beat",
       "backdrop": "bg_treehouse",
+      "time_of_day": "afternoon",
+      "clouds": "fluffy",
       "atmosphere": "petals",
-      "speaker": "narrator",
-      "text": "Up in the sunny treehouse, flower petals drift by the window as Toto stares at the big blue splash across his golden sun.",
+      "speaker": "toto",
+      "sfx": "softBonk",
+      "text": "Quack-sigh... my bright golden sun is hiding behind a huge blue blotch. I worked so hard on it!",
       "stage": {
         "props": [
           {
             "id": "prop_splashed_painting",
-            "slot": 2
+            "x": 54,
+            "y": 0,
+            "slot": 2,
+            "motion": "idle"
           }
         ],
         "puppets": [
           {
             "id": "toto",
+            "x": 24,
+            "y": 0,
             "slot": 0,
+            "scale": 0.88,
             "expr": "worried",
-            "motion": "idle_breathe",
-            "facing": "right"
+            "facing": "right",
+            "travel": "waddle",
+            "motion": "droop_sad"
           },
           {
             "id": "kiki",
+            "x": 40,
+            "y": 4,
             "slot": 1,
-            "motion": "idle_breathe",
-            "facing": "right"
+            "scale": 0.94,
+            "facing": "right",
+            "travel": "hop",
+            "motion": "idle_breathe"
           },
           {
             "id": "rocco",
+            "x": 76,
+            "y": 0,
             "slot": 3,
-            "motion": "droop_sad",
-            "facing": "left"
+            "scale": 0.94,
+            "facing": "left",
+            "travel": "walk",
+            "motion": "peek"
           }
         ]
       },
-      "next": "p3_decide"
+      "next": "s3_sky_idea"
     },
-    "p3_decide": {
+    "s3_sky_idea": {
+      "kind": "beat",
+      "backdrop": "bg_treehouse",
+      "time_of_day": "afternoon",
+      "clouds": "fluffy",
+      "atmosphere": "petals",
+      "speaker": "rocco",
+      "sfx": "chimeWarm",
+      "text": "Wait a second, Toto—tilt your head! Doesn't that big blue splash look just like a breezy afternoon sky behind your sun?",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_splashed_painting",
+            "x": 54,
+            "y": 0,
+            "slot": 2,
+            "motion": "wiggle"
+          }
+        ],
+        "puppets": [
+          {
+            "id": "toto",
+            "x": 24,
+            "y": 0,
+            "slot": 0,
+            "scale": 0.88,
+            "expr": "worried",
+            "facing": "right",
+            "travel": "waddle",
+            "motion": "tilt_surprised"
+          },
+          {
+            "id": "kiki",
+            "x": 40,
+            "y": 4,
+            "slot": 1,
+            "scale": 0.94,
+            "facing": "right",
+            "travel": "hop",
+            "motion": "hop_happy"
+          },
+          {
+            "id": "rocco",
+            "x": 74,
+            "y": 0,
+            "slot": 3,
+            "scale": 0.94,
+            "facing": "left",
+            "travel": "walk",
+            "motion": "talk_bob"
+          }
+        ]
+      },
+      "next": "s3_brushes_ready"
+    },
+    "s3_brushes_ready": {
+      "kind": "beat",
+      "backdrop": "bg_treehouse",
+      "time_of_day": "afternoon",
+      "clouds": "fluffy",
+      "atmosphere": "petals",
+      "speaker": "kiki",
+      "sfx": "puppetHop",
+      "text": "Ooh, yes! We've got red, orange, yellow, and green brushes right here! What do you say, Artist Toto?",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_splashed_painting",
+            "x": 54,
+            "y": 0,
+            "slot": 2,
+            "motion": "idle"
+          }
+        ],
+        "puppets": [
+          {
+            "id": "toto",
+            "x": 26,
+            "y": 0,
+            "slot": 0,
+            "scale": 0.88,
+            "expr": "worried",
+            "facing": "right",
+            "travel": "waddle",
+            "motion": "idle_breathe"
+          },
+          {
+            "id": "kiki",
+            "x": 42,
+            "y": 4,
+            "slot": 1,
+            "scale": 0.94,
+            "facing": "left",
+            "travel": "hop",
+            "motion": "wave"
+          },
+          {
+            "id": "rocco",
+            "x": 74,
+            "y": 0,
+            "slot": 3,
+            "scale": 0.94,
+            "facing": "left",
+            "travel": "walk",
+            "motion": "idle_breathe"
+          }
+        ]
+      },
+      "next": "p2_decide"
+    },
+    "p2_decide": {
       "kind": "pause",
       "pause_kind": "decide",
-      "prompt": "Rocco said a real sorry and is ready to help! What should Toto do with the splashed painting?",
+      "prompt": "Rocco said a real sorry and wants to paint together! What should Toto do with the splashed canvas?",
       "choices": [
         {
-          "id": "stomp_grump",
+          "id": "stay_grumpy",
           "outcome": "tricky_rewind",
-          "spoken": "Yell go away and stay grumpy at Rocco!",
+          "spoken": "Stay grumpy and tell Rocco to go away!",
           "art": {
             "badge": "badge_grumpy_cloud",
             "puppet": "toto_worried"
@@ -342,62 +528,70 @@
           "uhoh_node": "s3_uhoh_grump_1"
         },
         {
-          "id": "hide_canvas",
-          "outcome": "tricky_rewind",
-          "spoken": "Give up and never paint for the art show!",
-          "art": {
-            "badge": "emo_sad",
-            "prop": "prop_splashed_painting"
-          },
-          "uhoh_node": "s3_uhoh_quit_1"
-        },
-        {
           "id": "team_rainbow",
           "outcome": "wise",
-          "spoken": "Turn the blue splash into a giant rainbow sky together!",
+          "spoken": "Forgive Rocco and paint a giant rainbow sky together!",
           "art": {
             "badge": "badge_good",
-            "puppet": "toto",
             "prop": "prop_rainbow_painting"
           },
-          "reply": "OH, WHAT AN IDEA! Turning a blue oops into a rainbow sky with friends is pure artist magic!",
-          "next": "s4_paint_together"
+          "reply": "Oh, what a brilliant idea, Aadhyaa! Turning a blue oops into a teamwork rainbow is pure artist magic!",
+          "next": "s4_paint_rainbow"
         }
       ]
     },
     "s3_uhoh_grump_1": {
       "kind": "beat",
+      "branch": "uhoh",
       "backdrop": "bg_treehouse",
+      "time_of_day": "afternoon",
+      "clouds": "fluffy",
       "atmosphere": "petals",
       "speaker": "toto",
       "sfx": "softBonk",
-      "text": "Uh-oh! Toto puffs his feathers and shouts: Go away, Rocco! You ruined my whole sun! Rocco hangs his head and climbs quietly down the treehouse ladder.",
+      "text": "Quack-grump! Go away, Rocco! You splashed my whole golden sun and ruined everything!",
       "stage": {
         "props": [
           {
             "id": "prop_splashed_painting",
-            "slot": 2
+            "x": 54,
+            "y": 0,
+            "slot": 2,
+            "motion": "idle"
           }
         ],
         "puppets": [
           {
             "id": "toto",
+            "x": 26,
+            "y": 0,
             "slot": 0,
+            "scale": 0.88,
             "expr": "worried",
-            "motion": "wobble_uhoh",
-            "facing": "right"
+            "facing": "right",
+            "travel": "waddle",
+            "motion": "wobble_uhoh"
           },
           {
             "id": "kiki",
+            "x": 42,
+            "y": 4,
             "slot": 1,
-            "motion": "tilt_surprised",
-            "facing": "right"
+            "scale": 0.94,
+            "facing": "right",
+            "travel": "hop",
+            "motion": "tilt_surprised"
           },
           {
             "id": "rocco",
+            "x": 82,
+            "y": 0,
             "slot": 3,
-            "motion": "exit_drop",
-            "facing": "right"
+            "scale": 0.94,
+            "facing": "right",
+            "exit": "walk_right",
+            "travel": "walk",
+            "motion": "droop_sad"
           }
         ]
       },
@@ -405,181 +599,114 @@
     },
     "s3_uhoh_grump_2": {
       "kind": "beat",
+      "branch": "uhoh",
       "backdrop": "bg_treehouse",
+      "time_of_day": "afternoon",
+      "clouds": "fluffy",
       "atmosphere": "petals",
       "speaker": "narrator",
       "sfx": "softBonk",
-      "text": "Now the treehouse feels super quiet, Rocco's feelings are hurt, and Toto's painting STILL has a grumpy splash!",
+      "text": "Now the treehouse feels super quiet, Rocco's heart feels hurt, and Toto is stuck staring at a grumpy blue blotch all alone!",
       "stage": {
         "props": [
           {
             "id": "prop_splashed_painting",
-            "slot": 2
+            "x": 54,
+            "y": 0,
+            "slot": 2,
+            "motion": "idle"
           }
         ],
         "puppets": [
           {
             "id": "toto",
-            "slot": 0,
+            "x": 28,
+            "y": 0,
+            "slot": 1,
+            "scale": 0.88,
             "expr": "worried",
-            "motion": "droop_sad",
-            "facing": "right"
+            "facing": "right",
+            "travel": "waddle",
+            "motion": "droop_sad"
           },
           {
             "id": "kiki",
-            "slot": 1,
-            "motion": "droop_sad",
-            "facing": "left"
-          }
-        ]
-      },
-      "rewind_to": "p3_decide",
-      "rewind_prompt": "Yelling after an honest sorry left everyone sad! Spin our cardboard crank and try teamwork!"
-    },
-    "s3_uhoh_quit_1": {
-      "kind": "beat",
-      "backdrop": "bg_treehouse",
-      "atmosphere": "petals",
-      "speaker": "toto",
-      "sfx": "stickSlide",
-      "text": "Uh-oh! Toto drops his brush and sighs: I quit! I'm never painting again!",
-      "stage": {
-        "props": [
-          {
-            "id": "prop_splashed_painting",
-            "slot": 2
-          }
-        ],
-        "puppets": [
-          {
-            "id": "toto",
-            "slot": 0,
-            "expr": "worried",
-            "motion": "droop_sad",
-            "facing": "right"
-          },
-          {
-            "id": "kiki",
-            "slot": 1,
-            "motion": "droop_sad",
-            "facing": "left"
-          },
-          {
-            "id": "rocco",
+            "x": 74,
+            "y": 0,
             "slot": 3,
-            "motion": "droop_sad",
-            "facing": "left"
+            "scale": 0.94,
+            "facing": "left",
+            "travel": "hop",
+            "motion": "droop_sad"
           }
         ]
       },
-      "next": "s3_uhoh_quit_2"
+      "rewind_to": "p2_decide",
+      "rewind_prompt": "Staying grumpy after a kind sorry left everyone sad! Turn the magic time wheel and try painting together!"
     },
-    "s3_uhoh_quit_2": {
+    "s4_paint_rainbow": {
       "kind": "beat",
       "backdrop": "bg_treehouse",
-      "atmosphere": "petals",
-      "speaker": "narrator",
-      "sfx": "softBonk",
-      "text": "All the bright red, yellow, and purple paint pots sit untouched—giving up means the hillside art show won't see Toto's bright imagination at all!",
-      "stage": {
-        "props": [
-          {
-            "id": "prop_splashed_painting",
-            "slot": 2
-          }
-        ],
-        "puppets": [
-          {
-            "id": "toto",
-            "slot": 0,
-            "expr": "worried",
-            "motion": "exit_drop",
-            "facing": "left"
-          },
-          {
-            "id": "rocco",
-            "slot": 3,
-            "motion": "droop_sad",
-            "facing": "left"
-          }
-        ]
-      },
-      "rewind_to": "p3_decide",
-      "rewind_prompt": "Don't give up on that splash yet! Spin our cardboard crank and turn it into something magical!"
-    },
-    "s4_paint_together": {
-      "kind": "beat",
-      "backdrop": "bg_treehouse",
+      "time_of_day": "afternoon",
+      "clouds": "fluffy",
       "atmosphere": "petals",
       "speaker": "toto",
       "sfx": "chimeWarm",
-      "text": "Toto grins wide: Thanks for saying sorry, Rocco! Hey—your blue splash looks like a breezy sky! Let's swoop red, orange, yellow, and green right over it!",
+      "text": "I forgive you, Rocco! Your blue sky is awesome—grab a brush, everyone! Swish goes red, swirl goes yellow, sparkle goes green!",
       "stage": {
         "props": [
           {
             "id": "prop_rainbow_painting",
-            "slot": 2
+            "x": 54,
+            "y": 0,
+            "slot": 2,
+            "motion": "glow"
           }
         ],
         "puppets": [
           {
             "id": "toto",
+            "x": 24,
+            "y": 0,
             "slot": 0,
-            "motion": "hop_happy",
-            "facing": "right"
+            "scale": 0.88,
+            "facing": "right",
+            "travel": "waddle",
+            "motion": "spin_joy"
           },
           {
             "id": "kiki",
+            "x": 40,
+            "y": 4,
             "slot": 1,
-            "motion": "hop_happy",
-            "facing": "right"
+            "scale": 0.94,
+            "facing": "right",
+            "travel": "hop",
+            "motion": "hop_happy"
           },
           {
             "id": "rocco",
+            "x": 76,
+            "y": 0,
             "slot": 3,
-            "motion": "hop_happy",
-            "facing": "left"
+            "scale": 0.94,
+            "facing": "left",
+            "travel": "walk",
+            "motion": "hop_happy"
           }
         ]
       },
-      "next": "p4_predict"
-    },
-    "p4_predict": {
-      "kind": "pause",
-      "pause_kind": "predict",
-      "prompt": "Swish, swirl, sparkle! Together they painted a dazzling Sun-and-Rainbow Mural! When they bring it to the hillside art show, what will Nani Owl say?",
-      "choices": [
-        {
-          "id": "cheer_rainbow",
-          "outcome": "wise",
-          "spoken": "Cheer HOORAY for the gorgeous rainbow mural!",
-          "art": {
-            "badge": "emo_happy",
-            "prop": "prop_rainbow_painting"
-          },
-          "reply": "You bet, Aadhyaa! Let's head to sunny Mango Hill and unveil their masterpiece!",
-          "next": "s5_art_show"
-        },
-        {
-          "id": "say_messy",
-          "outcome": "guide",
-          "spoken": "Say it looks too messy!",
-          "art": {
-            "badge": "emo_confused",
-            "puppet": "nani"
-          },
-          "reply": "Wait till you see Nani Owl's eyes light up at all those teamwork colors! Let's head to sunny Mango Hill!",
-          "next": "s5_art_show"
-        }
-      ]
+      "next": "s5_art_show"
     },
     "s5_art_show": {
       "kind": "beat",
       "backdrop": "bg_hillside",
+      "time_of_day": "sunset",
+      "clouds": "fluffy",
       "atmosphere": "sunbeams",
       "speaker": "nani",
       "sfx": "starCollect",
-      "text": "Hoo-hoo, MAGNIFICENT! Nani Owl cheers at the hillside art show! Together, Toto, Rocco, and Kiki turned one clumsy splash into the brightest rainbow sky ever!",
+      "text": "Hoo-hoo, magnificent! Look at this sunset masterpiece, everyone—a bright golden sun and a shimmering rainbow sky!",
       "word_pop": {
         "text": "RAINBOW!",
         "kn": "ಕಾಮನಬಿಲ್ಲು!",
@@ -590,34 +717,120 @@
         "props": [
           {
             "id": "prop_rainbow_painting",
-            "slot": 2
+            "x": 52,
+            "y": 0,
+            "slot": 2,
+            "motion": "glow"
           }
         ],
         "puppets": [
           {
             "id": "toto",
+            "x": 18,
+            "y": 0,
             "slot": 0,
-            "motion": "hop_happy",
-            "facing": "right"
+            "scale": 0.88,
+            "facing": "right",
+            "enter": "hop_left",
+            "travel": "waddle",
+            "motion": "hop_happy"
           },
           {
             "id": "rocco",
+            "x": 34,
+            "y": 0,
             "slot": 1,
-            "motion": "hop_happy",
-            "facing": "right"
+            "scale": 0.94,
+            "facing": "right",
+            "enter": "walk_left",
+            "travel": "walk",
+            "motion": "hop_happy"
           },
           {
             "id": "kiki",
-            "track": "upstage",
+            "x": 70,
+            "y": 6,
             "slot": 2,
-            "motion": "hop_happy",
-            "facing": "left"
+            "scale": 0.92,
+            "facing": "left",
+            "enter": "hop_right",
+            "travel": "hop",
+            "motion": "wave"
           },
           {
             "id": "nani",
+            "x": 84,
+            "y": 34,
             "slot": 3,
-            "motion": "hop_happy",
-            "facing": "left"
+            "scale": 0.9,
+            "facing": "left",
+            "enter": "swoop_right",
+            "travel": "swoop",
+            "motion": "spin_joy"
+          }
+        ]
+      },
+      "next": "s6_best_teammates"
+    },
+    "s6_best_teammates": {
+      "kind": "beat",
+      "backdrop": "bg_hillside",
+      "time_of_day": "sunset",
+      "clouds": "fluffy",
+      "atmosphere": "petals",
+      "speaker": "toto",
+      "sfx": "starCollect",
+      "text": "Quack-hooray! Best clumsy splash ever, Rocco! Let's dance in the sunset petals beside our teamwork rainbow!",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_rainbow_painting",
+            "x": 52,
+            "y": 0,
+            "slot": 2,
+            "motion": "glow"
+          }
+        ],
+        "puppets": [
+          {
+            "id": "toto",
+            "x": 22,
+            "y": 0,
+            "slot": 0,
+            "scale": 0.88,
+            "facing": "right",
+            "travel": "waddle",
+            "motion": "spin_joy"
+          },
+          {
+            "id": "rocco",
+            "x": 36,
+            "y": 0,
+            "slot": 1,
+            "scale": 0.94,
+            "facing": "left",
+            "travel": "walk",
+            "motion": "spin_joy"
+          },
+          {
+            "id": "kiki",
+            "x": 70,
+            "y": 6,
+            "slot": 2,
+            "scale": 0.92,
+            "facing": "left",
+            "travel": "hop",
+            "motion": "hop_happy"
+          },
+          {
+            "id": "nani",
+            "x": 84,
+            "y": 26,
+            "slot": 3,
+            "scale": 0.9,
+            "facing": "left",
+            "travel": "swoop",
+            "motion": "wave"
           }
         ]
       },

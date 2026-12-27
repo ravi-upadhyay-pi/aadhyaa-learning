@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
+import { ClipBank, type ClipManifest } from "@aadhyaa/core";
 import {
   advanceSession,
   backdropAssetPath,
@@ -25,9 +26,18 @@ import {
   type RenderedActor,
   type RenderedProp,
 } from "../model/stageDiff";
-import type { StoryCatalog, StoryDef } from "../model/types";
+import type { CloudMood, StoryCatalog, StoryDef, TimeOfDay } from "../model/types";
 
 const STATIC_ROOT = path.dirname(new URL(import.meta.url).pathname);
+const VALID_TIMES_OF_DAY = new Set<TimeOfDay>([
+  "sunrise",
+  "morning",
+  "afternoon",
+  "sunset",
+  "twilight",
+  "night",
+]);
+const VALID_CLOUD_MOODS = new Set<CloudMood>(["none", "fluffy", "rain"]);
 
 function resolveAssetDir(relative: string): string {
   const candidates = [
@@ -57,6 +67,24 @@ function assetExists(relative: string): boolean {
     fs.existsSync(path.join(STATIC_ROOT, clean)) ||
     fs.existsSync(path.join(STATIC_ROOT, "storytime_theater", clean))
   );
+}
+
+function listMp3Files(dir: string, prefix: string): string[] {
+  const results: string[] = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const rel = `${prefix}/${entry.name}`;
+    if (entry.isDirectory()) {
+      results.push(...listMp3Files(path.join(dir, entry.name), rel));
+    } else if (entry.name.endsWith(".mp3")) {
+      results.push(rel);
+    }
+  }
+  return results;
+}
+
+function assertStageCoord(value: number | undefined, label: string): void {
+  assert.equal(typeof value, "number", `${label}: missing numeric coordinate`);
+  assert.ok(Number.isFinite(value) && value >= 0 && value <= 100, `${label}: out-of-range ${value}`);
 }
 
 function advanceToPause(story: StoryDef, targetPauseId: string) {
@@ -123,28 +151,179 @@ test("catalog_allEightStoriesAndAssets_passGraphValidationAndExistOnDisk", () =>
   assert.equal(usedProps.size, 16, "expected all 16 props referenced across stories");
 });
 
-test("audioManifest_allEntries_referenceExistingMp3Clips", () => {
-  // Arrange + Act: load audio manifest
-  const manifest = readJson<{ clips: Record<string, string>; textClips?: Record<string, string> }>(
-    "audio/manifest.json",
-  );
+test("allEightStories_livingStoryboardV2Invariants_haveTwoPausesDistinctChoicesAndValidCues", () => {
+  // Arrange: load story catalog
+  const catalog = readJson<StoryCatalog>("stories/catalog.json");
 
-  // Assert: all declared clips and textClips reference existing MP3 files on disk
-  assert.ok(Object.keys(manifest.clips).length >= 1);
-  assert.equal(manifest.clips["words/word_tiger_en"], "audio/words/word_tiger_en.mp3");
-  for (const [key, rel] of Object.entries(manifest.clips)) {
+  // Act + Assert: verify graph validity, pause cadence, distinct choice art, and beat staging cues
+  for (const item of catalog.stories) {
+    const story = readJson<StoryDef>(`stories/${item.id}.json`);
+    assert.deepEqual(validateStory(story), [], `graph errors in ${item.id}`);
+    const pauses = Object.entries(story.nodes).filter(([, node]) => node.kind === "pause");
+    assert.equal(pauses.length, 2, `${item.id}: expected exactly 2 pauses, got ${pauses.length}`);
+    for (const [pauseId, node] of pauses) {
+      if (node.kind !== "pause") continue;
+      assert.equal(node.choices.length, 2, `${item.id}/${pauseId}: expected exactly 2 choices`);
+      const seenArt = new Set<string>();
+      for (const choice of node.choices) {
+        assert.ok(
+          Boolean(choice.art.puppet || choice.art.prop),
+          `${item.id}/${pauseId}/${choice.id}: choice art must include a puppet or prop`,
+        );
+        const artKey = `${choice.art.puppet ?? ""}|${choice.art.prop ?? ""}`;
+        assert.ok(!seenArt.has(artKey), `${item.id}/${pauseId}: duplicate choice art ${artKey}`);
+        seenArt.add(artKey);
+        if (choice.next) {
+          assert.notEqual(
+            story.nodes[choice.next]?.kind,
+            "pause",
+            `${item.id}/${pauseId}/${choice.id}: back-to-back pause ${choice.next}`,
+          );
+        }
+        if (choice.uhoh_node) {
+          assert.notEqual(
+            story.nodes[choice.uhoh_node]?.kind,
+            "pause",
+            `${item.id}/${pauseId}/${choice.id}: uhoh_node cannot be a pause`,
+          );
+        }
+      }
+    }
+    for (const [nodeId, node] of Object.entries(story.nodes)) {
+      if (node.kind !== "beat") continue;
+      assert.ok(
+        node.time_of_day !== undefined && VALID_TIMES_OF_DAY.has(node.time_of_day),
+        `${item.id}/${nodeId}: invalid time_of_day ${node.time_of_day}`,
+      );
+      assert.ok(
+        node.clouds !== undefined && VALID_CLOUD_MOODS.has(node.clouds),
+        `${item.id}/${nodeId}: invalid clouds ${node.clouds}`,
+      );
+      for (const puppet of node.stage.puppets) {
+        assertStageCoord(puppet.x, `${item.id}/${nodeId}/puppet:${puppet.id}.x`);
+        assertStageCoord(puppet.y, `${item.id}/${nodeId}/puppet:${puppet.id}.y`);
+      }
+      for (const prop of node.stage.props ?? []) {
+        assertStageCoord(prop.x, `${item.id}/${nodeId}/prop:${prop.id}.x`);
+        assertStageCoord(prop.y, `${item.id}/${nodeId}/prop:${prop.id}.y`);
+      }
+    }
+  }
+});
+
+test("audioManifest_allEntries_referenceExistingMp3ClipsWithoutOrphans", () => {
+  // Arrange: load audio manifest and scan all MP3 files on disk under audio/
+  const manifest = readJson<ClipManifest>("audio/manifest.json");
+  const diskMp3s = listMp3Files(resolveAssetDir("audio"), "audio");
+  const referenced = new Set<string>();
+
+  // Act + Assert: all manifest entries point to existing MP3s and zero unreferenced MP3s remain
+  assert.equal(
+    manifest.clips?.["words/word_tiger_en"],
+    "audio/baked/milo_tiger/s3_real_alarm_wp_tiger.mp3",
+  );
+  assert.equal(manifest.clips?.["shared/crank_prompt"], "audio/baked/shared/crank_default.mp3");
+  for (const [key, rel] of Object.entries(manifest.clips ?? {})) {
+    referenced.add(rel);
+    assert.ok(rel.startsWith("audio/") && rel.endsWith(".mp3"), `invalid clip path ${rel}`);
     assert.ok(assetExists(rel), `manifest clip ${key} missing file ${rel}`);
   }
   for (const [key, rel] of Object.entries(manifest.textClips ?? {})) {
+    referenced.add(rel);
+    assert.ok(rel.startsWith("audio/") && rel.endsWith(".mp3"), `invalid textClip path ${rel}`);
     assert.ok(assetExists(rel), `manifest textClip ${key} missing file ${rel}`);
+  }
+  for (const file of diskMp3s) {
+    assert.ok(referenced.has(file), `orphaned unreferenced MP3 on disk: ${file}`);
+  }
+});
+
+test("audioManifest_everyCatalogAndStoryLine_resolvesToExistingMp3File", () => {
+  // Arrange: load catalog and initialize ClipBank with audio/manifest.json
+  const catalog = readJson<StoryCatalog>("stories/catalog.json");
+  const manifest = readJson<ClipManifest>("audio/manifest.json");
+  const bank = new ClipBank({ manifestUrl: "./audio/manifest.json" });
+  bank.setManifest(manifest);
+  const assertBaked = (
+    lookup: { speaker?: string; text?: string; audioKey?: string },
+    label: string,
+  ): void => {
+    const rel = bank.resolvePath(lookup);
+    assert.ok(rel, `missing audio manifest entry for ${label}: ${JSON.stringify(lookup)}`);
+    assert.ok(rel.startsWith("audio/") && rel.endsWith(".mp3"), `invalid mp3 path ${rel} for ${label}`);
+    assert.ok(assetExists(rel), `missing mp3 on disk ${rel} for ${label}`);
+  };
+
+  // Act + Assert: every catalog reaction, spoken title, and story speech line resolves to disk
+  assertBaked(
+    {
+      speaker: "barnaby",
+      text: "Welcome to Storytime, Aadhyaa! Tap any storybook adventure to jump right in!",
+    },
+    "shared/welcome",
+  );
+  assertBaked({ speaker: "barnaby", audioKey: "shared/crank_prompt" }, "shared/crank_prompt");
+  for (const [puppetId, line] of Object.entries(catalog.puppet_reactions)) {
+    assertBaked({ speaker: puppetId, text: line }, `catalog.puppet_reactions.${puppetId}`);
+  }
+  for (const [propId, line] of Object.entries(catalog.prop_reactions ?? {})) {
+    assertBaked({ speaker: "barnaby", text: line }, `catalog.prop_reactions.${propId}`);
+  }
+  for (const item of catalog.stories) {
+    assertBaked({ speaker: "barnaby", text: item.spoken_title }, `catalog.${item.id}.spoken_title`);
+    const story = readJson<StoryDef>(`stories/${item.id}.json`);
+    for (const [nodeId, node] of Object.entries(story.nodes)) {
+      if (node.kind === "beat") {
+        assertBaked(
+          { speaker: node.speaker, text: node.text, audioKey: node.audio_key },
+          `${item.id}/${nodeId}`,
+        );
+        if (node.word_pop) {
+          assertBaked(
+            { speaker: "barnaby", text: node.word_pop.text, audioKey: node.word_pop.audio_en },
+            `${item.id}/${nodeId}/word_pop`,
+          );
+        }
+        if (node.rewind_to) {
+          assertBaked(
+            node.rewind_prompt
+              ? { speaker: "barnaby", text: node.rewind_prompt }
+              : { speaker: "barnaby", audioKey: "shared/crank_prompt" },
+            `${item.id}/${nodeId}/rewind_prompt`,
+          );
+        }
+      } else if (node.kind === "pause") {
+        assertBaked(
+          { speaker: "barnaby", text: node.prompt, audioKey: node.audio_key },
+          `${item.id}/${nodeId}/prompt`,
+        );
+        for (const choice of node.choices) {
+          assertBaked(
+            { speaker: "barnaby", text: choice.spoken },
+            `${item.id}/${nodeId}/${choice.id}/spoken`,
+          );
+          if (choice.reply) {
+            assertBaked(
+              { speaker: "barnaby", text: choice.reply, audioKey: choice.reply_audio_key },
+              `${item.id}/${nodeId}/${choice.id}/reply`,
+            );
+          }
+        }
+      } else {
+        assertBaked(
+          { speaker: "barnaby", text: node.takeaway_rhyme, audioKey: node.audio_key },
+          `${item.id}/${nodeId}/curtain_call`,
+        );
+      }
+    }
   }
 });
 
 test("miloTiger_twoBeatUhOhChain_rewindsAndRestoresBackdropAtmosphereAndStage", () => {
-  // Arrange: advance milo_tiger to p4_decide
+  // Arrange: advance milo_tiger to p2_decide
   const story = readJson<StoryDef>("stories/milo_tiger.json");
-  const session = advanceToPause(story, "p4_decide");
-  assert.equal(session.nodeId, "p4_decide");
+  const session = advanceToPause(story, "p2_decide");
+  assert.equal(session.nodeId, "p2_decide");
   assert.equal(session.phase, "pause");
   const backdropBefore = session.backdrop;
   const atmosphereBefore = session.atmosphere;
@@ -153,8 +332,8 @@ test("miloTiger_twoBeatUhOhChain_rewindsAndRestoresBackdropAtmosphereAndStage", 
   const propsBefore = session.props;
   const progressAtPause = storyProgress(session);
 
-  // Act: walk blame_bird -> s4_uhoh_fib_1 -> s4_uhoh_fib_2 -> rewind -> completeRewind
-  const uhoh1 = pickChoice(session, "blame_bird")!.session;
+  // Act: walk purple_hippo_fib -> s4_uhoh_fib_1 -> s4_uhoh_fib_2 -> rewind -> completeRewind
+  const uhoh1 = pickChoice(session, "purple_hippo_fib")!.session;
   const progressUhoh1 = storyProgress(uhoh1);
   const uhoh2 = advanceSession(uhoh1);
   const progressUhoh2 = storyProgress(uhoh2);
@@ -170,13 +349,13 @@ test("miloTiger_twoBeatUhOhChain_rewindsAndRestoresBackdropAtmosphereAndStage", 
   assert.deepEqual(progressUhoh2, progressAtPause);
   assert.equal(crank.phase, "rewind");
   assert.equal(restored.phase, "pause");
-  assert.equal(restored.nodeId, "p4_decide");
+  assert.equal(restored.nodeId, "p2_decide");
   assert.equal(restored.backdrop, backdropBefore);
   assert.equal(restored.atmosphere, atmosphereBefore);
   assert.equal(restored.timeOfDay, timeOfDayBefore);
   assert.deepEqual(restored.puppets, puppetsBefore);
   assert.deepEqual(restored.props, propsBefore);
-  assert.deepEqual(restored.triedByPause["p4_decide"], ["blame_bird"]);
+  assert.deepEqual(restored.triedByPause["p2_decide"], ["purple_hippo_fib"]);
 
   // Act + Assert: tell_truth finishes at curtain_call
   let finish = pickChoice(restored, "tell_truth")!.session;
@@ -187,9 +366,9 @@ test("miloTiger_twoBeatUhOhChain_rewindsAndRestoresBackdropAtmosphereAndStage", 
 });
 
 test("completeRewind_afterBackdropAndAtmosphereChangeInUhOh_restoresPrePauseSnapshot", () => {
-  // Arrange: kiki_brave_no p3_decide (bg_treehouse, petals) -> join_dare shifts to (bg_park, sunbeams)
+  // Arrange: kiki_brave_no p2_decide (bg_treehouse, petals) -> join_dare shifts to (bg_park, sunbeams)
   const story = readJson<StoryDef>("stories/kiki_brave_no.json");
-  const pauseSession = advanceToPause(story, "p3_decide");
+  const pauseSession = advanceToPause(story, "p2_decide");
   assert.equal(pauseSession.backdrop, "bg_treehouse");
   assert.equal(pauseSession.atmosphere, "petals");
 

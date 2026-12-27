@@ -96,6 +96,7 @@ solid_test(
     associates = [":model"],
     env = "node",
     static_files = STATIC_FILES,
+    deps = ["//core:core"],
 )
 
 solid_test(

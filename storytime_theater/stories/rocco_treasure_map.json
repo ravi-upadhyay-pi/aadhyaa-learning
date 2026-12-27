@@ -31,34 +31,46 @@
       "kind": "beat",
       "transition": "curtain_open",
       "backdrop": "bg_hillside",
+      "time_of_day": "morning",
+      "clouds": "fluffy",
       "atmosphere": "sunbeams",
       "speaker": "barnaby",
-      "text": "Ooh, grab your explorer hat, Aadhyaa! Today curious Rocco Hedgehog discovers a rolled-up mystery treasure map—and invites his friends on a grand adventure!",
+      "text": "Grab your explorer hat, Aadhyaa! Morning sunshine is glowing on the hillside, and curious Rocco Hedgehog just found a rolled-up mystery map!",
       "stage": {
         "props": [
           {
             "id": "prop_treasure_map",
-            "slot": 2
+            "x": 58,
+            "y": 4,
+            "slot": 2,
+            "motion": "float"
           }
         ],
         "puppets": [
           {
             "id": "rocco",
+            "x": 32,
+            "y": 0,
             "slot": 1,
-            "motion": "enter_pop",
-            "facing": "right"
+            "scale": 0.94,
+            "facing": "right",
+            "enter": "walk_left",
+            "travel": "walk",
+            "motion": "wave"
           }
         ]
       },
-      "next": "s1_map_find"
+      "next": "s1_upside_down_map"
     },
-    "s1_map_find": {
+    "s1_upside_down_map": {
       "kind": "beat",
       "backdrop": "bg_hillside",
+      "time_of_day": "morning",
+      "clouds": "fluffy",
       "atmosphere": "sunbeams",
       "speaker": "rocco",
       "sfx": "cardboardFlip",
-      "text": "Crinkle, unroll! Look, Milo and Kiki! This dotted map shows a sparkling stream, a rainy garden, and a giant X up in a treehouse! Shy little Toto waddles over hoping to join too!",
+      "text": "Crinkle, unroll! Wait—why is this treehouse growing upside down? Hee-hee, flip it around! Look, Milo and Kiki, a real dotted treasure trail!",
       "word_pop": {
         "text": "MAP!",
         "kn": "ದಾರಿ!",
@@ -69,35 +81,163 @@
         "props": [
           {
             "id": "prop_treasure_map",
-            "slot": 2
+            "x": 54,
+            "y": 4,
+            "slot": 2,
+            "motion": "wiggle"
+          }
+        ],
+        "puppets": [
+          {
+            "id": "rocco",
+            "x": 34,
+            "y": 0,
+            "slot": 1,
+            "scale": 0.94,
+            "facing": "right",
+            "travel": "walk",
+            "motion": "spin_joy"
+          },
+          {
+            "id": "milo",
+            "x": 70,
+            "y": 6,
+            "slot": 2,
+            "scale": 0.92,
+            "facing": "left",
+            "enter": "hop_right",
+            "travel": "hop",
+            "motion": "hop_happy"
+          },
+          {
+            "id": "kiki",
+            "x": 84,
+            "y": 0,
+            "slot": 3,
+            "scale": 0.96,
+            "facing": "left",
+            "enter": "hop_right",
+            "travel": "hop",
+            "motion": "hop_happy"
+          }
+        ]
+      },
+      "next": "s1_toto_joins"
+    },
+    "s1_toto_joins": {
+      "kind": "beat",
+      "backdrop": "bg_hillside",
+      "time_of_day": "morning",
+      "clouds": "fluffy",
+      "atmosphere": "sunbeams",
+      "speaker": "toto",
+      "sfx": "puppetHop",
+      "text": "Quack, quack! Wait for me! Can tiny explorers with little webbed feet join the treasure hunt too?",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_treasure_map",
+            "x": 54,
+            "y": 4,
+            "slot": 2,
+            "motion": "idle"
           }
         ],
         "puppets": [
           {
             "id": "toto",
-            "track": "upstage",
+            "x": 16,
+            "y": 0,
             "slot": 0,
-            "motion": "enter_slide_l",
-            "facing": "right"
+            "scale": 0.84,
+            "facing": "right",
+            "enter": "hop_left",
+            "travel": "waddle",
+            "motion": "wave"
           },
           {
             "id": "rocco",
+            "x": 38,
+            "y": 0,
             "slot": 1,
-            "motion": "hop_happy",
-            "facing": "right"
+            "scale": 0.94,
+            "facing": "left",
+            "travel": "walk",
+            "motion": "hop_happy"
           },
           {
             "id": "milo",
-            "track": "upstage",
+            "x": 70,
+            "y": 6,
             "slot": 2,
-            "motion": "enter_pop",
-            "facing": "left"
+            "scale": 0.92,
+            "facing": "left",
+            "travel": "hop",
+            "motion": "idle_breathe"
           },
           {
             "id": "kiki",
+            "x": 84,
+            "y": 0,
             "slot": 3,
-            "motion": "enter_slide_r",
-            "facing": "left"
+            "scale": 0.96,
+            "facing": "left",
+            "travel": "hop",
+            "motion": "wave"
+          }
+        ]
+      },
+      "next": "s2_clue_one"
+    },
+    "s2_clue_one": {
+      "kind": "beat",
+      "backdrop": "bg_hillside",
+      "time_of_day": "morning",
+      "clouds": "fluffy",
+      "atmosphere": "sunbeams",
+      "speaker": "rocco",
+      "sfx": "chimeWarm",
+      "text": "Of course, Toto—all paws and flippers on deck! Clue One says cross the stream by the blue butterfly pebble, then head for the big golden star!",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_treasure_map",
+            "x": 54,
+            "y": 4,
+            "slot": 2,
+            "motion": "float"
+          }
+        ],
+        "puppets": [
+          {
+            "id": "toto",
+            "x": 20,
+            "y": 0,
+            "slot": 0,
+            "scale": 0.84,
+            "facing": "right",
+            "travel": "waddle",
+            "motion": "hop_happy"
+          },
+          {
+            "id": "rocco",
+            "x": 40,
+            "y": 0,
+            "slot": 1,
+            "scale": 0.94,
+            "facing": "right",
+            "travel": "walk",
+            "motion": "talk_bob"
+          },
+          {
+            "id": "kiki",
+            "x": 78,
+            "y": 0,
+            "slot": 3,
+            "scale": 0.96,
+            "facing": "left",
+            "travel": "hop",
+            "motion": "hop_happy"
           }
         ]
       },
@@ -106,7 +246,7 @@
     "p1_predict": {
       "kind": "pause",
       "pause_kind": "predict",
-      "prompt": "How exciting, Aadhyaa! A mystery treasure map leading all the way to the leafy treehouse! What kind of treasure do you guess is waiting at the big X?",
+      "prompt": "How exciting, Aadhyaa! A real mystery map leading all the way to the leafy treehouse! What treasure do you guess is waiting at the end?",
       "choices": [
         {
           "id": "picnic_treats",
@@ -116,91 +256,145 @@
             "badge": "emo_happy",
             "prop": "prop_berry_basket"
           },
-          "reply": "Milo licks his lips—sweet berries and pie would be AMAZING! Let's follow Clue Number One!",
-          "next": "s2_branch_treats"
+          "reply": "Milo licks his lips—sweet strawberries and warm pie would be amazing! Let's march down to the stream!",
+          "next": "s2_branch_picnic"
         },
         {
-          "id": "shiny_jewels",
+          "id": "sparkly_pebbles",
           "outcome": "guide",
-          "spoken": "Sparkly rainbow stones and jewels!",
+          "spoken": "Sparkly blue butterfly pebbles!",
           "art": {
             "badge": "badge_good",
             "prop": "prop_butterfly_pebble"
           },
-          "reply": "Ooh, sparkly treasures sound magical too! Let's follow Clue Number One down to the stream and find out!",
-          "next": "s2_branch_jewels"
+          "reply": "Ooh, sparkly treasures sound magical too! Let's follow Clue One down to the stream and find out!",
+          "next": "s2_branch_stones"
         }
       ]
     },
-    "s2_branch_treats": {
+    "s2_branch_picnic": {
       "kind": "beat",
-      "backdrop": "bg_hillside",
+      "backdrop": "bg_brook",
+      "time_of_day": "afternoon",
+      "clouds": "fluffy",
       "atmosphere": "sunbeams",
       "speaker": "milo",
       "sfx": "puppetHop",
-      "text": "Baa-hooray! Milo bounces excitedly: If there's warm mango pie at the X, let's march to the Whispering Stream! Clue One says find the blue butterfly pebble!",
+      "text": "Baa-yum! If there's warm mango pie waiting at the treehouse, let's bounce! Look—there's the blue butterfly pebble right beside the footbridge!",
       "stage": {
         "props": [
           {
-            "id": "prop_treasure_map",
-            "slot": 2
+            "id": "prop_butterfly_pebble",
+            "x": 58,
+            "y": 0,
+            "slot": 2,
+            "motion": "float"
           }
         ],
         "puppets": [
           {
+            "id": "toto",
+            "x": 16,
+            "y": 6,
+            "slot": 0,
+            "scale": 0.82,
+            "facing": "right",
+            "enter": "hop_left",
+            "travel": "waddle",
+            "motion": "idle_breathe"
+          },
+          {
             "id": "rocco",
+            "x": 38,
+            "y": 0,
             "slot": 1,
-            "motion": "hop_happy",
-            "facing": "right"
+            "scale": 0.94,
+            "facing": "right",
+            "enter": "walk_left",
+            "travel": "walk",
+            "motion": "hop_happy"
           },
           {
             "id": "milo",
+            "x": 76,
+            "y": 0,
             "slot": 3,
-            "motion": "hop_happy",
-            "facing": "left"
+            "scale": 0.96,
+            "facing": "left",
+            "enter": "hop_left",
+            "travel": "hop",
+            "motion": "spin_joy"
           }
         ]
       },
-      "next": "s2_brook_clue"
+      "next": "s3_brook_cross"
     },
-    "s2_branch_jewels": {
+    "s2_branch_stones": {
       "kind": "beat",
-      "backdrop": "bg_hillside",
+      "backdrop": "bg_brook",
+      "time_of_day": "afternoon",
+      "clouds": "fluffy",
       "atmosphere": "sunbeams",
       "speaker": "kiki",
       "sfx": "puppetHop",
-      "text": "Kiki's ears wiggle with excitement: Maybe sparkly creek jewels are waiting! Clue One says cross where the blue butterfly rests on a shiny pebble!",
+      "text": "Hop, hop, sparkle! Maybe rainbow jewels are waiting up there! Look, Rocco—we found the blue butterfly pebble right by the footbridge!",
       "stage": {
         "props": [
           {
-            "id": "prop_treasure_map",
-            "slot": 2
+            "id": "prop_butterfly_pebble",
+            "x": 58,
+            "y": 0,
+            "slot": 2,
+            "motion": "float"
           }
         ],
         "puppets": [
           {
+            "id": "toto",
+            "x": 16,
+            "y": 6,
+            "slot": 0,
+            "scale": 0.82,
+            "facing": "right",
+            "enter": "hop_left",
+            "travel": "waddle",
+            "motion": "idle_breathe"
+          },
+          {
             "id": "rocco",
+            "x": 38,
+            "y": 0,
             "slot": 1,
-            "motion": "hop_happy",
-            "facing": "right"
+            "scale": 0.94,
+            "facing": "right",
+            "enter": "walk_left",
+            "travel": "walk",
+            "motion": "hop_happy"
           },
           {
             "id": "kiki",
+            "x": 76,
+            "y": 0,
             "slot": 3,
-            "motion": "hop_happy",
-            "facing": "left"
+            "scale": 0.96,
+            "facing": "left",
+            "enter": "hop_left",
+            "travel": "hop",
+            "motion": "spin_joy"
           }
         ]
       },
-      "next": "s2_brook_clue"
+      "next": "s3_brook_cross"
     },
-    "s2_brook_clue": {
+    "s3_brook_cross": {
       "kind": "beat",
       "backdrop": "bg_brook",
+      "time_of_day": "afternoon",
+      "clouds": "fluffy",
       "atmosphere": "sunbeams",
       "speaker": "narrator",
       "sfx": "splash",
-      "text": "At the Sparkling Stream, they spot the blue butterfly pebble right beside the wooden footbridge! Hop, bounce, trot—Rocco, Milo, and Kiki zip right across!",
+      "text": "Hop, bounce, trot! Rocco, Milo, and Kiki zoom right over the sparkling stream bridge while tiny Toto waddles carefully across behind them!",
       "word_pop": {
         "text": "STREAM!",
         "kn": "ಹೊಳೆ!",
@@ -211,106 +405,169 @@
         "props": [
           {
             "id": "prop_butterfly_pebble",
-            "slot": 2
+            "x": 50,
+            "y": 0,
+            "slot": 2,
+            "motion": "float"
           }
         ],
         "puppets": [
           {
             "id": "toto",
-            "track": "upstage",
+            "x": 18,
+            "y": 4,
             "slot": 0,
-            "motion": "idle_breathe",
-            "facing": "right"
+            "scale": 0.84,
+            "facing": "right",
+            "travel": "waddle",
+            "motion": "idle_breathe"
           },
           {
             "id": "rocco",
-            "slot": 1,
-            "motion": "hop_happy",
-            "facing": "right"
+            "x": 62,
+            "y": 0,
+            "slot": 2,
+            "scale": 0.94,
+            "facing": "right",
+            "exit": "walk_right",
+            "travel": "walk",
+            "motion": "hop_happy"
           },
           {
             "id": "kiki",
+            "x": 82,
+            "y": 0,
             "slot": 3,
-            "motion": "hop_happy",
-            "facing": "left"
+            "scale": 0.96,
+            "facing": "right",
+            "exit": "walk_right",
+            "travel": "hop",
+            "motion": "hop_happy"
           }
         ]
       },
-      "next": "s2_rain_garden"
+      "next": "s3_rainy_puddles"
     },
-    "s2_rain_garden": {
+    "s3_rainy_puddles": {
       "kind": "beat",
       "backdrop": "bg_rainy_garden",
+      "time_of_day": "afternoon",
+      "clouds": "rain",
       "atmosphere": "raindrops",
-      "speaker": "narrator",
+      "speaker": "toto",
       "sfx": "splash",
-      "text": "Pitter-patter! A playful shower sparkles in the Rainy Garden! Rocco and Milo race toward the big oak treehouse—while tiny Toto waddles way behind with slow wet feet!",
+      "text": "Splish, squish, quack! Hey, wait for my little flippers! The garden puddles are super deep and everybody zoomed way ahead!",
       "stage": {
         "props": [
           {
             "id": "prop_treasure_map",
-            "slot": 2
+            "x": 58,
+            "y": 6,
+            "slot": 2,
+            "motion": "wiggle"
           }
         ],
         "puppets": [
           {
             "id": "toto",
+            "x": 16,
+            "y": 0,
             "slot": 0,
+            "scale": 0.84,
             "expr": "worried",
-            "motion": "droop_sad",
-            "facing": "right"
+            "facing": "right",
+            "enter": "hop_left",
+            "travel": "waddle",
+            "motion": "droop_sad"
           },
           {
             "id": "rocco",
-            "slot": 1,
-            "motion": "tilt_surprised",
-            "facing": "right"
+            "x": 54,
+            "y": 0,
+            "slot": 2,
+            "scale": 0.94,
+            "facing": "left",
+            "enter": "walk_left",
+            "travel": "walk",
+            "motion": "tilt_surprised"
           },
           {
             "id": "milo",
+            "x": 82,
+            "y": 0,
             "slot": 3,
-            "motion": "hop_happy",
-            "facing": "left"
+            "scale": 0.96,
+            "facing": "right",
+            "enter": "hop_left",
+            "travel": "hop",
+            "motion": "hop_happy"
           }
         ]
       },
-      "next": "p2_empathy"
+      "next": "s3_rocco_looks_back"
     },
-    "p2_empathy": {
-      "kind": "pause",
-      "pause_kind": "empathy",
-      "prompt": "Look back through the raindrops at tiny Toto Duckling trying hard to keep up with his little webbed feet. How does Toto feel way back there?",
-      "choices": [
-        {
-          "id": "left_behind",
-          "outcome": "wise",
-          "spoken": "Worried and left behind.",
-          "art": {
-            "badge": "emo_sad",
-            "puppet": "toto_worried"
+    "s3_rocco_looks_back": {
+      "kind": "beat",
+      "backdrop": "bg_rainy_garden",
+      "time_of_day": "afternoon",
+      "clouds": "rain",
+      "atmosphere": "raindrops",
+      "speaker": "milo",
+      "sfx": "puppetHop",
+      "text": "Baa-hoo, Rocco! The giant oak treehouse is right around that bend! Race you to grab the treasure first!",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_treasure_map",
+            "x": 56,
+            "y": 6,
+            "slot": 2,
+            "motion": "idle"
+          }
+        ],
+        "puppets": [
+          {
+            "id": "toto",
+            "x": 18,
+            "y": 0,
+            "slot": 0,
+            "scale": 0.84,
+            "expr": "worried",
+            "facing": "right",
+            "travel": "waddle",
+            "motion": "droop_sad"
           },
-          "reply": "Yes, Aadhyaa! Little legs walk a bit slower, and being left behind feels lonely and sad.",
-          "next": "p3_decide"
-        },
-        {
-          "id": "super_fast",
-          "outcome": "hint_retry",
-          "spoken": "Super fast and giggling!",
-          "art": {
-            "badge": "emo_happy",
-            "puppet": "toto"
+          {
+            "id": "rocco",
+            "x": 48,
+            "y": 0,
+            "slot": 1,
+            "scale": 0.94,
+            "facing": "left",
+            "travel": "walk",
+            "motion": "idle_breathe"
           },
-          "reply": "Look at Toto's worried eyes way back in the puddles—he feels left behind! Tap that sad face!"
-        }
-      ]
+          {
+            "id": "milo",
+            "x": 80,
+            "y": 0,
+            "slot": 3,
+            "scale": 0.96,
+            "facing": "left",
+            "travel": "hop",
+            "motion": "wave"
+          }
+        ]
+      },
+      "next": "p2_decide"
     },
-    "p3_decide": {
+    "p2_decide": {
       "kind": "pause",
       "pause_kind": "decide",
-      "prompt": "The big X on the treasure map is JUST ahead at the treehouse! What should explorer Rocco do right now?",
+      "prompt": "The mystery treasure is just ahead at the big oak—and tiny Toto is splashing way back in the puddles! What should explorer Rocco do?",
       "choices": [
         {
-          "id": "rush_alone",
+          "id": "race_alone",
           "outcome": "tricky_rewind",
           "spoken": "Zoom ahead alone to reach the treasure first!",
           "art": {
@@ -320,56 +577,61 @@
           "uhoh_node": "s3_uhoh_rush_1"
         },
         {
-          "id": "skip_clue",
-          "outcome": "tricky_rewind",
-          "spoken": "Fold up the map and guess a random garden lane!",
-          "art": {
-            "badge": "emo_confused",
-            "prop": "prop_treasure_map"
-          },
-          "uhoh_node": "s3_uhoh_lost_1"
-        },
-        {
           "id": "wait_for_toto",
           "outcome": "wise",
-          "spoken": "Wait kindly for little Toto and read the final clue as a team!",
+          "spoken": "Slow down for little Toto and read the last clue together!",
           "art": {
             "badge": "badge_heart_safe",
             "puppet": "toto",
             "prop": "prop_treasure_map"
           },
-          "reply": "YES, Aadhyaa! Waiting for a smaller friend turns a race into a wonderful team adventure!",
-          "next": "s4_team_walk"
+          "reply": "Yes, Aadhyaa! Waiting for a smaller friend turns a race into a wonderful team adventure!",
+          "next": "s4_toto_spots_arrow"
         }
       ]
     },
     "s3_uhoh_rush_1": {
       "kind": "beat",
+      "branch": "uhoh",
       "backdrop": "bg_rainy_garden",
+      "time_of_day": "afternoon",
+      "clouds": "rain",
       "atmosphere": "raindrops",
       "speaker": "rocco",
-      "sfx": "stickSlide",
-      "text": "Uh-oh! Rocco yells: Catch me if you can! He zips ahead through the puddles and scrambles up the treehouse ladder all by himself!",
+      "sfx": "splash",
+      "text": "Catch me if you can, everyone! I'm zooming through the puddles to climb up to the treasure first!",
       "stage": {
         "props": [
           {
             "id": "prop_treasure_map",
-            "slot": 2
+            "x": 62,
+            "y": 6,
+            "slot": 2,
+            "motion": "wiggle"
           }
         ],
         "puppets": [
           {
             "id": "toto",
+            "x": 18,
+            "y": 0,
             "slot": 0,
+            "scale": 0.84,
             "expr": "worried",
-            "motion": "droop_sad",
-            "facing": "right"
+            "facing": "right",
+            "travel": "waddle",
+            "motion": "droop_sad"
           },
           {
             "id": "rocco",
+            "x": 82,
+            "y": 0,
             "slot": 3,
-            "motion": "exit_drop",
-            "facing": "right"
+            "scale": 0.94,
+            "facing": "right",
+            "exit": "walk_right",
+            "travel": "walk",
+            "motion": "hop_happy"
           }
         ]
       },
@@ -377,107 +639,49 @@
     },
     "s3_uhoh_rush_2": {
       "kind": "beat",
+      "branch": "uhoh",
       "backdrop": "bg_treehouse",
+      "time_of_day": "afternoon",
+      "clouds": "rain",
       "atmosphere": "raindrops",
-      "speaker": "narrator",
+      "speaker": "rocco",
       "sfx": "softBonk",
-      "text": "Up in the treehouse sits a big picnic basket—all by himself! Rocco sighs: Celebrating treasure alone isn't nearly as fun without Toto, Milo, and Kiki!",
+      "text": "Huh... a giant strawberry picnic up here—just for me? Sigh... eating a party treasure all by myself is super quiet and lonely!",
       "stage": {
         "props": [
           {
             "id": "prop_berry_basket",
-            "slot": 2
+            "x": 60,
+            "y": 0,
+            "slot": 2,
+            "motion": "idle"
           }
         ],
         "puppets": [
           {
             "id": "rocco",
+            "x": 36,
+            "y": 0,
             "slot": 1,
-            "motion": "droop_sad",
-            "facing": "right"
+            "scale": 0.94,
+            "facing": "right",
+            "travel": "walk",
+            "motion": "droop_sad"
           }
         ]
       },
-      "rewind_to": "p3_decide",
-      "rewind_prompt": "Finding treasure all alone felt super quiet! Spin our cardboard crank so Rocco can wait for his team!"
+      "rewind_to": "p2_decide",
+      "rewind_prompt": "Finding treasure all alone wasn't nearly as fun! Turn the magic time wheel so Rocco can wait for his whole team!"
     },
-    "s3_uhoh_lost_1": {
+    "s4_toto_spots_arrow": {
       "kind": "beat",
       "backdrop": "bg_rainy_garden",
-      "atmosphere": "raindrops",
-      "speaker": "rocco",
-      "sfx": "splash",
-      "text": "Uh-oh! Rocco folds the map without checking Clue Two with Kiki and Milo and dashes down a twisty muddy flower lane!",
-      "stage": {
-        "props": [
-          {
-            "id": "prop_treasure_map",
-            "slot": 2
-          }
-        ],
-        "puppets": [
-          {
-            "id": "rocco",
-            "slot": 1,
-            "motion": "wobble_uhoh",
-            "facing": "right"
-          },
-          {
-            "id": "milo",
-            "slot": 3,
-            "motion": "tilt_surprised",
-            "facing": "left"
-          }
-        ]
-      },
-      "next": "s3_uhoh_lost_2"
-    },
-    "s3_uhoh_lost_2": {
-      "kind": "beat",
-      "backdrop": "bg_rainy_garden",
-      "atmosphere": "raindrops",
-      "speaker": "milo",
-      "sfx": "softBonk",
-      "text": "Splish-squelch! They walk in a giant muddy loop right back to the same rosebush! Reading clues together with every friend works way better!",
-      "stage": {
-        "props": [
-          {
-            "id": "prop_treasure_map",
-            "slot": 2
-          }
-        ],
-        "puppets": [
-          {
-            "id": "toto",
-            "slot": 0,
-            "expr": "worried",
-            "motion": "droop_sad",
-            "facing": "right"
-          },
-          {
-            "id": "rocco",
-            "slot": 1,
-            "motion": "droop_sad",
-            "facing": "right"
-          },
-          {
-            "id": "milo",
-            "slot": 3,
-            "motion": "droop_sad",
-            "facing": "left"
-          }
-        ]
-      },
-      "rewind_to": "p3_decide",
-      "rewind_prompt": "Oops, they walked in a circle! Spin our cardboard crank and follow the map together with Toto!"
-    },
-    "s4_team_walk": {
-      "kind": "beat",
-      "backdrop": "bg_rainy_garden",
+      "time_of_day": "afternoon",
+      "clouds": "rain",
       "atmosphere": "raindrops",
       "speaker": "rocco",
       "sfx": "chimeWarm",
-      "text": "Rocco stops and waves warmly: Hold on, everyone—let's splash together with Toto! Toto beams bright, tilts his head, and spots a golden painted arrow pointing right up the big oak!",
+      "text": "Hold on, team—true explorers stay together! Come splash beside me, Toto! Whoa, look at that hidden golden arrow Toto spotted on the oak roots!",
       "word_pop": {
         "text": "TEAM!",
         "kn": "ಒಟ್ಟಿಗೆ!",
@@ -488,75 +692,67 @@
         "props": [
           {
             "id": "prop_treasure_map",
-            "slot": 2
+            "x": 52,
+            "y": 4,
+            "slot": 2,
+            "motion": "glow"
           }
         ],
         "puppets": [
           {
             "id": "toto",
+            "x": 24,
+            "y": 0,
             "slot": 0,
-            "motion": "hop_happy",
-            "facing": "right"
+            "scale": 0.86,
+            "facing": "right",
+            "travel": "waddle",
+            "motion": "spin_joy"
           },
           {
             "id": "rocco",
+            "x": 40,
+            "y": 0,
             "slot": 1,
-            "motion": "hop_happy",
-            "facing": "right"
+            "scale": 0.94,
+            "facing": "left",
+            "travel": "walk",
+            "motion": "hop_happy"
           },
           {
             "id": "milo",
-            "track": "upstage",
+            "x": 68,
+            "y": 6,
             "slot": 2,
-            "motion": "hop_happy",
-            "facing": "left"
+            "scale": 0.92,
+            "facing": "left",
+            "travel": "hop",
+            "motion": "hop_happy"
           },
           {
             "id": "kiki",
+            "x": 84,
+            "y": 0,
             "slot": 3,
-            "motion": "hop_happy",
-            "facing": "left"
+            "scale": 0.96,
+            "facing": "left",
+            "enter": "hop_right",
+            "travel": "hop",
+            "motion": "wave"
           }
         ]
       },
-      "next": "p4_judge"
+      "next": "s5_treehouse_surprise"
     },
-    "p4_judge": {
-      "kind": "pause",
-      "pause_kind": "judge",
-      "prompt": "Slowing down so a shy, smaller friend feels included—and letting Toto help spot the final clue! Good choice, or not-so-good choice?",
-      "choices": [
-        {
-          "id": "good",
-          "outcome": "wise",
-          "spoken": "Awesome good choice!",
-          "art": {
-            "badge": "badge_good",
-            "puppet": "toto"
-          },
-          "reply": "Hooray, Aadhyaa! Every friend brings special eyes and a special smile! Now let's climb up to the treehouse!",
-          "next": "s5_treehouse_reveal"
-        },
-        {
-          "id": "not_good",
-          "outcome": "guide",
-          "spoken": "Not-so-good choice!",
-          "art": {
-            "badge": "badge_not_good",
-            "puppet": "rocco"
-          },
-          "reply": "Look how Toto spotted the hidden arrow right away—waiting for friends is ALWAYS a super good choice! Let's climb up to the treehouse!",
-          "next": "s5_treehouse_reveal"
-        }
-      ]
-    },
-    "s5_treehouse_reveal": {
+    "s5_treehouse_surprise": {
       "kind": "beat",
       "backdrop": "bg_treehouse",
+      "time_of_day": "sunset",
+      "clouds": "fluffy",
       "atmosphere": "petals",
       "speaker": "nani",
       "sfx": "starCollect",
-      "text": "SURPRISE! Hoo-hoo! Nani Owl pops out in the leafy treehouse beside a giant berry basket and warm mango pie: You found my secret treasure picnic!",
+      "text": "Surprise! Hoo-hoo! Toto's sharp little eyes spotted my hidden golden arrow—welcome to my secret sunset strawberry-and-pie picnic!",
       "word_pop": {
         "text": "TREASURE!",
         "kn": "ನಿಧಿ!",
@@ -567,79 +763,125 @@
         "props": [
           {
             "id": "prop_berry_basket",
-            "slot": 2
+            "x": 52,
+            "y": 0,
+            "slot": 2,
+            "motion": "glow"
           },
           {
             "id": "prop_mango_pie",
-            "slot": 3
+            "x": 66,
+            "y": 0,
+            "slot": 2,
+            "motion": "glow"
           }
         ],
         "puppets": [
           {
             "id": "toto",
+            "x": 18,
+            "y": 0,
             "slot": 0,
-            "motion": "hop_happy",
-            "facing": "right"
+            "scale": 0.86,
+            "facing": "right",
+            "enter": "hop_left",
+            "travel": "waddle",
+            "motion": "spin_joy"
           },
           {
             "id": "rocco",
+            "x": 36,
+            "y": 0,
             "slot": 1,
-            "motion": "hop_happy",
-            "facing": "right"
+            "scale": 0.94,
+            "facing": "right",
+            "enter": "walk_left",
+            "travel": "walk",
+            "motion": "hop_happy"
           },
           {
             "id": "nani",
+            "x": 82,
+            "y": 28,
             "slot": 3,
-            "motion": "enter_pop",
-            "facing": "left"
+            "scale": 0.9,
+            "facing": "left",
+            "enter": "swoop_right",
+            "travel": "swoop",
+            "motion": "wave"
           }
         ]
       },
-      "next": "s6_picnic_party"
+      "next": "s6_sunset_picnic"
     },
-    "s6_picnic_party": {
+    "s6_sunset_picnic": {
       "kind": "beat",
       "backdrop": "bg_treehouse",
+      "time_of_day": "sunset",
+      "clouds": "fluffy",
       "atmosphere": "sunbeams",
       "speaker": "rocco",
       "sfx": "starCollect",
-      "text": "Rocco passes sweet strawberries to Toto, Milo, and Kiki as sunshine breaks through the leaves: The best treasure on any map is exploring and sharing together!",
+      "text": "Here's the biggest strawberry for you, Toto! Golden sunset sunshine, warm mango pie, and best friends—sharing together is the greatest treasure of all!",
       "stage": {
         "props": [
           {
             "id": "prop_berry_basket",
-            "slot": 2
+            "x": 52,
+            "y": 0,
+            "slot": 2,
+            "motion": "idle"
           },
           {
             "id": "prop_mango_pie",
-            "slot": 3
+            "x": 64,
+            "y": 0,
+            "slot": 2,
+            "motion": "idle"
           }
         ],
         "puppets": [
           {
             "id": "toto",
+            "x": 16,
+            "y": 0,
             "slot": 0,
-            "motion": "hop_happy",
-            "facing": "right"
+            "scale": 0.86,
+            "facing": "right",
+            "travel": "waddle",
+            "motion": "hop_happy"
           },
           {
             "id": "rocco",
+            "x": 34,
+            "y": 0,
             "slot": 1,
-            "motion": "hop_happy",
-            "facing": "right"
+            "scale": 0.94,
+            "facing": "right",
+            "travel": "walk",
+            "motion": "spin_joy"
           },
           {
             "id": "milo",
-            "track": "upstage",
-            "slot": 2,
-            "motion": "hop_happy",
-            "facing": "left"
+            "x": 72,
+            "y": 8,
+            "slot": 3,
+            "scale": 0.9,
+            "facing": "left",
+            "enter": "hop_right",
+            "travel": "hop",
+            "motion": "hop_happy"
           },
           {
             "id": "kiki",
+            "x": 86,
+            "y": 0,
             "slot": 3,
-            "motion": "hop_happy",
-            "facing": "left"
+            "scale": 0.94,
+            "facing": "left",
+            "enter": "hop_right",
+            "travel": "hop",
+            "motion": "wave"
           }
         ]
       },

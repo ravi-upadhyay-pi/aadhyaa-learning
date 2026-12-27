@@ -28,40 +28,57 @@
       "kind": "beat",
       "transition": "curtain_open",
       "backdrop": "bg_porch",
+      "time_of_day": "morning",
+      "clouds": "fluffy",
       "atmosphere": "sunbeams",
       "speaker": "barnaby",
-      "text": "Hooray, Aadhyaa! Tonight is the Big Starry Campout! First, little Toto Duckling and Kiki Bunny are building a tall wooden block castle on the porch!",
+      "text": "Hooray, Aadhyaa! Tonight is the big Starry Campout—and first, little Toto Duckling and Kiki Bunny are building a sky-high castle on the porch!",
       "stage": {
         "props": [
           {
             "id": "prop_blocks_castle",
-            "slot": 2
+            "x": 54,
+            "y": 0,
+            "slot": 2,
+            "motion": "idle"
           }
         ],
         "puppets": [
           {
             "id": "toto",
+            "x": 28,
+            "y": 0,
             "slot": 1,
-            "motion": "enter_pop",
-            "facing": "right"
+            "scale": 0.88,
+            "facing": "right",
+            "enter": "hop_left",
+            "travel": "waddle",
+            "motion": "wave"
           },
           {
             "id": "kiki",
+            "x": 76,
+            "y": 0,
             "slot": 3,
-            "motion": "enter_pop",
-            "facing": "left"
+            "scale": 0.96,
+            "facing": "left",
+            "enter": "hop_right",
+            "travel": "hop",
+            "motion": "hop_happy"
           }
         ]
       },
-      "next": "s1_porch_tumble"
+      "next": "s1_kerplunk"
     },
-    "s1_porch_tumble": {
+    "s1_kerplunk": {
       "kind": "beat",
       "backdrop": "bg_porch",
+      "time_of_day": "morning",
+      "clouds": "fluffy",
       "atmosphere": "sunbeams",
-      "speaker": "narrator",
+      "speaker": "toto",
       "sfx": "softBonk",
-      "text": "Toto stretches on tippy-toes to set the very top castle flag—wobble, wobble—KABOOM! The whole wooden tower clatters right down across the porch rug!",
+      "text": "Just one tiny top flag—wibble, wobble, kerplunk! Oh no, my whole castle clattered down, and a block landed right on my head!",
       "word_pop": {
         "text": "CASTLE!",
         "kn": "ಕೋಟೆ!",
@@ -72,231 +89,47 @@
         "props": [
           {
             "id": "prop_blocks_tumbled",
-            "slot": 2
+            "x": 54,
+            "y": 0,
+            "slot": 2,
+            "motion": "tumble"
           }
         ],
         "puppets": [
           {
             "id": "toto",
+            "x": 32,
+            "y": 0,
             "slot": 1,
+            "scale": 0.88,
             "expr": "worried",
-            "motion": "wobble_uhoh",
-            "facing": "right"
+            "facing": "right",
+            "travel": "waddle",
+            "motion": "wobble_uhoh"
           },
           {
             "id": "kiki",
+            "x": 74,
+            "y": 0,
             "slot": 3,
-            "motion": "tilt_surprised",
-            "facing": "left"
+            "scale": 0.96,
+            "facing": "left",
+            "travel": "hop",
+            "motion": "tilt_surprised"
           }
         ]
       },
-      "next": "p1_empathy"
+      "next": "s1_calm_rebuild"
     },
-    "p1_empathy": {
-      "kind": "pause",
-      "pause_kind": "empathy",
-      "prompt": "Oh no! Toto's tall castle tumbled right down! Look at Toto's sad little beak and droopy wings. How is Toto feeling right now?",
-      "choices": [
-        {
-          "id": "frustrated",
-          "outcome": "wise",
-          "spoken": "Frustrated and sad.",
-          "art": {
-            "badge": "emo_sad",
-            "puppet": "toto_worried"
-          },
-          "reply": "Yes, Aadhyaa! It feels super frustrating when something you built with care falls down.",
-          "next": "p2_decide"
-        },
-        {
-          "id": "happy",
-          "outcome": "hint_retry",
-          "spoken": "Super cheerful!",
-          "art": {
-            "badge": "emo_happy",
-            "puppet": "toto"
-          },
-          "reply": "Look at Toto's droopy feathers—he feels frustrated and sad! Tap that sad face!"
-        }
-      ]
-    },
-    "p2_decide": {
-      "kind": "pause",
-      "pause_kind": "decide",
-      "prompt": "The wooden blocks are scattered everywhere on the porch! What should Toto do?",
-      "choices": [
-        {
-          "id": "kick_blocks",
-          "outcome": "tricky_rewind",
-          "spoken": "Stomp and kick the blocks across the porch!",
-          "art": {
-            "badge": "badge_grumpy_cloud",
-            "prop": "prop_blocks_tumbled"
-          },
-          "uhoh_node": "s2_uhoh_kick_1"
-        },
-        {
-          "id": "give_up",
-          "outcome": "tricky_rewind",
-          "spoken": "Give up and say I can never build anything!",
-          "art": {
-            "badge": "emo_sad",
-            "puppet": "toto_worried"
-          },
-          "uhoh_node": "s2_uhoh_quit_1"
-        },
-        {
-          "id": "breathe_rebuild",
-          "outcome": "wise",
-          "spoken": "Take a slow breath and try again with a wide sturdy base!",
-          "art": {
-            "badge": "badge_good",
-            "puppet": "toto",
-            "prop": "prop_blocks_castle"
-          },
-          "reply": "YES, Aadhyaa! Taking a calm breath and trying again builds strong castles AND strong hearts!",
-          "next": "s3_castle_wins"
-        }
-      ]
-    },
-    "s2_uhoh_kick_1": {
+    "s1_calm_rebuild": {
       "kind": "beat",
       "backdrop": "bg_porch",
-      "atmosphere": "sunbeams",
-      "speaker": "toto",
-      "sfx": "softBonk",
-      "text": "Uh-oh! Toto stomps his duckling foot and kicks the blocks—CLATTER, BONK! Blocks fly everywhere and startle Kiki Bunny!",
-      "stage": {
-        "props": [
-          {
-            "id": "prop_blocks_tumbled",
-            "slot": 2
-          }
-        ],
-        "puppets": [
-          {
-            "id": "toto",
-            "slot": 1,
-            "expr": "worried",
-            "motion": "wobble_uhoh",
-            "facing": "right"
-          },
-          {
-            "id": "kiki",
-            "slot": 3,
-            "motion": "tilt_surprised",
-            "facing": "left"
-          }
-        ]
-      },
-      "next": "s2_uhoh_kick_2"
-    },
-    "s2_uhoh_kick_2": {
-      "kind": "beat",
-      "backdrop": "bg_porch",
-      "atmosphere": "sunbeams",
-      "speaker": "narrator",
-      "sfx": "softBonk",
-      "text": "Now there's an even bigger mess to pick up, Kiki's toe nearly got bonked, and not a single castle wall is standing!",
-      "stage": {
-        "props": [
-          {
-            "id": "prop_blocks_tumbled",
-            "slot": 2
-          }
-        ],
-        "puppets": [
-          {
-            "id": "toto",
-            "slot": 1,
-            "expr": "worried",
-            "motion": "droop_sad",
-            "facing": "right"
-          },
-          {
-            "id": "kiki",
-            "slot": 3,
-            "motion": "droop_sad",
-            "facing": "left"
-          }
-        ]
-      },
-      "rewind_to": "p2_decide",
-      "rewind_prompt": "Kicking blocks didn't rebuild the castle! Spin our cardboard crank so Toto can take a calm breath!"
-    },
-    "s2_uhoh_quit_1": {
-      "kind": "beat",
-      "backdrop": "bg_porch",
-      "atmosphere": "sunbeams",
-      "speaker": "toto",
-      "sfx": "stickSlide",
-      "text": "Uh-oh! Toto tucks his beak under his wing and sighs: I quit! My castles always fall down!",
-      "stage": {
-        "props": [
-          {
-            "id": "prop_blocks_tumbled",
-            "slot": 2
-          }
-        ],
-        "puppets": [
-          {
-            "id": "toto",
-            "slot": 1,
-            "expr": "worried",
-            "motion": "droop_sad",
-            "facing": "right"
-          },
-          {
-            "id": "kiki",
-            "slot": 3,
-            "motion": "droop_sad",
-            "facing": "left"
-          }
-        ]
-      },
-      "next": "s2_uhoh_quit_2"
-    },
-    "s2_uhoh_quit_2": {
-      "kind": "beat",
-      "backdrop": "bg_porch",
+      "time_of_day": "afternoon",
+      "clouds": "fluffy",
       "atmosphere": "sunbeams",
       "speaker": "kiki",
-      "sfx": "softBonk",
-      "text": "Kiki pats Toto softly: If we quit on the first tumble, we never get to discover how awesome our second try is!",
-      "stage": {
-        "props": [
-          {
-            "id": "prop_blocks_tumbled",
-            "slot": 2
-          }
-        ],
-        "puppets": [
-          {
-            "id": "toto",
-            "slot": 1,
-            "expr": "worried",
-            "motion": "exit_drop",
-            "facing": "right"
-          },
-          {
-            "id": "kiki",
-            "slot": 3,
-            "motion": "droop_sad",
-            "facing": "left"
-          }
-        ]
-      },
-      "rewind_to": "p2_decide",
-      "rewind_prompt": "Giving up stopped the fun too soon! Spin our cardboard crank and help Toto try again!"
-    },
-    "s3_castle_wins": {
-      "kind": "beat",
-      "backdrop": "bg_porch",
-      "atmosphere": "sunbeams",
-      "speaker": "toto",
       "sfx": "starCollect",
-      "text": "Toto breathes in slow, breathes out soft, and stacks big wide blocks on the bottom with Kiki! TA-DA! An even taller, rock-solid castle stands proud!",
+      "text": "Hee-hee, cute block hat, Toto! Take one slow breath and put wide sturdy blocks on the bottom—ta-da! Your second try stands super tall!",
       "word_pop": {
         "text": "TRY AGAIN!",
         "kn": "ಮತ್ತೆ!",
@@ -307,33 +140,46 @@
         "props": [
           {
             "id": "prop_blocks_castle",
-            "slot": 2
+            "x": 54,
+            "y": 0,
+            "slot": 2,
+            "motion": "glow"
           }
         ],
         "puppets": [
           {
             "id": "toto",
+            "x": 32,
+            "y": 0,
             "slot": 1,
-            "motion": "hop_happy",
-            "facing": "right"
+            "scale": 0.88,
+            "facing": "right",
+            "travel": "waddle",
+            "motion": "spin_joy"
           },
           {
             "id": "kiki",
+            "x": 74,
+            "y": 0,
             "slot": 3,
-            "motion": "hop_happy",
-            "facing": "left"
+            "scale": 0.96,
+            "facing": "left",
+            "travel": "hop",
+            "motion": "hop_happy"
           }
         ]
       },
-      "next": "s4_twilight_hike"
+      "next": "s2_sunset_hike"
     },
-    "s4_twilight_hike": {
+    "s2_sunset_hike": {
       "kind": "beat",
       "backdrop": "bg_twilight_hill",
+      "time_of_day": "sunset",
+      "clouds": "fluffy",
       "atmosphere": "fireflies",
       "speaker": "babu",
       "sfx": "chimeWarm",
-      "text": "Golden twilight arrives! Babu Bear brings a warm glowing lantern: Amazing patience, Toto! Ready to hike up Twilight Hill for our Starry Campout?",
+      "text": "Ho-ho! Amazing patience, Toto! Sunset is turning golden—follow my glowing lantern up Twilight Hill for our Starry Campout!",
       "word_pop": {
         "text": "TWILIGHT!",
         "kn": "ಸಂಜೆ!",
@@ -344,180 +190,565 @@
         "props": [
           {
             "id": "prop_lantern",
-            "slot": 2
+            "x": 36,
+            "y": 4,
+            "slot": 1,
+            "motion": "glow"
           }
         ],
         "puppets": [
           {
             "id": "babu",
+            "x": 20,
+            "y": 0,
             "slot": 0,
-            "motion": "enter_slide_l",
-            "facing": "right"
+            "scale": 1.08,
+            "facing": "right",
+            "enter": "walk_left",
+            "travel": "walk",
+            "motion": "wave"
           },
           {
             "id": "toto",
-            "slot": 1,
-            "motion": "hop_happy",
-            "facing": "right"
+            "x": 50,
+            "y": 4,
+            "slot": 2,
+            "scale": 0.86,
+            "facing": "right",
+            "enter": "hop_left",
+            "travel": "waddle",
+            "motion": "hop_happy"
           },
           {
             "id": "kiki",
+            "x": 74,
+            "y": 8,
             "slot": 3,
-            "motion": "hop_happy",
-            "facing": "left"
+            "scale": 0.94,
+            "facing": "left",
+            "enter": "hop_left",
+            "travel": "hop",
+            "motion": "hop_happy"
           }
         ]
       },
-      "next": "s4_camp_sound"
+      "next": "p1_predict"
     },
-    "s4_camp_sound": {
-      "kind": "beat",
-      "backdrop": "bg_starry_camp",
-      "atmosphere": "stars",
-      "speaker": "narrator",
-      "sfx": "cardboardFlip",
-      "text": "At the Starry Campout, sparkling stars twinkle overhead! Suddenly—CHIRP-CHIRP, RUSTLE! A mysterious night sound drifts from the tall grass, and Toto's feathers puff up!",
-      "stage": {
-        "props": [
-          {
-            "id": "prop_lantern",
-            "slot": 2
-          }
-        ],
-        "puppets": [
-          {
-            "id": "babu",
-            "slot": 0,
-            "motion": "idle_breathe",
-            "facing": "right"
-          },
-          {
-            "id": "toto",
-            "slot": 1,
-            "expr": "worried",
-            "motion": "tilt_surprised",
-            "facing": "right"
-          },
-          {
-            "id": "kiki",
-            "slot": 3,
-            "motion": "tilt_surprised",
-            "facing": "left"
-          }
-        ]
-      },
-      "next": "p3_predict"
-    },
-    "p3_predict": {
+    "p1_predict": {
       "kind": "pause",
       "pause_kind": "predict",
-      "prompt": "Chirp-chirp, rustle! Listen closely under the starry sky, Aadhyaa! What do you guess is making that cozy night music in the grass?",
+      "prompt": "Ooh, Aadhyaa! Stars are blinking awake at Starry Camp—and a mysterious sound goes chirp, chirp, rustle in the tall grass! What do you guess is hiding there?",
       "choices": [
         {
           "id": "friendly_crickets",
           "outcome": "wise",
-          "spoken": "Friendly little crickets singing a bedtime song!",
+          "spoken": "Friendly little crickets singing night music!",
           "art": {
             "badge": "emo_happy",
             "prop": "prop_lantern"
           },
-          "reply": "Ooh, what a cozy guess! Let's shine Babu's warm lantern together and peek!",
-          "next": "s5_branch_crickets"
+          "reply": "Ooh, what a cozy musical guess! Let's step into Starry Camp and listen closely!",
+          "next": "s3_branch_crickets"
         },
         {
-          "id": "silly_monster",
+          "id": "tickly_monster",
           "outcome": "guide",
-          "spoken": "A big tickly night monster!",
+          "spoken": "A goofy tickly bedtime monster!",
           "art": {
             "badge": "emo_confused",
             "puppet": "toto_worried"
           },
-          "reply": "Night sounds sure can trick our imagination! Let's hold Babu's paw, shine the warm lantern, and peek together!",
-          "next": "s5_branch_peek"
+          "reply": "Night sounds sure can trick our imagination! Let's step into Starry Camp and see what Toto hears...",
+          "next": "s3_branch_monster"
         }
       ]
     },
-    "s5_branch_crickets": {
+    "s3_branch_crickets": {
       "kind": "beat",
       "backdrop": "bg_starry_camp",
-      "atmosphere": "stars",
-      "speaker": "toto",
-      "sfx": "chimeWarm",
-      "text": "Just like you guessed! Toto holds Babu's paw, shines the glowing lantern, and giggles: Quack-hee! Tiny green crickets playing tiny grass violins!",
+      "time_of_day": "twilight",
+      "clouds": "none",
+      "atmosphere": "fireflies",
+      "speaker": "narrator",
+      "sfx": "puppetHop",
+      "text": "Chirp, chirp, rustle! Even cozy cricket music sounds super mysterious in the tall grass—Toto's feathers puff right up like a yellow dandelion!",
       "stage": {
         "props": [
           {
             "id": "prop_lantern",
-            "slot": 2
+            "x": 54,
+            "y": 0,
+            "slot": 2,
+            "motion": "glow"
           }
         ],
         "puppets": [
           {
             "id": "babu",
+            "x": 20,
+            "y": 0,
             "slot": 0,
-            "motion": "hop_happy",
-            "facing": "right"
+            "scale": 1.08,
+            "facing": "right",
+            "enter": "walk_left",
+            "travel": "walk",
+            "motion": "idle_breathe"
           },
           {
             "id": "toto",
+            "x": 40,
+            "y": 0,
             "slot": 1,
-            "motion": "hop_happy",
-            "facing": "right"
+            "scale": 0.88,
+            "expr": "worried",
+            "facing": "right",
+            "enter": "hop_left",
+            "travel": "waddle",
+            "motion": "tilt_surprised"
           },
           {
             "id": "kiki",
+            "x": 76,
+            "y": 0,
             "slot": 3,
-            "motion": "hop_happy",
-            "facing": "left"
+            "scale": 0.96,
+            "facing": "left",
+            "enter": "hop_right",
+            "travel": "hop",
+            "motion": "peek"
           }
         ]
       },
-      "next": "s5_star_magic"
+      "next": "s3_toto_jitters"
     },
-    "s5_branch_peek": {
+    "s3_branch_monster": {
       "kind": "beat",
       "backdrop": "bg_starry_camp",
+      "time_of_day": "twilight",
+      "clouds": "none",
+      "atmosphere": "fireflies",
+      "speaker": "narrator",
+      "sfx": "puppetHop",
+      "text": "Chirp, chirp, rustle! Toto imagines ten silly tickly monsters hiding in the grass—and puffs his feathers up like a fluffy yellow dandelion!",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_lantern",
+            "x": 54,
+            "y": 0,
+            "slot": 2,
+            "motion": "glow"
+          }
+        ],
+        "puppets": [
+          {
+            "id": "babu",
+            "x": 20,
+            "y": 0,
+            "slot": 0,
+            "scale": 1.08,
+            "facing": "right",
+            "enter": "walk_left",
+            "travel": "walk",
+            "motion": "idle_breathe"
+          },
+          {
+            "id": "toto",
+            "x": 40,
+            "y": 0,
+            "slot": 1,
+            "scale": 0.88,
+            "expr": "worried",
+            "facing": "right",
+            "enter": "hop_left",
+            "travel": "waddle",
+            "motion": "tilt_surprised"
+          },
+          {
+            "id": "kiki",
+            "x": 76,
+            "y": 0,
+            "slot": 3,
+            "scale": 0.96,
+            "facing": "left",
+            "enter": "hop_right",
+            "travel": "hop",
+            "motion": "peek"
+          }
+        ]
+      },
+      "next": "s3_toto_jitters"
+    },
+    "s3_toto_jitters": {
+      "kind": "beat",
+      "backdrop": "bg_starry_camp",
+      "time_of_day": "night",
+      "clouds": "none",
+      "atmosphere": "stars",
+      "speaker": "toto",
+      "sfx": "softBonk",
+      "text": "Quack-gulp! My tummy feels all wiggly in the dark! What if something tickly jumps right out of that tall grass?",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_lantern",
+            "x": 54,
+            "y": 0,
+            "slot": 2,
+            "motion": "glow"
+          }
+        ],
+        "puppets": [
+          {
+            "id": "babu",
+            "x": 24,
+            "y": 0,
+            "slot": 0,
+            "scale": 1.08,
+            "facing": "right",
+            "travel": "walk",
+            "motion": "idle_breathe"
+          },
+          {
+            "id": "toto",
+            "x": 42,
+            "y": 0,
+            "slot": 1,
+            "scale": 0.88,
+            "expr": "worried",
+            "facing": "right",
+            "travel": "waddle",
+            "motion": "wobble_uhoh"
+          },
+          {
+            "id": "kiki",
+            "x": 76,
+            "y": 0,
+            "slot": 3,
+            "scale": 0.96,
+            "facing": "left",
+            "travel": "hop",
+            "motion": "idle_breathe"
+          }
+        ]
+      },
+      "next": "s4_babu_comfort"
+    },
+    "s4_babu_comfort": {
+      "kind": "beat",
+      "backdrop": "bg_starry_camp",
+      "time_of_day": "night",
+      "clouds": "none",
       "atmosphere": "stars",
       "speaker": "babu",
       "sfx": "chimeWarm",
-      "text": "Babu shines the warm lantern over the grass—no monster at all! Just tiny musical crickets singing chirp-chirp! Toto giggles and feels super brave!",
+      "text": "Remember how one slow breath helped rebuild your block castle, Toto? Hold my big warm paw, and we'll shine the lantern together!",
       "stage": {
         "props": [
           {
             "id": "prop_lantern",
-            "slot": 2
+            "x": 48,
+            "y": 4,
+            "slot": 2,
+            "motion": "glow"
           }
         ],
         "puppets": [
           {
             "id": "babu",
-            "slot": 0,
-            "motion": "talk_bob",
-            "facing": "right"
+            "x": 28,
+            "y": 0,
+            "slot": 1,
+            "scale": 1.08,
+            "facing": "right",
+            "travel": "walk",
+            "motion": "talk_bob"
           },
           {
             "id": "toto",
+            "x": 44,
+            "y": 0,
             "slot": 1,
-            "motion": "hop_happy",
-            "facing": "right"
+            "scale": 0.88,
+            "expr": "worried",
+            "facing": "left",
+            "travel": "waddle",
+            "motion": "idle_breathe"
           },
           {
             "id": "kiki",
+            "x": 76,
+            "y": 0,
             "slot": 3,
-            "motion": "hop_happy",
-            "facing": "left"
+            "scale": 0.96,
+            "facing": "left",
+            "travel": "hop",
+            "motion": "wave"
           }
         ]
       },
-      "next": "s5_star_magic"
+      "next": "s4_grass_melody"
     },
-    "s5_star_magic": {
+    "s4_grass_melody": {
       "kind": "beat",
       "backdrop": "bg_starry_camp",
+      "time_of_day": "night",
+      "clouds": "none",
+      "atmosphere": "stars",
+      "speaker": "kiki",
+      "sfx": "chimeWarm",
+      "text": "Listen closely, Toto—chirp, chirp, tweedle! That sound almost has a bouncy rhythm! Ready to peek with Babu?",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_lantern",
+            "x": 54,
+            "y": 4,
+            "slot": 2,
+            "motion": "glow"
+          }
+        ],
+        "puppets": [
+          {
+            "id": "babu",
+            "x": 26,
+            "y": 0,
+            "slot": 0,
+            "scale": 1.08,
+            "facing": "right",
+            "travel": "walk",
+            "motion": "idle_breathe"
+          },
+          {
+            "id": "toto",
+            "x": 44,
+            "y": 0,
+            "slot": 1,
+            "scale": 0.88,
+            "expr": "worried",
+            "facing": "right",
+            "travel": "waddle",
+            "motion": "peek"
+          },
+          {
+            "id": "kiki",
+            "x": 74,
+            "y": 0,
+            "slot": 3,
+            "scale": 0.96,
+            "facing": "left",
+            "travel": "hop",
+            "motion": "talk_bob"
+          }
+        ]
+      },
+      "next": "p2_decide"
+    },
+    "p2_decide": {
+      "kind": "pause",
+      "pause_kind": "decide",
+      "prompt": "The mysterious night music is singing right in the grass! What should brave little Toto do?",
+      "choices": [
+        {
+          "id": "hide_away",
+          "outcome": "tricky_rewind",
+          "spoken": "Duck under his wing and hide from the campout!",
+          "art": {
+            "badge": "emo_sad",
+            "puppet": "toto_worried"
+          },
+          "uhoh_node": "s4_uhoh_hide_1"
+        },
+        {
+          "id": "check_with_babu",
+          "outcome": "wise",
+          "spoken": "Take a slow breath, hold Babu's paw, and shine the lantern!",
+          "art": {
+            "badge": "badge_heart_safe",
+            "puppet": "babu",
+            "prop": "prop_lantern"
+          },
+          "reply": "Yes, Aadhyaa! Taking a calm breath and checking with a grown-up turns spooky guesses into starry magic!",
+          "next": "s5_cricket_band"
+        }
+      ]
+    },
+    "s4_uhoh_hide_1": {
+      "kind": "beat",
+      "branch": "uhoh",
+      "backdrop": "bg_starry_camp",
+      "time_of_day": "night",
+      "clouds": "none",
+      "atmosphere": "stars",
+      "speaker": "toto",
+      "sfx": "softBonk",
+      "text": "Uh-oh! Too spooky, I'm hiding under my blanket! Bonk—oops, I bumped my beak right into the mango pie basket!",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_mango_pie",
+            "x": 58,
+            "y": 0,
+            "slot": 2,
+            "motion": "wiggle"
+          }
+        ],
+        "puppets": [
+          {
+            "id": "babu",
+            "x": 20,
+            "y": 0,
+            "slot": 0,
+            "scale": 1.08,
+            "facing": "right",
+            "travel": "walk",
+            "motion": "tilt_surprised"
+          },
+          {
+            "id": "toto",
+            "x": 44,
+            "y": 0,
+            "slot": 1,
+            "scale": 0.88,
+            "expr": "worried",
+            "facing": "left",
+            "travel": "waddle",
+            "motion": "wobble_uhoh"
+          },
+          {
+            "id": "kiki",
+            "x": 78,
+            "y": 0,
+            "slot": 3,
+            "scale": 0.96,
+            "facing": "left",
+            "travel": "hop",
+            "motion": "tilt_surprised"
+          }
+        ]
+      },
+      "next": "s4_uhoh_hide_2"
+    },
+    "s4_uhoh_hide_2": {
+      "kind": "beat",
+      "branch": "uhoh",
+      "backdrop": "bg_starry_camp",
+      "time_of_day": "night",
+      "clouds": "none",
+      "atmosphere": "stars",
+      "speaker": "kiki",
+      "sfx": "softBonk",
+      "text": "Aww, Toto, you're missing the shimmering stars and the funny grass surprise! Hiding under a blanket means missing all the campout magic!",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_lantern",
+            "x": 56,
+            "y": 0,
+            "slot": 2,
+            "motion": "glow"
+          }
+        ],
+        "puppets": [
+          {
+            "id": "babu",
+            "x": 20,
+            "y": 0,
+            "slot": 0,
+            "scale": 1.08,
+            "facing": "right",
+            "travel": "walk",
+            "motion": "droop_sad"
+          },
+          {
+            "id": "toto",
+            "x": 42,
+            "y": 0,
+            "slot": 1,
+            "scale": 0.88,
+            "expr": "worried",
+            "facing": "left",
+            "travel": "waddle",
+            "motion": "droop_sad"
+          },
+          {
+            "id": "kiki",
+            "x": 76,
+            "y": 0,
+            "slot": 3,
+            "scale": 0.96,
+            "facing": "left",
+            "travel": "hop",
+            "motion": "droop_sad"
+          }
+        ]
+      },
+      "rewind_to": "p2_decide",
+      "rewind_prompt": "Hiding stopped the starry fun too soon! Turn the magic time wheel so Toto can shine the lantern with Babu!"
+    },
+    "s5_cricket_band": {
+      "kind": "beat",
+      "backdrop": "bg_starry_camp",
+      "time_of_day": "night",
+      "clouds": "none",
+      "atmosphere": "stars",
+      "speaker": "toto",
+      "sfx": "chimeWarm",
+      "text": "Quack-hee! No monster at all! Look under the golden lantern, Kiki—tiny green crickets playing teeny-tiny grass violins!",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_lantern",
+            "x": 60,
+            "y": 0,
+            "slot": 2,
+            "motion": "glow"
+          }
+        ],
+        "puppets": [
+          {
+            "id": "babu",
+            "x": 26,
+            "y": 0,
+            "slot": 0,
+            "scale": 1.08,
+            "facing": "right",
+            "travel": "walk",
+            "motion": "hop_happy"
+          },
+          {
+            "id": "toto",
+            "x": 46,
+            "y": 0,
+            "slot": 1,
+            "scale": 0.88,
+            "facing": "right",
+            "travel": "waddle",
+            "motion": "spin_joy"
+          },
+          {
+            "id": "kiki",
+            "x": 78,
+            "y": 0,
+            "slot": 3,
+            "scale": 0.96,
+            "facing": "left",
+            "travel": "hop",
+            "motion": "hop_happy"
+          }
+        ]
+      },
+      "next": "s5_shooting_star"
+    },
+    "s5_shooting_star": {
+      "kind": "beat",
+      "backdrop": "bg_starry_camp",
+      "time_of_day": "night",
+      "clouds": "none",
       "atmosphere": "stars",
       "speaker": "kiki",
       "sfx": "starCollect",
-      "text": "WHOOSH! A bright silver shooting star streaks across the campout sky! Look, Toto—the night sky is glowing just for us!",
+      "text": "Whoosh! Look up, Toto—a silver shooting star just streaked right across the night sky! The whole sky is cheering for you!",
       "word_pop": {
         "text": "STARS!",
         "kn": "ನಕ್ಷತ್ರ!",
@@ -528,99 +759,103 @@
         "props": [
           {
             "id": "prop_lantern",
-            "slot": 2
+            "x": 54,
+            "y": 0,
+            "slot": 2,
+            "motion": "glow"
           }
         ],
         "puppets": [
           {
             "id": "babu",
+            "x": 22,
+            "y": 0,
             "slot": 0,
-            "motion": "hop_happy",
-            "facing": "right"
+            "scale": 1.08,
+            "facing": "right",
+            "travel": "walk",
+            "motion": "wave"
           },
           {
             "id": "toto",
+            "x": 42,
+            "y": 0,
             "slot": 1,
-            "motion": "hop_happy",
-            "facing": "right"
+            "scale": 0.88,
+            "facing": "right",
+            "travel": "waddle",
+            "motion": "hop_happy"
           },
           {
             "id": "kiki",
+            "x": 76,
+            "y": 0,
             "slot": 3,
-            "motion": "hop_happy",
-            "facing": "left"
+            "scale": 0.96,
+            "facing": "left",
+            "travel": "hop",
+            "motion": "spin_joy"
           }
         ]
       },
-      "next": "p4_judge"
+      "next": "s6_starry_pie"
     },
-    "p4_judge": {
-      "kind": "pause",
-      "pause_kind": "judge",
-      "prompt": "When night sounds seemed spooky, Toto took a slow breath and checked with Babu and the lantern! Good choice, or not-so-good choice?",
-      "choices": [
-        {
-          "id": "good",
-          "outcome": "wise",
-          "spoken": "Super brave good choice!",
-          "art": {
-            "badge": "badge_heart_safe",
-            "puppet": "babu",
-            "prop": "prop_lantern"
-          },
-          "reply": "You are SO brave, Aadhyaa! Checking calmly with a grown-up turns spooky guesses into starry magic!",
-          "next": "s6_starry_cheers"
-        },
-        {
-          "id": "not_good",
-          "outcome": "guide",
-          "spoken": "Not-so-good choice!",
-          "art": {
-            "badge": "badge_not_good",
-            "puppet": "toto_worried"
-          },
-          "reply": "Asking a grown-up to shine a light and check is actually one of the bravest choices of all! Let's celebrate under the stars!",
-          "next": "s6_starry_cheers"
-        }
-      ]
-    },
-    "s6_starry_cheers": {
+    "s6_starry_pie": {
       "kind": "beat",
       "backdrop": "bg_starry_camp",
+      "time_of_day": "night",
+      "clouds": "none",
       "atmosphere": "stars",
-      "speaker": "narrator",
+      "speaker": "babu",
       "sfx": "starCollect",
-      "text": "Under twinkling stars and friendly cricket music, Toto, Kiki, and Babu share warm mango pie by their lantern—proud of building tall castles AND brave hearts!",
+      "text": "Ho-ho! Warm mango pie under twinkling stars and a friendly cricket band! Here's to tall block castles and brave little hearts!",
       "stage": {
         "props": [
           {
             "id": "prop_lantern",
-            "slot": 2
+            "x": 52,
+            "y": 0,
+            "slot": 2,
+            "motion": "glow"
           },
           {
             "id": "prop_mango_pie",
-            "slot": 3
+            "x": 66,
+            "y": 0,
+            "slot": 2,
+            "motion": "idle"
           }
         ],
         "puppets": [
           {
             "id": "babu",
+            "x": 20,
+            "y": 0,
             "slot": 0,
-            "motion": "hop_happy",
-            "facing": "right"
+            "scale": 1.08,
+            "facing": "right",
+            "travel": "walk",
+            "motion": "hop_happy"
           },
           {
             "id": "toto",
+            "x": 38,
+            "y": 0,
             "slot": 1,
-            "motion": "hop_happy",
-            "facing": "right"
+            "scale": 0.88,
+            "facing": "right",
+            "travel": "waddle",
+            "motion": "spin_joy"
           },
           {
             "id": "kiki",
-            "track": "upstage",
+            "x": 80,
+            "y": 6,
             "slot": 3,
-            "motion": "hop_happy",
-            "facing": "left"
+            "scale": 0.94,
+            "facing": "left",
+            "travel": "hop",
+            "motion": "wave"
           }
         ]
       },

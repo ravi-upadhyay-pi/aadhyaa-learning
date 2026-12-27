@@ -477,7 +477,7 @@ await runTest("StoryShelf_wordLangToggle_cyclesEnBothKannada", () => {
 await runTest("TheaterAudio_resolveClipPath_matchesAudioKeyPipeColonAndNormalizedText", () => {
   const audio = new TheaterAudio();
   audio.setManifest({
-    clips: { "words/word_tiger_en": "audio/words/word_tiger_en.mp3" },
+    clips: { "words/word_tiger_en": "audio/baked/milo_tiger/s3_real_alarm_wp_tiger.mp3" },
     textClips: {
       "milo|Hello friends!": "audio/lines/milo_hello.mp3",
       "kiki:Watch out!": "audio/lines/kiki_watch.mp3",
@@ -486,7 +486,7 @@ await runTest("TheaterAudio_resolveClipPath_matchesAudioKeyPipeColonAndNormalize
 
   assert(
     audio.resolveClipPath({ text: "Tiger!", audioKey: "words/word_tiger_en" }) ===
-      "audio/words/word_tiger_en.mp3",
+      "audio/baked/milo_tiger/s3_real_alarm_wp_tiger.mp3",
     "expected audioKey clip match",
   );
   assert(

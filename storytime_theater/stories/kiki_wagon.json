@@ -29,28 +29,43 @@
       "kind": "beat",
       "transition": "curtain_open",
       "backdrop": "bg_porch",
+      "time_of_day": "morning",
+      "clouds": "fluffy",
       "atmosphere": "sunbeams",
       "speaker": "barnaby",
-      "text": "Hooray, Aadhyaa! Today is Meadow Fair Day! Kiki Bunny is super excited to celebrate—if she doesn't let everyone pull her three different ways!",
+      "text": "Hooray, Aadhyaa! Morning sunshine is glowing—it's Meadow Fair Day, and Kiki Bunny is all set to roll out her shiny red wagon!",
       "stage": {
         "props": [
           {
             "id": "prop_red_wagon",
-            "slot": 2
+            "x": 58,
+            "y": 0,
+            "slot": 2,
+            "motion": "roll_in"
           }
         ],
         "puppets": [
           {
             "id": "kiki",
+            "x": 32,
+            "y": 0,
             "slot": 1,
-            "motion": "enter_pop",
-            "facing": "right"
+            "scale": 0.96,
+            "facing": "right",
+            "enter": "hop_left",
+            "travel": "hop",
+            "motion": "wave"
           },
           {
             "id": "toto",
+            "x": 78,
+            "y": 0,
             "slot": 3,
-            "motion": "enter_pop",
-            "facing": "left"
+            "scale": 0.84,
+            "facing": "left",
+            "enter": "hop_right",
+            "travel": "waddle",
+            "motion": "hop_happy"
           }
         ]
       },
@@ -59,10 +74,12 @@
     "s1_porch_pack": {
       "kind": "beat",
       "backdrop": "bg_porch",
+      "time_of_day": "morning",
+      "clouds": "fluffy",
       "atmosphere": "sunbeams",
       "speaker": "kiki",
       "sfx": "puppetHop",
-      "text": "On the sunny porch, Kiki and tiny Toto Duckling pack sweet berries into their shiny red wagon: Off to the Meadow Fair—hop, hop, hooray!",
+      "text": "Hop, hop, hooray! Help me tuck these plump strawberries into the red wagon, Toto—we're off to the Meadow Fair!",
       "word_pop": {
         "text": "FAIR!",
         "kn": "ಜಾತ್ರೆ!",
@@ -73,37 +90,106 @@
         "props": [
           {
             "id": "prop_red_wagon",
-            "slot": 2
+            "x": 56,
+            "y": 0,
+            "slot": 2,
+            "motion": "idle"
           },
           {
             "id": "prop_berry_basket",
-            "slot": 3
+            "x": 66,
+            "y": 8,
+            "slot": 2,
+            "motion": "wiggle"
+          }
+        ],
+        "puppets": [
+          {
+            "id": "kiki",
+            "x": 38,
+            "y": 0,
+            "slot": 1,
+            "scale": 0.96,
+            "facing": "right",
+            "travel": "hop",
+            "motion": "hop_happy"
+          },
+          {
+            "id": "toto",
+            "x": 78,
+            "y": 0,
+            "slot": 3,
+            "scale": 0.84,
+            "facing": "left",
+            "travel": "waddle",
+            "motion": "talk_bob"
+          }
+        ]
+      },
+      "next": "s1_toto_nibble"
+    },
+    "s1_toto_nibble": {
+      "kind": "beat",
+      "backdrop": "bg_porch",
+      "time_of_day": "morning",
+      "clouds": "fluffy",
+      "atmosphere": "sunbeams",
+      "speaker": "toto",
+      "sfx": "puppetHop",
+      "text": "Quack-yum! I just had to taste-test one strawberry to make sure it's extra sweet! Come on, Kiki, let's roll down the petal path!",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_red_wagon",
+            "x": 66,
+            "y": 0,
+            "slot": 2,
+            "motion": "roll_in"
+          },
+          {
+            "id": "prop_berry_basket",
+            "x": 74,
+            "y": 8,
+            "slot": 3,
+            "motion": "idle"
           }
         ],
         "puppets": [
           {
             "id": "toto",
+            "x": 24,
+            "y": 0,
             "slot": 0,
-            "motion": "hop_happy",
-            "facing": "right"
+            "scale": 0.84,
+            "facing": "right",
+            "exit": "walk_right",
+            "travel": "waddle",
+            "motion": "spin_joy"
           },
           {
             "id": "kiki",
-            "slot": 1,
-            "motion": "hop_happy",
-            "facing": "right"
+            "x": 50,
+            "y": 0,
+            "slot": 2,
+            "scale": 0.96,
+            "facing": "right",
+            "exit": "walk_right",
+            "travel": "hop",
+            "motion": "hop_happy"
           }
         ]
       },
-      "next": "s2_path_requests"
+      "next": "s2_path_piled"
     },
-    "s2_path_requests": {
+    "s2_path_piled": {
       "kind": "beat",
       "backdrop": "bg_meadow_path",
+      "time_of_day": "afternoon",
+      "clouds": "fluffy",
       "atmosphere": "petals",
-      "speaker": "narrator",
-      "sfx": "stickSlide",
-      "text": "Down the petal-filled fair path, everyone calls Kiki at once! Babu asks her to haul heavy melons, Zuzu asks for a fast wagon ride, and Toto wants to chase butterflies!",
+      "speaker": "zuzu",
+      "sfx": "softBonk",
+      "text": "Hee-hee, room for one more! Babu stacked the melons, and I'm riding on top—faster, Bunny Express! Pull us all to the fair!",
       "word_pop": {
         "text": "WAGON!",
         "kn": "ಬಂಡಿ!",
@@ -114,33 +200,53 @@
         "props": [
           {
             "id": "prop_red_wagon",
-            "slot": 2
+            "x": 54,
+            "y": 0,
+            "slot": 2,
+            "motion": "wiggle"
           },
           {
             "id": "prop_melon_basket",
-            "slot": 3
+            "x": 64,
+            "y": 10,
+            "slot": 2,
+            "motion": "wiggle"
           }
         ],
         "puppets": [
           {
             "id": "babu",
-            "track": "upstage",
+            "x": 16,
+            "y": 8,
             "slot": 0,
-            "motion": "enter_slide_l",
-            "facing": "right"
+            "scale": 1.04,
+            "facing": "right",
+            "enter": "walk_left",
+            "travel": "walk",
+            "motion": "wave"
           },
           {
             "id": "kiki",
+            "x": 36,
+            "y": 0,
             "slot": 1,
+            "scale": 0.96,
             "expr": "worried",
-            "motion": "tilt_surprised",
-            "facing": "right"
+            "facing": "right",
+            "enter": "hop_left",
+            "travel": "hop",
+            "motion": "tilt_surprised"
           },
           {
             "id": "zuzu",
+            "x": 76,
+            "y": 6,
             "slot": 3,
-            "motion": "enter_slide_r",
-            "facing": "left"
+            "scale": 0.96,
+            "facing": "left",
+            "enter": "hop_right",
+            "travel": "walk",
+            "motion": "hop_happy"
           }
         ]
       },
@@ -149,444 +255,201 @@
     "p1_predict": {
       "kind": "pause",
       "pause_kind": "predict",
-      "prompt": "Oh my! Three friends are tugging Kiki three different ways! What do you think will happen if Kiki tries to say YES to everything all by herself?",
+      "prompt": "Oh my! Giant melons, berries, and cheeky Zuzu are all piled into Kiki's wagon! What do you think happens when Kiki pulls it uphill all by herself?",
       "choices": [
         {
           "id": "too_tired",
           "outcome": "wise",
-          "spoken": "Kiki's paws will get way too tired!",
+          "spoken": "Kiki's paws get way too tired!",
           "art": {
             "badge": "emo_sad",
             "puppet": "kiki_worried"
           },
-          "reply": "Smart thinking, Aadhyaa! Let's climb up the meadow hill and see!",
-          "next": "s2_branch_heavy"
+          "reply": "Smart thinking, Aadhyaa! Let's climb up the sunny hillside and watch!",
+          "next": "s3_branch_heavy"
         },
         {
-          "id": "zoom_fast",
+          "id": "rocket_zoom",
           "outcome": "guide",
-          "spoken": "Kiki will zoom super fast like a rocket!",
+          "spoken": "The wagon zooms like a rocket!",
           "art": {
             "badge": "emo_happy",
             "prop": "prop_red_wagon"
           },
-          "reply": "Kiki HOPED she could zoom like a rocket too! Let's climb up the meadow hill and watch what happens...",
-          "next": "s2_branch_zoom"
+          "reply": "Kiki hoped she could zoom like a rocket too! Let's climb up the hillside and see what happens...",
+          "next": "s3_branch_zoom"
         }
       ]
     },
-    "s2_branch_heavy": {
+    "s3_branch_heavy": {
       "kind": "beat",
       "backdrop": "bg_hillside",
+      "time_of_day": "afternoon",
+      "clouds": "fluffy",
       "atmosphere": "sunbeams",
       "speaker": "kiki",
       "sfx": "softBonk",
-      "text": "Just like you guessed! Kiki piles melons, berries, AND Zuzu into the wagon—puff, puff, puff! Her floppy ears droop under the heavy load!",
+      "text": "Puff, puff, creak! Just like you guessed, this melon-and-raccoon mountain is way too heavy! My floppy ears are drooping already!",
       "stage": {
         "props": [
           {
             "id": "prop_red_wagon",
-            "slot": 2
+            "x": 58,
+            "y": 0,
+            "slot": 2,
+            "motion": "wiggle"
           },
           {
             "id": "prop_melon_basket",
-            "slot": 3
+            "x": 68,
+            "y": 8,
+            "slot": 3,
+            "motion": "wiggle"
           }
         ],
         "puppets": [
           {
             "id": "kiki",
+            "x": 34,
+            "y": 0,
             "slot": 1,
+            "scale": 0.96,
             "expr": "worried",
-            "motion": "wobble_uhoh",
-            "facing": "right"
+            "facing": "right",
+            "travel": "walk",
+            "motion": "wobble_uhoh"
           },
           {
             "id": "zuzu",
-            "track": "upstage",
+            "x": 80,
+            "y": 6,
             "slot": 3,
-            "motion": "hop_happy",
-            "facing": "left"
+            "scale": 0.94,
+            "facing": "left",
+            "travel": "walk",
+            "motion": "wave"
           }
         ]
       },
-      "next": "s3_hill_wobble"
+      "next": "s3_clover_plop"
     },
-    "s2_branch_zoom": {
+    "s3_branch_zoom": {
       "kind": "beat",
       "backdrop": "bg_hillside",
+      "time_of_day": "afternoon",
+      "clouds": "fluffy",
       "atmosphere": "sunbeams",
       "speaker": "narrator",
       "sfx": "softBonk",
-      "text": "Kiki tries to zoom up the hill like a rocket—VROOM, creak, wobble! With melons, berries, and Zuzu piled in, the wagon slows right to a wobbly crawl!",
+      "text": "Kiki tries to zoom uphill like a rocket—vroom, squeak, wobble! With melons, berries, and Zuzu piled high, the wagon slows right to a bumpy crawl!",
       "stage": {
         "props": [
           {
             "id": "prop_red_wagon",
-            "slot": 2
+            "x": 58,
+            "y": 0,
+            "slot": 2,
+            "motion": "wiggle"
           },
           {
             "id": "prop_melon_basket",
-            "slot": 3
+            "x": 68,
+            "y": 8,
+            "slot": 3,
+            "motion": "wiggle"
           }
         ],
         "puppets": [
           {
             "id": "kiki",
+            "x": 34,
+            "y": 0,
             "slot": 1,
+            "scale": 0.96,
             "expr": "worried",
-            "motion": "wobble_uhoh",
-            "facing": "right"
+            "facing": "right",
+            "travel": "walk",
+            "motion": "wobble_uhoh"
           },
           {
             "id": "zuzu",
-            "track": "upstage",
+            "x": 80,
+            "y": 6,
             "slot": 3,
-            "motion": "tilt_surprised",
-            "facing": "left"
+            "scale": 0.94,
+            "facing": "left",
+            "travel": "walk",
+            "motion": "tilt_surprised"
           }
         ]
       },
-      "next": "s3_hill_wobble"
+      "next": "s3_clover_plop"
     },
-    "s3_hill_wobble": {
+    "s3_clover_plop": {
       "kind": "beat",
       "backdrop": "bg_hillside",
+      "time_of_day": "afternoon",
+      "clouds": "fluffy",
       "atmosphere": "sunbeams",
-      "speaker": "narrator",
+      "speaker": "kiki",
       "sfx": "softBonk",
-      "text": "Wobble-plop! Kiki sits down in the clover catching her breath. She hasn't even tasted a single fair berry or smelled a single flower yet!",
-      "word_pop": {
-        "text": "BERRIES!",
-        "kn": "ಹಣ್ಣು!",
-        "style": "splash",
-        "slot": 2
-      },
+      "text": "Wobble, plop! Puff, puff... my hops are all hopped out, Toto! I haven't even tasted a berry or smelled one flower yet!",
       "stage": {
         "props": [
           {
             "id": "prop_red_wagon",
-            "slot": 2
+            "x": 62,
+            "y": 0,
+            "slot": 2,
+            "motion": "idle"
           },
           {
             "id": "prop_berry_basket",
-            "slot": 3
+            "x": 74,
+            "y": 4,
+            "slot": 3,
+            "motion": "idle"
           }
         ],
         "puppets": [
           {
             "id": "toto",
+            "x": 22,
+            "y": 0,
             "slot": 0,
-            "motion": "tilt_surprised",
-            "facing": "right"
+            "scale": 0.84,
+            "facing": "right",
+            "enter": "hop_left",
+            "travel": "waddle",
+            "motion": "tilt_surprised"
           },
           {
             "id": "kiki",
+            "x": 42,
+            "y": 0,
             "slot": 1,
+            "scale": 0.96,
             "expr": "worried",
-            "motion": "droop_sad",
-            "facing": "right"
+            "facing": "left",
+            "travel": "hop",
+            "motion": "droop_sad"
           }
         ]
       },
-      "next": "p2_empathy"
+      "next": "s4_nani_wisdom"
     },
-    "p2_empathy": {
-      "kind": "pause",
-      "pause_kind": "empathy",
-      "prompt": "Look at Kiki's floppy ears and tired bunny paws on the hillside. How is Kiki feeling right now?",
-      "choices": [
-        {
-          "id": "tired",
-          "outcome": "wise",
-          "spoken": "Super tired and overwhelmed.",
-          "art": {
-            "badge": "emo_sad",
-            "puppet": "kiki_worried"
-          },
-          "reply": "Yes, Aadhyaa! Trying to do everything for everyone all at once made Kiki feel super tired!",
-          "next": "s4_nani_chat"
-        },
-        {
-          "id": "bouncy",
-          "outcome": "hint_retry",
-          "spoken": "Full of bouncy energy!",
-          "art": {
-            "badge": "emo_happy",
-            "puppet": "kiki"
-          },
-          "reply": "Look at Kiki's tired eyes and droopy ears—her paws need a rest! Tap the tired, sad face!"
-        }
-      ]
-    },
-    "s4_nani_chat": {
+    "s4_nani_wisdom": {
       "kind": "beat",
       "backdrop": "bg_hillside",
+      "time_of_day": "afternoon",
+      "clouds": "fluffy",
       "atmosphere": "sunbeams",
       "speaker": "nani",
       "sfx": "chimeWarm",
-      "text": "Wise Nani Owl flutters down beside Kiki while Babu and Zuzu wait nearby: Hoo-hoo! Helping friends is wonderful, Kiki—and saying My turn to rest is wonderful too!",
-      "stage": {
-        "props": [
-          {
-            "id": "prop_red_wagon",
-            "slot": 2
-          }
-        ],
-        "puppets": [
-          {
-            "id": "babu",
-            "track": "upstage",
-            "slot": 0,
-            "motion": "idle_breathe",
-            "facing": "right"
-          },
-          {
-            "id": "kiki",
-            "slot": 1,
-            "motion": "talk_bob",
-            "facing": "right"
-          },
-          {
-            "id": "zuzu",
-            "track": "upstage",
-            "slot": 2,
-            "motion": "idle_breathe",
-            "facing": "left"
-          },
-          {
-            "id": "nani",
-            "slot": 3,
-            "motion": "enter_pop",
-            "facing": "left"
-          }
-        ]
-      },
-      "next": "p3_judge"
-    },
-    "p3_judge": {
-      "kind": "pause",
-      "pause_kind": "judge",
-      "prompt": "Listen to Nani Owl's warm advice! Is it okay to tell friends politely, My turn to rest for a minute?",
-      "choices": [
-        {
-          "id": "good",
-          "outcome": "wise",
-          "spoken": "Yes! Good choice!",
-          "art": {
-            "badge": "badge_good",
-            "puppet": "nani"
-          },
-          "reply": "Spot on, Aadhyaa! Resting your body helps you come back smiling and strong!",
-          "next": "p4_decide"
-        },
-        {
-          "id": "not_good",
-          "outcome": "guide",
-          "spoken": "Not-so-good choice!",
-          "art": {
-            "badge": "badge_not_good",
-            "puppet": "kiki_worried"
-          },
-          "reply": "Sometimes we worry friends will be upset if we pause—but true friends love when we care for our tired paws too!",
-          "next": "p4_decide"
-        }
-      ]
-    },
-    "p4_decide": {
-      "kind": "pause",
-      "pause_kind": "decide",
-      "prompt": "Babu, Zuzu, and Toto are ready to head into the Meadow Fair! What is the wisest choice for Kiki right now?",
-      "choices": [
-        {
-          "id": "pull_alone",
-          "outcome": "tricky_rewind",
-          "spoken": "Keep pulling everything all alone without resting!",
-          "art": {
-            "badge": "badge_not_good",
-            "prop": "prop_melon_basket"
-          },
-          "uhoh_node": "s4_uhoh_push_1"
-        },
-        {
-          "id": "grump_run",
-          "outcome": "tricky_rewind",
-          "spoken": "Stomp away into the bushes without saying a word.",
-          "art": {
-            "badge": "badge_grumpy_cloud",
-            "puppet": "kiki_worried"
-          },
-          "uhoh_node": "s4_uhoh_hide_1"
-        },
-        {
-          "id": "kind_rest_team",
-          "outcome": "wise",
-          "spoken": "Say kindly: My turn to rest, then let's pull together as a team!",
-          "art": {
-            "badge": "badge_good",
-            "puppet": "kiki",
-            "prop": "prop_red_wagon"
-          },
-          "reply": "BRAVO, Aadhyaa! Speaking up kindly lets Kiki rest AND helps everyone work as a joyful team!",
-          "next": "s5_rest_share"
-        }
-      ]
-    },
-    "s4_uhoh_push_1": {
-      "kind": "beat",
-      "backdrop": "bg_hillside",
-      "atmosphere": "sunbeams",
-      "speaker": "narrator",
-      "sfx": "softBonk",
-      "text": "Uh-oh! Kiki grabs the handle again without resting—tug, tug, WOBBLE! Her tired paws slip on the grass!",
-      "stage": {
-        "props": [
-          {
-            "id": "prop_red_wagon",
-            "slot": 2
-          },
-          {
-            "id": "prop_berry_basket",
-            "slot": 3
-          }
-        ],
-        "puppets": [
-          {
-            "id": "kiki",
-            "slot": 1,
-            "expr": "worried",
-            "motion": "wobble_uhoh",
-            "facing": "right"
-          },
-          {
-            "id": "babu",
-            "slot": 0,
-            "motion": "tilt_surprised",
-            "facing": "right"
-          }
-        ]
-      },
-      "next": "s4_uhoh_push_2"
-    },
-    "s4_uhoh_push_2": {
-      "kind": "beat",
-      "backdrop": "bg_hillside",
-      "atmosphere": "sunbeams",
-      "speaker": "narrator",
-      "sfx": "softBonk",
-      "text": "Plop! Berries bounce across the clover, and Kiki is way too sleepy to enjoy any of the fair games!",
-      "stage": {
-        "props": [
-          {
-            "id": "prop_berry_basket",
-            "slot": 2
-          }
-        ],
-        "puppets": [
-          {
-            "id": "babu",
-            "slot": 0,
-            "motion": "droop_sad",
-            "facing": "right"
-          },
-          {
-            "id": "kiki",
-            "slot": 1,
-            "expr": "worried",
-            "motion": "droop_sad",
-            "facing": "right"
-          },
-          {
-            "id": "toto",
-            "slot": 3,
-            "motion": "droop_sad",
-            "facing": "left"
-          }
-        ]
-      },
-      "rewind_to": "p4_decide",
-      "rewind_prompt": "Pushing past tired paws made the wagon tip! Spin our cardboard crank so Kiki can speak up kindly!"
-    },
-    "s4_uhoh_hide_1": {
-      "kind": "beat",
-      "backdrop": "bg_hillside",
-      "atmosphere": "sunbeams",
-      "speaker": "narrator",
-      "sfx": "stickSlide",
-      "text": "Uh-oh! Kiki stomps off behind a bush without telling anyone that her paws are tired.",
-      "stage": {
-        "props": [
-          {
-            "id": "prop_red_wagon",
-            "slot": 2
-          }
-        ],
-        "puppets": [
-          {
-            "id": "kiki",
-            "slot": 1,
-            "expr": "worried",
-            "motion": "exit_drop",
-            "facing": "left"
-          },
-          {
-            "id": "toto",
-            "slot": 0,
-            "motion": "tilt_surprised",
-            "facing": "right"
-          },
-          {
-            "id": "zuzu",
-            "slot": 3,
-            "motion": "tilt_surprised",
-            "facing": "left"
-          }
-        ]
-      },
-      "next": "s4_uhoh_hide_2"
-    },
-    "s4_uhoh_hide_2": {
-      "kind": "beat",
-      "backdrop": "bg_hillside",
-      "atmosphere": "sunbeams",
-      "speaker": "toto",
-      "sfx": "softBonk",
-      "text": "Quack? Where did Kiki go? Toto and Babu look around puzzled—they didn't even know Kiki needed a rest!",
-      "stage": {
-        "props": [
-          {
-            "id": "prop_red_wagon",
-            "slot": 2
-          }
-        ],
-        "puppets": [
-          {
-            "id": "toto",
-            "slot": 0,
-            "motion": "droop_sad",
-            "facing": "right"
-          },
-          {
-            "id": "babu",
-            "slot": 3,
-            "motion": "droop_sad",
-            "facing": "left"
-          }
-        ]
-      },
-      "rewind_to": "p4_decide",
-      "rewind_prompt": "Friends can't guess unless we use our kind words! Spin our cardboard crank and try again!"
-    },
-    "s5_rest_share": {
-      "kind": "beat",
-      "backdrop": "bg_meadow_path",
-      "atmosphere": "petals",
-      "speaker": "kiki",
-      "sfx": "chimeWarm",
-      "text": "Kiki smiles calmly: Friends, my turn to rest for five minutes and sniff the flowers! Then Babu can hold the melons, Zuzu can walk beside us, and we'll take turns pulling!",
+      "text": "Hoo-hoo! Helping friends is lovely, Kiki, but bunnies aren't choo-choo trains! Telling friends you need a cozy rest is wise and kind too!",
       "word_pop": {
-        "text": "FLOWERS!",
-        "kn": "ಹೂವು!",
+        "text": "REST!",
+        "kn": "ವಿಶ್ರಾಂತಿ!",
         "style": "sparkle",
         "slot": 1
       },
@@ -594,75 +457,441 @@
         "props": [
           {
             "id": "prop_red_wagon",
-            "slot": 2
-          }
-        ],
-        "puppets": [
-          {
-            "id": "babu",
-            "slot": 0,
-            "motion": "hop_happy",
-            "facing": "right"
-          },
-          {
-            "id": "kiki",
-            "slot": 1,
-            "motion": "firm_stand",
-            "facing": "right"
-          },
-          {
-            "id": "zuzu",
-            "slot": 3,
-            "motion": "talk_bob",
-            "facing": "left"
-          }
-        ]
-      },
-      "next": "s6_fair_joy"
-    },
-    "s6_fair_joy": {
-      "kind": "beat",
-      "backdrop": "bg_meadow_path",
-      "atmosphere": "petals",
-      "speaker": "narrator",
-      "sfx": "starCollect",
-      "text": "Everyone cheers! After a cozy flower-sniffing break, Babu, Zuzu, Toto, and Kiki roll smoothly into the Meadow Fair together—sharing sweet berries and laughing all afternoon!",
-      "stage": {
-        "props": [
-          {
-            "id": "prop_red_wagon",
-            "slot": 2
-          },
-          {
-            "id": "prop_berry_basket",
-            "slot": 3
+            "x": 58,
+            "y": 0,
+            "slot": 2,
+            "motion": "idle"
           }
         ],
         "puppets": [
           {
             "id": "toto",
+            "x": 20,
+            "y": 0,
             "slot": 0,
-            "motion": "hop_happy",
-            "facing": "right"
+            "scale": 0.84,
+            "facing": "right",
+            "travel": "waddle",
+            "motion": "idle_breathe"
           },
           {
             "id": "kiki",
+            "x": 40,
+            "y": 0,
             "slot": 1,
-            "motion": "hop_happy",
-            "facing": "right"
+            "scale": 0.96,
+            "facing": "right",
+            "travel": "hop",
+            "motion": "talk_bob"
           },
           {
-            "id": "babu",
-            "track": "upstage",
+            "id": "nani",
+            "x": 78,
+            "y": 30,
+            "slot": 3,
+            "scale": 0.9,
+            "facing": "left",
+            "enter": "swoop_right",
+            "exit": "swoop_up",
+            "travel": "swoop",
+            "motion": "talk_bob"
+          }
+        ]
+      },
+      "next": "s4_sunset_call"
+    },
+    "s4_sunset_call": {
+      "kind": "beat",
+      "backdrop": "bg_hillside",
+      "time_of_day": "sunset",
+      "clouds": "fluffy",
+      "atmosphere": "petals",
+      "speaker": "babu",
+      "sfx": "puppetHop",
+      "text": "Ho-ho, sunset is glowing across the hill, Kiki! Ready to roll down into the Meadow Fair? The music is starting!",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_red_wagon",
+            "x": 54,
+            "y": 0,
             "slot": 2,
-            "motion": "hop_happy",
-            "facing": "left"
+            "motion": "idle"
+          },
+          {
+            "id": "prop_melon_basket",
+            "x": 66,
+            "y": 6,
+            "slot": 3,
+            "motion": "idle"
+          }
+        ],
+        "puppets": [
+          {
+            "id": "babu",
+            "x": 18,
+            "y": 8,
+            "slot": 0,
+            "scale": 1.04,
+            "facing": "right",
+            "enter": "walk_left",
+            "travel": "walk",
+            "motion": "wave"
+          },
+          {
+            "id": "kiki",
+            "x": 40,
+            "y": 0,
+            "slot": 1,
+            "scale": 0.96,
+            "expr": "worried",
+            "facing": "right",
+            "travel": "hop",
+            "motion": "idle_breathe"
           },
           {
             "id": "zuzu",
+            "x": 82,
+            "y": 6,
             "slot": 3,
-            "motion": "hop_happy",
-            "facing": "left"
+            "scale": 0.94,
+            "facing": "left",
+            "enter": "walk_right",
+            "travel": "walk",
+            "motion": "hop_happy"
+          }
+        ]
+      },
+      "next": "p2_decide"
+    },
+    "p2_decide": {
+      "kind": "pause",
+      "pause_kind": "decide",
+      "prompt": "Everyone is excited for the fair, and Kiki's paws still need a break! What is the wisest choice for Kiki right now?",
+      "choices": [
+        {
+          "id": "pull_alone",
+          "outcome": "tricky_rewind",
+          "spoken": "Keep pulling the giant load all alone without resting!",
+          "art": {
+            "badge": "badge_not_good",
+            "prop": "prop_melon_basket"
+          },
+          "uhoh_node": "s4_uhoh_pull_1"
+        },
+        {
+          "id": "rest_and_team",
+          "outcome": "wise",
+          "spoken": "Ask kindly for a flower break, then pull together as a team!",
+          "art": {
+            "badge": "badge_good",
+            "puppet": "kiki",
+            "prop": "prop_red_wagon"
+          },
+          "reply": "Bravo, Aadhyaa! Speaking up kindly lets Kiki rest and turns everyone into a joyful team!",
+          "next": "s5_kind_words"
+        }
+      ]
+    },
+    "s4_uhoh_pull_1": {
+      "kind": "beat",
+      "branch": "uhoh",
+      "backdrop": "bg_hillside",
+      "time_of_day": "sunset",
+      "clouds": "fluffy",
+      "atmosphere": "petals",
+      "speaker": "kiki",
+      "sfx": "softBonk",
+      "text": "Uh-oh! I'll just pull it myself! Tug, tug, wobble—whoa, my tired bunny paws slipped right on the clover!",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_red_wagon",
+            "x": 58,
+            "y": 0,
+            "slot": 2,
+            "motion": "tumble"
+          },
+          {
+            "id": "prop_berry_basket",
+            "x": 70,
+            "y": 8,
+            "slot": 3,
+            "motion": "tumble"
+          }
+        ],
+        "puppets": [
+          {
+            "id": "babu",
+            "x": 18,
+            "y": 0,
+            "slot": 0,
+            "scale": 1.06,
+            "facing": "right",
+            "travel": "walk",
+            "motion": "tilt_surprised"
+          },
+          {
+            "id": "kiki",
+            "x": 40,
+            "y": 0,
+            "slot": 1,
+            "scale": 0.96,
+            "expr": "worried",
+            "facing": "right",
+            "travel": "hop",
+            "motion": "wobble_uhoh"
+          }
+        ]
+      },
+      "next": "s4_uhoh_pull_2"
+    },
+    "s4_uhoh_pull_2": {
+      "kind": "beat",
+      "branch": "uhoh",
+      "backdrop": "bg_hillside",
+      "time_of_day": "sunset",
+      "clouds": "fluffy",
+      "atmosphere": "petals",
+      "speaker": "babu",
+      "sfx": "softBonk",
+      "text": "Boing, boing! Ho-ho, it's raining strawberries! Oops—the whole basket bounced across the clover, and poor Kiki just yawned into a nap!",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_berry_basket",
+            "x": 56,
+            "y": 0,
+            "slot": 2,
+            "motion": "tumble"
+          }
+        ],
+        "puppets": [
+          {
+            "id": "babu",
+            "x": 20,
+            "y": 0,
+            "slot": 0,
+            "scale": 1.06,
+            "facing": "right",
+            "travel": "walk",
+            "motion": "droop_sad"
+          },
+          {
+            "id": "kiki",
+            "x": 44,
+            "y": 0,
+            "slot": 1,
+            "scale": 0.96,
+            "expr": "worried",
+            "facing": "right",
+            "travel": "walk",
+            "motion": "droop_sad"
+          },
+          {
+            "id": "toto",
+            "x": 76,
+            "y": 0,
+            "slot": 3,
+            "scale": 0.84,
+            "facing": "left",
+            "enter": "hop_right",
+            "travel": "waddle",
+            "motion": "droop_sad"
+          }
+        ]
+      },
+      "rewind_to": "p2_decide",
+      "rewind_prompt": "Pushing past tired paws made the berries bounce everywhere! Turn the magic time wheel so Kiki can ask kindly for a rest!"
+    },
+    "s5_kind_words": {
+      "kind": "beat",
+      "backdrop": "bg_meadow_path",
+      "time_of_day": "sunset",
+      "clouds": "fluffy",
+      "atmosphere": "petals",
+      "speaker": "kiki",
+      "sfx": "chimeWarm",
+      "text": "Friends, my paws need a cozy flower break for five minutes! After that, let's share the melons and take turns pulling together!",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_red_wagon",
+            "x": 56,
+            "y": 0,
+            "slot": 2,
+            "motion": "idle"
+          }
+        ],
+        "puppets": [
+          {
+            "id": "babu",
+            "x": 20,
+            "y": 0,
+            "slot": 0,
+            "scale": 1.06,
+            "facing": "right",
+            "travel": "walk",
+            "motion": "talk_bob"
+          },
+          {
+            "id": "kiki",
+            "x": 42,
+            "y": 0,
+            "slot": 1,
+            "scale": 0.96,
+            "facing": "right",
+            "travel": "hop",
+            "motion": "firm_stand"
+          },
+          {
+            "id": "zuzu",
+            "x": 78,
+            "y": 0,
+            "slot": 3,
+            "scale": 0.96,
+            "facing": "left",
+            "travel": "walk",
+            "motion": "talk_bob"
+          }
+        ]
+      },
+      "next": "s5_team_cheers"
+    },
+    "s5_team_cheers": {
+      "kind": "beat",
+      "backdrop": "bg_meadow_path",
+      "time_of_day": "sunset",
+      "clouds": "fluffy",
+      "atmosphere": "petals",
+      "speaker": "zuzu",
+      "sfx": "puppetHop",
+      "text": "Hee-hee, fair deal, Kiki! I'll hop out and push from the back, and Babu can carry the giant melons like feathers!",
+      "word_pop": {
+        "text": "TEAM!",
+        "kn": "ಒಟ್ಟಿಗೆ!",
+        "style": "sparkle",
+        "slot": 2
+      },
+      "stage": {
+        "props": [
+          {
+            "id": "prop_red_wagon",
+            "x": 54,
+            "y": 0,
+            "slot": 2,
+            "motion": "roll_in"
+          },
+          {
+            "id": "prop_melon_basket",
+            "x": 28,
+            "y": 6,
+            "slot": 1,
+            "motion": "idle"
+          }
+        ],
+        "puppets": [
+          {
+            "id": "babu",
+            "x": 18,
+            "y": 0,
+            "slot": 0,
+            "scale": 1.06,
+            "facing": "right",
+            "travel": "walk",
+            "motion": "hop_happy"
+          },
+          {
+            "id": "kiki",
+            "x": 42,
+            "y": 0,
+            "slot": 1,
+            "scale": 0.96,
+            "facing": "right",
+            "travel": "hop",
+            "motion": "spin_joy"
+          },
+          {
+            "id": "zuzu",
+            "x": 74,
+            "y": 0,
+            "slot": 3,
+            "scale": 0.96,
+            "facing": "left",
+            "travel": "walk",
+            "motion": "hop_happy"
+          }
+        ]
+      },
+      "next": "s6_sunset_fair"
+    },
+    "s6_sunset_fair": {
+      "kind": "beat",
+      "backdrop": "bg_meadow_path",
+      "time_of_day": "sunset",
+      "clouds": "fluffy",
+      "atmosphere": "petals",
+      "speaker": "narrator",
+      "sfx": "starCollect",
+      "text": "After a sweet flower-sniffing rest, Kiki, Toto, Babu, and Zuzu roll smoothly into the golden sunset fair—dancing, laughing, and sharing berries together!",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_red_wagon",
+            "x": 50,
+            "y": 0,
+            "slot": 2,
+            "motion": "roll_in"
+          },
+          {
+            "id": "prop_berry_basket",
+            "x": 62,
+            "y": 6,
+            "slot": 2,
+            "motion": "idle"
+          }
+        ],
+        "puppets": [
+          {
+            "id": "toto",
+            "x": 16,
+            "y": 0,
+            "slot": 0,
+            "scale": 0.84,
+            "facing": "right",
+            "enter": "hop_left",
+            "travel": "waddle",
+            "motion": "hop_happy"
+          },
+          {
+            "id": "kiki",
+            "x": 36,
+            "y": 0,
+            "slot": 1,
+            "scale": 0.96,
+            "facing": "right",
+            "travel": "hop",
+            "motion": "spin_joy"
+          },
+          {
+            "id": "babu",
+            "x": 68,
+            "y": 10,
+            "slot": 2,
+            "scale": 1.0,
+            "facing": "left",
+            "travel": "walk",
+            "motion": "wave"
+          },
+          {
+            "id": "zuzu",
+            "x": 84,
+            "y": 0,
+            "slot": 3,
+            "scale": 0.94,
+            "facing": "left",
+            "travel": "walk",
+            "motion": "hop_happy"
           }
         ]
       },

@@ -113,7 +113,6 @@ function makeSpellRound(progress: ProgressState, lastKey: string, rng: Rng): Spe
   const rawTiles: SpellTile[] = [...sounds, ...extras].map((sound, idx) => ({
     id: `t-${idx}-${sound}`,
     sound,
-    placedSlot: null,
   }));
   return {
     kind: "spell",
@@ -121,6 +120,7 @@ function makeSpellRound(progress: ProgressState, lastKey: string, rng: Rng): Spe
     sounds,
     filledCount: 0,
     tiles: rng.shuffle(rawTiles),
+    placedSlots: {},
     solved: false,
     hatchedNew: false,
   };

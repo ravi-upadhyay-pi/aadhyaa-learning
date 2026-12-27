@@ -21,6 +21,14 @@
   transform: translateY(-10px);
 }
 
+.card.tried {
+  opacity: 1;
+  background: linear-gradient(180deg, #f3e7d1 0%, #e5d2b0 100%);
+  border-color: #d6be96;
+  filter: saturate(0.5);
+  transform: scale(0.94);
+}
+
 .art {
   position: relative;
   width: 100%;

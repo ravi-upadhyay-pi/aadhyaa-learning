@@ -1,20 +1,22 @@
 load("@rolldown_plugin_solid//:defs.bzl", "solid_bundle", "solid_dev", "solid_lib", "solid_test")
+load("@rules_rolldown//:defs.bzl", "rolldown_lib")
 
 OLDEST_BROWSER = "safari15.6"
 
-solid_lib(
+rolldown_lib(
     name = "model",
     srcs = glob(["model/*.ts"]),
     typecheck = True,
+    deps = ["//core:core"],
 )
 
-solid_lib(
+rolldown_lib(
     name = "audio",
     srcs = glob(["audio/*.ts"]),
     typecheck = True,
     deps = [
         ":model",
-        "//ui:tts",
+        "//core:core",
     ],
 )
 
@@ -24,11 +26,9 @@ solid_lib(
         "components/*.tsx",
         "components/*.module.css",
         "controller/*.ts",
-        "fonts/*.woff2",
     ]) + [
         "App.tsx",
         "App.module.css",
-        "styles/fonts.css",
     ],
     exports = {".": "App.tsx"},
     module_name = "@aadhyaa/storytime_ui",
@@ -59,8 +59,8 @@ STATIC_FILES = {
 } | {
     file: file
     for file in glob([
-        "audio/**",
-        "fonts/*.woff2",
+        "audio/*.json",
+        "audio/**/*.mp3",
         "img/**/*.webp",
         "stories/*.json",
     ])
@@ -102,6 +102,7 @@ solid_test(
     env = "happy-dom",
     deps = [
         ":ui",
+        "//core:core",
         "@third_party//npm/scopes/solidjs/testing-library:testing-library",
         "@third_party//npm/scopes/solidjs/web:web",
         "@third_party//npm/solid-js:solid-js",
@@ -115,6 +116,7 @@ solid_test(
     static_files = DEV_STATIC_FILES,
     deps = [
         ":ui",
+        "//core:core",
         "@third_party//npm/scopes/solidjs/testing-library:testing-library",
         "@third_party//npm/scopes/solidjs/web:web",
         "@third_party//npm/solid-js:solid-js",

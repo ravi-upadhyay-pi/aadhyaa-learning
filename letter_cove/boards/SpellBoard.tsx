@@ -59,7 +59,7 @@ export function SpellBoard(props: BoardProps<SpellRound, ReadingBoardCallbacks>)
       <div class={layout.tileTray} role="group" aria-label="Letter tiles">
         <For each={props.round.tiles}>
           {(tile) => {
-            const isPlaced = () => tile.placedSlot !== null;
+            const isPlaced = () => tile.id in props.round.placedSlots;
             const isTarget = () => !isPlaced() && tile.sound === expectedSound();
             return (
               <ChoiceTile

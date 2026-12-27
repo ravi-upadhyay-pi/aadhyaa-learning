@@ -1,5 +1,7 @@
-import { For, Show, createEffect, createSignal } from "solid-js";
+import { createEffect } from "solid-js";
 import type { JSX } from "@solidjs/web";
+import { useTimedFlag } from "./hooks";
+import { TapSparkles } from "./TapSparkles";
 import styles from "./HelperAvatar.module.css";
 
 export type AvatarPlacement = "corner-free" | "corner-framed" | "header";
@@ -15,8 +17,6 @@ export interface HelperAvatarProps {
   testId?: string;
 }
 
-const SPARKLE_ANGLES = [-48, -16, 18, 48] as const;
-
 const PLACEMENT_CLASS: Record<AvatarPlacement, string> = {
   "corner-free": styles.cornerFree,
   "corner-framed": styles.cornerFramed,
@@ -24,20 +24,16 @@ const PLACEMENT_CLASS: Record<AvatarPlacement, string> = {
 };
 
 export function HelperAvatar(props: HelperAvatarProps): JSX.Element {
-  const [tapSeq, setTapSeq] = createSignal(0);
-  const [hopping, setHopping] = createSignal(false);
+  const [hopping, triggerHop] = useTimedFlag(600);
   const isVisible = () => props.visible ?? true;
   createEffect(
-    () => (props.hopSeq ?? 0) + tapSeq(),
+    () => props.hopSeq ?? 0,
     (seq, prev) => {
-      if (prev === undefined || seq === prev) return;
-      setHopping(true);
-      const id = window.setTimeout(() => setHopping(false), 600);
-      return () => window.clearTimeout(id);
+      if (prev !== undefined && seq !== prev) triggerHop();
     },
   );
   const handleTap = (): void => {
-    setTapSeq((count) => count + 1);
+    triggerHop();
     props.onTap();
   };
   return (
@@ -61,13 +57,7 @@ export function HelperAvatar(props: HelperAvatarProps): JSX.Element {
       <span class={styles.frameClip}>
         <img class={styles.art} src={props.src} alt="" draggable="false" />
       </span>
-      <Show when={hopping()}>
-        <span class={styles.sparkBurst} aria-hidden="true">
-          <For each={SPARKLE_ANGLES}>
-            {(deg) => <span class={styles.sparkle} style={{ "--spark-angle": `${deg}deg` }} />}
-          </For>
-        </span>
-      </Show>
+      <TapSparkles active={hopping()} />
     </button>
   );
 }

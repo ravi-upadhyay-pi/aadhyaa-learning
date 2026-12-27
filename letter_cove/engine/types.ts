@@ -1,3 +1,7 @@
+import type { WorldId } from "../shared/worlds.ts";
+
+export type { WorldId };
+
 export type ActivityId =
   | "safari"
   | "spell"
@@ -13,8 +17,6 @@ export type ActivityId =
   | "story_math";
 
 export type ActivityCategory = "reading" | "math";
-
-export type WorldId = "reef" | "city" | "village" | "moon" | "dino" | "sanctuary";
 
 export type Difficulty = 0 | 1 | 2;
 export type AgePreset = 0 | 1 | 2 | 3;
@@ -59,7 +61,6 @@ export interface SafariRound {
 export interface SpellTile {
   id: string;
   sound: string;
-  placedSlot: number | null;
 }
 
 export interface SpellRound {
@@ -68,6 +69,7 @@ export interface SpellRound {
   sounds: string[];
   filledCount: number;
   tiles: SpellTile[];
+  placedSlots: Record<string, number>;
   solved: boolean;
   hatchedNew: boolean;
 }
@@ -215,11 +217,34 @@ export type RoundEffect =
   | "rocket"
   | "pageTurn";
 
-export interface FeedbackEvent {
-  effect: RoundEffect;
-  speechKey: string;
-  data?: Record<string, string | number | boolean | string[]>;
-}
+export type FeedbackEvent =
+  | { kind: "noop"; effect: "tap" }
+  | { kind: "safari_good"; effect: "correct"; letter: string; anchor: string }
+  | { kind: "safari_wrong"; effect: "wrong"; picked: string; target: string }
+  | { kind: "spell_dock"; effect: "dock"; sound: string }
+  | { kind: "spell_good"; effect: "correct" | "hatch"; word: string; sounds: string[]; hatchedNew: boolean }
+  | { kind: "spell_wrong"; effect: "wrong"; picked: string; expected: string }
+  | { kind: "missing_good"; effect: "correct"; word: string; sounds: string[] }
+  | { kind: "missing_wrong"; effect: "wrong"; picked: string; expected: string }
+  | { kind: "decode_good"; effect: "correct"; word: string; sounds: string[] }
+  | { kind: "decode_wrong"; effect: "wrong"; picked: string; first: string }
+  | { kind: "heart_good"; effect: "correct"; word: string }
+  | { kind: "heart_wrong"; effect: "wrong"; picked: string; target: string }
+  | { kind: "story_word_hit"; effect: "star"; word: string }
+  | { kind: "story_word_read"; effect: "tap"; word: string }
+  | { kind: "story_pick_scene"; effect: "pageTurn" }
+  | { kind: "story_good"; effect: "correct"; title: string }
+  | { kind: "story_scene_wrong"; effect: "wrong" }
+  | { kind: "counting_good"; effect: "correct"; count: number }
+  | { kind: "rocket_good"; effect: "rocket"; partA: number; partB: number; whole: number }
+  | { kind: "rocket_wrong"; effect: "wrong"; picked: number; whole: number }
+  | { kind: "dino_good"; effect: "correct"; left: number; right: number }
+  | { kind: "dino_wrong"; effect: "wrong"; askMore: boolean; pickedCount: number }
+  | { kind: "pattern_good"; effect: "correct" }
+  | { kind: "pattern_wrong"; effect: "wrong" }
+  | { kind: "subtraction_good"; effect: "splash"; remaining: number }
+  | { kind: "story_math_good"; effect: "correct"; answer: number; noun: string }
+  | { kind: "math_wrong"; effect: "wrong"; picked: number };
 
 export interface GameSession {
   activity: ActivityId;

@@ -22,7 +22,7 @@ import type {
   RoundEffect,
   WorldId,
 } from "../engine/types";
-import type { SoundSwitches, SwitchName } from "../sound/mixer";
+import type { SoundSwitches, SwitchName } from "@aadhyaa/core";
 import { Sound } from "../sound/sound";
 
 export interface LetterCoveAppProps {
@@ -35,7 +35,6 @@ export interface LetterCoveAppProps {
 export interface WorldAssets {
   bg: string;
   hero: string;
-  ambience: number;
 }
 
 export type SettingsPatch = Partial<{
@@ -49,32 +48,26 @@ export const WORLD_ASSETS: Record<WorldId, WorldAssets> = {
   reef: {
     bg: "./img/stage_reef/bg_coral_reef.webp",
     hero: "./img/stage_reef/hero_barnaby_sub.webp",
-    ambience: 0,
   },
   city: {
     bg: "./img/stage_city/bg_toy_city.webp",
     hero: "./img/stage_city/hero_barnaby_train.webp",
-    ambience: 1,
   },
   village: {
     bg: "./img/stage_village/bg_storybook_village.webp",
     hero: "./img/stage_village/hero_barnaby_village.webp",
-    ambience: 2,
   },
   moon: {
     bg: "./img/stage_moon/bg_moonbase.webp",
     hero: "./img/stage_moon/hero_barnaby_rover.webp",
-    ambience: 3,
   },
   dino: {
     bg: "./img/stage_dino/bg_dino_valley.webp",
     hero: "./img/stage_dino/hero_barnaby_jeep.webp",
-    ambience: 4,
   },
   sanctuary: {
     bg: "./img/stage_sanctuary/bg_sanctuary.webp",
     hero: "./img/stage_village/hero_barnaby_village.webp",
-    ambience: 5,
   },
 };
 
@@ -107,9 +100,8 @@ export function useCoveController(props: LetterCoveAppProps) {
     nextTimer = undefined;
   };
   const ensureAudio = (world: WorldId): void => {
-    if (typeof AudioContext === "undefined") return;
     sound.unlock();
-    sound.update(WORLD_ASSETS[world].ambience);
+    sound.update(world);
   };
   const currentWorld = (): WorldId => activeMeta()?.world ?? "sanctuary";
   const openActivity = (id: ActivityId): void => {
@@ -260,7 +252,7 @@ export function useCoveController(props: LetterCoveAppProps) {
     window.addEventListener("keydown", onKeyDown);
     return () => {
       clearNextTimer();
-      sound.voice.stop();
+      sound.dispose();
       window.removeEventListener("keydown", onKeyDown);
     };
   });

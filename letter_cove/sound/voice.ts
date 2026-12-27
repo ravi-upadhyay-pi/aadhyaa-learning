@@ -1,17 +1,20 @@
 /**
- * Speaks lines made of parts. A part is one of:
- *
- * - `{ sound: 'sh', level }`, the sound a letter makes
- * - `{ blend: ['c', 'a', 't'], word }`, sounds run together, then the whole word if given
- * - `{ word }` or `{ number }`, from a recording if there is one
- * - `{ say }` or `{ clip, say }`, a recorded clip if present, otherwise the browser's voice
- * - `{ gap }`, a pause in milliseconds
+ * Speaks Letter Cove lines made of phonics, blends, words, numbers, and clips,
+ * driving ambient music ducking via the shared `VoiceQueue` busy callback.
  */
-import { mesmTts, type MesmTtsClient } from '@aadhyaa/tts';
-import { Clips } from './clips.ts';
-import { playLetterSound } from './letter_sounds.ts';
-import type { Mixer } from './mixer.ts';
-import { type VoiceKind, VoiceQueue } from './voice_queue.ts';
+import {
+  ClipBank,
+  VoiceQueue,
+  mesmTts,
+  speakWithFallback,
+  startBuffer,
+  waitAbortable,
+  warmupWebSpeech,
+  type MesmTtsClient,
+  type Mixer,
+  type VoiceKind,
+} from "@aadhyaa/core";
+import { playLetterSound } from "./letter_sounds";
 
 export interface VoicePart {
   gap?: number;
@@ -33,43 +36,40 @@ export interface VoiceLine {
 
 const FADE_SECONDS = 0.035;
 const BLEND_SECONDS = 1.1;
+// Stop consonants must be trimmed short so "b" does not ring into "buh".
+const SHORT_SOUNDS = new Set(["b", "c", "d", "g", "j", "k", "p", "q", "t"]);
+const SHORT_SECONDS = 0.14;
 
 export class Voice {
-  private mixer: Mixer;
-  private tts: MesmTtsClient;
-  private warmedUp = false;
-  private clips: Clips | null = null;
-  private queue: VoiceQueue<VoicePart[]>;
+  private readonly mixer: Mixer;
+  private readonly tts: MesmTtsClient;
+  private clips: Pick<ClipBank, "get">;
+  private readonly queue: VoiceQueue<VoicePart[]>;
 
   constructor(mixer: Mixer, tts: MesmTtsClient = mesmTts) {
     this.mixer = mixer;
     this.tts = tts;
-    this.queue = new VoiceQueue<VoicePart[]>((parts, signal) => this.speakLine(parts, signal));
-  }
-
-  unlock(): void {
-    if (this.mixer.context) this.clips = new Clips(this.mixer.context);
+    this.clips = new ClipBank({
+      manifestUrl: "./audio/phonemes.json",
+      baseUrl: "./audio/",
+      transform: shortenStopSound,
+    });
+    this.queue = new VoiceQueue<VoicePart[]>((parts, signal) => this.speakLine(parts, signal), {
+      onBusyChange: (busy) => this.mixer.setTalking(busy),
+    });
   }
 
   warmup(): void {
-    if (this.warmedUp || typeof speechSynthesis === 'undefined' || typeof SpeechSynthesisUtterance === 'undefined') return;
-    this.warmedUp = true;
-    try {
-      const silent = new SpeechSynthesisUtterance('');
-      silent.volume = 0;
-      speechSynthesis.speak(silent);
-    } catch {
-      // Ignore if speech synthesis is unavailable.
-    }
+    warmupWebSpeech();
   }
 
   get isBusy(): boolean {
     return this.queue.isBusy;
   }
 
-  /** Says a line. `VoiceQueue` explains its `kind`. */
+  /** Queues a line according to `VoiceQueue` priority rules. */
   say(line: VoiceLine): void {
-    if (this.mixer.isOn('voice')) this.queue.say(line);
+    if (this.mixer.isOn("voice")) this.queue.say(line);
   }
 
   stop(): void {
@@ -79,29 +79,36 @@ export class Voice {
   private async speakLine(parts: VoicePart[], signal: AbortSignal): Promise<void> {
     const { context, voice } = this.mixer;
     if (!context) return;
-    const output = new GainNode(context, { gain: 1 });
+    const output = context.createGain();
+    output.gain.value = 1;
     output.connect(voice);
-    signal.addEventListener('abort', () => {
-      output.gain.setValueAtTime(1, context.currentTime);
-      output.gain.linearRampToValueAtTime(0, context.currentTime + FADE_SECONDS);
-    });
+    signal.addEventListener(
+      "abort",
+      () => {
+        output.gain.setValueAtTime(1, context.currentTime);
+        output.gain.linearRampToValueAtTime(0, context.currentTime + FADE_SECONDS);
+      },
+      { once: true },
+    );
     for (const part of parts) {
       if (signal.aborted) return;
       await this.speakPart(part, output, signal);
     }
   }
 
-  private async speakPart({ gap, say, clip, sound, level, blend, word, number }: VoicePart, output: AudioNode, signal: AbortSignal): Promise<void> {
-    if (gap !== undefined) return wait(gap, signal);
+  private async speakPart(
+    { gap, say, clip, sound, level, blend, word, number }: VoicePart,
+    output: AudioNode,
+    signal: AbortSignal,
+  ): Promise<void> {
+    if (gap !== undefined) return waitAbortable(gap, signal);
     if (clip || say) {
-      const clipName = clip ?? (say ? clipKeyFor(say) : '');
-      if (clipName && this.clips) {
-        const recorded = await this.clips.get(clipName);
-        if (signal.aborted) return;
-        if (recorded) {
-          await wait(this.playClip(recorded, output) * 1000, signal);
-          return;
-        }
+      const clipName = clip ?? (say ? clipKeyFor(say) : "");
+      const recorded = clipName ? await this.getClip(clipName) : null;
+      if (signal.aborted) return;
+      if (recorded) {
+        await waitAbortable(this.playClip(recorded, output) * 1000, signal);
+        return;
       }
       if (say) await this.speakFallback(say, { speed: 0.96, rate: 0.9, pitch: 1.1 }, output, signal);
       return;
@@ -109,127 +116,103 @@ export class Voice {
     if (sound) return this.speakSound(sound, { level }, output, signal);
     if (blend) return this.speakBlend(blend, word, output, signal);
     if (number !== undefined) return this.speakClip(`n_${number}`, String(number), output, signal);
-    if (word !== undefined) return this.speakClip(word.toLowerCase().replace(/[^a-z-]/g, ''), word, output, signal);
+    if (word !== undefined) return this.speakClip(word.toLowerCase().replace(/[^a-z-]/g, ""), word, output, signal);
   }
 
   private async speakClip(name: string, text: string, output: AudioNode, signal: AbortSignal): Promise<void> {
-    const clip = this.clips ? await this.clips.get(name) : null;
+    const clip = await this.getClip(name);
     if (signal.aborted) return;
-    if (clip) await wait(this.playClip(clip, output) * 1000, signal);
+    if (clip) await waitAbortable(this.playClip(clip, output) * 1000, signal);
     else await this.speakFallback(text, { speed: 0.92, rate: 0.82, pitch: 1.16 }, output, signal);
   }
 
-  private async speakFallback(
+  private speakFallback(
     text: string,
     { speed, rate, pitch }: { speed: number; rate: number; pitch: number },
     output: AudioNode,
     signal: AbortSignal,
   ): Promise<void> {
-    const context = this.mixer.context;
-    if (context) {
-      const spoke = await this.tts.speak(context, output, text, { speed, signal });
-      if (spoke || signal.aborted) return;
-    }
-    await speakText(text, { rate, pitch }, signal);
+    return speakWithFallback(text, {
+      context: this.mixer.context,
+      output,
+      tts: this.tts,
+      speed,
+      rate,
+      pitch,
+      signal,
+    });
   }
 
-  /** Plays a recording, or only its first `seconds`, and returns how long that takes. */
-  private playClip(clip: AudioBuffer, output: AudioNode, { level = 1, seconds = clip.duration }: { level?: number; seconds?: number } = {}): number {
-    const context = this.mixer.context!;
-    const length = Math.min(seconds, clip.duration);
-    const end = context.currentTime + length;
-    const volume = new GainNode(context, { gain: level });
-    if (length < clip.duration) {
-      volume.gain.setValueAtTime(level, end - Math.min(0.05, length * 0.45));
-      volume.gain.linearRampToValueAtTime(0, end);
-    }
-    const source = new AudioBufferSourceNode(context, { buffer: clip });
-    source.connect(volume).connect(output);
-    source.start();
-    source.stop(end);
-    return length;
+  private playClip(
+    clip: AudioBuffer,
+    output: AudioNode,
+    { level = 1, seconds = clip.duration }: { level?: number; seconds?: number } = {},
+  ): number {
+    return startBuffer(this.mixer.context!, output, clip, { gain: level, seconds }).duration;
   }
 
-  private async speakSound(sound: string, { level }: { level?: number }, output: AudioNode, signal: AbortSignal): Promise<void> {
+  private async speakSound(
+    sound: string,
+    { level }: { level?: number },
+    output: AudioNode,
+    signal: AbortSignal,
+  ): Promise<void> {
     const clip = await this.clipOf(sound);
     if (signal.aborted) return;
     const seconds = clip ? this.playClip(clip, output, { level }) : playLetterSound(this.mixer, output, sound, { level });
-    await wait(seconds * 1000, signal);
+    await waitAbortable(seconds * 1000, signal);
   }
 
   /** `ck` sounds just like `k`. */
   private clipOf(sound: string): Promise<AudioBuffer | null> {
-    return this.clips ? this.clips.get(sound === 'ck' ? 'k' : sound) : Promise.resolve(null);
+    return this.getClip(sound === "ck" ? "k" : sound);
   }
 
-  /** Every blend takes the same time, however many sounds it has. */
-  private async speakBlend(sounds: string[], word: string | undefined, output: AudioNode, signal: AbortSignal): Promise<void> {
+  private getClip(name: string): Promise<AudioBuffer | null> {
+    const context = this.mixer.context;
+    return context ? this.clips.get(context, name) : Promise.resolve(null);
+  }
+
+  /** Every blend takes the same total time, regardless of sound count. */
+  private async speakBlend(
+    sounds: string[],
+    word: string | undefined,
+    output: AudioNode,
+    signal: AbortSignal,
+  ): Promise<void> {
     const clips = await Promise.all(sounds.map((sound) => this.clipOf(sound)));
     const step = BLEND_SECONDS / sounds.length;
     for (const [i, clip] of clips.entries()) {
       if (signal.aborted) return;
       if (clip) this.playClip(clip, output, { seconds: step + 0.06 });
       else playLetterSound(this.mixer, output, sounds[i], { stretch: 0.8 });
-      await wait(step * 1000, signal);
+      await waitAbortable(step * 1000, signal);
     }
     if (!word) return;
-    await wait(120, signal);
+    await waitAbortable(120, signal);
     if (!signal.aborted) await this.speakPart({ word }, output, signal);
   }
 }
 
 export function clipKeyFor(say: string): string {
-  return say.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+  return say.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
 }
 
-/** Resolves after `ms`, or as soon as `signal` aborts. */
-function wait(ms: number, signal: AbortSignal): Promise<void> {
-  return new Promise((done) => {
-    const timer = setTimeout(done, ms);
-    signal.addEventListener('abort', () => {
-      clearTimeout(timer);
-      done();
-    }, { once: true });
-  });
-}
-
-/** The friendliest English voice the browser has. Browsers may find voices some time after loading. */
-function findVoice(): SpeechSynthesisVoice | undefined {
-  const score = ({ lang, name }: SpeechSynthesisVoice): number => (/^en[-_]US/i.test(lang) ? 2 : 0)
-    + (/google us english|samantha|jenny|aria|ava|natural/i.test(name) ? 3 : 0);
-  return speechSynthesis.getVoices()
-    .filter(({ lang }) => /^en/i.test(lang))
-    .sort((a, b) => score(b) - score(a))[0];
-}
-
-let lastCancelledAt = -Infinity;
-const CANCEL_SETTLE_MS = 45;
-
-/** Speaks via browser synthesis, keeping `en-US` even before iOS Safari populates `getVoices()`. */
-async function speakText(text: string, { rate, pitch }: { rate: number; pitch: number }, signal: AbortSignal): Promise<void> {
-  if (typeof speechSynthesis === 'undefined' || typeof SpeechSynthesisUtterance === 'undefined') return;
-  const sinceCancel = performance.now() - lastCancelledAt;
-  if (sinceCancel < CANCEL_SETTLE_MS) {
-    await wait(CANCEL_SETTLE_MS - sinceCancel, signal);
-    if (signal.aborted) return;
-  }
-  const voice = findVoice();
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = voice?.lang || 'en-US';
-  if (voice) utterance.voice = voice;
-  utterance.rate = rate;
-  utterance.pitch = pitch;
-  const ended = new Promise<void>((done) => {
-    utterance.onend = () => done();
-    utterance.onerror = () => done();
-  });
-  signal.addEventListener('abort', () => {
-    if (speechSynthesis.speaking || speechSynthesis.pending) {
-      lastCancelledAt = performance.now();
-      speechSynthesis.cancel();
+function shortenStopSound(name: string, recording: AudioBuffer, context: AudioContext): AudioBuffer {
+  if (!SHORT_SOUNDS.has(name)) return recording;
+  const { sampleRate, numberOfChannels } = recording;
+  const firstLoud = recording.getChannelData(0).findIndex((sample) => Math.abs(sample) > 0.015);
+  const start = Math.max(0, firstLoud - Math.floor(sampleRate * 0.004));
+  const length = Math.min(Math.floor(sampleRate * SHORT_SECONDS), recording.length - start);
+  const fadeIn = Math.floor(sampleRate * 0.004);
+  const fadeOut = Math.floor(sampleRate * 0.022);
+  const short = context.createBuffer(numberOfChannels, length, sampleRate);
+  for (let channel = 0; channel < numberOfChannels; channel++) {
+    const samples = short.getChannelData(channel);
+    samples.set(recording.getChannelData(channel).subarray(start, start + length));
+    for (let i = 0; i < length; i++) {
+      samples[i] *= Math.min(1, i / fadeIn, (length - 1 - i) / fadeOut);
     }
-  }, { once: true });
-  speechSynthesis.speak(utterance);
-  // Some browsers never report the end.
-  await Promise.race([ended, wait(1500 + text.length * 90, signal)]);
+  }
+  return short;
 }

@@ -1,10 +1,12 @@
 import { For, Show, createSignal } from "solid-js";
 import type { JSX } from "@solidjs/web";
+import type { SoundSwitches, SwitchName } from "@aadhyaa/core";
 import { CloseIcon, IconButton } from "@aadhyaa/ui";
 import type { SettingsPatch } from "../controller/useCoveController";
 import { MATH_SKILL_LABELS, READING_STAGE_LABELS } from "../engine/curriculum";
 import type { AgePreset, Difficulty, ProgressState } from "../engine/types";
-import type { SoundSwitches, SwitchName } from "../sound/mixer";
+import { STORIES } from "../shared/stories";
+import { CRITTER_WORDS } from "../shared/words";
 import styles from "./ParentModal.module.css";
 
 export interface ParentModalProps {
@@ -71,8 +73,8 @@ export function ParentModal(props: ParentModalProps): JSX.Element {
         <div class={styles.body}>
           <div class={styles.statsRow} aria-label="Progress summary">
             <span class={styles.statPill} data-testid="stat-stars">Stars: {props.progress.stars}</span>
-            <span class={styles.statPill} data-testid="stat-critters">Critters: {props.progress.hatchedCritters.length}/18</span>
-            <span class={styles.statPill} data-testid="stat-stories">Stories: {props.progress.completedStories.length}/8</span>
+            <span class={styles.statPill} data-testid="stat-critters">Critters: {props.progress.hatchedCritters.length}/{CRITTER_WORDS.length}</span>
+            <span class={styles.statPill} data-testid="stat-stories">Stories: {props.progress.completedStories.length}/{STORIES.length}</span>
           </div>
           <div class={styles.group}>
             <h3 class={styles.groupTitle}>Audio Channels</h3>

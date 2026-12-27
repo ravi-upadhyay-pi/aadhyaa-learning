@@ -1,17 +1,26 @@
-/** Everything the game can be heard doing. */
-import { Ambience } from './ambience.ts';
-import { Effects } from './effects.ts';
-import { Mixer, type SoundSwitches, type SwitchName } from './mixer.ts';
-import { Voice } from './voice.ts';
+/** Coordinates Letter Cove's mixer, procedural effects, world ambience, and voice queue. */
+import { Effects, Mixer, type SoundSwitches, type SwitchName } from "@aadhyaa/core";
+import type { WorldId } from "../shared/worlds";
+import { Ambience } from "./ambience";
+import { Voice } from "./voice";
+
+export type { SoundSwitches, SwitchName };
+
+const SWITCH_STORAGE_KEYS: Record<SwitchName, string> = {
+  voice: "lc_voice",
+  sfx: "lc_sfx",
+  music: "lc_music",
+  muted: "lc_mute",
+};
 
 export class Sound {
-  mixer: Mixer;
-  effects: Effects;
-  ambience: Ambience;
-  voice: Voice;
+  readonly mixer: Mixer;
+  readonly effects: Effects;
+  readonly ambience: Ambience;
+  readonly voice: Voice;
 
   constructor() {
-    this.mixer = new Mixer();
+    this.mixer = new Mixer({ storageKeys: SWITCH_STORAGE_KEYS });
     this.effects = new Effects(this.mixer);
     this.ambience = new Ambience(this.mixer);
     this.voice = new Voice(this.mixer);
@@ -21,14 +30,9 @@ export class Sound {
     return this.mixer.context !== null;
   }
 
-  /** Call this from a tap, because browsers do not allow sound before one (and suspend after sleep). */
+  /** Call from a user gesture to unlock Web Audio (or resume after sleep) and warm up speech. */
   unlock(): void {
-    if (!this.isUnlocked) {
-      this.mixer.unlock();
-      this.voice.unlock();
-    } else {
-      this.mixer.resume();
-    }
+    this.mixer.unlock();
     this.voice.warmup();
   }
 
@@ -36,16 +40,21 @@ export class Sound {
     return this.mixer.switches;
   }
 
-  /** `name` is `voice`, `sfx`, `music`, or `muted`. */
+  /** Toggles `voice`, `sfx`, `music`, or `muted` and stops active speech if voice turns off. */
   setSwitch(name: SwitchName, isOn: boolean): void {
     this.mixer.setSwitch(name, isOn);
-    if (!this.mixer.isOn('voice')) this.voice.stop();
+    if (!this.mixer.isOn("voice")) this.voice.stop();
   }
 
-  /** Follows the game: the background sound of its world, and quieter music while someone talks. */
-  update(world: number): void {
+  /** Switches background ambience to `world`. */
+  update(world: WorldId): void {
     if (!this.isUnlocked) return;
     this.ambience.setWorld(world);
-    this.mixer.setTalking(this.voice.isBusy);
+  }
+
+  /** Stops active speech and disposes all ambient soundscape timers and nodes. */
+  dispose(): void {
+    this.voice.stop();
+    this.ambience.dispose();
   }
 }

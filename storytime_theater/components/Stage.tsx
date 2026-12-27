@@ -1,6 +1,6 @@
-import { For, Match, Show, Switch, createEffect, createSignal } from "solid-js";
+import { For, Match, Show, Switch, createEffect } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { HelperAvatar } from "@aadhyaa/ui";
+import { HelperAvatar, TapSparkles, useTimedValue } from "@aadhyaa/ui";
 import { backdropAssetPath, propAssetPath, puppetAssetPath, puppetImageByName } from "../model/engine";
 import type {
   Atmosphere,
@@ -38,13 +38,7 @@ interface ParticleSpec {
   dur: string;
 }
 
-interface TapState {
-  id: string;
-  seq: number;
-}
-
 const SLOT_X = [18, 39, 61, 82] as const;
-const SPARKLE_ANGLES = [-48, -16, 18, 48] as const;
 
 const SUNBEAM_MOTES: readonly ParticleSpec[] = [
   { left: "20%", top: "18%", delay: "0s", dur: "6.4s" },
@@ -133,44 +127,21 @@ const WORD_STYLE_CLASS: Record<WordPopStyle, string> = {
 };
 
 export function Stage(props: StageProps): JSX.Element {
-  const [prevBackdrop, setPrevBackdrop] = createSignal<string | null>(null);
-  const [bouncedPuppet, setBouncedPuppet] = createSignal<TapState | null>(null);
-  const [bouncedProp, setBouncedProp] = createSignal<TapState | null>(null);
+  const [prevBackdrop, showPrevBackdrop] = useTimedValue<string>(580);
+  const [bouncedPuppetId, triggerPuppetBounce] = useTimedValue<string>(580);
+  const [bouncedPropId, triggerPropBounce] = useTimedValue<string>(580);
   createEffect(
     () => props.backdrop,
     (next, prev) => {
-      if (prev === undefined || next === prev) return;
-      setPrevBackdrop(prev);
-      const id = window.setTimeout(() => setPrevBackdrop(null), 580);
-      return () => window.clearTimeout(id);
-    },
-  );
-  createEffect(
-    () => bouncedPuppet(),
-    (tap) => {
-      if (!tap) return;
-      const id = window.setTimeout(() => {
-        setBouncedPuppet((cur) => (cur?.seq === tap.seq ? null : cur));
-      }, 580);
-      return () => window.clearTimeout(id);
-    },
-  );
-  createEffect(
-    () => bouncedProp(),
-    (tap) => {
-      if (!tap) return;
-      const id = window.setTimeout(() => {
-        setBouncedProp((cur) => (cur?.seq === tap.seq ? null : cur));
-      }, 580);
-      return () => window.clearTimeout(id);
+      if (prev !== undefined && next !== prev) showPrevBackdrop(prev);
     },
   );
   const handlePuppetTap = (id: string): void => {
-    setBouncedPuppet((prev) => ({ id, seq: (prev?.seq ?? 0) + 1 }));
+    triggerPuppetBounce(id);
     props.onTapPuppet(id);
   };
   const handlePropTap = (id: string): void => {
-    setBouncedProp((prev) => ({ id, seq: (prev?.seq ?? 0) + 1 }));
+    triggerPropBounce(id);
     props.onTapProp(id);
   };
   const showBarnabyBox = (): boolean =>
@@ -248,7 +219,7 @@ export function Stage(props: StageProps): JSX.Element {
         <div class={styles.propsLayer}>
           <For each={props.propsList}>
             {(prop) => {
-              const isBounced = () => bouncedProp()?.id === prop.id;
+              const isBounced = () => bouncedPropId() === prop.id;
               return (
                 <button
                   type="button"
@@ -265,15 +236,7 @@ export function Stage(props: StageProps): JSX.Element {
                     alt=""
                     draggable={false}
                   />
-                  <Show when={isBounced()}>
-                    <span class={styles.tapBurst} aria-hidden="true">
-                      <For each={SPARKLE_ANGLES}>
-                        {(deg) => (
-                          <span class={styles.tapSparkle} style={{ "--spark-angle": `${deg}deg` }} />
-                        )}
-                      </For>
-                    </span>
-                  </Show>
+                  <TapSparkles active={isBounced()} />
                   <span class={[styles.stick, styles.stickProp]} aria-hidden="true" />
                 </button>
               );
@@ -284,7 +247,7 @@ export function Stage(props: StageProps): JSX.Element {
           <For each={props.puppets}>
             {(puppet) => {
               const isSpeaking = () => props.activeSpeaker === puppet.id;
-              const isBounced = () => bouncedPuppet()?.id === puppet.id;
+              const isBounced = () => bouncedPuppetId() === puppet.id;
               return (
                 <button
                   type="button"
@@ -312,15 +275,7 @@ export function Stage(props: StageProps): JSX.Element {
                       draggable={false}
                     />
                   </div>
-                  <Show when={isBounced()}>
-                    <span class={styles.tapBurst} aria-hidden="true">
-                      <For each={SPARKLE_ANGLES}>
-                        {(deg) => (
-                          <span class={styles.tapSparkle} style={{ "--spark-angle": `${deg}deg` }} />
-                        )}
-                      </For>
-                    </span>
-                  </Show>
+                  <TapSparkles active={isBounced()} />
                   <span class={styles.stick} aria-hidden="true" />
                 </button>
               );

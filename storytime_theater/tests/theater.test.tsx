@@ -1,5 +1,6 @@
 import { flush } from "solid-js";
 import { cleanup, fireEvent, render, screen } from "@solidjs/testing-library";
+import { assert, runTest as runCoreTest } from "@aadhyaa/core";
 import { TheaterApp } from "@aadhyaa/storytime_ui";
 import { TheaterAudio, type SpeechRequest } from "../audio/sound";
 import type { StoryCatalog, StoryDef } from "../model/types";
@@ -108,22 +109,8 @@ const FIXTURE_STORY: StoryDef = {
   },
 };
 
-function assert(condition: unknown, message: string): asserts condition {
-  if (!condition) {
-    throw new Error(message);
-  }
-}
-
-async function runTest(name: string, body: () => void | Promise<void>): Promise<void> {
-  try {
-    await body();
-  } catch (error) {
-    const detail = error instanceof Error ? error.message : String(error);
-    throw new Error(`${name}: ${detail}`);
-  } finally {
-    cleanup();
-  }
-}
+const runTest = (name: string, body: () => void | Promise<void>): Promise<void> =>
+  runCoreTest(name, body, cleanup);
 
 await runTest("TheaterApp_beatOne_rendersAtmosphereTappablePropWordPopAndNextButton", () => {
   // Arrange: mount TheaterApp on beat 1 with fireflies atmosphere and lantern prop

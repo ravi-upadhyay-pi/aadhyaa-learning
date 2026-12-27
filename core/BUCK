@@ -1,0 +1,44 @@
+load("@rules_rolldown//:defs.bzl", "rolldown_lib", "rolldown_test")
+
+rolldown_lib(
+    name = "tts",
+    srcs = ["audio/mesmTts.ts"],
+    exports = {".": "audio/mesmTts.ts"},
+    module_name = "@aadhyaa/tts",
+    typecheck = True,
+    visibility = ["PUBLIC"],
+)
+
+rolldown_lib(
+    name = "core",
+    srcs = glob(
+        [
+            "*.ts",
+            "audio/*.ts",
+        ],
+        exclude = ["audio/mesmTts.ts"],
+    ),
+    exports = {".": "index.ts"},
+    module_name = "@aadhyaa/core",
+    typecheck = True,
+    visibility = ["PUBLIC"],
+    deps = [":tts"],
+)
+
+rolldown_test(
+    name = "core_test",
+    srcs = ["tests/core.test.ts"],
+    env = "node",
+    deps = [":core"],
+)
+
+rolldown_test(
+    name = "tts_browser_test",
+    srcs = ["tests/tts.browser.test.ts"],
+    env = "browser",
+    static_files = {"tts": "//tts:assets"},
+    deps = [
+        ":core",
+        ":tts",
+    ],
+)

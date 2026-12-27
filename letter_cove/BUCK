@@ -1,21 +1,21 @@
 load("@rolldown_plugin_solid//:defs.bzl", "solid_bundle", "solid_dev", "solid_lib", "solid_test")
 load("@rules_rolldown//:defs.bzl", "rolldown_lib", "rolldown_test")
 
-# Shared word lists, stories, glyphs, pictures, and storage helpers.
+# Shared word lists, stories, glyphs, pictures, and world ids.
 rolldown_lib(
     name = "shared",
     srcs = glob(["shared/*.ts"]),
     typecheck = True,
 )
 
-# Recorded voices, Web Audio effects, and world ambience.
+# Recorded voices, synthesized digraphs, and world ambience.
 rolldown_lib(
     name = "sound",
     srcs = glob(["sound/*.ts"]),
     typecheck = True,
     deps = [
         ":shared",
-        "//ui:tts",
+        "//core:core",
     ],
 )
 
@@ -27,6 +27,7 @@ rolldown_lib(
     deps = [
         ":shared",
         ":sound",
+        "//core:core",
     ],
 )
 
@@ -52,6 +53,7 @@ solid_lib(
         ":engine",
         ":shared",
         ":sound",
+        "//core:core",
         "//ui:ui",
         "@third_party//npm/scopes/solidjs/web:web",
         "@third_party//npm/solid-js:solid-js",
@@ -118,6 +120,7 @@ rolldown_test(
         ":sound",
     ],
     env = "node",
+    deps = ["//core:core"],
 )
 
 rolldown_test(
@@ -129,6 +132,7 @@ rolldown_test(
     ],
     env = "browser",
     static_files = DEV_STATIC_FILES,
+    deps = ["//core:core"],
 )
 
 solid_test(
@@ -138,6 +142,7 @@ solid_test(
     env = "happy-dom",
     deps = [
         ":ui",
+        "//core:core",
         "@third_party//npm/scopes/solidjs/testing-library:testing-library",
         "@third_party//npm/scopes/solidjs/web:web",
         "@third_party//npm/solid-js:solid-js",
@@ -151,6 +156,7 @@ solid_test(
     static_files = DEV_STATIC_FILES,
     deps = [
         ":ui",
+        "//core:core",
         "@third_party//npm/scopes/solidjs/testing-library:testing-library",
         "@third_party//npm/scopes/solidjs/web:web",
         "@third_party//npm/solid-js:solid-js",

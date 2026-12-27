@@ -63,6 +63,184 @@ export function supportsWasmSimd(): boolean {
   return cachedSimdSupport;
 }
 
+/** Lazy singleton-friendly client for local 24 kHz neural speech synthesis via `mesm-tts` v3. */
+export class MesmTtsClient {
+  private readonly entryUrls: readonly string[];
+  private readonly model: string;
+  private readonly maxCacheEntries: number;
+  private enginePromise: Promise<ParadeeInstance | null> | null = null;
+  private readonly cache = new Map<string, Float32Array>();
+  private readonly inFlight = new Map<string, Promise<Float32Array | null>>();
+  private synthChain: Promise<void> = Promise.resolve();
+
+  constructor(options: MesmTtsClientOptions = {}) {
+    this.entryUrls = options.entryUrls ?? DEFAULT_ENTRY_URLS;
+    this.model = options.model ?? "v3";
+    this.maxCacheEntries = Math.max(1, options.maxCacheEntries ?? DEFAULT_MAX_CACHE_ENTRIES);
+  }
+
+  /** Synthesizes English text into 24 kHz mono PCM, or returns `null` when unavailable. */
+  async synth(text: string, options: MesmSynthOptions = {}): Promise<Float32Array | null> {
+    const trimmed = text.trim();
+    if (!trimmed || !supportsWasmSimd()) return null;
+    const speed = clampSpeed(options.speed);
+    const key = `${speed.toFixed(2)}:${trimmed}`;
+    const cached = this.cache.get(key);
+    if (cached) {
+      this.cache.delete(key);
+      this.cache.set(key, cached);
+      return cached;
+    }
+    const pending = this.inFlight.get(key);
+    if (pending) return pending;
+    const job = this.runSynth(trimmed, speed, key);
+    this.inFlight.set(key, job);
+    try {
+      return await job;
+    } finally {
+      this.inFlight.delete(key);
+    }
+  }
+
+  /**
+   * Synthesizes and plays `text` through `output` on `ctx` with crisp abort fade-out.
+   * Returns `true` when handled by neural WASM TTS, or `false` so callers fall back cleanly.
+   */
+  async speak(
+    ctx: AudioContext,
+    output: AudioNode,
+    text: string,
+    options: MesmSpeakOptions = {},
+  ): Promise<boolean> {
+    const { speed, gain = 1, signal } = options;
+    if (signal?.aborted) return false;
+    const pcm = await this.synth(text, { speed });
+    if (!pcm || pcm.length === 0) return false;
+    if (signal?.aborted) return true;
+    try {
+      if (ctx.state === "suspended") ctx.resume?.().catch(() => {});
+      const buffer = ctx.createBuffer(1, pcm.length, MESM_SAMPLE_RATE);
+      buffer.getChannelData(0).set(pcm);
+      const gainNode = ctx.createGain();
+      gainNode.gain.setValueAtTime(gain, ctx.currentTime);
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.connect(gainNode);
+      gainNode.connect(output);
+      await new Promise<void>((resolve) => {
+        let settled = false;
+        const finish = (): void => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(safetyTimer);
+          signal?.removeEventListener("abort", onAbort);
+          source.onended = null;
+          resolve();
+        };
+        const onAbort = (): void => {
+          try {
+            const now = ctx.currentTime;
+            gainNode.gain.cancelScheduledValues(now);
+            gainNode.gain.setValueAtTime(gainNode.gain.value, now);
+            gainNode.gain.linearRampToValueAtTime(0, now + FADE_OUT_SECONDS);
+            source.stop(now + FADE_OUT_SECONDS + 0.005);
+          } catch {
+            // Source already stopped or context closed.
+          }
+          finish();
+        };
+        // Guard against suspended headless contexts where `onended` never fires.
+        const safetyMs = Math.ceil((pcm.length / MESM_SAMPLE_RATE) * 1000) + 300;
+        const safetyTimer = setTimeout(() => {
+          try {
+            source.stop();
+          } catch {
+            // Already stopped.
+          }
+          finish();
+        }, safetyMs);
+        source.onended = finish;
+        if (signal) {
+          if (signal.aborted) {
+            onAbort();
+            return;
+          }
+          signal.addEventListener("abort", onAbort, { once: true });
+        }
+        source.start(0);
+      });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  /** Clears the cached PCM audio map. */
+  clearCache(): void {
+    this.cache.clear();
+  }
+
+  private async runSynth(text: string, speed: number, key: string): Promise<Float32Array | null> {
+    const engine = await this.loadEngine();
+    if (!engine) return null;
+    let result: Float32Array | null = null;
+    const task = this.synthChain.then(async () => {
+      try {
+        const pcm = await engine.synth(text, { speed });
+        if (pcm && pcm.length > 0) result = pcm;
+      } catch {
+        result = null;
+      }
+    });
+    this.synthChain = task.then(
+      () => undefined,
+      () => undefined,
+    );
+    await task;
+    if (result) this.putCache(key, result);
+    return result;
+  }
+
+  private putCache(key: string, pcm: Float32Array): void {
+    if (this.cache.has(key)) {
+      this.cache.delete(key);
+    } else if (this.cache.size >= this.maxCacheEntries) {
+      const oldestKey = this.cache.keys().next().value;
+      if (oldestKey !== undefined) this.cache.delete(oldestKey);
+    }
+    this.cache.set(key, pcm);
+  }
+
+  private loadEngine(): Promise<ParadeeInstance | null> {
+    if (this.enginePromise) return this.enginePromise;
+    const pending = this.tryLoadEngine().then((engine) => {
+      if (!engine && supportsWasmSimd() && this.enginePromise === pending) {
+        this.enginePromise = null;
+      }
+      return engine;
+    });
+    this.enginePromise = pending;
+    return pending;
+  }
+
+  private async tryLoadEngine(): Promise<ParadeeInstance | null> {
+    if (!supportsWasmSimd()) return null;
+    for (const url of resolveCandidateUrls(this.entryUrls)) {
+      try {
+        const mod = await importParadee(url);
+        if (typeof mod.loadParadee !== "function") continue;
+        return await mod.loadParadee({ model: this.model, warmup: true });
+      } catch {
+        // Try next candidate path (e.g. `../tts/` on site vs `./tts/` in standalone dev/test).
+      }
+    }
+    return null;
+  }
+}
+
+/** Shared lazy neural TTS instance reused across Letter Cove and Storytime Theater. */
+export const mesmTts = new MesmTtsClient();
+
 function clampSpeed(speed: number | undefined): number {
   const value = speed ?? 1;
   if (!Number.isFinite(value)) return 1;
@@ -102,199 +280,3 @@ async function importParadee(url: string): Promise<ParadeeModule> {
   // Dynamic string variable keeps Rolldown from bundling the runtime WASM loader.
   return (await import(/* @vite-ignore */ url)) as ParadeeModule;
 }
-
-/** Lazy singleton-friendly client for local 24 kHz neural speech synthesis via `mesm-tts` v3. */
-export class MesmTtsClient {
-  private readonly entryUrls: readonly string[];
-  private readonly model: string;
-  private readonly maxCacheEntries: number;
-  private enginePromise: Promise<ParadeeInstance | null> | null = null;
-  private readonly cache = new Map<string, Float32Array>();
-  private readonly inFlight = new Map<string, Promise<Float32Array | null>>();
-  private synthChain: Promise<void> = Promise.resolve();
-
-  constructor(options: MesmTtsClientOptions = {}) {
-    this.entryUrls = options.entryUrls ?? DEFAULT_ENTRY_URLS;
-    this.model = options.model ?? "v3";
-    this.maxCacheEntries = Math.max(1, options.maxCacheEntries ?? DEFAULT_MAX_CACHE_ENTRIES);
-  }
-
-  /** Synthesizes English text into 24 kHz mono PCM, or returns `null` when unavailable. */
-  async synth(text: string, options: MesmSynthOptions = {}): Promise<Float32Array | null> {
-    const trimmed = text.trim();
-    if (!trimmed || !supportsWasmSimd()) return null;
-
-    const speed = clampSpeed(options.speed);
-    const key = `${speed.toFixed(2)}:${trimmed}`;
-
-    const cached = this.cache.get(key);
-    if (cached) {
-      this.cache.delete(key);
-      this.cache.set(key, cached);
-      return cached;
-    }
-
-    const pending = this.inFlight.get(key);
-    if (pending) return pending;
-
-    const job = this.runSynth(trimmed, speed, key);
-    this.inFlight.set(key, job);
-    try {
-      return await job;
-    } finally {
-      this.inFlight.delete(key);
-    }
-  }
-
-  /**
-   * Synthesizes and plays `text` through `output` on `ctx` with crisp abort fade-out.
-   * Returns `true` when handled by neural WASM TTS, or `false` so callers fall back cleanly.
-   */
-  async speak(
-    ctx: AudioContext,
-    output: AudioNode,
-    text: string,
-    options: MesmSpeakOptions = {},
-  ): Promise<boolean> {
-    const { speed, gain = 1, signal } = options;
-    if (signal?.aborted) return false;
-
-    const pcm = await this.synth(text, { speed });
-    if (!pcm || pcm.length === 0) return false;
-    if (signal?.aborted) return true;
-
-    try {
-      if (ctx.state === "suspended") {
-        ctx.resume?.().catch(() => {});
-      }
-      const buffer = ctx.createBuffer(1, pcm.length, MESM_SAMPLE_RATE);
-      buffer.getChannelData(0).set(pcm);
-
-      const gainNode = ctx.createGain();
-      gainNode.gain.setValueAtTime(gain, ctx.currentTime);
-
-      const source = ctx.createBufferSource();
-      source.buffer = buffer;
-      source.connect(gainNode);
-      gainNode.connect(output);
-
-      await new Promise<void>((resolve) => {
-        let settled = false;
-        const finish = (): void => {
-          if (settled) return;
-          settled = true;
-          clearTimeout(safetyTimer);
-          signal?.removeEventListener("abort", onAbort);
-          source.onended = null;
-          resolve();
-        };
-
-        const onAbort = (): void => {
-          try {
-            const now = ctx.currentTime;
-            gainNode.gain.cancelScheduledValues(now);
-            gainNode.gain.setValueAtTime(gainNode.gain.value, now);
-            gainNode.gain.linearRampToValueAtTime(0, now + FADE_OUT_SECONDS);
-            source.stop(now + FADE_OUT_SECONDS + 0.005);
-          } catch {
-            // Source already stopped or context closed.
-          }
-          finish();
-        };
-
-        // Guard against suspended headless contexts where `onended` never fires.
-        const safetyMs = Math.ceil((pcm.length / MESM_SAMPLE_RATE) * 1000) + 300;
-        const safetyTimer = setTimeout(() => {
-          try {
-            source.stop();
-          } catch {
-            // Already stopped.
-          }
-          finish();
-        }, safetyMs);
-
-        source.onended = finish;
-        if (signal) {
-          if (signal.aborted) {
-            onAbort();
-            return;
-          }
-          signal.addEventListener("abort", onAbort, { once: true });
-        }
-        source.start(0);
-      });
-
-      return true;
-    } catch {
-      return false;
-    }
-  }
-
-  /** Clears the cached PCM audio map. */
-  clearCache(): void {
-    this.cache.clear();
-  }
-
-  private async runSynth(text: string, speed: number, key: string): Promise<Float32Array | null> {
-    const engine = await this.loadEngine();
-    if (!engine) return null;
-
-    let result: Float32Array | null = null;
-    const task = this.synthChain.then(async () => {
-      try {
-        const pcm = await engine.synth(text, { speed });
-        if (pcm && pcm.length > 0) {
-          result = pcm;
-        }
-      } catch {
-        result = null;
-      }
-    });
-    this.synthChain = task.then(
-      () => undefined,
-      () => undefined,
-    );
-    await task;
-
-    if (result) {
-      this.putCache(key, result);
-    }
-    return result;
-  }
-
-  private putCache(key: string, pcm: Float32Array): void {
-    if (this.cache.has(key)) {
-      this.cache.delete(key);
-    } else if (this.cache.size >= this.maxCacheEntries) {
-      const oldestKey = this.cache.keys().next().value;
-      if (oldestKey !== undefined) {
-        this.cache.delete(oldestKey);
-      }
-    }
-    this.cache.set(key, pcm);
-  }
-
-  private loadEngine(): Promise<ParadeeInstance | null> {
-    if (this.enginePromise) return this.enginePromise;
-    this.enginePromise = this.tryLoadEngine();
-    return this.enginePromise;
-  }
-
-  private async tryLoadEngine(): Promise<ParadeeInstance | null> {
-    if (!supportsWasmSimd()) return null;
-    const urls = resolveCandidateUrls(this.entryUrls);
-    for (const url of urls) {
-      try {
-        const mod = await importParadee(url);
-        if (typeof mod.loadParadee !== "function") continue;
-        return await mod.loadParadee({ model: this.model, warmup: true });
-      } catch {
-        // Try next candidate path (e.g. `../tts/` on site vs `./tts/` in standalone dev/test).
-      }
-    }
-    return null;
-  }
-}
-
-/** Shared lazy neural TTS instance reused across Letter Cove and Storytime Theater. */
-export const mesmTts = new MesmTtsClient();

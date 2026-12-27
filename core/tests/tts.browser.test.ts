@@ -1,10 +1,5 @@
+import { assert } from "@aadhyaa/core";
 import { MESM_SAMPLE_RATE, MesmTtsClient, supportsWasmSimd } from "@aadhyaa/tts";
-
-function assert(condition: unknown, message: string): asserts condition {
-  if (!condition) {
-    throw new Error(message);
-  }
-}
 
 function computeRms(samples: Float32Array): number {
   let sumSq = 0;
@@ -62,7 +57,6 @@ assert(
   "expected false when no entryUrls configured",
 );
 
-// Keep sample rate constant verified against expected 24 kHz output.
 assert(MESM_SAMPLE_RATE === 24000, `expected 24000 Hz sample rate, got ${MESM_SAMPLE_RATE}`);
 await ctx.close();
 

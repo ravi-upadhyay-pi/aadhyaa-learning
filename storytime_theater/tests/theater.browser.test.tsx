@@ -1,12 +1,7 @@
 import { flush } from "solid-js";
 import { cleanup, fireEvent, render, screen } from "@solidjs/testing-library";
+import { assert } from "@aadhyaa/core";
 import { TheaterApp } from "@aadhyaa/storytime_ui";
-
-function assert(condition: unknown, message: string): asserts condition {
-  if (!condition) {
-    throw new Error(message);
-  }
-}
 
 async function waitFor<T>(fn: () => T | null | undefined, label: string): Promise<T> {
   for (let i = 0; i < 80; i++) {

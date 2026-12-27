@@ -221,117 +221,88 @@ export function helpForRound(round: GameRound): VoiceLine {
 }
 
 export function voiceForFeedback(feedback: FeedbackEvent): VoiceLine | null {
-  const d = feedback.data ?? {};
-  switch (feedback.speechKey) {
+  switch (feedback.kind) {
+    case "noop":
+      return null;
     case "safari_good":
       return {
         kind: "celebration",
-        parts: [
-          { sound: String(d.letter) },
-          { gap: 100 },
-          { word: String(d.anchor) },
-          { say: "Yay!" },
-        ],
+        parts: [{ sound: feedback.letter }, { gap: 100 }, { word: feedback.anchor }, { say: "Yay!" }],
       };
     case "safari_wrong":
       return {
         kind: "correction",
-        parts: [
-          { say: "That says" },
-          { sound: String(d.picked) },
-          { gap: 100 },
-          { say: "Try finding" },
-          { sound: String(d.target) },
-        ],
+        parts: [{ say: "That says" }, { sound: feedback.picked }, { gap: 100 }, { say: "Try finding" }, { sound: feedback.target }],
       };
     case "spell_dock":
-      return { kind: "answer", parts: [{ sound: String(d.sound) }] };
+      return { kind: "answer", parts: [{ sound: feedback.sound }] };
     case "spell_good": {
-      const sounds = Array.isArray(d.sounds) ? (d.sounds as string[]) : [];
-      const parts: VoicePart[] = [{ blend: sounds, word: String(d.word) }];
-      if (d.hatchedNew) parts.push({ gap: 120 }, { say: "New friend hatched!" });
+      const parts: VoicePart[] = [{ blend: feedback.sounds, word: feedback.word }];
+      if (feedback.hatchedNew) parts.push({ gap: 120 }, { say: "New friend hatched!" });
       return { kind: "celebration", parts };
     }
     case "spell_wrong":
       return {
         kind: "correction",
-        parts: [
-          { say: "That says" },
-          { sound: String(d.picked) },
-          { gap: 90 },
-          { say: "Next sound is" },
-          { sound: String(d.expected) },
-        ],
+        parts: [{ say: "That says" }, { sound: feedback.picked }, { gap: 90 }, { say: "Next sound is" }, { sound: feedback.expected }],
       };
     case "missing_good":
-    case "decode_good": {
-      const sounds = Array.isArray(d.sounds) ? (d.sounds as string[]) : [];
-      return { kind: "celebration", parts: [{ blend: sounds, word: String(d.word) }] };
-    }
+    case "decode_good":
+      return { kind: "celebration", parts: [{ blend: feedback.sounds, word: feedback.word }] };
     case "missing_wrong":
       return {
         kind: "correction",
-        parts: [{ say: "That says" }, { sound: String(d.picked) }, { say: "Try" }, { sound: String(d.expected) }],
+        parts: [{ say: "That says" }, { sound: feedback.picked }, { say: "Try" }, { sound: feedback.expected }],
       };
     case "decode_wrong":
       return {
         kind: "correction",
-        parts: [{ say: "That is" }, { word: String(d.picked) }, { say: "Look at the first sound:" }, { sound: String(d.first) }],
+        parts: [{ say: "That is" }, { word: feedback.picked }, { say: "Look at the first sound:" }, { sound: feedback.first }],
       };
     case "heart_good":
-      return { kind: "celebration", parts: [{ say: `${String(d.word)}! Great job!` }] };
+      return { kind: "celebration", parts: [{ say: `${feedback.word}! Great job!` }] };
     case "heart_wrong":
-      return { kind: "correction", parts: [{ say: `That says ${String(d.picked)}. Find ${String(d.target)}!` }] };
+      return { kind: "correction", parts: [{ say: `That says ${feedback.picked}. Find ${feedback.target}!` }] };
     case "story_word_hit":
-      return { kind: "answer", parts: [{ say: String(d.word) }] };
     case "story_word_read":
-      return { kind: "answer", parts: [{ say: String(d.word) }] };
+      return { kind: "answer", parts: [{ say: feedback.word }] };
     case "story_pick_scene":
       return { kind: "prompt", parts: [{ say: "Awesome! Now tap the picture that matches the story!" }] };
     case "story_good":
-      return { kind: "celebration", parts: [{ say: `Hooray! You read ${String(d.title)}!` }] };
+      return { kind: "celebration", parts: [{ say: `Hooray! You read ${feedback.title}!` }] };
     case "story_scene_wrong":
       return { kind: "correction", parts: [{ say: "Look closely at the story and try another picture!" }] };
     case "counting_good":
-      return { kind: "celebration", parts: [{ number: Number(d.count) }, { say: "stars! Awesome counting!" }] };
+      return { kind: "celebration", parts: [{ number: feedback.count }, { say: "stars! Awesome counting!" }] };
     case "rocket_good":
       return {
         kind: "celebration",
         parts: [
-          { number: Number(d.partA) },
+          { number: feedback.partA },
           { say: "and" },
-          { number: Number(d.partB) },
+          { number: feedback.partB },
           { say: "make" },
-          { number: Number(d.whole) },
+          { number: feedback.whole },
           { say: "Blast off!" },
         ],
       };
     case "rocket_wrong":
       return {
         kind: "correction",
-        parts: [
-          { number: Number(d.picked) },
-          { say: "is close! Count the empty spots to reach" },
-          { number: Number(d.whole) },
-        ],
+        parts: [{ number: feedback.picked }, { say: "is close! Count the empty spots to reach" }, { number: feedback.whole }],
       };
     case "dino_good":
       return {
         kind: "celebration",
-        parts: [
-          { number: Number(d.left) },
-          { say: "and" },
-          { number: Number(d.right) },
-          { say: "You got it!" },
-        ],
+        parts: [{ number: feedback.left }, { say: "and" }, { number: feedback.right }, { say: "You got it!" }],
       };
     case "dino_wrong":
       return {
         kind: "correction",
         parts: [
           { say: "That tray has" },
-          { number: Number(d.pickedCount) },
-          { say: d.askMore ? "Let's find MORE!" : "Let's find FEWER!" },
+          { number: feedback.pickedCount },
+          { say: feedback.askMore ? "Let's find MORE!" : "Let's find FEWER!" },
         ],
       };
     case "pattern_good":
@@ -341,19 +312,17 @@ export function voiceForFeedback(feedback: FeedbackEvent): VoiceLine | null {
     case "subtraction_good":
       return {
         kind: "celebration",
-        parts: [{ number: Number(d.remaining) }, { say: "left on the raft! Great job!" }],
+        parts: [{ number: feedback.remaining }, { say: "left on the raft! Great job!" }],
       };
     case "story_math_good":
       return {
         kind: "celebration",
-        parts: [{ number: Number(d.answer) }, { say: `${String(d.noun)}! Wonderful!` }],
+        parts: [{ number: feedback.answer }, { say: `${feedback.noun}! Wonderful!` }],
       };
     case "math_wrong":
       return {
         kind: "correction",
-        parts: [{ number: Number(d.picked) }, { say: "Try counting one more time!" }],
+        parts: [{ number: feedback.picked }, { say: "Try counting one more time!" }],
       };
-    default:
-      return null;
   }
 }

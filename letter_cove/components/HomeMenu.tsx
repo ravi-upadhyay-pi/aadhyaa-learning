@@ -54,7 +54,7 @@ export function HomeMenu(props: HomeMenuProps): JSX.Element {
             src="./img/stage_village/hero_barnaby_village.webp"
             label="Tap Barnaby for help"
             testId="home-barnaby"
-            onTap={props.onTapBarnaby}
+            onTap={() => props.onTapBarnaby()}
           />
           <h1 class={styles.title}>Letter Cove</h1>
         </div>

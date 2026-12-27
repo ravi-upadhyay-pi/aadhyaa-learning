@@ -20,13 +20,14 @@ export function ChoiceTray(props: ChoiceTrayProps): JSX.Element {
         {(choice) => {
           const isTried = () => props.triedIds.includes(choice.id);
           const isLit = () => props.highlightedId === choice.id;
-          const tileState = (): ChoiceState => (isLit() ? "hint" : isTried() ? "placed" : "idle");
+          const tileState = (): ChoiceState => (isLit() ? "hint" : "idle");
+          const cardClass = () => (isTried() && !isLit() ? `${styles.card} ${styles.tried}` : styles.card);
           return (
             <div class={[styles.wrap, { [styles.lit]: isLit() }]}>
               <ChoiceTile
                 variant="card"
                 state={tileState()}
-                class={styles.card}
+                class={cardClass()}
                 testId={`choice-${choice.id}`}
                 aria-label={choice.spoken}
                 onSelect={() => props.onPick(choice)}

@@ -1,4 +1,4 @@
-import { For, Show, createMemo } from "solid-js";
+import { Repeat, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { StarIcon } from "@aadhyaa/ui";
 import { NumberChoiceRow } from "../components/NumberChoiceRow";
@@ -9,17 +9,18 @@ import type { BoardProps, MathBoardCallbacks } from "./types";
 
 /** Cosmic 5/10/20-frame star counting board with tappable count-aloud stars. */
 export function CountingBoard(props: BoardProps<CountingRound, MathBoardCallbacks>): JSX.Element {
-  const frameSize = createMemo(() => props.round.frameSize);
-  const frames = createMemo<number[][]>(() => buildFrameRows(frameSize()));
+  const rowCount = () => (props.round.frameSize === 20 ? 2 : 1);
+  const cellsPerRow = () => (props.round.frameSize === 20 ? 10 : props.round.frameSize);
   const tapOrder = (cellIndex: number): number => props.round.tappedStars.indexOf(cellIndex) + 1;
   return (
     <div class={layout.board} data-testid="board-counting">
       <div class={styles.frameStack} role="group" aria-label="Star counting frame">
-        <For each={frames()}>
-          {(cells) => (
+        <Repeat count={rowCount()}>
+          {(rowIdx) => (
             <div class={styles.frame} data-size={props.round.frameSize}>
-              <For each={cells}>
-                {(cellIndex) => {
+              <Repeat count={cellsPerRow()}>
+                {(colIdx) => {
+                  const cellIndex = rowIdx * 10 + colIdx;
                   const hasStar = () => cellIndex < props.round.targetCount;
                   const countBadge = () => tapOrder(cellIndex);
                   return (
@@ -47,10 +48,10 @@ export function CountingBoard(props: BoardProps<CountingRound, MathBoardCallback
                     </Show>
                   );
                 }}
-              </For>
+              </Repeat>
             </div>
           )}
-        </For>
+        </Repeat>
       </div>
       <NumberChoiceRow
         choices={props.round.choices}
@@ -62,14 +63,4 @@ export function CountingBoard(props: BoardProps<CountingRound, MathBoardCallback
       />
     </div>
   );
-}
-
-function buildFrameRows(frameSize: 5 | 10 | 20): number[][] {
-  if (frameSize === 20) {
-    return [
-      Array.from({ length: 10 }, (_, idx) => idx),
-      Array.from({ length: 10 }, (_, idx) => idx + 10),
-    ];
-  }
-  return [Array.from({ length: frameSize }, (_, idx) => idx)];
 }

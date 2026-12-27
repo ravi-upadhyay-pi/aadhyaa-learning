@@ -1,4 +1,3 @@
-import "./styles/fonts.css";
 import { Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { IconButton, NextIcon, StageHud } from "@aadhyaa/ui";

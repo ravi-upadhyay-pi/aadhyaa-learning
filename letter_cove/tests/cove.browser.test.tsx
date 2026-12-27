@@ -1,12 +1,7 @@
 import { flush } from "solid-js";
 import { cleanup, fireEvent, render, screen } from "@solidjs/testing-library";
+import { assert } from "@aadhyaa/core";
 import { LetterCoveApp } from "@aadhyaa/letter_cove_ui";
-
-function assert(condition: unknown, message: string): asserts condition {
-  if (!condition) {
-    throw new Error(message);
-  }
-}
 
 async function waitForImages(root: ParentNode): Promise<void> {
   const images = Array.from(root.querySelectorAll("img"));

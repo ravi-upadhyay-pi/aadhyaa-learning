@@ -1,27 +1,13 @@
 import { flush } from "solid-js";
 import { cleanup, fireEvent, render, screen } from "@solidjs/testing-library";
+import { assert, runTest as runCoreTest } from "@aadhyaa/core";
 import { LetterCoveApp } from "@aadhyaa/letter_cove_ui";
 import { ACTIVITIES } from "../engine/curriculum";
 import { createProgress, updateSettings } from "../engine/session";
 
-function assert(condition: unknown, message: string): asserts condition {
-  if (!condition) {
-    throw new Error(message);
-  }
-}
+const runTest = (name: string, body: () => void): Promise<void> => runCoreTest(name, body, cleanup);
 
-function runTest(name: string, body: () => void): void {
-  try {
-    body();
-  } catch (error) {
-    const detail = error instanceof Error ? error.message : String(error);
-    throw new Error(`${name}: ${detail}`);
-  } finally {
-    cleanup();
-  }
-}
-
-runTest("LetterCoveApp_homeMenu_rendersAllTwelveActivitiesAndControls", () => {
+await runTest("LetterCoveApp_homeMenu_rendersAllTwelveActivitiesAndControls", () => {
   // Arrange + Act: render Letter Cove home screen
   render(() => <LetterCoveApp initialProgress={createProgress()} seed={2026} />);
 
@@ -34,7 +20,7 @@ runTest("LetterCoveApp_homeMenu_rendersAllTwelveActivitiesAndControls", () => {
   assert(screen.getByLabelText("Parent settings") !== null, "missing parent settings button");
 });
 
-runTest("LetterCoveApp_parentModal_opensUpdatesAndCloses", () => {
+await runTest("LetterCoveApp_parentModal_opensUpdatesAndCloses", () => {
   // Arrange: render home screen with sample progress
   const initial = { ...createProgress(), stars: 7, hatchedCritters: ["cat", "dog"], completedStories: [0] };
   render(() => <LetterCoveApp initialProgress={initial} seed={2026} />);
@@ -67,7 +53,7 @@ runTest("LetterCoveApp_parentModal_opensUpdatesAndCloses", () => {
   assert(screen.queryByRole("dialog", { name: "Parent Settings" }) === null, "modal did not close");
 });
 
-runTest("LetterCoveApp_gameplayHud_showsOnlyHomeAndReplayWithoutClutter", () => {
+await runTest("LetterCoveApp_gameplayHud_showsOnlyHomeAndReplayWithoutClutter", () => {
   // Arrange: render home menu
   render(() => <LetterCoveApp initialProgress={createProgress()} seed={2026} />);
 
@@ -87,7 +73,7 @@ runTest("LetterCoveApp_gameplayHud_showsOnlyHomeAndReplayWithoutClutter", () => 
   assert(screen.queryByTestId("home-sound-btn") === null, "sound toggle must not appear in gameplay");
 });
 
-runTest("SpellBoard_wrongTileTap_keepsAllTilesEnabledAndCompletesWord", () => {
+await runTest("SpellBoard_wrongTileTap_keepsAllTilesEnabledAndCompletesWord", () => {
   // Arrange: start Spell the Word directly
   render(() => <LetterCoveApp initialActivity="spell" initialProgress={createProgress()} seed={42} />);
   const initialTiles = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-testid^="spell-tile-"]'));
@@ -106,13 +92,19 @@ runTest("SpellBoard_wrongTileTap_keepsAllTilesEnabledAndCompletesWord", () => {
   assert(tilesAfterWrong.length === initialTiles.length, "wrong tap must never remove spell tiles");
   assert(tilesAfterWrong.every((el) => !el.disabled), "wrong tap must never disable untapped tiles");
 
-  // Act: tap each next correct tile until solved
+  // Act: tap each next correct tile until solved, confirming tiles never remount on placement
   const slots = document.querySelectorAll('[data-testid^="spell-slot-"]');
   for (let step = 0; step < slots.length; step++) {
     const nextCorrect = document.querySelector<HTMLButtonElement>('[data-testid^="spell-tile-"][data-correct="true"]');
     assert(nextCorrect !== null, `expected correct tile at step ${step}`);
+    const tileTestId = nextCorrect.getAttribute("data-testid")!;
     fireEvent.click(nextCorrect);
     flush();
+    assert(
+      screen.getByTestId(tileTestId) === nextCorrect,
+      "placing a spell tile must keep the existing button DOM node without remounting",
+    );
+    assert(nextCorrect.getAttribute("data-state") === "placed", "placed spell tile missing data-state=placed");
   }
 
   // Assert: every letter slot reports semantic data-slot-state="solved"
@@ -120,7 +112,7 @@ runTest("SpellBoard_wrongTileTap_keepsAllTilesEnabledAndCompletesWord", () => {
   assert(solvedSlots.length === slots.length, `expected ${slots.length} solved slots, got ${solvedSlots.length}`);
 });
 
-runTest("StoryBoard_spotStep_rendersParchmentAndTargetChipsAndAdvancesToScene", () => {
+await runTest("StoryBoard_spotStep_rendersParchmentAndTargetChipsAndAdvancesToScene", () => {
   // Arrange: start Story Spotter at difficulty 1 so target words populate clearly
   const progress = updateSettings(createProgress(), { difficulty: 1, readingStageOverride: 2 });
   render(() => <LetterCoveApp initialActivity="story" initialProgress={progress} seed={99} />);
@@ -149,7 +141,7 @@ runTest("StoryBoard_spotStep_rendersParchmentAndTargetChipsAndAdvancesToScene", 
   assert(rightScene.getAttribute("data-state") === "solved", "expected solved state on right scene");
 });
 
-runTest("DinoBoard_correctTrayTap_marksTraySolved", () => {
+await runTest("DinoBoard_correctTrayTap_marksTraySolved", () => {
   // Arrange: start Dino Compare
   render(() => <LetterCoveApp initialActivity="dino" initialProgress={createProgress()} seed={777} />);
   assert(screen.getByTestId("dino-prompt") !== null, "missing MORE/FEWER prompt");
@@ -164,7 +156,7 @@ runTest("DinoBoard_correctTrayTap_marksTraySolved", () => {
   assert(rightTray.getAttribute("data-state") === "solved", "expected dino tray data-state=solved");
 });
 
-runTest("LetterCoveApp_allTwelveActivities_renderInteractiveBoards", () => {
+await runTest("LetterCoveApp_allTwelveActivities_renderInteractiveBoards", () => {
   // Arrange + Act + Assert: verify every ActivityId mounts its board cleanly
   const progress = createProgress();
   for (const meta of ACTIVITIES) {

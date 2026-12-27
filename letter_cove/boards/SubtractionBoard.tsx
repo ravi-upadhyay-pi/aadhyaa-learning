@@ -1,4 +1,4 @@
-import { For, Show, createMemo } from "solid-js";
+import { Repeat, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { NumberChoiceRow } from "../components/NumberChoiceRow";
 import type { SubtractionRound } from "../engine/types";
@@ -8,10 +8,6 @@ import type { BoardProps, MathBoardCallbacks } from "./types";
 
 /** Clownfish log-raft subtraction board with animated splashing fish and clean 0-fish handling. */
 export function SubtractionBoard(props: BoardProps<SubtractionRound, MathBoardCallbacks>): JSX.Element {
-  const remaining = createMemo(() => props.round.remaining);
-  const takeAway = createMemo(() => props.round.takeAway);
-  const raftFish = createMemo(() => Array.from({ length: remaining() }, (_, idx) => idx));
-  const splashFish = createMemo(() => Array.from({ length: takeAway() }, (_, idx) => idx));
   return (
     <div class={layout.board} data-testid="board-subtraction">
       <div class={styles.lagoonStage}>
@@ -25,7 +21,7 @@ export function SubtractionBoard(props: BoardProps<SubtractionRound, MathBoardCa
                 </span>
               }
             >
-              <For each={raftFish()}>
+              <Repeat count={props.round.remaining}>
                 {() => (
                   <img
                     class={styles.clownfish}
@@ -34,7 +30,7 @@ export function SubtractionBoard(props: BoardProps<SubtractionRound, MathBoardCa
                     draggable={false}
                   />
                 )}
-              </For>
+              </Repeat>
             </Show>
           </div>
           <img class={styles.raftImg} src="./img/stage_reef/prop_log_raft.webp" alt="" draggable={false} />
@@ -42,7 +38,7 @@ export function SubtractionBoard(props: BoardProps<SubtractionRound, MathBoardCa
         <div class={styles.splashArea} aria-label={`${props.round.takeAway} fish splashing away`}>
           <div class={styles.splashBadge}>− {props.round.takeAway} splash!</div>
           <div class={styles.splashFishRow}>
-            <For each={splashFish()}>
+            <Repeat count={props.round.takeAway}>
               {(idx) => (
                 <img
                   class={[styles.clownfish, styles.splashing]}
@@ -52,7 +48,7 @@ export function SubtractionBoard(props: BoardProps<SubtractionRound, MathBoardCa
                   draggable={false}
                 />
               )}
-            </For>
+            </Repeat>
           </div>
         </div>
       </div>

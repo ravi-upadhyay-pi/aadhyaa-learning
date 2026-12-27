@@ -33,7 +33,7 @@ test("spellTheWord_repeatedWrongTaps_neverDropUntappedTilesAndAlwaysCompletes", 
   for (let attempt = 0; attempt < 10; attempt++) {
     assert.equal(session.round.kind, "spell");
     const expectedSound = session.round.sounds[session.round.filledCount];
-    const wrongTile = session.round.tiles.find((t) => t.placedSlot === null && t.sound !== expectedSound);
+    const wrongTile = session.round.tiles.find((t) => !(t.id in session.round.placedSlots) && t.sound !== expectedSound);
     assert.ok(wrongTile, "expected a wrong distractor tile");
     const res = answerRound(session, progress, wrongTile.id);
     session = res.session;
@@ -41,7 +41,7 @@ test("spellTheWord_repeatedWrongTaps_neverDropUntappedTilesAndAlwaysCompletes", 
     assert.equal(res.completedRound, false);
     assert.equal(session.round.kind, "spell");
     assert.equal(session.round.tiles.length, initialTileCount);
-    assert.equal(session.round.tiles.filter((t) => t.placedSlot === null).length, initialTileCount);
+    assert.equal(Object.keys(session.round.placedSlots).length, 0);
   }
 
   // Now complete every needed sound in order
@@ -49,7 +49,7 @@ test("spellTheWord_repeatedWrongTaps_neverDropUntappedTilesAndAlwaysCompletes", 
   while (!completed) {
     assert.equal(session.round.kind, "spell");
     const expectedSound = session.round.sounds[session.round.filledCount];
-    const rightTile = session.round.tiles.find((t) => t.placedSlot === null && t.sound === expectedSound);
+    const rightTile = session.round.tiles.find((t) => !(t.id in session.round.placedSlots) && t.sound === expectedSound);
     assert.ok(rightTile, `expected tile for sound ${expectedSound}`);
     const res = answerRound(session, progress, rightTile.id);
     session = res.session;

@@ -1,4 +1,4 @@
-import { For, Show, createMemo } from "solid-js";
+import { Repeat, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { ChoiceTile, DinoEggIcon, resolveChoiceState, type ChoiceState } from "@aadhyaa/ui";
 import type { DinoRound } from "../engine/types";
@@ -76,8 +76,6 @@ export function DinoBoard(props: BoardProps<DinoRound, MathBoardCallbacks>): JSX
 }
 
 function DinoTray(props: DinoTrayProps): JSX.Element {
-  const count = createMemo(() => props.count);
-  const items = createMemo(() => Array.from({ length: count() }, (_, idx) => idx));
   const noun = () => (props.theme === "egg" ? "dino eggs" : "baby dinos");
   return (
     <div class={styles.traySlot}>
@@ -92,7 +90,7 @@ function DinoTray(props: DinoTrayProps): JSX.Element {
         onSelect={() => props.onSelect()}
       >
         <div class={styles.critterGrid} data-count={props.count}>
-          <For each={items()}>
+          <Repeat count={props.count}>
             {() => (
               <Show
                 when={props.theme === "dino"}
@@ -106,7 +104,7 @@ function DinoTray(props: DinoTrayProps): JSX.Element {
                 />
               </Show>
             )}
-          </For>
+          </Repeat>
         </div>
       </ChoiceTile>
     </div>

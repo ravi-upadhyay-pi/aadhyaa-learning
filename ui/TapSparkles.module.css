@@ -1,0 +1,30 @@
+.burst {
+  position: absolute;
+  top: 10%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.sparkle {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  background: #ffe066;
+  clip-path: polygon(50% 0%, 62% 36%, 100% 50%, 62% 64%, 50% 100%, 38% 64%, 0% 50%, 38% 36%);
+  filter: drop-shadow(0 2px 3px rgba(61, 35, 14, 0.35));
+  animation: sparkPop 0.56s ease-out forwards;
+}
+
+@keyframes sparkPop {
+  0% {
+    transform: rotate(var(--spark-angle, 0deg)) translateY(0) scale(0.4);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(var(--spark-angle, 0deg)) translateY(-56px) scale(1.15);
+    opacity: 0;
+  }
+}

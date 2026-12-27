@@ -218,12 +218,9 @@ function renderRodHtml(rodLen, showPips) {
   const n = clamp(rodLen | 0, 1, 10);
   const bg = ROD_HEX[n - 1] ?? '#20A8A0';
   const pipStyle = n === 10 ? ' style="background:#E84A38"' : '';
-  const cubes = Array.from({ length: n }, (_, u) => {
-    const split5 = u === 4 && n > 5 ? ' rod-five' : '';
-    const pip = showPips ? `<span class="s25-rod-pip"${pipStyle}></span>` : '';
-    return `<span class="s25-rod-cube${split5}" style="background:${bg}">${pip}</span>`;
-  }).join('');
-  return `<span class="s25-rod-badge">${n}</span><span class="s25-rod-bar">${cubes}</span>`;
+  const pip = showPips ? `<span class="s25-rod-pip"${pipStyle}></span>` : '';
+  const cubes = `<span class="s25-rod-cube" style="background:${bg}">${pip}</span>`.repeat(n);
+  return `<span class="s25-rod-badge">${n}</span><span class="s25-rod-bar" style="grid-template-columns: repeat(${Math.min(n, 5)}, auto)">${cubes}</span>`;
 }
 
 function worldForMode(mode) {

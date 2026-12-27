@@ -102,4 +102,13 @@ for (let round = 0; round < 8; round++) {
   await waitFor(`${total} dinos`, () => document.querySelectorAll('.is-count .s25-baby-dino').length === total);
 }
 
+// Counting by twos draws as many dots as the number on the stone.
+const COUNT_BY_TWOS = 5;
+game.ask(REQ.pattern, COUNT_BY_TWOS);
+await waitFor('the counting stones', () => document.querySelector('.stone-pad .stone-dot'));
+for (const stone of document.querySelectorAll('.stone-pad:not(.missing-slot)')) {
+  const count = Number(stone.querySelector('.stone-num').textContent);
+  check(stone.querySelectorAll('.stone-dot').length === count, `the stone for ${count} has the wrong number of dots`);
+}
+
 check(problems.length === 0, problems.join('\n'));

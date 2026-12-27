@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "host": "barnaby",
+  "puppet_reactions": {
+    "barnaby": "Hi Aadhyaa! Tap the glowing arrow or a picture card to keep our puppet show going!",
+    "milo": "Baa-haa! Hi Aadhyaa! I'm Milo the little goat!",
+    "kiki": "Hop, hop! Hi Aadhyaa! I'm Kiki Bunny!",
+    "piku": "Toot-toot! Hi Aadhyaa! I'm Piku Elephant!",
+    "mama_ellie": "Warm trunk hugs, Aadhyaa! Stay safe and have fun!",
+    "toto": "Quack-quack! Hi Aadhyaa! I'm little Toto!",
+    "babu": "Hello friend! Want to help us with the story?",
+    "nani": "Hoo-hoo! Look closely and use your wise heart, Aadhyaa!",
+    "stripes": "Giggle-roar! I'm Stripes! I just love sweet melons!",
+    "rocco": "Hi Aadhyaa! I'm Rocco the spiky hedgehog!",
+    "zuzu": "Hee-hee! I'm Zuzu Raccoon!"
+  },
+  "stories": [
+    {
+      "id": "milo_tiger",
+      "title": "Milo and the Striped Tiger!",
+      "theme_color": "#E67E22",
+      "backdrop": "bg_hillside",
+      "hero_puppet": "milo",
+      "co_puppet": "stripes",
+      "prop_icon": "prop_melon_basket",
+      "spoken_title": "Milo and the Striped Tiger! A puppet show about telling the truth!"
+    },
+    {
+      "id": "kiki_wagon",
+      "title": "Kiki's Wobbly Wagon Ride",
+      "theme_color": "#D94436",
+      "backdrop": "bg_meadow_path",
+      "hero_puppet": "kiki",
+      "co_puppet": "toto",
+      "prop_icon": "prop_red_wagon",
+      "spoken_title": "Kiki's Wobbly Wagon Ride! A puppet show about using your own good head!"
+    },
+    {
+      "id": "piku_stones",
+      "title": "Piku and the Slippery Stones",
+      "theme_color": "#1F9A92",
+      "backdrop": "bg_brook",
+      "hero_puppet": "piku",
+      "co_puppet": "mama_ellie",
+      "prop_icon": "prop_butterfly_pebble",
+      "spoken_title": "Piku and the Slippery Stones! A puppet show about listening to Mama and Papa!"
+    },
+    {
+      "id": "toto_painting",
+      "title": "Toto's Splashed Painting",
+      "theme_color": "#E0A422",
+      "backdrop": "bg_park",
+      "hero_puppet": "toto",
+      "co_puppet": "rocco",
+      "prop_icon": "prop_rainbow_painting",
+      "spoken_title": "Toto's Splashed Painting! A puppet show about being kind and saying sorry!"
+    },
+    {
+      "id": "kiki_brave_no",
+      "title": "Kiki's Brave No!",
+      "theme_color": "#8E57B5",
+      "backdrop": "bg_park",
+      "hero_puppet": "kiki",
+      "co_puppet": "zuzu",
+      "prop_icon": "prop_red_ball",
+      "spoken_title": "Kiki's Brave No! A puppet show about saying no to mean games and picking safe friends!"
+    }
+  ]
+}

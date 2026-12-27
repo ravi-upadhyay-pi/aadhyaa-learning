@@ -1,0 +1,434 @@
+{
+  "schema_version": 1,
+  "id": "piku_stones",
+  "title": "Piku and the Slippery Stones",
+  "preload": {
+    "backdrops": [
+      "bg_brook"
+    ],
+    "puppets": [
+      "barnaby",
+      "piku",
+      "piku_worried",
+      "mama_ellie"
+    ],
+    "props": [
+      "prop_butterfly_pebble",
+      "prop_cozy_towel"
+    ]
+  },
+  "entry": "open",
+  "nodes": {
+    "open": {
+      "kind": "beat",
+      "transition": "curtain_open",
+      "backdrop": "bg_brook",
+      "speaker": "barnaby",
+      "audio_key": "stories/piku_stones/open",
+      "text": "Hooray, Aadhyaa! Today we're visiting Sparkling Brook with bouncy Piku Elephant and loving Mama Ellie!",
+      "stage": {
+        "props": [],
+        "puppets": [
+          {
+            "id": "mama_ellie",
+            "slot": 0,
+            "motion": "enter_slide_l",
+            "facing": "right"
+          },
+          {
+            "id": "piku",
+            "slot": 1,
+            "motion": "enter_pop",
+            "facing": "right"
+          }
+        ]
+      },
+      "next": "s1_a"
+    },
+    "s1_a": {
+      "kind": "beat",
+      "speaker": "mama_ellie",
+      "audio_key": "stories/piku_stones/s1_a",
+      "text": "Mama Ellie bends down gently: Stay on the grassy bank with me, Piku. Those mossy green stones are super slippery!",
+      "stage": {
+        "props": [],
+        "puppets": [
+          {
+            "id": "mama_ellie",
+            "slot": 0,
+            "motion": "talk_bob",
+            "facing": "right"
+          },
+          {
+            "id": "piku",
+            "slot": 1,
+            "motion": "idle_breathe",
+            "facing": "left"
+          }
+        ]
+      },
+      "next": "s2_a"
+    },
+    "s2_a": {
+      "kind": "beat",
+      "speaker": "piku",
+      "sfx": "puppetHop",
+      "audio_key": "stories/piku_stones/s2_a",
+      "text": "Just across the mossy stones, a glittery blue butterfly lands on a shiny pebble! Piku whispers: Ooh! I'll just tiptoe out for ONE tiny second!",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_butterfly_pebble",
+            "slot": 3
+          }
+        ],
+        "puppets": [
+          {
+            "id": "mama_ellie",
+            "slot": 0,
+            "motion": "idle_breathe",
+            "facing": "left"
+          },
+          {
+            "id": "piku",
+            "slot": 1,
+            "motion": "tilt_surprised",
+            "facing": "right"
+          }
+        ]
+      },
+      "next": "p1_judge"
+    },
+    "p1_judge": {
+      "kind": "pause",
+      "pause_kind": "judge",
+      "prompt": "Wait a minute, Aadhyaa! Mama Ellie asked Piku to stay off the slippery stones. Stepping onto them alone—good choice, or not-so-good choice?",
+      "audio_key": "stories/piku_stones/p1_prompt",
+      "choices": [
+        {
+          "id": "not_good",
+          "outcome": "wise",
+          "spoken": "Not-so-good choice!",
+          "art": {
+            "badge": "badge_not_good",
+            "puppet": "piku_worried"
+          },
+          "reply": "You remembered Mama's safety rule right away! Oh dear—bouncy Piku thought he could take just one quick step...",
+          "reply_audio_key": "stories/piku_stones/p1_wise",
+          "next": "s3_a"
+        },
+        {
+          "id": "good",
+          "outcome": "guide",
+          "spoken": "Good choice!",
+          "art": {
+            "badge": "badge_good",
+            "prop": "prop_butterfly_pebble"
+          },
+          "reply": "That glittery butterfly IS super tempting, right? Let's watch what happens when Piku steps on wet green moss...",
+          "reply_audio_key": "stories/piku_stones/p1_guide",
+          "next": "s3_a"
+        }
+      ]
+    },
+    "s3_a": {
+      "kind": "beat",
+      "speaker": "narrator",
+      "sfx": "stickSlide",
+      "audio_key": "stories/piku_stones/s3_a",
+      "text": "Piku lifts one little elephant foot and sets it right on top of the shiny, wet, green mossy stone...",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_butterfly_pebble",
+            "slot": 3
+          }
+        ],
+        "puppets": [
+          {
+            "id": "mama_ellie",
+            "slot": 0,
+            "motion": "idle_breathe",
+            "facing": "right"
+          },
+          {
+            "id": "piku",
+            "slot": 2,
+            "expr": "worried",
+            "motion": "wobble_uhoh",
+            "facing": "right"
+          }
+        ]
+      },
+      "next": "p2_predict"
+    },
+    "p2_predict": {
+      "kind": "pause",
+      "pause_kind": "predict",
+      "prompt": "Look how slick that green moss is! What do you think happens when Piku steps on it?",
+      "audio_key": "stories/piku_stones/p2_prompt",
+      "choices": [
+        {
+          "id": "splash",
+          "outcome": "wise",
+          "spoken": "Whoopsie! Piku slips with a big splash!",
+          "art": {
+            "badge": "badge_not_good",
+            "puppet": "piku_worried"
+          },
+          "reply": "Ooh, you guessed it! Watch closely!",
+          "reply_audio_key": "stories/piku_stones/p2_spot_on",
+          "next": "s4_a"
+        },
+        {
+          "id": "dry",
+          "outcome": "guide",
+          "spoken": "Piku walks right across like dry grass!",
+          "art": {
+            "badge": "badge_good",
+            "puppet": "piku"
+          },
+          "reply": "Wet mossy rocks are much slipperier than grass! Watch what happens!",
+          "reply_audio_key": "stories/piku_stones/p2_reveal",
+          "next": "s4_a"
+        }
+      ]
+    },
+    "s4_a": {
+      "kind": "beat",
+      "speaker": "narrator",
+      "sfx": "splash",
+      "audio_key": "stories/piku_stones/s4_a",
+      "text": "WHOOPSIE-SPLASH! Piku's feet slide right out—plop! He lands bottom-first in the shallow brook, soaking wet and surprised!",
+      "word_pop": {
+        "text": "WHOOPSIE-SPLASH!",
+        "kn": "ನೀರು!",
+        "style": "splash",
+        "slot": 2,
+        "audio_en": "words/word_splash_en",
+        "audio_kn": "words/word_splash_kn"
+      },
+      "stage": {
+        "props": [
+          {
+            "id": "prop_butterfly_pebble",
+            "slot": 3
+          }
+        ],
+        "puppets": [
+          {
+            "id": "mama_ellie",
+            "slot": 0,
+            "motion": "tilt_surprised",
+            "facing": "right"
+          },
+          {
+            "id": "piku",
+            "slot": 2,
+            "expr": "worried",
+            "motion": "wobble_uhoh",
+            "facing": "left"
+          }
+        ]
+      },
+      "next": "s4_b"
+    },
+    "s4_b": {
+      "kind": "beat",
+      "speaker": "mama_ellie",
+      "sfx": "chimeWarm",
+      "audio_key": "stories/piku_stones/s4_b",
+      "text": "Mama Ellie hurries right over, lifts Piku gently onto the grass, and wraps him in a warm cozy towel. Are you okay, little one?",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_cozy_towel",
+            "slot": 2
+          }
+        ],
+        "puppets": [
+          {
+            "id": "mama_ellie",
+            "slot": 0,
+            "motion": "talk_bob",
+            "facing": "right"
+          },
+          {
+            "id": "piku",
+            "slot": 1,
+            "expr": "worried",
+            "motion": "droop_sad",
+            "facing": "left"
+          }
+        ]
+      },
+      "next": "p3_empathy"
+    },
+    "p3_empathy": {
+      "kind": "pause",
+      "pause_kind": "empathy",
+      "prompt": "Look at Mama Ellie hugging Piku tight. Why did Mama Ellie tell Piku to stay off the slippery stones?",
+      "audio_key": "stories/piku_stones/p3_prompt",
+      "choices": [
+        {
+          "id": "love_safe",
+          "outcome": "wise",
+          "spoken": "Because she loves Piku and wants to keep him safe!",
+          "art": {
+            "badge": "badge_heart_safe",
+            "puppet": "mama_ellie",
+            "prop": "prop_cozy_towel"
+          },
+          "reply": "YES, Aadhyaa! Parents' rules are made with love to keep us safe!",
+          "reply_audio_key": "stories/piku_stones/p3_match",
+          "next": "s5_a"
+        },
+        {
+          "id": "no_fun",
+          "outcome": "hint_retry",
+          "spoken": "Because she didn't want Piku to have fun.",
+          "art": {
+            "badge": "badge_grumpy_cloud",
+            "puppet": "piku_worried"
+          },
+          "reply": "Look how lovingly Mama Ellie hugged and dried Piku! She wants him to have fun safely. Tap the loving reason!",
+          "reply_audio_key": "stories/piku_stones/p3_hint"
+        }
+      ]
+    },
+    "s5_a": {
+      "kind": "beat",
+      "speaker": "narrator",
+      "audio_key": "stories/piku_stones/s5_a",
+      "text": "Dry and giggling again, Piku spots the glittery butterfly resting right across the sturdy wooden footbridge!",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_butterfly_pebble",
+            "slot": 3
+          }
+        ],
+        "puppets": [
+          {
+            "id": "mama_ellie",
+            "slot": 0,
+            "motion": "idle_breathe",
+            "facing": "right"
+          },
+          {
+            "id": "piku",
+            "slot": 1,
+            "motion": "hop_happy",
+            "facing": "right"
+          }
+        ]
+      },
+      "next": "p4_decide"
+    },
+    "p4_decide": {
+      "kind": "pause",
+      "pause_kind": "decide",
+      "prompt": "Piku wants to wave at the butterfly! What is the smart, safe choice this time?",
+      "audio_key": "stories/piku_stones/p4_prompt",
+      "choices": [
+        {
+          "id": "run_mud",
+          "outcome": "tricky_rewind",
+          "spoken": "Dash along the muddy edge without telling Mama!",
+          "art": {
+            "badge": "badge_not_good",
+            "puppet": "piku_worried"
+          },
+          "uhoh_node": "s5_uhoh_run"
+        },
+        {
+          "id": "ask_bridge",
+          "outcome": "wise",
+          "spoken": "Ask Mama Ellie and cross the safe wooden bridge together!",
+          "art": {
+            "badge": "badge_good",
+            "puppet": "mama_ellie",
+            "prop": "prop_butterfly_pebble"
+          },
+          "reply": "HOORAY! Asking Mama and using the safe wooden bridge is SO smart!",
+          "reply_audio_key": "stories/piku_stones/p4_wise",
+          "next": "s6_a"
+        }
+      ]
+    },
+    "s5_uhoh_run": {
+      "kind": "beat",
+      "speaker": "narrator",
+      "sfx": "softBonk",
+      "audio_key": "stories/piku_stones/s5_uhoh_run",
+      "text": "Squish-squelch! Piku's little foot gets stuck in sticky riverbank mud! Running ahead without checking causes another messy surprise.",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_butterfly_pebble",
+            "slot": 3
+          }
+        ],
+        "puppets": [
+          {
+            "id": "mama_ellie",
+            "slot": 0,
+            "motion": "tilt_surprised",
+            "facing": "right"
+          },
+          {
+            "id": "piku",
+            "slot": 2,
+            "expr": "worried",
+            "motion": "wobble_uhoh",
+            "facing": "left"
+          }
+        ]
+      },
+      "rewind_to": "p4_decide",
+      "rewind_prompt": "Oops, sticky mud! Tap our cardboard crank to help Piku check with Mama first!"
+    },
+    "s6_a": {
+      "kind": "beat",
+      "speaker": "piku",
+      "sfx": "starCollect",
+      "audio_key": "stories/piku_stones/s6_a",
+      "text": "Mama, may we cross the bridge to wave at the butterfly? Mama Ellie beams: Yes! Thank you for listening, Piku! Hand-in-trunk, they cross safely!",
+      "word_pop": {
+        "text": "SAFE & DRY!",
+        "kn": "ನೀರು!",
+        "style": "sparkle",
+        "slot": 2
+      },
+      "stage": {
+        "props": [
+          {
+            "id": "prop_butterfly_pebble",
+            "slot": 3
+          }
+        ],
+        "puppets": [
+          {
+            "id": "mama_ellie",
+            "slot": 1,
+            "motion": "hop_happy",
+            "facing": "right"
+          },
+          {
+            "id": "piku",
+            "slot": 2,
+            "motion": "hop_happy",
+            "facing": "right"
+          }
+        ]
+      },
+      "next": "curtain_call"
+    },
+    "curtain_call": {
+      "kind": "curtain_call",
+      "sfx": "applauseClap",
+      "audio_key": "stories/piku_stones/curtain_call",
+      "takeaway_rhyme": "Bravo, Aadhyaa! Remember: Mama and Papa's rules are made with care—listening keeps us safe everywhere!"
+    }
+  }
+}

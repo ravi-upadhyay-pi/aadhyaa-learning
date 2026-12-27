@@ -1,0 +1,597 @@
+{
+  "schema_version": 1,
+  "id": "milo_tiger",
+  "title": "Milo and the Striped Tiger!",
+  "preload": {
+    "backdrops": [
+      "bg_hillside"
+    ],
+    "puppets": [
+      "barnaby",
+      "milo",
+      "milo_worried",
+      "babu",
+      "nani",
+      "stripes"
+    ],
+    "props": [
+      "prop_melon_basket",
+      "prop_mango_pie"
+    ]
+  },
+  "entry": "open",
+  "nodes": {
+    "open": {
+      "kind": "beat",
+      "transition": "curtain_open",
+      "backdrop": "bg_hillside",
+      "speaker": "barnaby",
+      "audio_key": "stories/milo_tiger/open",
+      "text": "Welcome, Aadhyaa! Today's puppet show is Milo and the Striped Tiger—a story about telling the truth!",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_melon_basket",
+            "slot": 2
+          }
+        ],
+        "puppets": [
+          {
+            "id": "milo",
+            "slot": 1,
+            "motion": "enter_pop",
+            "facing": "right"
+          }
+        ]
+      },
+      "next": "s1_a"
+    },
+    "s1_a": {
+      "kind": "beat",
+      "speaker": "narrator",
+      "audio_key": "stories/milo_tiger/s1_a",
+      "text": "High on sunny Mango Hill, Milo the little goat guards a big basket of sweet melons while Babu and Nani bake pies below.",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_melon_basket",
+            "slot": 2
+          }
+        ],
+        "puppets": [
+          {
+            "id": "babu",
+            "track": "upstage",
+            "slot": 0,
+            "motion": "enter_pop",
+            "facing": "right"
+          },
+          {
+            "id": "nani",
+            "track": "upstage",
+            "slot": 3,
+            "motion": "enter_pop",
+            "facing": "left"
+          },
+          {
+            "id": "milo",
+            "slot": 1,
+            "motion": "talk_bob",
+            "facing": "right"
+          }
+        ]
+      },
+      "next": "s1_b"
+    },
+    "s1_b": {
+      "kind": "beat",
+      "speaker": "milo",
+      "sfx": "puppetHop",
+      "audio_key": "stories/milo_tiger/s1_b",
+      "text": "Milo gets a tiny bit bored and giggles: Hee-hee! What if I shout TIGER just for laughs?",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_melon_basket",
+            "slot": 2
+          }
+        ],
+        "puppets": [
+          {
+            "id": "milo",
+            "slot": 1,
+            "motion": "tilt_surprised",
+            "facing": "right"
+          }
+        ]
+      },
+      "next": "p1_judge"
+    },
+    "p1_judge": {
+      "kind": "pause",
+      "pause_kind": "judge",
+      "prompt": "Wait a second, Aadhyaa! Milo wants to trick his friends by shouting Tiger when there is no tiger. Good choice, or not-so-good choice?",
+      "audio_key": "stories/milo_tiger/p1_prompt",
+      "choices": [
+        {
+          "id": "not_good",
+          "outcome": "wise",
+          "spoken": "Not-so-good choice!",
+          "art": {
+            "badge": "badge_not_good",
+            "puppet": "milo_worried"
+          },
+          "reply": "You are so wise, Aadhyaa! Tricking friends breaks trust. Oh dear—silly Milo didn't listen! Watch what he did!",
+          "reply_audio_key": "stories/milo_tiger/p1_wise",
+          "next": "s2_a"
+        },
+        {
+          "id": "good",
+          "outcome": "guide",
+          "spoken": "Good choice!",
+          "art": {
+            "badge": "badge_good",
+            "puppet": "milo"
+          },
+          "reply": "Milo thought it would be funny too! Let's watch closely and see how his friends really feel.",
+          "reply_audio_key": "stories/milo_tiger/p1_guide",
+          "next": "s2_a"
+        }
+      ]
+    },
+    "s2_a": {
+      "kind": "beat",
+      "speaker": "milo",
+      "sfx": "puppetHop",
+      "audio_key": "stories/milo_tiger/s2_a",
+      "text": "TIGER! TIGER! Milo shouts! Babu and Nani drop their pies and race up the hill—puff, puff, puff!",
+      "word_pop": {
+        "text": "TIGER!",
+        "kn": "ಹುಲಿ!",
+        "style": "burst",
+        "slot": 1,
+        "audio_en": "words/word_tiger_en",
+        "audio_kn": "words/word_tiger_kn"
+      },
+      "stage": {
+        "props": [
+          {
+            "id": "prop_melon_basket",
+            "slot": 2
+          }
+        ],
+        "puppets": [
+          {
+            "id": "babu",
+            "slot": 0,
+            "motion": "enter_slide_l",
+            "facing": "right"
+          },
+          {
+            "id": "milo",
+            "slot": 1,
+            "motion": "hop_happy",
+            "facing": "right"
+          },
+          {
+            "id": "nani",
+            "slot": 3,
+            "motion": "enter_slide_r",
+            "facing": "left"
+          }
+        ]
+      },
+      "next": "s2_b"
+    },
+    "s2_b": {
+      "kind": "beat",
+      "speaker": "narrator",
+      "sfx": "softBonk",
+      "audio_key": "stories/milo_tiger/s2_b",
+      "text": "Milo giggles: Haha, tricked you! Later that afternoon, Milo plays the exact same trick a second time!",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_melon_basket",
+            "slot": 2
+          }
+        ],
+        "puppets": [
+          {
+            "id": "babu",
+            "slot": 0,
+            "motion": "droop_sad",
+            "facing": "right"
+          },
+          {
+            "id": "milo",
+            "slot": 1,
+            "motion": "wobble_uhoh",
+            "facing": "right"
+          },
+          {
+            "id": "nani",
+            "slot": 3,
+            "motion": "droop_sad",
+            "facing": "left"
+          }
+        ]
+      },
+      "next": "p2_empathy"
+    },
+    "p2_empathy": {
+      "kind": "pause",
+      "pause_kind": "empathy",
+      "prompt": "Look at Babu's droopy shoulders and Nani's tired eyes. How do Milo's friends feel after being tricked twice?",
+      "audio_key": "stories/milo_tiger/p2_prompt",
+      "choices": [
+        {
+          "id": "upset",
+          "outcome": "wise",
+          "spoken": "Tired and upset.",
+          "art": {
+            "badge": "emo_sad",
+            "puppet": "babu"
+          },
+          "reply": "Yes, Aadhyaa! They ran so hard to help Milo, and being tricked made them feel tired and upset.",
+          "reply_audio_key": "stories/milo_tiger/p2_match",
+          "next": "s3_a"
+        },
+        {
+          "id": "happy",
+          "outcome": "hint_retry",
+          "spoken": "Super happy!",
+          "art": {
+            "badge": "emo_happy",
+            "puppet": "babu"
+          },
+          "reply": "Look closely at their droopy shoulders—do they feel super happy, or tired and upset? Tap the matching face!",
+          "reply_audio_key": "stories/milo_tiger/p2_hint"
+        }
+      ]
+    },
+    "s3_a": {
+      "kind": "beat",
+      "speaker": "narrator",
+      "sfx": "cardboardFlip",
+      "audio_key": "stories/milo_tiger/s3_a",
+      "text": "Next afternoon—rustle, rustle! A real, bouncy striped tiger cub peeks out of the mango bush! TIGER! A REAL ONE! Milo shouts!",
+      "word_pop": {
+        "text": "TIGER!",
+        "kn": "ಹುಲಿ!",
+        "style": "burst",
+        "slot": 3,
+        "audio_en": "words/word_tiger_en",
+        "audio_kn": "words/word_tiger_kn"
+      },
+      "stage": {
+        "props": [
+          {
+            "id": "prop_melon_basket",
+            "slot": 2
+          }
+        ],
+        "puppets": [
+          {
+            "id": "milo",
+            "slot": 1,
+            "expr": "worried",
+            "motion": "tilt_surprised",
+            "facing": "right"
+          },
+          {
+            "id": "stripes",
+            "slot": 3,
+            "motion": "enter_pop",
+            "facing": "left"
+          }
+        ]
+      },
+      "next": "p3_predict"
+    },
+    "p3_predict": {
+      "kind": "pause",
+      "pause_kind": "predict",
+      "prompt": "Uh-oh! This time there really IS a tiger cub! What do you think Babu and Nani will do?",
+      "audio_key": "stories/milo_tiger/p3_prompt",
+      "choices": [
+        {
+          "id": "stay_put",
+          "outcome": "wise",
+          "spoken": "Think it's another trick and stay home.",
+          "art": {
+            "badge": "badge_not_good",
+            "puppet": "nani"
+          },
+          "reply": "Ooh, smart guess, Aadhyaa! Let's peek down the hill and see!",
+          "reply_audio_key": "stories/milo_tiger/p3_spot_on",
+          "next": "s4_a"
+        },
+        {
+          "id": "run_up",
+          "outcome": "guide",
+          "spoken": "Run right up the hill!",
+          "art": {
+            "badge": "badge_good",
+            "puppet": "babu"
+          },
+          "reply": "We'd hope they'd run right up! Let's peek down the hill and see what actually happens...",
+          "reply_audio_key": "stories/milo_tiger/p3_reveal",
+          "next": "s4_a"
+        }
+      ]
+    },
+    "s4_a": {
+      "kind": "beat",
+      "speaker": "narrator",
+      "sfx": "stickSlide",
+      "audio_key": "stories/milo_tiger/s4_a",
+      "text": "Down below, Nani sighs: Oh, Milo is playing tricks again! Nobody climbs up—and goofy Stripes hugs a sweet melon and trots happily away!",
+      "stage": {
+        "props": [],
+        "puppets": [
+          {
+            "id": "nani",
+            "track": "upstage",
+            "slot": 0,
+            "motion": "droop_sad",
+            "facing": "right"
+          },
+          {
+            "id": "milo",
+            "slot": 1,
+            "expr": "worried",
+            "motion": "droop_sad",
+            "facing": "right"
+          },
+          {
+            "id": "stripes",
+            "slot": 3,
+            "motion": "hop_happy",
+            "facing": "right"
+          }
+        ]
+      },
+      "next": "s4_b"
+    },
+    "s4_b": {
+      "kind": "beat",
+      "speaker": "narrator",
+      "audio_key": "stories/milo_tiger/s4_b",
+      "text": "Later, Babu and Nani stroll up with warm mango pie and spot the empty basket and tiger paw-prints. Milo's tummy feels super wiggly.",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_mango_pie",
+            "slot": 2
+          }
+        ],
+        "puppets": [
+          {
+            "id": "babu",
+            "slot": 0,
+            "motion": "enter_slide_l",
+            "facing": "right"
+          },
+          {
+            "id": "milo",
+            "slot": 1,
+            "expr": "worried",
+            "motion": "droop_sad",
+            "facing": "right"
+          },
+          {
+            "id": "nani",
+            "slot": 3,
+            "motion": "enter_slide_r",
+            "facing": "left"
+          }
+        ]
+      },
+      "next": "p4_decide"
+    },
+    "p4_decide": {
+      "kind": "pause",
+      "pause_kind": "decide",
+      "prompt": "Milo made a big mistake by lying earlier. What should Milo do right now?",
+      "audio_key": "stories/milo_tiger/p4_prompt",
+      "choices": [
+        {
+          "id": "blame_bird",
+          "outcome": "tricky_rewind",
+          "spoken": "Tell another fib—say a giant bird took it!",
+          "art": {
+            "badge": "badge_not_good",
+            "puppet": "milo_worried"
+          },
+          "uhoh_node": "s4_uhoh_fib"
+        },
+        {
+          "id": "hide_bush",
+          "outcome": "tricky_rewind",
+          "spoken": "Hide behind the bush and say nothing.",
+          "art": {
+            "badge": "emo_sad",
+            "puppet": "milo_worried"
+          },
+          "uhoh_node": "s4_uhoh_hide"
+        },
+        {
+          "id": "tell_truth",
+          "outcome": "wise",
+          "spoken": "Tell the whole truth and say I'm sorry!",
+          "art": {
+            "badge": "badge_good",
+            "puppet": "milo",
+            "prop": "prop_mango_pie"
+          },
+          "reply": "YES! Telling the honest truth takes big courage! Watch what happens!",
+          "reply_audio_key": "stories/milo_tiger/p4_wise",
+          "next": "s5_a"
+        }
+      ]
+    },
+    "s4_uhoh_fib": {
+      "kind": "beat",
+      "speaker": "narrator",
+      "sfx": "softBonk",
+      "audio_key": "stories/milo_tiger/s4_uhoh_fib",
+      "text": "Uh-oh! Milo says a giant purple bird took it—but Nani spots big tiger paw-prints right in the dirt! Another fib just makes the tangle bigger.",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_mango_pie",
+            "slot": 2
+          }
+        ],
+        "puppets": [
+          {
+            "id": "babu",
+            "slot": 0,
+            "motion": "tilt_surprised",
+            "facing": "right"
+          },
+          {
+            "id": "milo",
+            "slot": 1,
+            "expr": "worried",
+            "motion": "wobble_uhoh",
+            "facing": "right"
+          },
+          {
+            "id": "nani",
+            "slot": 3,
+            "motion": "tilt_surprised",
+            "facing": "left"
+          }
+        ]
+      },
+      "rewind_to": "p4_decide",
+      "rewind_prompt": "Hmm, telling another fib didn't help! Tap our cardboard crank to spin back and try a wiser path!"
+    },
+    "s4_uhoh_hide": {
+      "kind": "beat",
+      "speaker": "narrator",
+      "sfx": "stickSlide",
+      "audio_key": "stories/milo_tiger/s4_uhoh_hide",
+      "text": "Uh-oh! Milo ducks down and hides behind the bush. His friends feel confused, and Milo feels lonely all by himself.",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_mango_pie",
+            "slot": 2
+          }
+        ],
+        "puppets": [
+          {
+            "id": "babu",
+            "slot": 0,
+            "motion": "droop_sad",
+            "facing": "right"
+          },
+          {
+            "id": "milo",
+            "slot": 1,
+            "expr": "worried",
+            "motion": "exit_drop",
+            "facing": "right"
+          },
+          {
+            "id": "nani",
+            "slot": 3,
+            "motion": "droop_sad",
+            "facing": "left"
+          }
+        ]
+      },
+      "rewind_to": "p4_decide",
+      "rewind_prompt": "Hiding didn't rebuild trust either! Tap our cardboard crank to spin back and choose a braver path!"
+    },
+    "s5_a": {
+      "kind": "beat",
+      "speaker": "milo",
+      "sfx": "chimeWarm",
+      "audio_key": "stories/milo_tiger/s5_a",
+      "text": "Milo takes a brave breath: I'm really sorry I lied earlier. A real tiger cub took the melons. From now on, I promise to tell the truth!",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_mango_pie",
+            "slot": 2
+          }
+        ],
+        "puppets": [
+          {
+            "id": "babu",
+            "slot": 0,
+            "motion": "talk_bob",
+            "facing": "right"
+          },
+          {
+            "id": "milo",
+            "slot": 1,
+            "motion": "firm_stand",
+            "facing": "right"
+          },
+          {
+            "id": "nani",
+            "slot": 3,
+            "motion": "talk_bob",
+            "facing": "left"
+          }
+        ]
+      },
+      "next": "s6_a"
+    },
+    "s6_a": {
+      "kind": "beat",
+      "speaker": "narrator",
+      "sfx": "starCollect",
+      "audio_key": "stories/milo_tiger/s6_a",
+      "text": "Babu and Nani give Milo a warm hug and share their sweet mango pie! Milo keeps his promise—and soon everyone trusts his word again!",
+      "word_pop": {
+        "text": "HOORAY!",
+        "kn": "ಗೆಳೆಯ!",
+        "style": "sparkle",
+        "slot": 2,
+        "audio_en": "words/word_hooray_en",
+        "audio_kn": "words/word_friend_kn"
+      },
+      "stage": {
+        "props": [
+          {
+            "id": "prop_mango_pie",
+            "slot": 2
+          }
+        ],
+        "puppets": [
+          {
+            "id": "babu",
+            "slot": 0,
+            "motion": "hop_happy",
+            "facing": "right"
+          },
+          {
+            "id": "milo",
+            "slot": 1,
+            "motion": "hop_happy",
+            "facing": "right"
+          },
+          {
+            "id": "nani",
+            "slot": 3,
+            "motion": "hop_happy",
+            "facing": "left"
+          }
+        ]
+      },
+      "next": "curtain_call"
+    },
+    "curtain_call": {
+      "kind": "curtain_call",
+      "sfx": "applauseClap",
+      "audio_key": "stories/milo_tiger/curtain_call",
+      "takeaway_rhyme": "Bravo, Aadhyaa! Remember: When we speak what is true, our friends know they can trust us too!"
+    }
+  }
+}

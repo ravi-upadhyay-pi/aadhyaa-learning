@@ -239,3 +239,107 @@ await runTest("StoryShelf_wordLangToggle_cyclesEnBothKannada", () => {
   flush();
   assert(langBtn.textContent === "ಕನ್ನಡ", `expected ಕನ್ನಡ, got ${langBtn.textContent}`);
 });
+
+await runTest("TheaterAudio_resolveClipPath_matchesAudioKeyPipeColonAndNormalizedText", () => {
+  const audio = new TheaterAudio();
+  audio.setManifest({
+    clips: { "words/word_tiger_en": "audio/words/word_tiger_en.mp3" },
+    textClips: {
+      "milo|Hello friends!": "audio/lines/milo_hello.mp3",
+      "kiki:Watch out!": "audio/lines/kiki_watch.mp3",
+    },
+  });
+
+  assert(
+    audio.resolveClipPath({ text: "Tiger!", audioKey: "words/word_tiger_en" }) ===
+      "audio/words/word_tiger_en.mp3",
+    "expected audioKey clip match",
+  );
+  assert(
+    audio.resolveClipPath({ speaker: "milo", text: "Hello friends!" }) ===
+      "audio/lines/milo_hello.mp3",
+    "expected pipe textClips match",
+  );
+  assert(
+    audio.resolveClipPath({ speaker: "kiki", text: "Watch out!" }) ===
+      "audio/lines/kiki_watch.mp3",
+    "expected colon textClips match",
+  );
+  assert(
+    audio.resolveClipPath({ speaker: "MILO", text: "  hello   friends! " }) ===
+      "audio/lines/milo_hello.mp3",
+    "expected normalized speaker/whitespace textClips match",
+  );
+  assert(
+    audio.resolveClipPath({ speaker: "barnaby", text: "Unrecorded line" }) === undefined,
+    "expected undefined for missing clip",
+  );
+});
+
+await runTest("TheaterAudio_speak_routesEnglishToMesmTtsAndKannadaToWebSpeech", async () => {
+  const ttsCalls: string[] = [];
+  const webSpeechCalls: { text: string; lang: string }[] = [];
+  const fakeTts = {
+    async speak(_ctx: AudioContext, _out: AudioNode, text: string): Promise<boolean> {
+      ttsCalls.push(text);
+      return true;
+    },
+  };
+  const win = window as unknown as Record<string, unknown>;
+  const prevAudioCtx = win.AudioContext;
+  const prevSynth = win.speechSynthesis;
+  const prevUtt = win.SpeechSynthesisUtterance;
+
+  class FakeAudioContext {
+    state = "running";
+    destination = {} as AudioDestinationNode;
+    resume(): Promise<void> {
+      return Promise.resolve();
+    }
+  }
+  class FakeUtterance {
+    text: string;
+    lang = "";
+    rate = 1;
+    pitch = 1;
+    onend: (() => void) | null = null;
+    constructor(text: string) {
+      this.text = text;
+    }
+  }
+
+  win.AudioContext = FakeAudioContext;
+  win.SpeechSynthesisUtterance = FakeUtterance;
+  win.speechSynthesis = {
+    getVoices: () => [],
+    cancel() {},
+    speak(u: FakeUtterance) {
+      webSpeechCalls.push({ text: u.text, lang: u.lang });
+      u.onend?.();
+    },
+  };
+
+  try {
+    const audio = new TheaterAudio(fakeTts as never);
+    let enDone = false;
+    audio.speak({ text: "Hello Aadhyaa!", speaker: "barnaby", onDone: () => { enDone = true; } });
+    await new Promise((r) => setTimeout(r, 15));
+    assert(enDone, "expected English line onDone after mesm-tts");
+    assert(ttsCalls.length === 1 && ttsCalls[0] === "Hello Aadhyaa!", "expected English line via mesm-tts");
+    assert(webSpeechCalls.length === 0, "expected no Web Speech call when mesm-tts handled English");
+
+    let knDone = false;
+    audio.speak({ text: "ಹುಲಿ!", speaker: "barnaby", lang: "kn-IN", onDone: () => { knDone = true; } });
+    await new Promise((r) => setTimeout(r, 15));
+    assert(knDone, "expected Kannada line onDone after Web Speech");
+    assert(ttsCalls.length === 1, "expected Kannada line to bypass mesm-tts");
+    assert(
+      webSpeechCalls.length === 1 && webSpeechCalls[0].lang === "kn-IN",
+      "expected Kannada line routed to Web Speech",
+    );
+  } finally {
+    win.AudioContext = prevAudioCtx;
+    win.speechSynthesis = prevSynth;
+    win.SpeechSynthesisUtterance = prevUtt;
+  }
+});

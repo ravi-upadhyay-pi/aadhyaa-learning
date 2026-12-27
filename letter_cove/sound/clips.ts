@@ -33,6 +33,7 @@ export class Clips {
     const file = this.files[name];
     if (!file) return null;
     const response = await fetch(`./audio/${file}`);
+    if (!response.ok) return null;
     const recording = await this.context.decodeAudioData(await response.arrayBuffer());
     return SHORT_SOUNDS.has(name) ? shorten(this.context, recording) : recording;
   }

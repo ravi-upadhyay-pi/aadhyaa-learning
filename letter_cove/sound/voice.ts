@@ -7,6 +7,7 @@
  * - `{ say }` or `{ clip, say }`, a recorded clip if present, otherwise the browser's voice
  * - `{ gap }`, a pause in milliseconds
  */
+import { mesmTts, type MesmTtsClient } from '@aadhyaa/tts';
 import { Clips } from './clips.ts';
 import { playLetterSound } from './letter_sounds.ts';
 import type { Mixer } from './mixer.ts';
@@ -35,12 +36,14 @@ const BLEND_SECONDS = 1.1;
 
 export class Voice {
   private mixer: Mixer;
+  private tts: MesmTtsClient;
   private warmedUp = false;
   private clips: Clips | null = null;
   private queue: VoiceQueue<VoicePart[]>;
 
-  constructor(mixer: Mixer) {
+  constructor(mixer: Mixer, tts: MesmTtsClient = mesmTts) {
     this.mixer = mixer;
+    this.tts = tts;
     this.queue = new VoiceQueue<VoicePart[]>((parts, signal) => this.speakLine(parts, signal));
   }
 
@@ -100,7 +103,7 @@ export class Voice {
           return;
         }
       }
-      if (say) await speakText(say, { rate: 0.9, pitch: 1.1 }, signal);
+      if (say) await this.speakFallback(say, { speed: 0.96, rate: 0.9, pitch: 1.1 }, output, signal);
       return;
     }
     if (sound) return this.speakSound(sound, { level }, output, signal);
@@ -113,7 +116,21 @@ export class Voice {
     const clip = this.clips ? await this.clips.get(name) : null;
     if (signal.aborted) return;
     if (clip) await wait(this.playClip(clip, output) * 1000, signal);
-    else await speakText(text, { rate: 0.82, pitch: 1.16 }, signal);
+    else await this.speakFallback(text, { speed: 0.92, rate: 0.82, pitch: 1.16 }, output, signal);
+  }
+
+  private async speakFallback(
+    text: string,
+    { speed, rate, pitch }: { speed: number; rate: number; pitch: number },
+    output: AudioNode,
+    signal: AbortSignal,
+  ): Promise<void> {
+    const context = this.mixer.context;
+    if (context) {
+      const spoke = await this.tts.speak(context, output, text, { speed, signal });
+      if (spoke || signal.aborted) return;
+    }
+    await speakText(text, { rate, pitch }, signal);
   }
 
   /** Plays a recording, or only its first `seconds`, and returns how long that takes. */
@@ -161,7 +178,7 @@ export class Voice {
   }
 }
 
-function clipKeyFor(say: string): string {
+export function clipKeyFor(say: string): string {
   return say.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
 }
 

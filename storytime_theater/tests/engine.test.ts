@@ -133,13 +133,18 @@ test("catalog_allEightStoriesAndAssets_passGraphValidationAndExistOnDisk", () =>
 
 test("audioManifest_allEntries_referenceExistingMp3Clips", () => {
   // Arrange + Act: load audio manifest
-  const manifest = readJson<{ clips: Record<string, string> }>("audio/manifest.json");
+  const manifest = readJson<{ clips: Record<string, string>; textClips?: Record<string, string> }>(
+    "audio/manifest.json",
+  );
 
-  // Assert: only valid existing clips remain
-  assert.equal(Object.keys(manifest.clips).length, 1);
+  // Assert: all declared clips and textClips reference existing MP3 files on disk
+  assert.ok(Object.keys(manifest.clips).length >= 1);
   assert.equal(manifest.clips["words/word_tiger_en"], "audio/words/word_tiger_en.mp3");
   for (const [key, rel] of Object.entries(manifest.clips)) {
     assert.ok(assetExists(rel), `manifest clip ${key} missing file ${rel}`);
+  }
+  for (const [key, rel] of Object.entries(manifest.textClips ?? {})) {
+    assert.ok(assetExists(rel), `manifest textClip ${key} missing file ${rel}`);
   }
 });
 

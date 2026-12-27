@@ -7,3 +7,4 @@ export * from "./HelperAvatar";
 export * from "./ChoiceTile";
 export * from "./PictureCard";
 export * from "./ConfettiBurst";
+export * from "@aadhyaa/tts";

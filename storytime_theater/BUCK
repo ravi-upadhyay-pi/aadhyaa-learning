@@ -12,7 +12,10 @@ solid_lib(
     name = "audio",
     srcs = glob(["audio/*.ts"]),
     typecheck = True,
-    deps = [":model"],
+    deps = [
+        ":model",
+        "//ui:tts",
+    ],
 )
 
 solid_lib(
@@ -63,6 +66,11 @@ STATIC_FILES = {
     ])
 }
 
+# Standalone dev and browser tests mount `//tts:assets` at `./tts/`; `//:site` serves it once at `/tts/`.
+DEV_STATIC_FILES = STATIC_FILES | {
+    "tts": "//tts:assets",
+}
+
 solid_bundle(
     name = "app",
     entries = {"app": ":web"},
@@ -75,7 +83,7 @@ solid_bundle(
 solid_dev(
     name = "dev",
     entries = {"app": ":web"},
-    static_files = STATIC_FILES,
+    static_files = DEV_STATIC_FILES,
     target = OLDEST_BROWSER,
 )
 
@@ -104,7 +112,7 @@ solid_test(
     name = "browser_test",
     srcs = ["tests/theater.browser.test.tsx"],
     env = "browser",
-    static_files = STATIC_FILES,
+    static_files = DEV_STATIC_FILES,
     deps = [
         ":ui",
         "@third_party//npm/scopes/solidjs/testing-library:testing-library",

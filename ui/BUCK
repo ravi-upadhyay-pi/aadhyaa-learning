@@ -1,4 +1,14 @@
 load("@rolldown_plugin_solid//:defs.bzl", "solid_lib", "solid_test")
+load("@rules_rolldown//:defs.bzl", "rolldown_lib", "rolldown_test")
+
+rolldown_lib(
+    name = "tts",
+    srcs = ["tts/mesmTts.ts"],
+    exports = {".": "tts/mesmTts.ts"},
+    module_name = "@aadhyaa/tts",
+    typecheck = True,
+    visibility = ["PUBLIC"],
+)
 
 solid_lib(
     name = "ui",
@@ -12,6 +22,7 @@ solid_lib(
     typecheck = True,
     visibility = ["PUBLIC"],
     deps = [
+        ":tts",
         "@third_party//npm/scopes/solidjs/web:web",
         "@third_party//npm/solid-js:solid-js",
     ],
@@ -26,4 +37,12 @@ solid_test(
         "@third_party//npm/scopes/solidjs/testing-library:testing-library",
         "@third_party//npm/solid-js:solid-js",
     ],
+)
+
+rolldown_test(
+    name = "tts_browser_test",
+    srcs = ["tests/tts.browser.test.ts"],
+    env = "browser",
+    static_files = {"tts": "//tts:assets"},
+    deps = [":tts"],
 )

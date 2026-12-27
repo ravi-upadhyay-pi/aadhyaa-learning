@@ -13,7 +13,10 @@ rolldown_lib(
     name = "sound",
     srcs = glob(["sound/*.ts"]),
     typecheck = True,
-    deps = [":shared"],
+    deps = [
+        ":shared",
+        "//ui:tts",
+    ],
 )
 
 # Pure TypeScript game engine, round generators, session state, and narration.
@@ -81,6 +84,11 @@ STATIC_FILES = {
     ])
 }
 
+# Standalone dev and browser tests mount `//tts:assets` at `./tts/`; `//:site` serves it once at `/tts/`.
+DEV_STATIC_FILES = STATIC_FILES | {
+    "tts": "//tts:assets",
+}
+
 solid_bundle(
     name = "app",
     entries = {"app": ":web"},
@@ -94,7 +102,7 @@ solid_bundle(
 solid_dev(
     name = "dev",
     entries = {"app": ":web"},
-    static_files = STATIC_FILES,
+    static_files = DEV_STATIC_FILES,
     target = OLDEST_BROWSER,
 )
 
@@ -120,7 +128,7 @@ rolldown_test(
         ":sound",
     ],
     env = "browser",
-    static_files = STATIC_FILES,
+    static_files = DEV_STATIC_FILES,
 )
 
 solid_test(
@@ -140,7 +148,7 @@ solid_test(
     name = "browser_test",
     srcs = ["tests/cove.browser.test.tsx"],
     env = "browser",
-    static_files = STATIC_FILES,
+    static_files = DEV_STATIC_FILES,
     deps = [
         ":ui",
         "@third_party//npm/scopes/solidjs/testing-library:testing-library",

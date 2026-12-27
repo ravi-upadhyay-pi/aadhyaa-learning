@@ -1,3 +1,4 @@
+import { mesmTts, type MesmTtsClient } from "@aadhyaa/tts";
 import type { FoleyKind } from "../model/types";
 
 interface VoiceProfile {
@@ -20,6 +21,11 @@ const VOICE_PROFILES: Record<string, VoiceProfile> = {
   zuzu: { pitch: 1.18, rate: 1.05 },
 };
 
+export interface AudioManifest {
+  clips?: Record<string, string>;
+  textClips?: Record<string, string>;
+}
+
 export interface SpeechRequest {
   text: string;
   speaker?: string;
@@ -28,31 +34,78 @@ export interface SpeechRequest {
   onDone?: () => void;
 }
 
+/** Canonical `speaker|text` lookup key for `manifest.json` `textClips`. */
+export function normalizeSpeechKey(speaker: string | undefined, text: string): string {
+  const cleanSpeaker = (speaker ?? "narrator").trim().toLowerCase() || "narrator";
+  const cleanText = text.trim().replace(/\s+/g, " ");
+  return `${cleanSpeaker}|${cleanText}`;
+}
+
 export class TheaterAudio {
   private ctx: AudioContext | null = null;
-  private manifest: Record<string, string> = {};
+  private clips: Record<string, string> = {};
+  private textClips: Record<string, string> = {};
+  private normalizedTextClips = new Map<string, string>();
   private enabled = true;
   private activeAudio: HTMLAudioElement | null = null;
+  private activeAbort: AbortController | null = null;
   private token = 0;
+  private readonly tts: MesmTtsClient;
+
+  constructor(tts: MesmTtsClient = mesmTts) {
+    this.tts = tts;
+  }
 
   setEnabled(enabled: boolean): void {
     this.enabled = enabled;
     if (!enabled) this.stopSpeech();
   }
 
+  setManifest(data: AudioManifest): void {
+    this.clips = data.clips ? { ...data.clips } : {};
+    this.textClips = data.textClips ? { ...data.textClips } : {};
+    this.normalizedTextClips.clear();
+    for (const [rawKey, clipPath] of Object.entries(this.textClips)) {
+      const sepIndex = rawKey.includes("|") ? rawKey.indexOf("|") : rawKey.indexOf(":");
+      if (sepIndex <= 0) continue;
+      const spk = rawKey.slice(0, sepIndex).trim().toLowerCase() || "narrator";
+      const txt = rawKey.slice(sepIndex + 1).trim().replace(/\s+/g, " ").toLowerCase();
+      if (txt) this.normalizedTextClips.set(`${spk}|${txt}`, clipPath);
+    }
+  }
+
   async loadManifest(): Promise<void> {
     try {
       const resp = await fetch("./audio/manifest.json");
       if (!resp.ok) return;
-      const data = (await resp.json()) as { clips?: Record<string, string> };
-      if (data.clips) this.manifest = data.clips;
+      const data = (await resp.json()) as AudioManifest;
+      this.setManifest(data);
     } catch {
-      // Optional manifest; Web Speech fallback stays ready.
+      // Optional manifest; neural WASM TTS and Web Speech fallbacks stay ready.
     }
+  }
+
+  /** Looks up a pre-baked clip by explicit `audioKey`, then by `speaker|text` / `speaker:text`. */
+  resolveClipPath(req: SpeechRequest): string | undefined {
+    if (req.audioKey && this.clips[req.audioKey]) {
+      return this.clips[req.audioKey];
+    }
+    const speaker = (req.speaker ?? "narrator").trim().toLowerCase() || "narrator";
+    const cleanText = req.text.trim().replace(/\s+/g, " ");
+    if (!cleanText) return undefined;
+    return (
+      this.textClips[`${speaker}|${cleanText}`] ??
+      this.textClips[`${speaker}:${cleanText}`] ??
+      this.normalizedTextClips.get(`${speaker}|${cleanText.toLowerCase()}`)
+    );
   }
 
   stopSpeech(): void {
     this.token++;
+    if (this.activeAbort) {
+      this.activeAbort.abort();
+      this.activeAbort = null;
+    }
     if (this.activeAudio) {
       this.activeAudio.pause();
       this.activeAudio.currentTime = 0;
@@ -74,7 +127,7 @@ export class TheaterAudio {
       req.onDone?.();
       return;
     }
-    const clipPath = req.audioKey ? this.manifest[req.audioKey] : undefined;
+    const clipPath = this.resolveClipPath(req);
     if (clipPath && typeof Audio !== "undefined") {
       const audio = new Audio(`./${clipPath}`);
       this.activeAudio = audio;
@@ -87,15 +140,40 @@ export class TheaterAudio {
       audio.onerror = () => {
         if (this.token !== myToken) return;
         this.activeAudio = null;
-        this.speakWebSpeech(req, myToken);
+        void this.speakFallback(req, myToken);
       };
       audio.play().catch(() => {
         if (this.token !== myToken) return;
         this.activeAudio = null;
-        this.speakWebSpeech(req, myToken);
+        void this.speakFallback(req, myToken);
       });
       return;
     }
+    void this.speakFallback(req, myToken);
+  }
+
+  private async speakFallback(req: SpeechRequest, myToken: number): Promise<void> {
+    const lang = req.lang ?? "en-US";
+    const isEnglish = /^en\b/i.test(lang);
+    if (isEnglish) {
+      const ctx = this.ensureContext();
+      if (ctx) {
+        const profile = VOICE_PROFILES[req.speaker ?? "narrator"] ?? VOICE_PROFILES.narrator;
+        const controller = new AbortController();
+        this.activeAbort = controller;
+        const spoke = await this.tts.speak(ctx, ctx.destination, req.text, {
+          speed: profile.rate,
+          signal: controller.signal,
+        });
+        if (this.activeAbort === controller) this.activeAbort = null;
+        if (this.token !== myToken) return;
+        if (spoke) {
+          req.onDone?.();
+          return;
+        }
+      }
+    }
+    if (this.token !== myToken) return;
     this.speakWebSpeech(req, myToken);
   }
 

@@ -1,0 +1,118 @@
+/* Minimal top-right tools (Stars, Sound, Settings, and Books inside Sanctuary). */
+#tools {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  top: calc(clamp(12px, 1.4vh, 26px) + env(safe-area-inset-top, 0px));
+  right: calc(clamp(14px, 1.5vw, 34px) + env(safe-area-inset-right, 0px));
+  gap: clamp(8px, 0.7vw, 14px);
+}
+.stat-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--cream-hi), #fae3bc);
+  border: 3px solid var(--wood);
+  box-shadow: 0 3px 0 var(--wood-edge), 0 8px 16px rgba(20, 60, 80, .24);
+  font-weight: 900;
+  color: var(--ink);
+  white-space: nowrap;
+  height: clamp(48px, 3.5vw, 62px);
+  padding: 0 clamp(12px, 1vw, 20px);
+  gap: clamp(6px, 0.5vw, 10px);
+  font-size: clamp(16px, 1.25vw, 25px);
+}
+.stat-ico {
+  flex: none;
+  width: clamp(20px, 1.55vw, 30px);
+  height: clamp(20px, 1.55vw, 30px);
+}
+#mute {
+  --d: clamp(52px, 3.6vw, 64px);
+}
+#archive-btn {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  height: clamp(52px, 3.6vw, 62px);
+  padding: 0 14px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fff9ea, #ffe29e);
+  border: 3px solid var(--wood);
+  box-shadow: 0 3px 0 var(--wood-edge), 0 8px 16px rgba(20, 60, 80, .22);
+  font-size: clamp(14px, 1.1vw, 20px);
+  font-weight: 900;
+  color: var(--ink);
+  transition: transform .15s cubic-bezier(.3, 1.6, .5, 1);
+}
+#archive-btn.show { display: inline-flex; }
+#archive-btn svg { width: 24px; height: 24px; flex: none; }
+@media (hover: hover) and (pointer: fine) {
+  #archive-btn:hover { transform: translateY(-2px) scale(1.04); }
+}
+
+#streak-pill.pop { animation: streakPop .24s cubic-bezier(.3, 1.7, .5, 1); }
+@keyframes streakPop {
+  45% { transform: scale(1.18); box-shadow: 0 3px 0 var(--wood-edge), 0 0 0 4px rgba(255, 212, 92, .88); }
+}
+.flying-star {
+  position: fixed; left: 0; top: 0; width: 28px; height: 28px;
+  margin: -14px 0 0 -14px; z-index: 32; pointer-events: none;
+  filter: drop-shadow(0 .2rem .35rem rgba(181, 112, 15, .45));
+}
+.flying-star svg { fill: #ffcf7a; }
+.flying-star.big { width: 36px; height: 36px; margin: -18px 0 0 -18px; }
+.flying-star.big svg { fill: #ffd23f; }
+
+#mute .off, #mute[aria-pressed="true"] .on { visibility: hidden; }
+#mute[aria-pressed="true"] .off { visibility: visible; }
+
+/* The settings button. Held for two seconds for Grown-Up Harbor. */
+#parent-gate-btn {
+  position: relative;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 246, 227, .62);
+  border: 2.5px solid rgba(131, 77, 34, .34);
+  color: rgba(91, 58, 34, .68);
+  box-shadow: 0 3px 0 rgba(131, 77, 34, .32);
+  transition: background .18s, color .18s, transform .15s;
+  width: clamp(48px, 3.4vw, 62px);
+  height: clamp(48px, 3.4vw, 62px);
+  padding: clamp(9px, 0.65vw, 13px);
+}
+@media (hover: hover) and (pointer: fine) {
+  #parent-gate-btn:hover { background: rgba(255, 246, 227, .88); color: var(--ink); }
+}
+#parent-gate-btn.holding { transform: scale(1.06); background: var(--cream-hi); color: var(--ink); }
+.gate-ring-svg {
+  position: absolute; inset: -4px; width: calc(100% + 8px); height: calc(100% + 8px);
+  pointer-events: none; transform: rotate(-90deg);
+}
+.gate-ring-fg {
+  fill: none; stroke: var(--teal); stroke-width: 3.4; stroke-linecap: round;
+  stroke-dasharray: 125.66; stroke-dashoffset: 125.66;
+}
+
+/* Optional spoken captions (OFF by default in Grown-Up Harbor). */
+#caption {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, .5rem);
+  border-radius: 999px;
+  background: rgba(255, 250, 240, .94);
+  border: 3px solid var(--wood);
+  color: var(--ink);
+  font-weight: 800;
+  text-align: center;
+  box-shadow: 0 .35rem .9rem rgba(20, 60, 80, .22);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .22s ease, transform .22s ease;
+  bottom: calc(clamp(16px, 2vh, 28px) + env(safe-area-inset-bottom, 0px));
+  max-width: min(64vw, 860px);
+  padding: clamp(6px, 0.52vw, 12px) clamp(16px, 1.4vw, 30px);
+  font-size: clamp(14px, 1.15vw, 22px);
+}
+#caption.show { opacity: 1; transform: translate(-50%, 0); }

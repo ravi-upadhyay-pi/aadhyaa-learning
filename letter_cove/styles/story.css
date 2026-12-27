@@ -1,0 +1,195 @@
+/* The open story. */
+#story-banner {
+  position: absolute;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  border: 0;
+  pointer-events: auto;
+  top: var(--book-cy, 49.5%);
+  bottom: auto;
+  left: var(--book-cx, 54.5%);
+  transform: translate(-50%, -50%);
+  width: var(--book-page-w, min(52vw, 1140px));
+  max-height: var(--book-page-h, 46vh);
+  overflow-y: auto; touch-action: pan-y; -webkit-overflow-scrolling: touch;
+  padding: clamp(8px, 1vh, 18px) clamp(10px, 1.2vw, 24px);
+  gap: clamp(6px, 0.8vh, 14px);
+  background: transparent;
+  box-shadow: none;
+}
+#story-banner.show { display: flex; }
+.story-head-bar {
+  display: flex; align-items: center; justify-content: space-between; width: 100%; gap: .6rem; flex-wrap: wrap;
+}
+.story-target-card {
+  display: inline-flex; align-items: center; gap: .42rem;
+  padding: .24rem .72rem; border-radius: 999px;
+  background: #fff0f4; border: .16rem solid #e23c6c;
+  font-size: .92rem; font-weight: 900; color: #a61c46;
+}
+.story-pass-badge {
+  padding: .22rem .66rem; border-radius: 999px;
+  background: rgba(31, 154, 146, .14); color: var(--teal-deep);
+  font-size: .82rem; font-weight: 900;
+}
+.story-lines { display: flex; flex-direction: column; align-items: center; gap: .26rem; width: 100%; }
+.story-words-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(6px, 0.65vw, 14px);
+  line-height: 1.3;
+}
+.story-pill {
+  position: relative;
+  border-radius: .85rem;
+  background: var(--cream-hi);
+  border: .16rem solid #ebd2ab;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: .01em;
+  box-shadow: 0 .16rem 0 #c99d66;
+  transition: transform .13s ease, background .15s ease, box-shadow .15s ease;
+  min-width: clamp(48px, 4.2vw, 88px);
+  min-height: clamp(56px, 4.4vw, 72px);
+  padding: clamp(6px, 0.5vw, 10px) clamp(12px, 1.1vw, 22px);
+  font-size: clamp(20px, 1.9vw, 34px);
+}
+@media (hover: hover) and (pointer: fine) {
+  .story-pill:hover { transform: translateY(-2px) scale(1.04); }
+}
+.story-pill:active { transform: translateY(1px) scale(.97); }
+.story-pill.target-spotted {
+  background: #fff0f4; border-color: #e23c6c; color: #9c1a40;
+  box-shadow: 0 .18rem 0 #a61c46, 0 0 0 .18rem rgba(255, 194, 212, .7);
+}
+.story-pill.target-spotted::after {
+  content: "\2764";
+  position: absolute; top: -.45rem; right: -.35rem;
+  width: 1.25rem; height: 1.25rem; border-radius: 50%;
+  display: grid; place-items: center;
+  background: #e23c6c; color: #fff; font-size: .72rem; line-height: 1;
+  border: 2px solid #fff; box-shadow: 0 .1rem .25rem rgba(0, 0, 0, .2);
+}
+.story-pill.active-decode {
+  background: #fff4cf; border-color: #e08a0b;
+  box-shadow: 0 .18rem 0 #a3620a, 0 0 0 .2rem rgba(255, 212, 92, .75);
+}
+.story-pill.pulse-soft { animation: slotPulse .38s ease; }
+
+.story-scenes-row {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  flex-wrap: wrap;
+  width: 100%;
+  gap: clamp(8px, 0.9vw, 20px);
+  margin-top: clamp(2px, 0.3vh, 6px);
+}
+.story-scene-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 1.15rem;
+  background: var(--cream-hi);
+  border: .2rem solid var(--wood);
+  box-shadow: 0 .26rem 0 var(--wood-edge);
+  transition: transform .15s ease, border-color .18s ease;
+  min-width: clamp(122px, 10.8vw, 224px);
+  min-height: clamp(84px, 7.6vw, 158px);
+  padding: clamp(4px, 0.4vw, 8px);
+}
+@media (hover: hover) and (pointer: fine) {
+  .story-scene-card:hover { transform: translateY(-2px) scale(1.04); }
+}
+.story-scene-card img {
+  border-radius: .7rem;
+  object-fit: cover;
+  pointer-events: none;
+  width: clamp(114px, 10vw, 208px);
+  height: clamp(72px, 6.4vw, 134px);
+}
+.story-scene-card.correct {
+  background: #e9fbf1; border-color: var(--mint);
+  box-shadow: 0 .26rem 0 #156e46, 0 0 0 .22rem rgba(36, 168, 110, .4);
+}
+.story-scene-card.wiggle {
+  border-color: #FFB46B;
+  box-shadow: 0 .26rem 0 #D97E26, 0 0 0 .22rem rgba(255, 180, 107, .55);
+  animation: wiggle .46s cubic-bezier(.36, .07, .19, .97);
+}
+.cove-question-pill {
+  display: inline-flex; align-items: center; gap: .45rem;
+  padding: .34rem .95rem; border-radius: 999px;
+  background: #fff4cf; border: .16rem solid #e08a0b;
+  font-size: 1.08rem; font-weight: 900; color: var(--ink);
+}
+
+/* The list of stories. */
+#archive-drawer {
+  position: fixed; top: .8rem; left: .8rem; bottom: .8rem;
+  width: min(94vw, 31rem);
+  display: flex; flex-direction: column;
+  border-radius: 1.5rem; overflow: hidden;
+  background: var(--cream); border: .28rem solid var(--wood);
+  box-shadow: 0 .45rem 0 var(--wood-edge), 0 1.5rem 3rem rgba(10, 30, 45, .45);
+}
+#archive-close {
+  min-width: 44px; min-height: 44px; padding: 0 .85rem; border-radius: 999px;
+  background: var(--teal); color: #fff; font-weight: 900;
+  box-shadow: 0 .18rem 0 var(--teal-deep);
+}
+.archive-list { display: flex; flex-direction: column; gap: .62rem; }
+.archive-item {
+  display: flex; align-items: center; justify-content: space-between; gap: .65rem;
+  padding: .65rem .85rem; border-radius: 1rem;
+  background: var(--cream-hi); border: .16rem solid #e2be8a;
+  box-shadow: 0 .16rem 0 #c99d66;
+}
+.archive-item.unlocked {
+  background: linear-gradient(180deg, #fffdf7, #fff1c9);
+  border-color: #e09a1e;
+}
+.archive-item.locked { opacity: .66; }
+.archive-info { display: flex; flex-direction: column; gap: .15rem; }
+.archive-title { font-size: 1rem; font-weight: 900; color: var(--ink); display: flex; align-items: center; gap: .35rem; }
+.archive-meta { font-size: .78rem; font-weight: 800; color: var(--teal-deep); }
+.archive-read-btn {
+  min-width: 96px; min-height: 44px; padding: .35rem .85rem; border-radius: 999px;
+  background: linear-gradient(180deg, #32cbc0, var(--teal)); color: #fff;
+  font-size: .86rem; font-weight: 900; box-shadow: 0 .18rem 0 var(--teal-deep);
+}
+@media (hover: hover) and (pointer: fine) {
+  .archive-read-btn:hover { transform: translateY(-1px); }
+}
+
+/* Math stories stay cleanly at top-center, well clear of Barnaby, Baby Dino, and wagons. */
+body[data-mode="storyCove"] #story-banner {
+  top: calc(clamp(26px, 4vh, 44px) + env(safe-area-inset-top, 0px));
+  bottom: auto;
+  left: 50%;
+  transform: translateX(-50%);
+  width: auto;
+  max-width: min(54vw, 680px);
+  max-height: 40vh;
+  padding: clamp(10px, 1.1vh, 20px) clamp(14px, 1.4vw, 28px);
+  border-radius: clamp(18px, 1.6vw, 30px);
+  background: linear-gradient(180deg, rgba(255, 253, 246, 0.92) 0%, rgba(252, 243, 222, 0.94) 100%);
+  border: 3px solid rgba(196, 146, 86, 0.65);
+  box-shadow: 0 8px 22px rgba(48, 28, 12, 0.16);
+}
+body[data-mode="storyCove"] #story-banner .story-words-wrap { gap: 8px; line-height: 1.3; }
+body[data-mode="storyCove"] #story-banner .story-pill {
+  min-width: 48px; min-height: 56px; padding: .24rem .68rem;
+  font-size: clamp(20px, 1.9vw, 24px);
+}
+body[data-mode="storyCove"] #story-banner .cove-question-pill {
+  padding: .2rem .72rem; font-size: .94rem;
+}
+
+.story-target-card { font-size: clamp(14px, 1.15vw, 22px); }
+
+.answer-gap { padding: .12rem .48rem; border-radius: .5rem; background: #fff; border: 1.5px solid #e08a0b; }

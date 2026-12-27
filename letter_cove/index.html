@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Letter Cove">
+<title>Letter Cove</title>
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='7' fill='%23e2412f'/%3E%3Crect x='7' y='7' width='18' height='18' rx='4' fill='%23fff1d6'/%3E%3Ccircle cx='15' cy='17' r='4.4' fill='none' stroke='%23d0397c' stroke-width='2.8'/%3E%3Cpath d='M19.4 12.4v9' stroke='%23d0397c' stroke-width='2.8' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./app.css">
+</head>
+<body>
+<div id="stage-25d" data-testid="stage-25d"></div>
+<div class="vignette" aria-hidden="true"></div>
+
+<div class="hud">
+  <button type="button" id="home-btn" data-testid="home-btn" data-action="openMenu" aria-label="Home">
+    <svg viewBox="0 0 28 28" aria-hidden="true">
+      <path d="M4 13.5L14 5l10 8.5V23a1.6 1.6 0 0 1-1.6 1.6H17v-6.2h-6v6.2H5.6A1.6 1.6 0 0 1 4 23z" fill="#e8503a" stroke="#5b3a22" stroke-width="2" stroke-linejoin="round"/>
+    </svg>
+  </button>
+
+  <button type="button" id="picture-bubble" data-testid="picture-bubble" data-action="repeatQuestion" aria-label="Hear it again">
+    <img id="picture" alt="">
+    <span class="bubble-say" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fffaf0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 9.6v4.8h3.4L12 18.2V5.8L7.4 9.6z" fill="#fffaf0"/>
+        <path d="M15.4 9.2a4 4 0 0 1 0 5.6"/>
+      </svg>
+    </span>
+  </button>
+
+  <div id="board" data-testid="board" aria-live="polite">
+    <div class="board-tray" id="board-tray" data-instant></div>
+  </div>
+
+  <div id="tools">
+    <button type="button" id="archive-btn" data-testid="archive-open" aria-label="Open Storybook Archive" data-action="openStories">
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M6 12c6-3 13-2 18 2 5-4 12-5 18-2v24c-6-3-13-2-18 2-5-4-12-5-18-2z" fill="#fff6e3" stroke="#5b3a22" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M24 14v24" stroke="#5b3a22" stroke-width="2.2"/>
+        <path d="M14 20l1.6 3.2 3.5.5-2.5 2.5.6 3.5-3.2-1.7-3.2 1.7.6-3.5-2.5-2.5 3.5-.5z" fill="#ffc23d" stroke="#b5700f" stroke-width="1.2"/>
+      </svg>
+      <span>Books</span>
+    </button>
+    <div class="stat-pill" id="streak-pill" data-testid="streak-pill" aria-label="Stars earned: 0">
+      <svg class="stat-ico" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 2.4l2.85 5.78 6.38.93-4.61 4.5 1.09 6.35L12 16.96l-5.71 3 1.09-6.35-4.61-4.5 6.38-.93z" fill="#ffc23d" stroke="#b5700f" stroke-width="1.7" stroke-linejoin="round"/>
+      </svg>
+      <span id="streak-val">0</span>
+    </div>
+    <button type="button" class="knob" id="mute" data-testid="mute" aria-label="Sound" aria-pressed="false" data-action="toggleSwitch" data-value="muted">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#5b3a22" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 9.6v4.8h3.4L12 18.2V5.8L7.4 9.6z" fill="#5b3a22"/>
+        <path class="on" d="M15.4 9.2a4 4 0 0 1 0 5.6M18 6.6a7.6 7.6 0 0 1 0 10.8"/>
+        <path class="off" d="M16 9.5l5 5M21 9.5l-5 5" stroke="#e8503a"/>
+      </svg>
+    </button>
+    <button type="button" id="parent-gate-btn" data-testid="parent-gate" title="Hold 2 seconds for Grown-Up Harbor" aria-label="Grown-Up Harbor, hold 2 seconds">
+      <svg class="gate-ring-svg" viewBox="0 0 44 44" aria-hidden="true">
+        <circle class="gate-ring-fg" id="gate-ring-fg" cx="22" cy="22" r="20"/>
+      </svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="3.2"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+    </button>
+  </div>
+
+  <div id="hunt-tray" class="lower-tray" data-testid="hunt-tray" role="group" aria-label="Picture cards"></div>
+  <div id="crate-tray" class="lower-tray" data-testid="crate-tray" role="group" aria-label="Mystery cargo crates"></div>
+  <div id="story-banner" data-testid="story-banner" aria-live="polite"></div>
+  <div id="caption" role="status" aria-live="polite"></div>
+  <div id="milestone-card" data-testid="milestone-card" aria-live="polite">
+    <span class="milestone-ico" id="milestone-ico" aria-hidden="true">&#11088;</span>
+    <span class="milestone-txt"><strong id="milestone-title"></strong><span id="milestone-sub"></span></span>
+  </div>
+</div>
+
+<div class="modal-overlay" id="archive-drawer-overlay" hidden>
+  <aside id="archive-drawer" data-testid="archive-drawer" role="dialog" aria-modal="true" aria-labelledby="archive-title">
+    <div class="drawer-head">
+      <h2 id="archive-title">Storybook Archive</h2>
+      <button type="button" id="archive-close" data-testid="archive-close" aria-label="Close Storybook Archive" data-action="closeDialogs">Done</button>
+    </div>
+    <div class="drawer-body">
+      <div class="archive-list" id="archive-list"></div>
+    </div>
+  </aside>
+</div>
+
+<div class="modal-overlay" id="parent-gate-overlay" hidden>
+  <div id="parent-gate-modal" data-testid="parent-gate-modal" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+    <h2 id="gate-title">Grown-Up Check</h2>
+    <div class="gate-q" id="gate-q"></div>
+    <div class="gate-choices" id="gate-choices"></div>
+    <p class="gate-msg" id="gate-msg" aria-live="polite"></p>
+    <button type="button" class="gate-cancel" id="gate-cancel" data-testid="gate-cancel" data-action="closeDialogs">Back to Game</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="parent-drawer-overlay" hidden>
+  <aside id="parent-drawer" data-testid="parent-drawer" role="dialog" aria-modal="true" aria-labelledby="harbor-title">
+    <div class="drawer-head">
+      <h2 id="harbor-title">Grown-Up Harbor</h2>
+      <button type="button" id="parent-close" data-testid="parent-close" aria-label="Close Grown-Up Harbor" data-action="closeDialogs">Done</button>
+    </div>
+    <div class="drawer-body">
+      <section class="drawer-sec">
+        <h3>Age / Level Preset</h3>
+        <div class="preset-grid" id="preset-grid" role="group" aria-label="Age presets">
+          <button type="button" class="preset-card" id="preset-0" data-testid="preset-0" aria-pressed="false" data-action="setAgeGroup" data-value="0" data-setting="agePreset">
+            <strong>&#127793; Little Explorer (3&ndash;4)</strong>
+            <span>Easy &middot; Stages 0&ndash;2 &middot; Subitize 1&ndash;5</span>
+          </button>
+          <button type="button" class="preset-card" id="preset-1" data-testid="preset-1" aria-pressed="true" data-action="setAgeGroup" data-value="1" data-setting="agePreset">
+            <strong>&#9973; Cove Builder (4&ndash;5)</strong>
+            <span>Default &middot; Stages 1&ndash;4 &middot; Word Ladders</span>
+          </button>
+          <button type="button" class="preset-card" id="preset-2" data-testid="preset-2" aria-pressed="false" data-action="setAgeGroup" data-value="2" data-setting="agePreset">
+            <strong>&#128642; Word Captain (5&ndash;6)</strong>
+            <span>Medium &middot; Digraphs, Teens &amp; Story Cove</span>
+          </button>
+          <button type="button" class="preset-card" id="preset-3" data-testid="preset-3" aria-pressed="false" data-action="setAgeGroup" data-value="3" data-setting="agePreset">
+            <strong>&#128640; Master Navigator (6&ndash;7)</strong>
+            <span>Hard &middot; Blends, Skip-Count &amp; Equations</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="drawer-sec">
+        <h3>Sanctuary &amp; World Progress</h3>
+        <div class="harbor-stats" id="harbor-stats"></div>
+      </section>
+
+      <section class="drawer-sec">
+        <h3>Audio &amp; Captions</h3>
+        <div class="chip-grid" id="harbor-audio-grid">
+          <button type="button" class="audio-switch-row" id="harbor-voice" data-testid="toggle-voice" aria-pressed="true" data-action="toggleSwitch" data-value="voice"><span>Voice Narration</span><span class="audio-switch-pill">ON</span></button>
+          <button type="button" class="audio-switch-row" id="harbor-sfx" data-testid="toggle-sfx" aria-pressed="true" data-action="toggleSwitch" data-value="sfx"><span>Sound Effects</span><span class="audio-switch-pill">ON</span></button>
+          <button type="button" class="audio-switch-row" id="harbor-music" data-testid="toggle-music" aria-pressed="true" data-action="toggleSwitch" data-value="music"><span>Biome Music</span><span class="audio-switch-pill">ON</span></button>
+          <button type="button" class="audio-switch-row" id="harbor-captions" data-testid="toggle-captions" aria-pressed="false" data-action="toggleSwitch" data-value="captions"><span>Captions</span><span class="audio-switch-pill">OFF</span></button>
+        </div>
+      </section>
+
+      <section class="drawer-sec">
+        <h3>Practice Mode</h3>
+        <div class="chip-grid" id="drawer-modes">
+          <button type="button" class="harbor-chip" id="mode-safari" data-testid="mode-safari" aria-pressed="false" data-action="startActivity" data-value="safari" data-setting="activity">Safari</button>
+          <button type="button" class="harbor-chip" id="mode-hunt" data-testid="mode-hunt" aria-pressed="false" data-action="startActivity" data-value="hunt" data-setting="activity">Starts-With Hunt</button>
+          <button type="button" class="harbor-chip" id="mode-words" data-testid="mode-words" aria-pressed="false" data-action="startActivity" data-value="words" data-setting="activity">Word Train</button>
+          <button type="button" class="harbor-chip" id="mode-missing" data-testid="mode-missing" aria-pressed="false" data-action="startActivity" data-value="missing" data-setting="activity">Missing Letter</button>
+          <button type="button" class="harbor-chip" id="mode-decode" data-testid="mode-decode" aria-pressed="false" data-action="startActivity" data-value="decode" data-setting="activity">Mystery Crates</button>
+          <button type="button" class="harbor-chip" id="mode-heart" data-testid="mode-heart" aria-pressed="false" data-action="startActivity" data-value="heart" data-setting="activity">Heart Words</button>
+          <button type="button" class="harbor-chip" id="mode-story" data-testid="mode-story" aria-pressed="false" data-action="startActivity" data-value="story" data-setting="activity">Storybook</button>
+          <button type="button" class="harbor-chip" id="mode-stargrid" data-testid="mode-stargrid" aria-pressed="false" data-action="startActivity" data-value="stargrid" data-setting="activity">Star-Grid</button>
+          <button type="button" class="harbor-chip" id="mode-rocket" data-testid="mode-rocket" aria-pressed="false" data-action="startActivity" data-value="rocket" data-setting="activity">Rocket Numberblocks</button>
+          <button type="button" class="harbor-chip" id="mode-dino" data-testid="mode-dino" aria-pressed="false" data-action="startActivity" data-value="dino" data-setting="activity">Dino Wagons/Seesaw</button>
+          <button type="button" class="harbor-chip" id="mode-pattern" data-testid="mode-pattern" aria-pressed="false" data-action="startActivity" data-value="pattern" data-setting="activity">Patterns</button>
+          <button type="button" class="harbor-chip" id="mode-storyCove" data-testid="mode-storyCove" aria-pressed="false" data-action="startActivity" data-value="storyCove" data-setting="activity">Story Cove</button>
+          <button type="button" class="harbor-chip" id="mode-home" data-testid="mode-home" aria-pressed="false" data-action="goHome" data-value="home" data-setting="activity">Sanctuary</button>
+        </div>
+      </section>
+
+      <section class="drawer-sec">
+        <h3>Difficulty</h3>
+        <div class="chip-grid" role="group" aria-label="Difficulty">
+          <button type="button" class="harbor-chip" id="diff-0" data-testid="diff-0" aria-pressed="true" data-action="setDifficulty" data-value="0" data-setting="diff">Easy &#9733;</button>
+          <button type="button" class="harbor-chip" id="diff-1" data-testid="diff-1" aria-pressed="false" data-action="setDifficulty" data-value="1" data-setting="diff">Medium &#9733;&#9733;</button>
+          <button type="button" class="harbor-chip" id="diff-2" data-testid="diff-2" aria-pressed="false" data-action="setDifficulty" data-value="2" data-setting="diff">Hard &#9733;&#9733;&#9733;</button>
+        </div>
+        <div class="harbor-note" id="eff-diff-note"></div>
+      </section>
+
+      <section class="drawer-sec">
+        <h3>Missing Letter Slot</h3>
+        <div class="chip-grid" role="group" aria-label="Missing letter position">
+          <button type="button" class="harbor-chip" id="miss-0" data-testid="miss-0" aria-pressed="false" data-action="setMissingPlace" data-value="0" data-setting="missCfg">Start</button>
+          <button type="button" class="harbor-chip" id="miss-1" data-testid="miss-1" aria-pressed="false" data-action="setMissingPlace" data-value="1" data-setting="missCfg">Middle</button>
+          <button type="button" class="harbor-chip" id="miss-2" data-testid="miss-2" aria-pressed="false" data-action="setMissingPlace" data-value="2" data-setting="missCfg">End</button>
+          <button type="button" class="harbor-chip" id="miss-3" data-testid="miss-3" aria-pressed="true" data-action="setMissingPlace" data-value="3" data-setting="missCfg">Mix</button>
+        </div>
+      </section>
+
+      <section class="drawer-sec">
+        <h3>Reading Stage Override</h3>
+        <div class="chip-grid" id="stage-override-bar" role="group" aria-label="Reading stage override"></div>
+      </section>
+
+      <section class="drawer-sec">
+        <h3>Math Skill Override</h3>
+        <div class="chip-grid" id="math-override-bar" role="group" aria-label="Math skill override"></div>
+      </section>
+
+      <section class="drawer-sec" id="mastery-map" data-testid="mastery-map">
+        <h3>Reading Mastery Map</h3>
+        <div class="mastery-grid" id="reading-mastery-list"></div>
+        <h3 style="margin-top:.75rem;">Math Mastery Map</h3>
+        <div class="mastery-grid" id="math-mastery-list"></div>
+      </section>
+
+      <section class="reset-footer">
+        <button type="button" class="reset-btn" id="reset-progress-btn" data-testid="reset-progress-btn" data-action="askToReset">Reset Child Progress</button>
+        <div class="reset-confirm-row" id="reset-confirm-row" hidden>
+          <span style="font-size:.8rem;font-weight:800;">Erase all stars, critters &amp; books?</span>
+          <button type="button" class="reset-yes" id="reset-confirm-btn" data-testid="reset-confirm-btn" data-action="resetProgress">Yes, start fresh</button>
+          <button type="button" class="reset-btn" id="reset-cancel-btn" data-testid="reset-cancel-btn" data-action="cancelReset">Cancel</button>
+        </div>
+      </section>
+    </div>
+  </aside>
+</div>
+
+<div id="cover" data-testid="activity-menu" role="dialog" aria-label="Choose a learning activity">
+  <div id="wait"></div>
+  <div class="menu-panel" id="activity-menu">
+    <div class="menu-head">
+      <div class="menu-brand">
+        <button type="button" class="menu-mascot-btn" id="menu-mascot" data-testid="menu-mascot" data-action="tapMenuMascot" aria-label="Tap Barnaby for help">
+          <img src="./img/stage_village/hero_barnaby_village.webp" alt="" draggable="false">
+        </button>
+        <div>
+          <h1>Letter Cove</h1>
+          <p class="menu-rotate-hint">Turn sideways for the biggest view!</p>
+        </div>
+      </div>
+      <div class="menu-controls">
+        <button type="button" class="menu-critters-btn" id="menu-critters" data-testid="menu-critters" data-action="goHome">
+          <span>&#128062;</span>
+          <span id="menu-critters-lbl">My Critters (0/18)</span>
+        </button>
+        <button type="button" class="menu-books-btn" id="menu-books" data-testid="menu-books" data-action="openStories">
+          <span>&#128214;</span>
+          <span>Books</span>
+        </button>
+        <button type="button" class="menu-settings-btn" id="menu-settings" data-testid="menu-settings" aria-label="Settings" title="Settings" data-action="openSettings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3.2"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div>
+      <h2 class="menu-sec-title">Reading &amp; Letters</h2>
+      <div class="menu-grid" id="menu-reading-grid">
+        <button type="button" class="activity-card" data-action="startActivity" data-value="safari" data-testid="activity-safari">
+          <span class="activity-ico"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="7" width="34" height="34" rx="9" fill="#c98a4e" stroke="#5b3a22" stroke-width="2.2"/><rect x="12" y="12" width="24" height="24" rx="5" fill="#fffdf6"/><text x="24" y="31" text-anchor="middle" font-size="22" font-weight="900" fill="#1F3654">s</text></svg></span>
+          <span class="activity-txt"><strong>Letter Sounds</strong></span>
+        </button>
+        <button type="button" class="activity-card" data-action="startActivity" data-value="hunt" data-testid="activity-hunt">
+          <span class="activity-ico"><svg viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="21" cy="21" r="13" fill="#fffdf6" stroke="#1f9a92" stroke-width="4"/><path d="M30.5 30.5l11 11" stroke="#8a5329" stroke-width="5.5"/><path d="M21 12.8l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z" fill="#ffc23d" stroke="#b5700f" stroke-width="1.6"/></svg></span>
+          <span class="activity-txt"><strong>Starts With</strong></span>
+        </button>
+        <button type="button" class="activity-card" data-action="startActivity" data-value="words" data-testid="activity-words">
+          <span class="activity-ico"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="18" width="34" height="16" rx="4" fill="#e8503a" stroke="#5b3a22" stroke-width="2.2"/><rect x="24" y="10" width="14" height="12" rx="3" fill="#ffc23d" stroke="#5b3a22" stroke-width="2.2"/><rect x="10" y="11" width="6" height="7" rx="2" fill="#1f9a92" stroke="#5b3a22" stroke-width="2"/><circle cx="14" cy="36" r="5" fill="#5b3a22"/><circle cx="32" cy="36" r="5" fill="#5b3a22"/></svg></span>
+          <span class="activity-txt"><strong>Spell Words</strong></span>
+        </button>
+        <button type="button" class="activity-card" data-action="startActivity" data-value="missing" data-testid="activity-missing">
+          <span class="activity-ico"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="13" width="12" height="22" rx="4" fill="#fffdf6" stroke="#8a5329" stroke-width="2"/><rect x="18" y="11" width="12" height="26" rx="4" fill="#ffe28c" stroke="#d9830b" stroke-width="2.4" stroke-dasharray="3 2"/><rect x="32" y="13" width="12" height="22" rx="4" fill="#fffdf6" stroke="#8a5329" stroke-width="2"/><text x="24" y="30" text-anchor="middle" font-size="16" font-weight="900" fill="#a35804">?</text></svg></span>
+          <span class="activity-txt"><strong>Missing Letter</strong></span>
+        </button>
+        <button type="button" class="activity-card" data-action="startActivity" data-value="decode" data-testid="activity-decode">
+          <span class="activity-ico"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="9" width="34" height="30" rx="5" fill="#d89b5a" stroke="#5b3a22" stroke-width="2.4"/><path d="M7 18h34M7 30h34M16 9v30" stroke="#834d22" stroke-width="2"/><circle cx="31" cy="24" r="5" fill="#fff6e3" stroke="#5b3a22" stroke-width="2"/></svg></span>
+          <span class="activity-txt"><strong>Read Words</strong></span>
+        </button>
+        <button type="button" class="activity-card" data-action="startActivity" data-value="heart" data-testid="activity-heart">
+          <span class="activity-ico"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 40S8 29 8 18a9 9 0 0 1 16-5.5A9 9 0 0 1 40 18c0 11-16 22-16 22z" fill="#e23c6c" stroke="#5b3a22" stroke-width="2.4" stroke-linejoin="round"/></svg></span>
+          <span class="activity-txt"><strong>Sight Words</strong></span>
+        </button>
+        <button type="button" class="activity-card" data-action="startActivity" data-value="story" data-testid="activity-story">
+          <span class="activity-ico"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 12c6-3 13-2 18 2 5-4 12-5 18-2v24c-6-3-13-2-18 2-5-4-12-5-18-2z" fill="#fff6e3" stroke="#5b3a22" stroke-width="2.4" stroke-linejoin="round"/><path d="M24 14v24" stroke="#5b3a22" stroke-width="2.2"/></svg></span>
+          <span class="activity-txt"><strong>Story Spotter</strong></span>
+        </button>
+      </div>
+    </div>
+
+    <div>
+      <h2 class="menu-sec-title">Numbers &amp; Logic</h2>
+      <div class="menu-grid menu-grid-math" id="menu-math-grid">
+        <button type="button" class="activity-card" data-action="startActivity" data-value="stargrid" data-testid="activity-stargrid">
+          <span class="activity-ico"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5l5.8 11.8 13 1.9-9.4 9.1 2.2 12.9L24 34.6l-11.6 6.1 2.2-12.9-9.4-9.1 13-1.9z" fill="#ffc23d" stroke="#b5700f" stroke-width="2.2" stroke-linejoin="round"/></svg></span>
+          <span class="activity-txt"><strong>Count Stars</strong></span>
+        </button>
+        <button type="button" class="activity-card" data-action="startActivity" data-value="rocket" data-testid="activity-rocket">
+          <span class="activity-ico"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="20" width="12" height="16" rx="3" fill="#e84a38" stroke="#5b3a22" stroke-width="2"/><rect x="19" y="14" width="12" height="22" rx="3" fill="#ffc636" stroke="#5b3a22" stroke-width="2"/><rect x="32" y="8" width="10" height="28" rx="3" fill="#20a8a0" stroke="#5b3a22" stroke-width="2"/></svg></span>
+          <span class="activity-txt"><strong>Number Blocks</strong></span>
+        </button>
+        <button type="button" class="activity-card" data-action="startActivity" data-value="pattern" data-testid="activity-pattern">
+          <span class="activity-ico"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="11" cy="24" r="6" fill="#e8503a" stroke="#5b3a22" stroke-width="2"/><rect x="19" y="18" width="11" height="12" rx="3" fill="#1f9a92" stroke="#5b3a22" stroke-width="2"/><circle cx="38" cy="24" r="6" fill="#ffc23d" stroke="#5b3a22" stroke-width="2"/></svg></span>
+          <span class="activity-txt"><strong>Patterns</strong></span>
+        </button>
+        <button type="button" class="activity-card" data-action="startActivity" data-value="dino" data-testid="activity-dino">
+          <span class="activity-ico"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M15 36v-8c0-9 5-16 13-16 5 0 9 3 9 7 0 4-3 6-7 6h-4v11z" fill="#59b86c" stroke="#265b33" stroke-width="2.2" stroke-linejoin="round"/><circle cx="31" cy="17" r="1.8" fill="#265b33"/><path d="M14 36h20" stroke="#8a5329" stroke-width="3" stroke-linecap="round"/></svg></span>
+          <span class="activity-txt"><strong>Dino Math</strong></span>
+        </button>
+        <button type="button" class="activity-card" data-action="startActivity" data-value="storyCove" data-testid="activity-storyCove">
+          <span class="activity-ico"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 14c5-2.5 11-2 16 1.5 5-3.5 11-4 16-1.5v21c-5-2.5-11-2-16 1.5-5-3.5-11-4-16-1.5z" fill="#fff6e3" stroke="#5b3a22" stroke-width="2.2" stroke-linejoin="round"/><path d="M24 15.5v21" stroke="#5b3a22" stroke-width="2"/><path d="M13 24h6m-3-3v6" stroke="#24a86e" stroke-width="2.4" stroke-linecap="round"/><circle cx="32" cy="24" r="3" fill="#ffc23d" stroke="#b5700f" stroke-width="1.6"/></svg></span>
+          <span class="activity-txt"><strong>Story Math</strong></span>
+        </button>
+      </div>
+    </div>
+  </div>
+  <div id="oops" role="alert"></div>
+</div>
+
+<script>
+  // A browser that is too old cannot read the game's script, which then cannot say what is wrong.
+  addEventListener('error', function (event) {
+    var isScript = event.target === window || event.target.tagName === 'SCRIPT';
+    if (!isScript || document.body.classList.contains('ready')) return;
+    document.getElementById('oops').textContent = 'Letter Cove could not start. Please update this browser, or try another one.';
+    document.body.classList.add('broken');
+  }, true);
+</script>
+<script type="module" src="./app.mjs"></script>
+</body>
+</html>

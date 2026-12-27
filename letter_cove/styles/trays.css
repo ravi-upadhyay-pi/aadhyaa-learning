@@ -1,0 +1,156 @@
+/* The pictures to pick from. */
+.lower-tray {
+  position: absolute; bottom: 7.25rem; left: 50%;
+  transform: translate(-50%, 1.2rem) scale(.94);
+  opacity: 0; pointer-events: none;
+  display: flex; align-items: stretch; justify-content: center; gap: clamp(.48rem, 1.2vw, .9rem);
+  max-width: min(94vw, 56rem); padding: .55rem .78rem;
+  border-radius: 1.7rem;
+  background: linear-gradient(180deg, rgba(226, 169, 108, .94), rgba(183, 117, 59, .96));
+  border: .24rem solid #fff4dc;
+  box-shadow: 0 .4rem 0 var(--wood-edge), 0 1rem 2rem rgba(20, 60, 80, .34);
+  transition: transform .36s cubic-bezier(.3, 1.4, .5, 1), opacity .26s ease;
+}
+.lower-tray.show { transform: translate(-50%, 0) scale(1); opacity: 1; }
+.lower-tray.show button, .lower-tray.show [role="button"] { pointer-events: auto; }
+
+/* Cards for Starts With. */
+.hunt-card {
+  position: relative;
+  width: clamp(5.3rem, 10.8vw, 7.2rem); min-height: clamp(6rem, 12vw, 8rem);
+  padding: .48rem .42rem .42rem; border-radius: 1.2rem;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .2rem;
+  background: radial-gradient(circle at 50% 30%, var(--cream-hi), #ffebca);
+  border: .22rem solid #fffaf0;
+  box-shadow: 0 .3rem 0 #8a5329, 0 .5rem .9rem rgba(20, 60, 80, .24);
+  cursor: pointer;
+  transition: transform .16s cubic-bezier(.3, 1.6, .5, 1), box-shadow .16s, border-color .2s;
+}
+@media (hover: hover) and (pointer: fine) {
+  .hunt-card:hover { transform: translateY(-.18rem) scale(1.04); }
+}
+.hunt-card:active { transform: translateY(.16rem) scale(.97); box-shadow: 0 .12rem 0 #8a5329; }
+.hunt-card img { width: clamp(3.7rem, 7.5vw, 5rem); height: clamp(3.7rem, 7.5vw, 5rem); object-fit: contain; pointer-events: none; }
+.hunt-star {
+  display: none;
+  position: absolute;
+  top: -.42rem;
+  left: -.35rem;
+  padding: .15rem;
+  border-radius: 50%;
+  background: var(--sun);
+  border: .15rem solid #fffaf0;
+  box-shadow: 0 .18rem .4rem rgba(20, 60, 80, .3);
+  width: clamp(28px, 2.3vw, 44px);
+  height: clamp(28px, 2.3vw, 44px);
+}
+.hunt-word {
+  display: none;
+  border-radius: 999px;
+  background: #dff6ea;
+  color: #166e46;
+  font-weight: 900;
+  line-height: 1.2;
+  font-size: clamp(14px, 1.15vw, 22px);
+  padding: 2px clamp(8px, 0.72vw, 16px);
+}
+.hunt-card.found {
+  background: radial-gradient(circle at 50% 25%, #f4fff7, #d6f7e4);
+  border-color: var(--mint);
+  box-shadow: 0 .3rem 0 #17754b, 0 0 0 .25rem rgba(255, 206, 75, .75);
+}
+.hunt-card.found .hunt-star { display: grid; place-items: center; }
+.hunt-card.found .hunt-word { display: inline-block; }
+.hunt-card.wiggle, .crate-card.wiggle {
+  border-color: #FFB46B;
+  box-shadow: 0 .3rem 0 #D97E26, 0 0 0 .28rem rgba(255, 180, 107, .55);
+  animation: wiggle .46s cubic-bezier(.36, .07, .19, .97);
+}
+@keyframes wiggle {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  20% { transform: translateX(-7px) rotate(-4deg); }
+  40% { transform: translateX(7px) rotate(4deg); }
+  60% { transform: translateX(-5px) rotate(-3deg); }
+  80% { transform: translateX(4px) rotate(2deg); }
+}
+
+/* Crates for Read the Word. */
+.crate-card {
+  position: relative;
+  min-width: clamp(6.6rem, 13vw, 8.6rem); min-height: clamp(6.8rem, 13vw, 8.6rem);
+  padding: .48rem; border-radius: 1.2rem;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .32rem;
+  background: linear-gradient(180deg, #d89b5a, #b67439);
+  border: .22rem solid #fff5de;
+  box-shadow: 0 .34rem 0 #7b461c, 0 .55rem 1rem rgba(20, 60, 80, .28);
+  transition: transform .16s cubic-bezier(.3, 1.6, .5, 1), opacity .35s ease, box-shadow .18s;
+}
+@media (hover: hover) and (pointer: fine) {
+  .crate-card:hover { transform: translateY(-.18rem) scale(1.04); }
+}
+.crate-card:active { transform: translateY(.16rem) scale(.97); }
+.crate-card.faded { opacity: .35; }
+.crate-card.found {
+  border-color: var(--mint);
+  box-shadow: 0 .34rem 0 #17754b, 0 0 0 .28rem rgba(255, 212, 92, .88);
+}
+.crate-face {
+  width: 100%;
+  flex: 1;
+  min-height: 4.5rem;
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  border-radius: clamp(14px, 1.1vw, 22px);
+  background: transparent;
+  border: 0;
+}
+.crate-face img { width: clamp(3.9rem, 7.6vw, 5.1rem); height: clamp(3.9rem, 7.6vw, 5.1rem); object-fit: contain; pointer-events: none; }
+.crate-flip-word {
+  display: none; align-items: center; justify-content: center; gap: .18rem;
+  padding: .2rem .45rem; border-radius: .7rem;
+  background: var(--cream); border: .14rem solid var(--wood-edge);
+}
+.crate-card.flipped .crate-flip-word, .crate-flip-word.on-board { display: inline-flex; }
+.crate-letter {
+  width: 1.55rem; height: 1.75rem; border-radius: .38rem; padding: .12rem;
+  display: grid; place-items: center; background: var(--cream-hi);
+}
+.crate-letter.digraph { width: 2.35rem; }
+.crate-letter.diff-amber {
+  background: #ffe080; border: .14rem solid #e08a0b;
+  box-shadow: 0 0 0 .14rem rgba(255, 194, 61, .55);
+}
+
+#hunt-tray,
+#crate-tray {
+  bottom: calc(clamp(20px, 3vh, 36px) + env(safe-area-inset-bottom, 0px));
+  max-width: min(88vw, 1440px);
+  padding: clamp(8px, 0.72vw, 16px) clamp(12px, 1.05vw, 24px);
+  gap: clamp(10px, 0.95vw, 22px);
+  border-radius: clamp(22px, 1.8vw, 38px);
+  background: linear-gradient(180deg, rgba(255, 249, 236, .94), rgba(244, 224, 186, .96));
+  border: clamp(3px, 0.26vw, 6px) solid #FFFDF6;
+  box-shadow:
+    0 clamp(5px, 0.42vw, 10px) 0 #B6854B,
+    0 clamp(12px, 1.1vw, 26px) clamp(24px, 2.2vw, 48px) rgba(16, 60, 78, .26);
+}
+.hunt-card,
+.crate-card {
+  width: clamp(132px, 11.5vw, 204px);
+  min-width: clamp(132px, 11.5vw, 204px);
+  min-height: clamp(136px, 11.8vw, 212px);
+  padding: 6px;
+  border-radius: clamp(18px, 1.45vw, 30px);
+  border-width: clamp(3px, 0.26vw, 6px);
+  background: radial-gradient(circle at 50% 35%, #FFFDF9, #FFEFD0);
+}
+.hunt-card img,
+.crate-face img {
+  width: 88%; height: 88%;
+  max-width: 100%; max-height: clamp(114px, 10.2vw, 182px);
+  object-fit: contain;
+}
+
+/* Holds one card, so that a card can change without the others. */
+.tray-place { display: contents; }

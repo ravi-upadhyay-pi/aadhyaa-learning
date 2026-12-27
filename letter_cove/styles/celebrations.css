@@ -1,0 +1,16 @@
+/* News about a critter. */
+#milestone-card {
+  position: fixed; top: 5.5rem; left: 50%; transform: translate(-50%, -18px) scale(.92);
+  z-index: 28; pointer-events: none; opacity: 0;
+  display: inline-flex; align-items: center; gap: .72rem;
+  padding: .68rem 1.25rem; border-radius: 1.45rem;
+  background: linear-gradient(180deg, #fffdf7, #ffe8b5);
+  border: .24rem solid #e09a1e;
+  box-shadow: 0 .35rem 0 #a3620a, 0 1rem 2rem rgba(20, 60, 80, .3);
+  transition: opacity .28s ease, transform .36s cubic-bezier(.3, 1.5, .5, 1);
+}
+#milestone-card.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+.milestone-ico { font-size: 1.9rem; line-height: 1; }
+.milestone-txt { display: flex; flex-direction: column; gap: .08rem; }
+.milestone-txt strong { font-size: 1.05rem; font-weight: 900; color: var(--ink); }
+.milestone-txt span { font-size: .82rem; font-weight: 800; color: var(--teal-deep); }

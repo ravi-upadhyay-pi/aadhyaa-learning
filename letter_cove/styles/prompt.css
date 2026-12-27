@@ -1,0 +1,71 @@
+/* Top-left Home safety button and compact picture thought-bubble. */
+#home-btn {
+  position: absolute;
+  top: calc(clamp(12px, 1.4vh, 26px) + env(safe-area-inset-top, 0px));
+  left: calc(clamp(14px, 1.5vw, 34px) + env(safe-area-inset-left, 0px));
+  width: 56px;
+  height: 56px;
+  padding: 11px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(180deg, var(--cream-hi), #f9e4bd);
+  border: 3px solid #fffdf6;
+  box-shadow: 0 4px 0 var(--wood-edge), 0 8px 18px rgba(20, 60, 80, .26);
+  transition: transform .15s cubic-bezier(.3, 1.6, .5, 1), box-shadow .15s;
+}
+@media (hover: hover) and (pointer: fine) {
+  #home-btn:hover { transform: translateY(-2px) scale(1.05); }
+}
+#home-btn:active { transform: translateY(2px) scale(.96); box-shadow: 0 2px 0 var(--wood-edge); }
+
+#picture-bubble {
+  position: absolute;
+  left: var(--bubble-x, 420px);
+  top: var(--bubble-y, 160px);
+  width: var(--bubble-w, 128px);
+  height: var(--bubble-h, 128px);
+  padding: 8px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 42% 30%, #fffdf9 0%, #fff2d8 100%);
+  border: 4px solid #fffdf6;
+  box-shadow: 0 5px 0 #c9975a, 0 12px 26px rgba(18, 62, 82, .26);
+  transform: translate(-50%, -50%) scale(.8);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform .36s cubic-bezier(.3, 1.5, .5, 1), opacity .25s ease;
+}
+#picture-bubble.show {
+  transform: translate(-50%, -50%) scale(1);
+  opacity: 1;
+  pointer-events: auto;
+}
+@media (hover: hover) and (pointer: fine) {
+  #picture-bubble.show:hover { transform: translate(-50%, -50%) scale(1.05); }
+}
+#picture-bubble.show:active { transform: translate(-50%, -50%) scale(.96); }
+#picture {
+  width: 82%;
+  height: 82%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+.bubble-say {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 34px;
+  height: 34px;
+  padding: 6px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #27b4ab, var(--teal));
+  box-shadow: 0 0 0 3px #fffaf0, 0 4px 10px rgba(20, 60, 80, .3);
+  transition: transform .18s ease;
+}
+#picture-bubble.talking .bubble-say {
+  animation: talk .46s ease-in-out infinite alternate;
+}
+@keyframes talk { to { transform: scale(1.18); } }

@@ -1,5 +1,5 @@
 load("@rules_blood//buck2:defs.bzl", "blood_library", "blood_test", "blood_wasm")
-load("@rules_rolldown//:defs.bzl", "rolldown_lib")
+load("@rules_rolldown//:defs.bzl", "rolldown_bundle", "rolldown_dev", "rolldown_lib")
 
 # The game's rules, written in Blood.
 
@@ -47,4 +47,75 @@ rolldown_lib(
     srcs = glob(["sound/*.ts"]),
     typecheck = True,
     deps = [":shared"],
+)
+
+# The painted worlds, and the answers in them.
+rolldown_lib(
+    name = "stage",
+    srcs = glob(["stage/*.ts"]),
+    typecheck = True,
+    deps = [":shared"],
+)
+
+# The board, the buttons, and the settings.
+rolldown_lib(
+    name = "hud",
+    srcs = glob(["hud/*.ts"]),
+    typecheck = True,
+    deps = [":shared"],
+)
+
+# What buttons ask for, what the game says, and saved progress.
+rolldown_lib(
+    name = "game",
+    srcs = glob(["game/*.ts"]),
+    typecheck = True,
+    deps = [":shared"],
+)
+
+rolldown_lib(
+    name = "web",
+    srcs = ["main.ts"] + glob(["styles/*.css"]),
+    exports = {".": "main.ts"},
+    typecheck = True,
+    deps = [
+        ":game",
+        ":hud",
+        ":shared",
+        ":sound",
+        ":stage",
+    ],
+)
+
+# The last Safari for older iPads. Regular expressions are not translated for it.
+OLDEST_BROWSER = "safari15.6"
+
+STATIC_FILES = {
+    "apple-touch-icon.png": "apple-touch-icon.png",
+    "cove.wasm": ":cove_wasm",
+    "index.html": "index.html",
+    "manifest.json": "manifest.json",
+} | {
+    file: file
+    for file in glob([
+        "audio/**",
+        "img/**/*.webp",
+    ])
+}
+
+rolldown_bundle(
+    name = "app",
+    entries = {"app": ":web"},
+    minify = True,
+    target = OLDEST_BROWSER,
+    static_files = STATIC_FILES,
+    visibility = ["PUBLIC"],
+)
+
+# buck2 run //letter_cove:dev
+rolldown_dev(
+    name = "dev",
+    entries = {"app": ":web"},
+    static_files = STATIC_FILES,
+    target = OLDEST_BROWSER,
 )

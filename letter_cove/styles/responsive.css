@@ -1,0 +1,26 @@
+@media (max-width: 1020px) {
+  .menu-grid,
+  .menu-grid-math { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body[data-mode="storyCove"] #story-banner {
+    top: calc(78px + env(safe-area-inset-top, 0px));
+    max-width: 90vw;
+  }
+  .s25-sanctuary-layer {
+    inset: calc(78px + env(safe-area-inset-top, 0px))
+           calc(24px + env(safe-area-inset-right, 0px))
+           calc(184px + env(safe-area-inset-bottom, 0px))
+           calc(24px + env(safe-area-inset-left, 0px));
+  }
+  .s25-sanctuary-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .s25-fg-left,
+  .s25-fg-right { width: clamp(120px, 15vw, 190px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #picture-bubble.talking .bubble-say,
+  .s25-barnaby.is-talking .s25-barnaby-wave,
+  .s25-barnaby.is-beckon .s25-barnaby-cue,
+  .tile.active-slot, .tile.missing-slot, .hunt-card.wiggle, .crate-card.wiggle {
+    animation: none;
+  }
+}

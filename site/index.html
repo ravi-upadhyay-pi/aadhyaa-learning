@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Aadhyaa Learning">
+<title>Aadhyaa Learning</title>
+<link rel="icon" href="./letter_cove/apple-touch-icon.png">
+<style>
+  :root {
+    --cream: #fff6e3;
+    --cream-hi: #fffdf7;
+    --ink: #5b3a22;
+    --ink-soft: rgba(91, 58, 34, 0.78);
+    --coral: #e8503a;
+    --coral-deep: #b83320;
+    --teal: #1f9a92;
+    --teal-deep: #14716b;
+    --wood-edge: #834d22;
+    --font: ui-rounded, "Nunito", "Fredoka", "Quicksand", system-ui, -apple-system, sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html,
+  body {
+    margin: 0;
+    min-height: 100%;
+    font-family: var(--font);
+    color: var(--ink);
+    background: linear-gradient(180deg, #7cc9e8 0%, #bfe8ee 52%, #fff5df 100%);
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding:
+      calc(24px + env(safe-area-inset-top, 0px))
+      calc(20px + env(safe-area-inset-right, 0px))
+      calc(24px + env(safe-area-inset-bottom, 0px))
+      calc(20px + env(safe-area-inset-left, 0px));
+  }
+
+  .launcher {
+    width: min(94vw, 820px);
+    padding: clamp(22px, 3vw, 40px);
+    border-radius: clamp(24px, 2.4vw, 36px);
+    background: linear-gradient(180deg, rgba(255, 253, 246, 0.96) 0%, rgba(252, 240, 214, 0.97) 100%);
+    border: 5px solid #fffdf6;
+    box-shadow: 0 9px 0 #b67d42, 0 22px 48px rgba(14, 52, 68, 0.24);
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: clamp(18px, 2.4vw, 30px);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(28px, 3.6vw, 44px);
+    font-weight: 900;
+    line-height: 1.1;
+    color: var(--ink);
+  }
+
+  .subtitle {
+    margin: 8px 0 0;
+    font-size: clamp(15px, 1.5vw, 19px);
+    font-weight: 800;
+    color: var(--teal-deep);
+  }
+
+  .games {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: clamp(14px, 2vw, 24px);
+  }
+
+  .game-card {
+    display: flex;
+    align-items: center;
+    gap: clamp(14px, 1.8vw, 22px);
+    padding: clamp(16px, 2vw, 24px);
+    border-radius: clamp(20px, 2vw, 28px);
+    text-decoration: none;
+    color: inherit;
+    background: linear-gradient(180deg, var(--cream-hi) 0%, #fff0d0 100%);
+    border: 3.5px solid #fffdf6;
+    box-shadow: 0 6px 0 #c48b4e, 0 12px 24px rgba(48, 28, 12, 0.14);
+    transition: transform 0.16s cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 0.16s, border-color 0.16s;
+    touch-action: manipulation;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .game-card:hover {
+      transform: translateY(-4px) scale(1.015);
+      border-color: #ffd257;
+      box-shadow: 0 8px 0 #b5700f, 0 16px 28px rgba(48, 28, 12, 0.2);
+    }
+  }
+
+  .game-card:active {
+    transform: translateY(3px) scale(0.985);
+    box-shadow: 0 3px 0 #c48b4e, 0 6px 14px rgba(48, 28, 12, 0.14);
+  }
+
+  .game-card:focus-visible {
+    outline: 4px solid var(--teal);
+    outline-offset: 4px;
+  }
+
+  .game-icon {
+    width: clamp(82px, 10vw, 108px);
+    height: clamp(82px, 10vw, 108px);
+    flex: none;
+    border-radius: 22px;
+    border: 3px solid #fffdf6;
+    box-shadow: 0 4px 0 #c48b4e, 0 8px 16px rgba(48, 28, 12, 0.16);
+    object-fit: cover;
+    display: block;
+  }
+
+  .game-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .game-info h2 {
+    margin: 0;
+    font-size: clamp(22px, 2.3vw, 30px);
+    font-weight: 900;
+    line-height: 1.1;
+  }
+
+  .game-info p {
+    margin: 0;
+    font-size: clamp(14px, 1.3vw, 17px);
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--ink-soft);
+  }
+
+  .play-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    margin-top: 6px;
+    padding: 0 22px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #ff8564 0%, var(--coral) 65%, #d83b25 100%);
+    border: 2.5px solid #fff8ea;
+    box-shadow: 0 3px 0 var(--coral-deep);
+    color: #fffdf8;
+    font-size: clamp(15px, 1.3vw, 18px);
+    font-weight: 900;
+  }
+</style>
+</head>
+<body>
+  <main class="launcher">
+    <header>
+      <h1>Aadhyaa Learning</h1>
+      <p class="subtitle">Choose an adventure to play</p>
+    </header>
+    <section class="games" aria-label="Learning games">
+      <a class="game-card" href="./letter_cove/">
+        <img class="game-icon" src="./letter_cove/apple-touch-icon.png" alt="Letter Cove icon" width="180" height="180">
+        <div class="game-info">
+          <h2>Letter Cove</h2>
+          <p>Phonics, sight words, picture stories, and early math with Barnaby.</p>
+          <span class="play-pill">Play</span>
+        </div>
+      </a>
+    </section>
+  </main>
+</body>
+</html>

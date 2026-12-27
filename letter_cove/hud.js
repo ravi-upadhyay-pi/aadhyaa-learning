@@ -1383,6 +1383,13 @@ export function createHud(actions = {}) {
     </div>`;
   }
 
+  // One row for up to four dinos, two even rows above that, so children can count at a glance.
+  function renderDinoTray(count, label) {
+    const columns = count > 4 ? Math.ceil(count / 2) : count;
+    const dinos = '<img class="tray-dino" src="./img/stage_dino/prop_baby_dino.webp" alt="" draggable="false">'.repeat(count);
+    return `<div class="dino-tray" style="grid-template-columns: repeat(${columns}, auto)">${dinos}</div><span class="tray-label">${label}</span>`;
+  }
+
   function renderDinoBoard(state) {
     const sub = state.dinoSubmode ?? 0;
     const solved = ((state.filled ?? 0) & 2) !== 0 || state.phase === PHASE.cheer;
@@ -1406,7 +1413,6 @@ export function createHud(actions = {}) {
     const tilt = Math.abs(rawTilt) <= 0.5
       ? Math.max(-18, Math.min(18, rawTilt * 45))
       : Math.max(-18, Math.min(18, rawTilt * 5));
-    const dots = (n) => `<div class="gem-dots">${Array.from({ length: Math.min(12, Math.max(0, n)) }, () => '<span class="gem-dot"></span>').join('')}</div>`;
 
     if (sub === 2) {
       const isFewer = (state.numKind ?? 0) === 1;
@@ -1417,15 +1423,15 @@ export function createHud(actions = {}) {
           <span>${isFewer ? 'Tap the lighter tray!' : 'Tap the heavier tray!'}</span>
         </div>
         <div class="seesaw-wrap">
-          <button type="button" class="seesaw-btn tap-prompt" data-seesaw="0" data-testid="seesaw-0" aria-label="Left tray with ${left} gems">
-            ${dots(left)}<span>${isHard ? 'Left' : `Left (${left})`}</span>
+          <button type="button" class="seesaw-btn tap-prompt" data-seesaw="0" data-testid="seesaw-0" aria-label="Left tray with ${left} dinos">
+            ${renderDinoTray(left, isHard ? 'Left' : left)}
           </button>
           <div class="seesaw-beam" aria-hidden="true">
             <div class="seesaw-plank" style="transform: rotate(${tilt}deg)"></div>
             <span>&#9650;</span>
           </div>
-          <button type="button" class="seesaw-btn tap-prompt" data-seesaw="1" data-testid="seesaw-1" aria-label="Right tray with ${right} gems">
-            ${dots(right)}<span>${isHard ? 'Right' : `Right (${right})`}</span>
+          <button type="button" class="seesaw-btn tap-prompt" data-seesaw="1" data-testid="seesaw-1" aria-label="Right tray with ${right} dinos">
+            ${renderDinoTray(right, isHard ? 'Right' : right)}
           </button>
         </div>
       </div>`;
@@ -1434,12 +1440,12 @@ export function createHud(actions = {}) {
     return `<div class="seesaw-board">
       <div class="seesaw-cue" data-testid="seesaw-cue">Pick the weight to balance both sides!</div>
       <div class="seesaw-wrap">
-        <div class="seesaw-btn" aria-label="Left ${left}">${dots(left)}<span>${left}</span></div>
+        <div class="seesaw-btn" aria-label="Left ${left}">${renderDinoTray(left, left)}</div>
         <div class="seesaw-beam" aria-hidden="true">
           <div class="seesaw-plank" style="transform: rotate(${tilt}deg)"></div>
           <span>=</span>
         </div>
-        <div class="seesaw-btn" aria-label="Right ${right} plus missing">${dots(right)}<span>${right} + ?</span></div>
+        <div class="seesaw-btn" aria-label="Right ${right} plus missing">${renderDinoTray(right, `${right} + ?`)}</div>
       </div>
     </div>`;
   }

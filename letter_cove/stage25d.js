@@ -793,7 +793,8 @@ export function createReefStage25D({
   }
 
   function syncDinoProps(mode, U) {
-    const show = mode === MODE.dino || mode === MODE.storyCove;
+    // Compare and balance rounds show their dinos in the board's trays.
+    const show = (mode === MODE.dino && U[WORLD.dinoSubmode] < 2) || mode === MODE.storyCove;
     if (!show) {
       if (!dinosRow.hidden) {
         dinosRow.hidden = true;
@@ -815,25 +816,17 @@ export function createReefStage25D({
       dinosRow.innerHTML = `<img class="s25-baby-dino" src="${ASSETS.dinoBaby}" alt="" draggable="false">`;
       return;
     }
-    if (sub === 0 || sub === 1) {
-      const aCount = clamp(numA, 1, 6);
-      const bCount = clamp(numB, 0, 5);
-      const groupA = Array.from({ length: aCount }, (_, i) => (
-        `<img class="s25-baby-dino" style="--d:${(i * 0.14).toFixed(2)}s" src="${ASSETS.dinoBaby}" alt="" draggable="false">`
-      )).join('');
-      const groupB = Array.from({ length: bCount }, (_, i) => (
-        `<img class="s25-baby-dino ${sub === 1 ? 'leaving' : 'joining'}" style="--d:${((i + aCount) * 0.14).toFixed(2)}s" src="${ASSETS.dinoBaby}" alt="" draggable="false">`
-      )).join('');
-      const opSign = sub === 1 ? '&minus;' : '+';
-      dinosRow.className = 's25-dinos-row is-count';
-      dinosRow.innerHTML = `<div class="s25-dino-group">${groupA}</div>${bCount > 0 ? `<span class="s25-dino-op">${opSign}</span><div class="s25-dino-group">${groupB}</div>` : ''}`;
-    } else {
-      dinosRow.className = 's25-dinos-row is-pair';
-      dinosRow.innerHTML = `
-        <img class="s25-baby-dino" style="--d:0s" src="${ASSETS.dinoBaby}" alt="" draggable="false">
-        <img class="s25-baby-dino flipped" style="--d:0.35s" src="${ASSETS.dinoBaby}" alt="" draggable="false">
-      `;
-    }
+    const aCount = clamp(numA, 1, 6);
+    const bCount = clamp(numB, 0, 5);
+    const groupA = Array.from({ length: aCount }, (_, i) => (
+      `<img class="s25-baby-dino" style="--d:${(i * 0.14).toFixed(2)}s" src="${ASSETS.dinoBaby}" alt="" draggable="false">`
+    )).join('');
+    const groupB = Array.from({ length: bCount }, (_, i) => (
+      `<img class="s25-baby-dino ${sub === 1 ? 'leaving' : 'joining'}" style="--d:${((i + aCount) * 0.14).toFixed(2)}s" src="${ASSETS.dinoBaby}" alt="" draggable="false">`
+    )).join('');
+    const opSign = sub === 1 ? '&minus;' : '+';
+    dinosRow.className = 's25-dinos-row is-count';
+    dinosRow.innerHTML = `<div class="s25-dino-group">${groupA}</div>${bCount > 0 ? `<span class="s25-dino-op">${opSign}</span><div class="s25-dino-group">${groupB}</div>` : ''}`;
   }
 
   function resize() {

@@ -137,7 +137,11 @@ rolldown_test(
 # Plays the game in an installed browser.
 rolldown_test(
     name = "browser_test",
-    srcs = ["game.browser.test.js"],
+    srcs = [
+        "game.browser.test.js",
+        "spelling.browser.test.js",
+        "start_game.js",
+    ],
     associates = [":web"],
     env = "browser",
     static_files = STATIC_FILES,

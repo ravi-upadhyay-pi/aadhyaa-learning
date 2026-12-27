@@ -304,6 +304,9 @@ function getChoiceSeats(count, world, isRocketRod = false) {
       wFrac: wF,
     }));
   }
+  if (count === 6) {
+    return [0.17, 0.31, 0.45, 0.59, 0.73, 0.87].map((nx) => ({ nx, ny: yBase, tilt: 0, wFrac: 0.112 }));
+  }
   const xs = isReef ? [0.262, 0.381, 0.500, 0.619, 0.738] : [0.19, 0.355, 0.52, 0.685, 0.85];
   const wF = isReef ? 0.106 : (world === 'city' ? 0.132 : 0.118);
   return xs.map((nx, i) => ({
@@ -394,7 +397,6 @@ export function createReefStage25D({
   let currentMode = MODE.title;
   let lastRound = -1;
   let lastModeSeen = -1;
-  let roundSlotCount = 3;
   let lastDinoSig = '';
   let lastSanctuarySig = '';
 
@@ -913,6 +915,19 @@ export function createReefStage25D({
     }
   }
 
+  /**
+   * How many seats this round needs. A letter keeps its seat after it leaves for the board, so
+   * picking one letter never moves or hides the others.
+   */
+  function countSeats(F, layout, round) {
+    let seats = 1;
+    for (let i = 0; i < RAFT_POOL; i++) {
+      const state = F[layout.letter + i * layout.letterStride];
+      if (state === 1 || state === 3 || state === 5 || rafts[i].roundShown === round) seats = i + 1;
+    }
+    return seats;
+  }
+
   function drawStar(ctx, x, y, r, rot, color, alpha) {
     ctx.save();
     ctx.translate(x, y);
@@ -960,26 +975,9 @@ export function createReefStage25D({
       lastModeSeen = mode;
       lastRound = round;
       for (const rf of rafts) rf.roundShown = -1;
-      if (isHunt) {
-        roundSlotCount = 1;
+      if (isHunt || isCover || mode === MODE.home || mode === MODE.decode || mode === MODE.story) {
         barnaby.manualGoalT = 0;
-      } else if (isCover || mode === MODE.home || mode === MODE.decode || mode === MODE.story) {
-        roundSlotCount = 0;
-        barnaby.manualGoalT = 0;
-      } else {
-        let cnt = 0;
-        for (let i = 0; i < Math.min(RAFT_POOL, layout.letterCap); i++) {
-          const st = F[layout.letter + i * layout.letterStride];
-          if (st === 1 || st === 3 || st === 5) cnt++;
-        }
-        roundSlotCount = clamp(cnt || 3, 1, 5);
       }
-    } else if (!isCover && !isHunt && phase === PHASE.play && mode !== MODE.home && mode !== MODE.decode && mode !== MODE.story) {
-      let cnt = 0;
-      for (let i = 0; i < Math.min(RAFT_POOL, layout.letterCap); i++) {
-        if (F[layout.letter + i * layout.letterStride] === 1) cnt++;
-      }
-      if (cnt > 0) roundSlotCount = clamp(cnt, 1, 5);
     }
 
     const sc = vpScale();
@@ -1203,7 +1201,7 @@ export function createReefStage25D({
       || (mode === MODE.rocket && (U[WORLD.rocketSubmode] | 0) === 1)
       || (mode === MODE.dino && (U[WORLD.dinoSubmode] | 0) === 2);
 
-    const seats = getChoiceSeats(roundSlotCount, world, isRocketRod);
+    const seats = getChoiceSeats(countSeats(F, layout, round), world, isRocketRod);
 
     for (let i = 0; i < RAFT_POOL; i++) {
       const r = rafts[i];
@@ -1235,15 +1233,13 @@ export function createReefStage25D({
         } else {
           const o = layout.letter + i * layout.letterStride;
           const st = i < layout.letterCap ? F[o] : 0;
-          const belongsToRound = i < roundSlotCount && (
-            st === 1 || st === 3 || st === 5 || (st === 2 && r.roundShown === round)
-          );
+          const belongsToRound = st === 1 || st === 3 || st === 5 || (st === 2 && r.roundShown === round);
           if (belongsToRound) {
             if (st === 1) r.roundShown = round;
             show = true;
             tokenId = Math.round(F[o + 1]);
             label = labelFromId(tokenId);
-            seat = seats[Math.min(i, seats.length - 1)];
+            seat = seats[i];
             const age = F[o + 9] || 0;
             const hint = clamp(F[o + 20] || 0, 0, 1);
             wrongWobble = clamp(F[o + 22] || 0, 0, 1);

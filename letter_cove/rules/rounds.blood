@@ -1,0 +1,126 @@
+/// How a round starts, ends, and leads to the next one.
+namespace cove
+
+priv fn set_phase(p: u32, mut f: [f32], mut u: [u32]) {
+    u[U_PHASE] = p
+    u[U_BEATS] = 0u32
+    f[F_PHASE_T] = 0.0
+    f[F_IDLE] = 0.0
+    f[F_NAG] = 0.0
+    f[F_HINT] = 0.0
+}
+
+priv fn clear_round_ui_flags(mut f: [f32], mut u: [u32]) {
+    u[U_ROUND_MISSES] = 0u32
+    u[U_SCAFFOLDED] = 0u32
+    u[U_CPA_STEPDOWN] = 0u32
+    u[U_WAVE_READY] = 0u32
+    u[U_DECODE_FLIP_IDX] = 99u32
+    u[U_DECODE_FADE_MASK] = 0u32
+    u[U_DECODE_DIFF_SLOT] = 0u32
+    u[U_HUNT_MATCH_MASK] = 0u32
+    u[U_HUNT_FOUND_MASK] = 0u32
+    u[U_HELP_TIER] = 0u32
+    f[F_HELP_TIMER] = 0.0
+    f[F_WAVE_SWEEP] = 0.0
+    f[F_ROD_OVERFLOW] = 0.0
+    f[F_SEESAW_TILT] = 0.0
+    f[F_INPUT_LOCK] = 0.0
+    f[F_ENACT_T] = 0.0
+    f[F_BEAR_POSE] = 0.0
+    f[F_BEAR_POSE_T] = 0.0
+    for k in 0u64..4u64 { f[F_CHOICE_DIM + k] = 0.0 }
+}
+
+priv fn mode_default_biome(mode: u32) -> u32 {
+    match mode {
+        1u32 | 5u32 | 6u32 | 0u32 => BIOME_REEF
+        2u32 | 4u32 | 8u32 => BIOME_CITY
+        9u32 | 10u32 => BIOME_VILLAGE
+        11u32 | 12u32 => BIOME_SPACE
+        13u32 | 14u32 => BIOME_DINO
+        _ => BIOME_SANCTUARY
+    }
+}
+
+priv fn set_biome(b: u32, mut u: [u32], mut ev: [i32]) {
+    let prev = u[U_BIOME]
+    if prev != b {
+        u[U_BIOME] = b
+        emit(EV_BIOME, b.to_i32(), prev.to_i32(), 0, mut u, mut ev)
+    }
+}
+
+priv fn enter_mode_internal(mode: u32, arg: i32, biome_override: i32, mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    dive_letters(-1, mut f)
+    settle_critters(mut f)
+    f[F_INPUT_LOCK] = 0.0
+    f[F_BEAR_POSE] = 0.0
+    f[F_BEAR_POSE_T] = 0.0
+    u[U_MODE] = mode
+    set_phase(PHASE_PLAY, mut f, mut u)
+    let want_biome = if biome_override >= 0 && biome_override <= 5 {
+        biome_override.to_u32()
+    } else {
+        mode_default_biome(mode)
+    }
+    set_biome(want_biome, mut u, mut ev)
+    emit(EV_MODE, mode.to_i32(), 0, 0, mut u, mut ev)
+    start_round(mode, arg, mut f, mut u, mut ev)
+}
+
+priv fn enter_mode(mode: u32, arg: i32, mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    enter_mode_internal(mode, arg, -1, mut f, mut u, mut ev)
+}
+
+/// Asks the next question of an activity. `arg` picks a particular one, and -1 lets the activity choose.
+priv fn start_round(mode: u32, arg: i32, mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    if mode == MODE_MISSING {
+        if arg >= 0 && arg <= 3 { u[U_MISS_CFG] = arg.to_u32() }
+        start_missing_round(mut f, mut u, mut ev)
+    }
+    else if mode == MODE_SAFARI { start_safari_round(arg, mut f, mut u, mut ev) }
+    else if mode == MODE_WORDS { start_word_round(arg, mut f, mut u, mut ev) }
+    else if mode == MODE_DECODE { start_decode_round(arg, mut f, mut u, mut ev) }
+    else if mode == MODE_HEART { start_heart_round(arg, mut f, mut u, mut ev) }
+    else if mode == MODE_STORY { start_story_round(arg, mut f, mut u, mut ev) }
+    else if mode == MODE_HUNT { start_hunt_round(mut f, mut u, mut ev) }
+    else if mode == MODE_STARGRID { start_stargrid_round(arg, mut f, mut u, mut ev) }
+    else if mode == MODE_ROCKET { start_rocket_round(arg, mut f, mut u, mut ev) }
+    else if mode == MODE_DINO { start_dino_round(arg, mut f, mut u, mut ev) }
+    else if mode == MODE_PATTERN { start_pattern_round(arg, mut f, mut u, mut ev) }
+    else if mode == MODE_STORY_COVE { start_story_cove_round(arg, mut f, mut u, mut ev) }
+}
+
+priv fn restart_active_mode(mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    dive_letters(-1, mut f)
+    settle_critters(mut f)
+    start_round(u[U_MODE], -1, mut f, mut u, mut ev)
+}
+
+priv fn advance_or_repeat_round(mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    dive_letters(-1, mut f)
+    restart_active_mode(mut f, mut u, mut ev)
+}
+
+priv fn step_flow(dt: f32, mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    f[F_PHASE_T] = f[F_PHASE_T] + dt
+    let t = f[F_PHASE_T]
+    let mode = u[U_MODE]
+    let phase = u[U_PHASE]
+    if phase == PHASE_PLAY && (mode == MODE_DINO || mode == MODE_STORY_COVE || mode == MODE_PATTERN) {
+        f[F_ENACT_T] = min2(f[F_ENACT_T] + dt, 10.0)
+    }
+    step_stargrid(dt, mut f, mut u)
+    if mode == MODE_SAFARI { step_safari(t, mut f, mut u, mut ev) }
+    else if mode == MODE_WORDS || mode == MODE_MISSING { step_words(t, mut f, mut u, mut ev) }
+    else if phase == PHASE_CHEER {
+        if t > 1.15 { advance_or_repeat_round(mut f, mut u, mut ev) }
+    }
+    else if phase == PHASE_PLAY && mode == MODE_HEART {
+        if u[U_LANDED] == complete_mask(u) { finish_heart_word(mut f, mut u, mut ev) }
+    }
+    else if phase == PHASE_PLAY && answers_with_a_number(mode) {
+        if u[U_LANDED] == 2u32 { celebrate_number(mut f, mut u, mut ev) }
+    }
+}

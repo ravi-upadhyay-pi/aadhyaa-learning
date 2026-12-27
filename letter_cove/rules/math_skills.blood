@@ -1,0 +1,207 @@
+/// The order of the math skills, how well each one is known, and the number
+/// tiles that every math activity uses.
+namespace cove
+
+pub const SKILL_SUBITIZE_5: u32 = 0u32
+pub const SKILL_FRAME_10: u32 = 1u32
+pub const SKILL_COMPARE_QTY: u32 = 2u32
+pub const SKILL_BOND_5: u32 = 3u32
+pub const SKILL_BOND_10: u32 = 4u32
+pub const SKILL_SUB_RAFT_0: u32 = 5u32
+pub const SKILL_PATTERN_AB: u32 = 6u32
+pub const SKILL_SKIP_2_5_10: u32 = 7u32
+pub const SKILL_TEEN_10_PLUS: u32 = 8u32
+pub const SKILL_STORY_COVE: u32 = 9u32
+
+priv fn exp(x: f32) -> f32 { std.f32.exp(x) }
+
+pub fn active_math_skill(u: [u32]) -> u32 {
+    if u[U_MATH_OVERRIDE] <= 9u32 {
+        u[U_MATH_OVERRIDE]
+    } else {
+        u[U_MATH_SKILL]
+    }
+}
+
+pub fn record_math_outcome(skill: u32, unassisted: bool, mut u: [u32]) {
+    let s = if skill > 9u32 { 9u64 } else { skill.to_u64() }
+    if unassisted {
+        let cur = u[U_MATH_MASTERY + s]
+        if cur < 20u32 { u[U_MATH_MASTERY + s] = cur + 1u32 }
+        u[U_SCAFFOLD_STREAK] = 0u32
+    } else {
+        u[U_SCAFFOLD_STREAK] = u[U_SCAFFOLD_STREAK] + 1u32
+    }
+    recompute_eff_diff(mut u)
+}
+
+/// 10-skill math spiral: advances 3 steps, revisits lowest-mastery skill on step 4.
+pub fn advance_math_skill(mut u: [u32]) -> u32 {
+    if u[U_MATH_OVERRIDE] <= 9u32 {
+        let sk = u[U_MATH_OVERRIDE]
+        u[U_MATH_SKILL] = sk
+        return sk
+    }
+    let step = u[U_MATH_SPIRAL_STEP]
+    u[U_MATH_SPIRAL_STEP] = step + 1u32
+    let preset = u[U_AGE_PRESET]
+    if (step % 4u32) == 3u32 {
+        let best_k: u32 = 0u32
+        let best_m: u32 = 999u32
+        let lim: u32 = if preset == 0u32 { 4u32 } else if preset == 1u32 { 6u32 } else { 7u32 }
+        for k in 0u32..lim {
+            let sk = match k {
+                0u32 => SKILL_SUBITIZE_5
+                1u32 => SKILL_FRAME_10
+                2u32 => SKILL_COMPARE_QTY
+                3u32 => SKILL_BOND_5
+                4u32 => SKILL_SUB_RAFT_0
+                5u32 => SKILL_BOND_10
+                _ => SKILL_TEEN_10_PLUS
+            }
+            let m = u[U_MATH_MASTERY + sk.to_u64()]
+            if m < best_m {
+                best_m = m
+                best_k = sk
+            }
+        }
+        u[U_MATH_SKILL] = best_k
+        return best_k
+    }
+    let cur = u[U_MATH_SKILL]
+    let next = if preset == 0u32 {
+        match cur {
+            0u32 => SKILL_BOND_5
+            3u32 => SKILL_FRAME_10
+            1u32 => SKILL_COMPARE_QTY
+            2u32 => SKILL_SUB_RAFT_0
+            _ => SKILL_SUBITIZE_5
+        }
+    } else if preset == 1u32 {
+        match cur {
+            0u32 => SKILL_BOND_5
+            3u32 => SKILL_FRAME_10
+            1u32 => SKILL_COMPARE_QTY
+            2u32 => SKILL_BOND_10
+            4u32 => SKILL_SUB_RAFT_0
+            _ => SKILL_SUBITIZE_5
+        }
+    } else {
+        match cur {
+            0u32 => SKILL_BOND_5
+            3u32 => SKILL_FRAME_10
+            1u32 => SKILL_COMPARE_QTY
+            2u32 => SKILL_BOND_10
+            4u32 => SKILL_SUB_RAFT_0
+            5u32 => SKILL_TEEN_10_PLUS
+            _ => SKILL_SUBITIZE_5
+        }
+    }
+    u[U_MATH_SKILL] = next
+    next
+}
+
+priv fn build_num_choices(
+    target_val: i32, min_v: i32, max_v: i32, n: u32, id_base: i32,
+    hard: bool, force_zero: bool, mut u: [u32],
+) -> Vec<i32> {
+    let vals: Vec<i32> = [target_val]
+    if force_zero && target_val != 0 && min_v == 0 && n > 1u32 {
+        vals.push(0)
+    }
+    while vals.len() < n.to_u64() {
+        let span = (max_v - min_v + 1).to_u32()
+        let cand: i32 = if hard {
+            let delta = (rand_u32(mut u) % 5u32).to_i32() - 2
+            clamp((target_val + delta).to_f32(), min_v.to_f32(), max_v.to_f32()).to_i32()
+        } else {
+            min_v + (rand_u32(mut u) % span).to_i32()
+        }
+        let ok = true
+        for k in 0u64..vals.len() { if vals[k] == cand { ok = false } }
+        if !ok {
+            for off in 1i32..(max_v - min_v + 2) {
+                for sign in 0i32..2i32 {
+                    let v = if sign == 0 { target_val + off } else { target_val - off }
+                    if v >= min_v && v <= max_v {
+                        let used = false
+                        for k in 0u64..vals.len() { if vals[k] == v { used = true } }
+                        if !used { cand = v; ok = true; break }
+                    }
+                }
+                if ok { break }
+            }
+        }
+        if ok { vals.push(cand) } else { break }
+    }
+    let ids: Vec<i32> = []
+    for k in 0u64..vals.len() { ids.push(id_base + vals[k]) }
+    ids
+}
+
+priv fn reset_math_round_flags(mut f: [f32], mut u: [u32]) {
+    u[U_PHASE] = PHASE_PLAY
+    u[U_BEATS] = 0u32
+    f[F_PHASE_T] = 0.0
+    f[F_IDLE] = 0.0
+    f[F_NAG] = 0.0
+    f[F_HINT] = 0.0
+    u[U_ROUND] = u[U_ROUND] + 1u32
+    u[U_FILLED] = 0u32
+    u[U_LANDED] = 0u32
+    u[U_ROUND_MISSES] = 0u32
+    u[U_SCAFFOLDED] = 0u32
+    u[U_CPA_STEPDOWN] = 0u32
+    u[U_WAVE_READY] = 0u32
+    u[U_HELP_TIER] = 0u32
+    f[F_HELP_TIMER] = 0.0
+    f[F_ROD_OVERFLOW] = 0.0
+    f[F_SEESAW_TILT] = 0.0
+    f[F_SHUTTER_AGE] = 0.0
+    f[F_INPUT_LOCK] = 0.0
+    f[F_ENACT_T] = 0.0
+    for k in 0u64..4u64 { f[F_CHOICE_DIM + k] = 0.0 }
+}
+
+/// Whether number tile `i` answers the question. Tiles show numbers as `100 + n`.
+priv fn is_right_number(i: u64, f: [f32], u: [u32]) -> bool {
+    u[U_FILLED] == 0u32 && letter_id(i, f) == 100 + u[U_TARGET].to_i32()
+}
+
+/// Sends the right tile to the middle of the board and clears the others away.
+priv fn accept_answer(i: u64, skill: u32, unassisted: bool, mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    award_match(mut u)
+    record_math_outcome(skill, unassisted, mut u)
+    u[U_FILLED] = 2u32
+    dive_letters(i.to_i32(), mut f)
+    send_to_board(i, 1, 0.88, mut f, mut u, mut ev)
+}
+
+priv fn reject_number(i: u64, mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    emit(EV_OTHER, letter_id(i, f), 100 + u[U_TARGET].to_i32(), 0, mut u, mut ev)
+}
+
+priv fn answers_with_a_number(mode: u32) -> bool {
+    mode == MODE_STARGRID || mode == MODE_ROCKET || mode == MODE_DINO || mode == MODE_PATTERN || mode == MODE_STORY_COVE
+}
+
+/// The answer tile has reached the board: say what it completes.
+priv fn celebrate_number(mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    set_phase(PHASE_CHEER, mut f, mut u)
+    let mode = u[U_MODE]
+    let target = u[U_TARGET].to_i32()
+    if mode == MODE_STARGRID {
+        f[F_SHUTTER_OPEN] = 1.0
+        emit(EV_NUM_GOOD, target, 0, target, mut u, mut ev)
+    } else if mode == MODE_ROCKET {
+        emit(EV_NUM_GOOD, u[U_ROCKET_WHOLE].to_i32(), 1, u[U_ROCKET_PART_A].to_i32(), mut u, mut ev)
+    } else if mode == MODE_DINO && u[U_DINO_SUBMODE] < 2u32 {
+        emit(EV_NUM_GOOD, target, u[U_NUM_KIND].to_i32(), u[U_NUM_A].to_i32(), mut u, mut ev)
+    } else if mode == MODE_DINO {
+        emit(EV_NUM_GOOD, u[U_DINO_LEFT].to_i32(), 3, u[U_DINO_RIGHT].to_i32(), mut u, mut ev)
+    } else if mode == MODE_PATTERN {
+        emit(EV_PATTERN_GOOD, target, u[U_PATTERN_KIND].to_i32(), 0, mut u, mut ev)
+    } else {
+        emit(EV_STORY_COVE_GOOD, target, u[U_STORY_COVE_ID].to_i32(), 0, mut u, mut ev)
+    }
+}

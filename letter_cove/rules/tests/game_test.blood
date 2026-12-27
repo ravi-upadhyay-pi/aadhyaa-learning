@@ -1,0 +1,217 @@
+/// What holds for the whole game: memory, saves, worlds, and settings.
+namespace cove
+
+test "layout describes the shared memory block" {
+    let l = u32s(LAYOUT_LEN)
+    assert(write_layout(mut l) == LAYOUT_LEN.to_i32())
+    assert(l[0u64] == ABI_MAGIC)
+    assert(l[1u64] == ABI_VERSION)
+    assert(l[6u64] == LETTER.to_u32())
+    assert(l[7u64] == LETTER_CAP.to_u32())
+    assert(l[8u64] == LETTER_STRIDE.to_u32())
+    assert(l[9u64] == LAYOUT_OUT_LEN.to_u32())
+    assert((LETTER + LETTER_CAP * LETTER_STRIDE) == CRITTER)
+    assert((CRITTER + CRITTER_CAP * CRITTER_STRIDE) == STATE_F32_LEN)
+    assert(STATE_U32_LEN == 256u64)
+    let short = u32s(4u64)
+    assert(write_layout(mut short) == -1)
+}
+
+test "restored critters are home, and an egg opens its own word" {
+    let f = f32s(STATE_F32_LEN)
+    let u = u32s(STATE_U32_LEN)
+    let ev = events()
+    let _ = init(8u32, mut f, mut u)
+    // Restore cat (0) and dog (4) as hatched, Safari cursor 6.
+    let _ = tick(REQ_RESTORE, 17 + (6 << 18), mut f, mut u, mut ev)
+    assert(u[U_COUNT] == 2u32)
+    assert(u[CURSOR_LETTER] == 6u32)
+    assert(f[critter_at(0u64)] == C_HOME)
+    assert(f[critter_at(11u64)] == C_EGG)
+    let _ = tick(REQ_HOME, 0, mut f, mut u, mut ev)
+    let n = tick(REQ_WORDS, 11, mut f, mut u, mut ev)
+    assert(find_event(n, EV_ASK_WORD, ev) == 11)
+    assert(u[U_MODE] == MODE_WORDS)
+}
+
+test "bad buffers are refused and two minutes of play stay finite" {
+    let f = f32s(STATE_F32_LEN)
+    let u = u32s(STATE_U32_LEN)
+    let ev = events()
+    let tiny = f32s(8u64)
+    assert(init(1u32, mut tiny, mut u) == -1)
+    assert(tick(0, 0, mut f, mut u, mut ev) == -2)
+    let _ = init(1u32, mut f, mut u)
+    for k in 0u64..7200u64 {
+        let req = match k { 300u64 => 1, 2000u64 => 2, 3500u64 => 3, 4500u64 => 1, 6000u64 => 2, _ => 0 }
+        assert(tick(req, -1, mut f, mut u, mut ev) >= 0)
+    }
+    for i in 0u64..STATE_F32_LEN { assert(f[i] == f[i] && std.f32.abs(f[i]) < 10000.0) }
+}
+
+test "all six modes stay finite across mixed transitions" {
+    let f = f32s(STATE_F32_LEN)
+    let u = u32s(STATE_U32_LEN)
+    let ev = events()
+    assert(init(99u32, mut f, mut u) == 0)
+    for k in 0u64..3600u64 {
+        let req = match k {
+            100u64 => REQ_SAFARI,
+            500u64 => REQ_MISSING,
+            1000u64 => REQ_HUNT,
+            1500u64 => REQ_STARGRID,
+            2000u64 => REQ_DIFF,
+            2400u64 => REQ_WORDS,
+            2900u64 => REQ_HOME,
+            3200u64 => REQ_SAFARI,
+            _ => 0,
+        }
+        let arg = if k == 2000u64 { 2 } else { -1 }
+        assert(tick(req, arg, mut f, mut u, mut ev) >= 0)
+    }
+    for i in 0u64..STATE_F32_LEN {
+        assert(f[i] == f[i] && std.f32.abs(f[i]) < 10000.0)
+    }
+}
+
+test "age presets govern stage bounds, hint timings, and REQ_RESET preserves presets" {
+    let f = f32s(STATE_F32_LEN)
+    let u = u32s(STATE_U32_LEN)
+    let ev = events()
+    assert(init(301u32, mut f, mut u) == 0)
+    assert(u[U_AGE_PRESET] == 1u32)
+
+    // Preset 0 (Little Explorer 3-4): Easy, Stage 0..2, 5s ring / 10s firefly hints.
+    let _ = tick(REQ_PRESET, 0, mut f, mut u, mut ev)
+    assert(u[U_AGE_PRESET] == 0u32 && u[U_DIFF] == DIFF_EASY)
+    assert(u[U_STAGE] == 0u32 && u[U_STAGE_OVERRIDE] == 255u32)
+    let _ = tick(REQ_SAFARI, 0, mut f, mut u, mut ev)
+    run(295u64, mut f, mut u, mut ev)
+    assert(f[F_HINT] == 0.0)
+    run(20u64, mut f, mut u, mut ev)
+    assert(f[F_HINT] == 1.0)
+    run(280u64, mut f, mut u, mut ev)
+    assert(f[F_HINT] == 1.0)
+    run(25u64, mut f, mut u, mut ev)
+    assert(f[F_HINT] == 2.0)
+
+    // Preset 2 (Word Captain 5-6) + Preset 3 (Master Navigator 6-7) bounds + progress reset.
+    let _ = tick(REQ_PRESET, 2, mut f, mut u, mut ev)
+    assert(u[U_AGE_PRESET] == 2u32 && u[U_DIFF] == DIFF_MED && active_stage(u) == 3u32)
+    let _ = tick(REQ_PRESET, 3, mut f, mut u, mut ev)
+    assert(u[U_AGE_PRESET] == 3u32 && u[U_DIFF] == DIFF_HARD && active_stage(u) == 5u32)
+
+    u[U_COUNT] = 5u32
+    u[U_STREAK] = 12u32
+    let _ = tick(REQ_WORDS, 0, mut f, mut u, mut ev)
+    let _ = tick(REQ_RESET, 0, mut f, mut u, mut ev)
+    assert(u[U_COUNT] == 0u32 && u[U_STREAK] == 0u32)
+    assert(u[U_AGE_PRESET] == 3u32 && u[U_DIFF] == DIFF_HARD)
+    assert(u[U_MODE] == MODE_WORDS)
+}
+
+test "input lock, enactment lock, bear poses, and hunt digraph hygiene" {
+    let f = f32s(STATE_F32_LEN)
+    let u = u32s(STATE_U32_LEN)
+    let ev = events()
+    assert(init(317u32, mut f, mut u) == 0)
+
+    let _ = tick(REQ_WORDS, 0, mut f, mut u, mut ev)
+    run(40u64, mut f, mut u, mut ev)
+    // 0.07s debounce lock rejects same-frame double-tap while accepting rapid taps; Bear enters encourage pose (2) on wrong click.
+    let wrong_l: i32 = -1
+    let w = u[U_WORD].to_i32()
+    let t0 = word_token(w, 0)
+    let t1 = word_token(w, 1)
+    let t2 = word_token(w, 2)
+    for i in 0u64..LETTER_CAP {
+        let o = letter_at(i)
+        let id = f[o + LETTER_ID].to_i32()
+        if f[o] == L_FLOAT && id != t0 && id != t1 && id != t2 { wrong_l = id; break }
+    }
+    assert(wrong_l >= 0)
+    let cw1 = tap_letter(wrong_l, mut f, mut u, mut ev)
+    assert(find_event(cw1, EV_OTHER, ev) == wrong_l)
+    assert(f[F_INPUT_LOCK] > 0.04 && f[F_BEAR_POSE] == 2.0)
+    let cw2 = tap_letter(t0, mut f, mut u, mut ev)
+    assert(find_event(cw2, EV_PICK, ev) == -99) // rejected during 70ms bounce guard
+    run(5u64, mut f, mut u, mut ev)
+    let ok_pick = tap_letter(t0, mut f, mut u, mut ev)
+    assert(find_event(ok_pick, EV_PICK, ev) == 0)
+
+    // 0.22s lock on DECODE Miss #1 blocks click at ~0.10s (6 frames), accepts after 15 frames.
+    let _ = tick(REQ_DECODE, 0, mut f, mut u, mut ev)
+    let tidx = u[U_DECODE_TARGET_IDX].to_i32()
+    let m1 = tick(REQ_CRATE_PICK, (tidx + 1) % 3, mut f, mut u, mut ev)
+    assert(find_event(m1, EV_CRATE_FLIP, ev) >= 0)
+    run(6u64, mut f, mut u, mut ev)
+    let blocked = tick(REQ_CRATE_PICK, tidx, mut f, mut u, mut ev)
+    assert(find_event(blocked, EV_DECODE_GOOD, ev) == -99)
+    run(10u64, mut f, mut u, mut ev)
+    let good = tick(REQ_CRATE_PICK, tidx, mut f, mut u, mut ev)
+    assert(find_event(good, EV_DECODE_GOOD, ev) == tidx)
+    assert(f[F_BEAR_POSE] == 4.0) // cheer hop
+
+    // DINO submode 0 allows immediate toddler taps with zero artificial enactment lockout while advancing F_ENACT_T.
+    let _ = tick(REQ_DINO, 0, mut f, mut u, mut ev)
+    assert(f[F_INPUT_LOCK] == 0.0)
+    run(20u64, mut f, mut u, mut ev)
+    assert(f[F_ENACT_T] > 0.2)
+    let ready = tap_letter(100 + u[U_TARGET].to_i32(), mut f, mut u, mut ev)
+    assert(find_event(ready, EV_PICK, ev) == 1)
+
+    // HUNT excludes digraph-initial words (61 whale, 64 ship, 65 chin) even at Stage 6 Hard.
+    let _ = tick(REQ_STAGE, 6, mut f, mut u, mut ev)
+    let _ = tick(REQ_DIFF, 2, mut f, mut u, mut ev)
+    let _ = tick(REQ_HUNT, 0, mut f, mut u, mut ev)
+    for _ in 0u64..12u64 {
+        let cnt = u[U_HUNT_COUNT].to_u64()
+        for idx in 0u64..cnt {
+            let hw = u[U_HUNT_WORDS + idx].to_i32()
+            assert(hw != 61 && hw != 64 && hw != 65)
+        }
+        let _ = tick(REQ_HUNT, 0, mut f, mut u, mut ev)
+    }
+}
+
+test "help character tap advances hint tiers in Blood without locking choices" {
+    let f = f32s(STATE_F32_LEN)
+    let u = u32s(STATE_U32_LEN)
+    let ev = events()
+    assert(init(409u32, mut f, mut u) == 0)
+
+    let _ = tick(REQ_SAFARI, 0, mut f, mut u, mut ev)
+    run(20u64, mut f, mut u, mut ev)
+    let t1 = tick(REQ_HELP_TAP, 0, mut f, mut u, mut ev)
+    let (ok1, who1, tier1, mode1) = find_event_full(t1, EV_HELP_COACH, ev)
+    assert(ok1 && who1 == 0 && tier1 == 1 && mode1 == MODE_SAFARI.to_i32())
+    assert(u[U_HELP_TIER] == 1u32 && f[F_INPUT_LOCK] == 0.0)
+
+    let t2 = tick(REQ_HELP_TAP, 0, mut f, mut u, mut ev)
+    let (ok2, _, tier2, _) = find_event_full(t2, EV_HELP_COACH, ev)
+    assert(ok2 && tier2 == 2 && u[U_HELP_TIER] == 2u32 && f[F_INPUT_LOCK] == 0.0)
+
+    let t3 = tick(REQ_HELP_TAP, 0, mut f, mut u, mut ev)
+    let (ok3, _, tier3, _) = find_event_full(t3, EV_HELP_COACH, ev)
+    assert(ok3 && tier3 == 3 && u[U_HELP_TIER] == 3u32 && f[F_HINT] == 2.0 && f[F_INPUT_LOCK] == 0.0)
+
+    // Choices remain immediately clickable right after tapping Barnaby.
+    let pick = tap_letter(u[U_TARGET].to_i32(), mut f, mut u, mut ev)
+    assert(find_event(pick, EV_FOUND, ev) >= 0)
+
+    // After >10s, help tier resets back to 1.
+    let _ = tick(REQ_SAFARI, 0, mut f, mut u, mut ev)
+    let _ = tick(REQ_HELP_TAP, 0, mut f, mut u, mut ev)
+    assert(u[U_HELP_TIER] == 1u32)
+    run(650u64, mut f, mut u, mut ev)
+    let t_after = tick(REQ_HELP_TAP, 0, mut f, mut u, mut ev)
+    assert(find_event_full(t_after, EV_HELP_COACH, ev).2 == 1)
+    assert(u[U_HELP_TIER] == 1u32)
+
+    // Stargrid closed shutter re-opens when tapping Barnaby.
+    let _ = tick(REQ_STARGRID, 0, mut f, mut u, mut ev)
+    run(165u64, mut f, mut u, mut ev)
+    assert(f[F_SHUTTER_OPEN] < 0.1)
+    let _ = tick(REQ_HELP_TAP, 0, mut f, mut u, mut ev)
+    assert(f[F_SHUTTER_OPEN] > 0.95)
+}

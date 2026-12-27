@@ -1,0 +1,130 @@
+/// Reading words and stories.
+namespace cove
+
+test "decode mode enforces 3-miss Box-0 ladder, idle rescue, and 80% stage advancement" {
+    let f = f32s(STATE_F32_LEN)
+    let u = u32s(STATE_U32_LEN)
+    let ev = events()
+    assert(init(55u32, mut f, mut u) == 0)
+    let _ = tick(REQ_DIFF, 1, mut f, mut u, mut ev) // Medium
+    let n = tick(REQ_DECODE, -1, mut f, mut u, mut ev)
+    let (ok, w, count, _) = find_event_full(n, EV_ASK_DECODE, ev)
+    assert(ok && count == 3)
+    let target_idx = u[U_DECODE_TARGET_IDX].to_i32()
+    let wrong1: i32 = (target_idx + 1) % count
+    let wrong2: i32 = (target_idx + 2) % count
+
+    // Miss #1: flips label with differing slot, zero dimming, 0.22 s input lock.
+    let m1 = tick(REQ_CRATE_PICK, wrong1, mut f, mut u, mut ev)
+    let (ok1, fi1, _, diff_s) = find_event_full(m1, EV_CRATE_FLIP, ev)
+    assert(ok1 && fi1 == wrong1 && diff_s >= 0 && diff_s < 3)
+    assert(u[U_ROUND_MISSES] == 1u32)
+    assert(u[U_DECODE_FADE_MASK] == 0u32)
+    run(16u64, mut f, mut u, mut ev)
+
+    // Miss #2: dims only that foil and emits EV_STRETCH.
+    let m2 = tick(REQ_CRATE_PICK, wrong2, mut f, mut u, mut ev)
+    let (ok2, sw, miss_num, ci2) = find_event_full(m2, EV_STRETCH, ev)
+    assert(ok2 && sw == w && miss_num == 2 && ci2 == wrong2)
+    assert(u[U_DECODE_FADE_MASK] == (1u32 << wrong2.to_u32()))
+    assert(f[F_CHOICE_DIM + wrong2.to_u64()] > 0.30)
+    run(20u64, mut f, mut u, mut ev)
+
+    // Miss #3: firefly rescue, Box stays 0, U_SCAFFOLDED = 1, zero duplicate EV_WORD!
+    let m3 = tick(REQ_CRATE_PICK, wrong1, mut f, mut u, mut ev)
+    let (ok3, r_idx, r_w, r_scaf) = find_event_full(m3, EV_RESCUE, ev)
+    assert(ok3 && r_idx == target_idx && r_w == w && r_scaf == 1)
+    assert(find_event(m3, EV_WORD, ev) == -99)
+    assert(u[U_SCAFFOLDED] == 1u32)
+    assert(u[U_WORD_LEITNER_BOX + w.to_u64()] == 0u32)
+    assert(u[U_SCAFFOLD_STREAK] == 1u32)
+
+    // Wait for next round, test >= 14.0 s idle rescue & silent eff_diff softening (no EV_WORD).
+    let w_idle = wait_for(EV_ASK_DECODE, 220u64, mut f, mut u, mut ev)
+    assert(w_idle >= 0)
+    assert(wait_for_no_collision(EV_RESCUE, EV_WORD, 920u64, mut f, mut u, mut ev) >= 0)
+    assert(u[U_SCAFFOLD_STREAK] == 2u32)
+    assert(u[U_DIFF] == 1u32)
+    assert(u[U_EFF_DIFF] == 0u32)
+
+    // 5 unassisted solves advance stage (0 -> 1) and Leitner Box (no duplicate EV_WORD).
+    let _ = wait_for(EV_ASK_DECODE, 220u64, mut f, mut u, mut ev)
+    let stage0 = u[U_STAGE]
+    for _ in 0u64..5u64 {
+        let cur_w = u[U_WORD].to_i32()
+        let tidx = u[U_DECODE_TARGET_IDX].to_i32()
+        let g = tick(REQ_CRATE_PICK, tidx, mut f, mut u, mut ev)
+        let (okg, _, gw, unass) = find_event_full(g, EV_DECODE_GOOD, ev)
+        assert(okg && gw == cur_w && unass == 1)
+        assert(find_event(g, EV_WORD, ev) == -99)
+        assert(u[U_WORD_LEITNER_BOX + cur_w.to_u64()] >= 1u32)
+        let _ = wait_for(EV_ASK_DECODE, 220u64, mut f, mut u, mut ev)
+    }
+    assert(u[U_STAGE] == stage0 + 1u32)
+    assert(u[U_EFF_DIFF] == 1u32)
+}
+
+test "storybook theater runs pass-1 spotter, pass-2 decode, scene check, and archive unlock" {
+    let f = f32s(STATE_F32_LEN)
+    let u = u32s(STATE_U32_LEN)
+    let ev = events()
+    assert(init(223u32, mut f, mut u) == 0)
+
+    // Verify all 8 stories' contract metadata (Story 0 is pure Stage-1: "Pat sat in a pit. A pin is in a tin.").
+    let (s0, w0, m0, sc0) = story_meta(0)
+    assert(s0 == 1u32 && w0 == 11 && m0 == ((1u32 << 3u32) | (1u32 << 5u32) | (1u32 << 7u32) | (1u32 << 9u32)) && sc0 == 0)
+    let (_, w5, m5, sc5) = story_meta(5)
+    assert(w5 == 14 && m5 == ((1u32 << 0u32) | (1u32 << 3u32) | (1u32 << 7u32)) && sc5 == 1)
+    let (_, w7, m7, sc7) = story_meta(7)
+    assert(w7 == 14 && m7 == ((1u32 << 0u32) | (1u32 << 8u32)) && sc7 == 2)
+
+    let ns = tick(REQ_STORY, 0, mut f, mut u, mut ev)
+    let (oks, sid, pass0, _) = find_event_full(ns, EV_ASK_STORY, ev)
+    assert(oks && sid == 0 && pass0 == 0)
+    assert(u[U_STORY_ID] == 0u32 && u[U_STORY_PASS] == 0u32)
+
+    // Pass 1: non-target word emits outcome=0 (onset whisper only).
+    let wnt = tick(REQ_STORY_WORD, 1, mut f, mut u, mut ev)
+    let (oknt, idxnt, outnt, sidnt) = find_event_full(wnt, EV_STORY_WORD, ev)
+    assert(oknt && idxnt == 1 && outnt == 0 && sidnt == 0)
+    assert(u[U_STORY_FOUND_MASK] == 0u32 && u[U_STORY_CLICK_COUNT] == 1u32)
+    run(20u64, mut f, mut u, mut ev)
+
+    // Pass 1: target heart words (3, 5, 7, 9) advance to Pass 2 when all found.
+    let wt3 = tick(REQ_STORY_WORD, 3, mut f, mut u, mut ev)
+    let (okt3, _, outt3, _) = find_event_full(wt3, EV_STORY_WORD, ev)
+    assert(okt3 && outt3 == 1 && u[U_STORY_PASS] == 0u32)
+    run(20u64, mut f, mut u, mut ev)
+    let _ = tick(REQ_STORY_WORD, 5, mut f, mut u, mut ev)
+    run(20u64, mut f, mut u, mut ev)
+    let _ = tick(REQ_STORY_WORD, 7, mut f, mut u, mut ev)
+    run(20u64, mut f, mut u, mut ev)
+    let wt9 = tick(REQ_STORY_WORD, 9, mut f, mut u, mut ev)
+    let (okp2, sidp2, passp2, _) = find_event_full(wt9, EV_ASK_STORY, ev)
+    assert(okp2 && sidp2 == 0 && passp2 == 1 && u[U_STORY_PASS] == 1u32)
+    run(20u64, mut f, mut u, mut ev)
+
+    // Pass 2: clicking a word alternates stretch (2) and whole word (3).
+    let p2a = tick(REQ_STORY_WORD, 1, mut f, mut u, mut ev)
+    let (ok2a, _, out2a, _) = find_event_full(p2a, EV_STORY_WORD, ev)
+    assert(ok2a && out2a == 2)
+    run(20u64, mut f, mut u, mut ev)
+    let p2b = tick(REQ_STORY_WORD, 1, mut f, mut u, mut ev)
+    let (ok2b, _, out2b, _) = find_event_full(p2b, EV_STORY_WORD, ev)
+    assert(ok2b && out2b == 3)
+    run(20u64, mut f, mut u, mut ev)
+
+    // Wrong scene option emits ok=0, keeps page locked; right scene unlocks bit 0 and advances.
+    let bad_sc = tick(REQ_STORY_SCENE, 2, mut f, mut u, mut ev)
+    let (okbs, bs_id, bs_ok, bs_opt) = find_event_full(bad_sc, EV_UNLOCK_PAGE, ev)
+    assert(okbs && bs_id == 0 && bs_ok == 0 && bs_opt == 2)
+    assert((u[U_UNLOCKED_PAGES] & 1u32) == 0u32)
+    run(20u64, mut f, mut u, mut ev)
+
+    let good_sc = tick(REQ_STORY_SCENE, 0, mut f, mut u, mut ev)
+    let (okgs, gs_id, gs_ok, gs_opt) = find_event_full(good_sc, EV_UNLOCK_PAGE, ev)
+    assert(okgs && gs_id == 0 && gs_ok == 1 && gs_opt == 0)
+    assert((u[U_UNLOCKED_PAGES] & 1u32) == 1u32)
+    let next_sid = wait_for(EV_ASK_STORY, 200u64, mut f, mut u, mut ev)
+    assert(next_sid > 0 && next_sid < 8)
+}

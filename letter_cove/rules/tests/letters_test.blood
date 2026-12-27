@@ -1,0 +1,206 @@
+/// Finding letters and starting sounds.
+namespace cove
+
+test "a long safari never offers look-alike letters" {
+    let f = f32s(STATE_F32_LEN)
+    let u = u32s(STATE_U32_LEN)
+    let ev = events()
+    assert(init(11u32, mut f, mut u) == 0)
+    let n = tick(REQ_SAFARI, 0, mut f, mut u, mut ev)
+    let target = find_event(n, EV_ASK_LETTER, ev)
+    assert(target == 18)
+    let met = u32s(26u64)
+    for _ in 0u64..40u64 {
+        run(170u64, mut f, mut u, mut ev)
+        met[target.to_u64()] = 1u32
+        for i in 0u64..3u64 {
+            let o = letter_at(i)
+            assert(f[o] == L_FLOAT)
+            let id = f[o + LETTER_ID].to_i32()
+            assert(id == target || !confusable(id, target))
+            for j in 0u64..3u64 {
+                if j != i { assert(f[letter_at(j) + 1u64].to_i32() != id) }
+            }
+        }
+        let c = tap_letter(target, mut f, mut u, mut ev)
+        assert(find_event(c, EV_FOUND, ev) == target)
+        assert(wait_for(EV_ANCHOR, 400u64, mut f, mut u, mut ev) == target)
+        target = wait_for(EV_ASK_LETTER, 400u64, mut f, mut u, mut ev)
+        assert(target >= 0 && target < 26)
+    }
+    // Forty rounds are enough to have met the whole alphabet.
+    let total: u32 = 0u32
+    for i in 0u64..26u64 { total += met[i] }
+    assert(total >= 24u32)
+}
+
+test "a wrong letter is friendly: same question, own sound, sooner hint" {
+    let f = f32s(STATE_F32_LEN)
+    let u = u32s(STATE_U32_LEN)
+    let ev = events()
+    let _ = init(5u32, mut f, mut u)
+    let n = tick(REQ_SAFARI, 0, mut f, mut u, mut ev)
+    let target = find_event(n, EV_ASK_LETTER, ev)
+    run(120u64, mut f, mut u, mut ev)
+    let other: i32 = -1
+    for i in 0u64..3u64 {
+        let id = f[letter_at(i) + 1u64].to_i32()
+        if id != target { other = id }
+    }
+    let c = tap_letter(other, mut f, mut u, mut ev)
+    assert(find_event(c, EV_OTHER, ev) == other)
+    assert(find_event(c, EV_FOUND, ev) == -99)
+    assert(u[U_TARGET].to_i32() == target)
+    assert(floating_slot(other, f) >= 0 && floating_slot(target, f) >= 0)
+    assert(wait_for(EV_HINT, 180u64, mut f, mut u, mut ev) == 1)
+}
+
+test "hints grow stronger at seven and twelve seconds" {
+    let f = f32s(STATE_F32_LEN)
+    let u = u32s(STATE_U32_LEN)
+    let ev = events()
+    let _ = init(9u32, mut f, mut u)
+    let _ = tick(REQ_SAFARI, 0, mut f, mut u, mut ev)
+    run(410u64, mut f, mut u, mut ev)
+    assert(f[F_HINT] == 0.0)
+    run(20u64, mut f, mut u, mut ev)
+    assert(f[F_HINT] == 1.0)
+    run(300u64, mut f, mut u, mut ev)
+    assert(f[F_HINT] == 2.0)
+    let o = letter_at(floating_slot(u[U_TARGET].to_i32(), f).to_u64())
+    assert(f[o + LETTER_HINT] > 0.9)
+}
+
+test "safari difficulty controls block counts and hard mode includes confusable distractors" {
+    let f = f32s(STATE_F32_LEN)
+    let u = u32s(STATE_U32_LEN)
+    let ev = events()
+    assert(init(42u32, mut f, mut u) == 0)
+    let _ = tick(REQ_SAFARI, 0, mut f, mut u, mut ev)
+
+    // Easy = 3 blocks, Medium = 4 blocks, Hard = 5 blocks.
+    let counts_per_diff: [u64; 3] = [3u64, 4u64, 5u64]
+    let saw_confusable_in_hard = false
+    for d in 0i32..3i32 {
+        let dn = tick(REQ_DIFF, d, mut f, mut u, mut ev)
+        let (ok_d, ev_diff, _, _) = find_event_full(dn, EV_DIFF, ev)
+        assert(ok_d && ev_diff == d)
+        assert(u[U_DIFF] == d.to_u32())
+        let expect_n = counts_per_diff[d.to_u64()]
+
+        for _ in 0u64..6u64 {
+            run(160u64, mut f, mut u, mut ev)
+            let target = u[U_TARGET].to_i32()
+            let active: u64 = 0u64
+            for i in 0u64..LETTER_CAP {
+                let o = letter_at(i)
+                if f[o] == L_FLOAT {
+                    active += 1u64
+                    let id = f[o + LETTER_ID].to_i32()
+                    if d < 2 && id != target {
+                        assert(!confusable(id, target))
+                    }
+                    if d == 2 && id != target && (confusable(id, target) || (is_vowel(target) && is_vowel(id))) {
+                        saw_confusable_in_hard = true
+                    }
+                    for j in (i + 1u64)..LETTER_CAP {
+                        let oj = letter_at(j)
+                        if f[oj] == L_FLOAT {
+                            assert(f[oj + LETTER_ID].to_i32() != id)
+                        }
+                    }
+                }
+            }
+            assert(active == expect_n)
+            let c = tap_letter(target, mut f, mut u, mut ev)
+            assert(find_event(c, EV_FOUND, ev) == target)
+            assert(wait_for(EV_ASK_LETTER, 500u64, mut f, mut u, mut ev) >= 0)
+        }
+    }
+    assert(saw_confusable_in_hard)
+}
+
+test "starts-with letter hunt handles wrong picks, right picks, and round completion" {
+    let f = f32s(STATE_F32_LEN)
+    let u = u32s(STATE_U32_LEN)
+    let ev = events()
+    assert(init(27u32, mut f, mut u) == 0)
+    let _ = tick(REQ_HUNT, 0, mut f, mut u, mut ev)
+
+    for d in 0i32..3i32 {
+        let n = tick(REQ_DIFF, d, mut f, mut u, mut ev)
+        let (ok, target, match_count, rep) = find_event_full(n, EV_ASK_HUNT, ev)
+        assert(ok && rep == 0)
+        assert(u[U_MODE] == MODE_HUNT)
+        assert(match_count >= 2 && match_count <= 3)
+        let total = u[U_HUNT_COUNT]
+        let expect_total: u32 = if d == 0 { 4u32 } else if d == 1 { 5u32 } else { 6u32 }
+        assert(total == expect_total)
+
+        run(80u64, mut f, mut u, mut ev)
+        // Clicking the floating target block repeats EV_ASK_HUNT with match_count.
+        let cb = tap_letter(target, mut f, mut u, mut ev)
+        let (ok_r, rt, rm, rrep) = find_event_full(cb, EV_ASK_HUNT, ev)
+        assert(ok_r && rt == target && rm == match_count && rrep == 1)
+        run(20u64, mut f, mut u, mut ev)
+
+        let wrong_idx: i32 = -1
+        let right_idxs: Vec<i32> = []
+        for idx in 0u32..total {
+            let w = u[U_HUNT_WORDS + idx.to_u64()].to_i32()
+            if all_word_start(w) == target {
+                right_idxs.push(idx.to_i32())
+            } else if wrong_idx < 0 {
+                wrong_idx = idx.to_i32()
+            }
+        }
+        assert(wrong_idx >= 0 && right_idxs.len().to_i32() == match_count)
+
+        let cw = tick(REQ_HUNT_PICK, wrong_idx, mut f, mut u, mut ev)
+        let (ok_w, wi, _, wst) = find_event_full(cw, EV_HUNT_WRONG, ev)
+        assert(ok_w && wi == wrong_idx && wst != target)
+        assert(u[U_PHASE] == PHASE_PLAY)
+        run(20u64, mut f, mut u, mut ev)
+
+        for k in 0u64..right_idxs.len() {
+            let idx = right_idxs[k]
+            let cg = tick(REQ_HUNT_PICK, idx, mut f, mut u, mut ev)
+            let (ok_g, gi, _, done) = find_event_full(cg, EV_HUNT_GOOD, ev)
+            assert(ok_g && gi == idx)
+            let expect_done = if k + 1u64 == right_idxs.len() { 1 } else { 0 }
+            assert(done == expect_done)
+            run(20u64, mut f, mut u, mut ev)
+            if k == 0u64 && right_idxs.len() > 1u64 {
+                // Re-clicking an already found card repeats its word without breaking progress.
+                let cre = tick(REQ_HUNT_PICK, idx, mut f, mut u, mut ev)
+                assert(find_event(cre, EV_WORD, ev) >= 0)
+                run(20u64, mut f, mut u, mut ev)
+            }
+        }
+        assert(u[U_PHASE] == PHASE_CHEER)
+        assert(wait_for(EV_ASK_HUNT, 260u64, mut f, mut u, mut ev) >= 0)
+        assert(u[U_PHASE] == PHASE_PLAY)
+    }
+}
+
+test "hunt Stage 0-2 hygiene stays in taught phonics letters and avoids c/k clashes" {
+    let f = f32s(STATE_F32_LEN)
+    let u = u32s(STATE_U32_LEN)
+    let ev = events()
+    assert(init(105u32, mut f, mut u) == 0)
+    let _ = tick(REQ_STAGE, 1, mut f, mut u, mut ev)
+    for _ in 0u64..8u64 {
+        let n = tick(REQ_HUNT, 0, mut f, mut u, mut ev)
+        let target = find_event(n, EV_ASK_HUNT, ev)
+        assert(letter_stage(target) <= 2u32)
+        let cnt = u[U_HUNT_COUNT].to_u64()
+        for idx in 0u64..cnt {
+            let w = u[U_HUNT_WORDS + idx].to_i32()
+            let st = all_word_start(w)
+            assert(!((target == 2 && st == 10) || (target == 10 && st == 2)))
+            if st != target {
+                assert(letter_stage(st) <= 2u32)
+            }
+        }
+    }
+}

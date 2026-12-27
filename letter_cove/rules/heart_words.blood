@@ -1,0 +1,187 @@
+/// Sight Words: spell a word with a tricky part that has to be remembered.
+namespace cove
+
+/// 16 Heart Words (`0..15`): `(len, t0, t1, t2, t3, heartMask)`.
+/// `heartMask == 0` marks fully regular decodable words (`and`, `can`).
+pub fn heart_word_meta(id: i32) -> (i32, i32, i32, i32, i32, i32) {
+    match id {
+        0 => (2, TOK_TH, 4, -1, -1, 2)      // the
+        1 => (2, 8, 18, -1, -1, 2)          // is
+        2 => (1, 0, -1, -1, -1, 1)          // a
+        3 => (3, 0, 13, 3, -1, 0)           // and (regular)
+        4 => (3, 2, 0, 13, -1, 0)           // can (regular)
+        5 => (3, 18, 4, 4, -1, 2)           // see
+        6 => (2, 12, 24, -1, -1, 2)         // my
+        7 => (2, 19, 14, -1, -1, 2)         // to
+        8 => (2, 22, 4, -1, -1, 2)          // we
+        9 => (4, 11, 8, 10, 4, 8)           // like
+        10 => (3, 18, TOK_AI, 3, -1, 2)     // said
+        11 => (3, 22, 0, 18, -1, 6)         // was
+        12 => (4, 7, 4, 17, 4, 8)           // here
+        13 => (2, 6, 14, -1, -1, 2)         // go
+        14 => (4, 7, 0, 21, 4, 8)           // have
+        _ => (3, 24, 14, 20, -1, 6)         // you
+    }
+}
+
+pub fn next_heart_word(mut u: [u32]) -> i32 {
+    let unlocked_mask = u[U_HEART_UNLOCKED_MASK]
+    let cur = u[U_HEART_CURSOR]
+    u[U_HEART_CURSOR] = cur + 1u32
+    let cap: u32 = if u[U_STAGE_OVERRIDE] <= 7u32 {
+        16u32
+    } else {
+        match u[U_AGE_PRESET] {
+            0u32 => 5u32
+            1u32 => 9u32
+            2u32 => 12u32
+            _ => 16u32
+        }
+    }
+    for step in 0u32..cap {
+        let cand = ((cur + step) % cap).to_i32()
+        if (unlocked_mask & (1u32 << cand.to_u32())) == 0u32 { return cand }
+    }
+    for step in 0u32..16u32 {
+        let cand = ((cur + step) % 16u32).to_i32()
+        if (unlocked_mask & (1u32 << cand.to_u32())) == 0u32 { return cand }
+    }
+    (cur % cap).to_i32()
+}
+
+priv fn start_heart_round(heart_req: i32, mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    clear_round_ui_flags(mut f, mut u)
+    let diff = eff_diff(u)
+    let hid = if heart_req >= 0 && heart_req < HEART_WORDS {
+        heart_req
+    } else {
+        next_heart_word(mut u)
+    }
+    let (len, t0, t1, t2, t3, mask) = heart_word_meta(hid)
+    u[U_HEART_ID] = hid.to_u32()
+    u[U_WORD] = hid.to_u32()
+    u[U_TARGET] = hid.to_u32()
+    u[U_HEART_TOKENS] = len.to_u32()
+    u[U_HEART_MASK] = mask.to_u32()
+    set_word_toks(len, t0, t1, t2, t3, mut u)
+
+    let first_tricky: i32 = 99
+    for s in 0i32..len {
+        if (mask & (1 << s)) != 0 && first_tricky == 99 { first_tricky = s }
+    }
+    u[U_MISS_SLOT] = first_tricky.to_u32()
+    u[U_FILLED] = 0u32
+    u[U_LANDED] = 0u32
+    u[U_ROUND] = u[U_ROUND] + 1u32
+    set_phase(PHASE_PLAY, mut f, mut u)
+
+    let ids: Vec<i32> = []
+    let a: i32 = -1
+    let b: i32 = -1
+    let c: i32 = -1
+    let d: i32 = -1
+    for s in 0i32..len {
+        if (mask & (1 << s)) == 0 {
+            let tok = match s { 0 => t0, 1 => t1, 2 => t2, _ => t3 }
+            ids.push(tok)
+            if a < 0 { a = tok } else if b < 0 { b = tok } else if c < 0 { c = tok } else { d = tok }
+        }
+    }
+    if mask != 0 {
+        ids.push(TOK_HEART)
+    }
+    let want_n: u64 = if diff == DIFF_EASY { 3u64 } else if diff == DIFF_MED { 4u64 } else { 5u64 }
+    if ids.len() >= want_n { want_n = ids.len() + 1u64 }
+    if want_n > 5u64 { want_n = 5u64 }
+    while ids.len() < want_n {
+        let cand = pick_distractor(if a >= 0 { a } else { t0 }, a, b, c, d, -1, mut u)
+        let dup = false
+        for k in 0u64..ids.len() { if ids[k] == cand { dup = true } }
+        if dup {
+            for fall in 0i32..26i32 {
+                let fdup = false
+                for k in 0u64..ids.len() { if ids[k] == fall { fdup = true } }
+                if !fdup { cand = fall; break }
+            }
+        }
+        ids.push(cand)
+    }
+    place_choices(ids.len().to_u32(), ids.view_of(), mut f, mut u)
+    emit(EV_ASK_HEART, hid, len, mask, mut u, mut ev)
+}
+
+priv fn stamp_heart_slot(slot_req: i32, mut f: [f32], mut u: [u32], mut ev: [i32]) -> bool {
+    if u[U_MODE] != MODE_HEART || u[U_PHASE] != PHASE_PLAY { return false }
+    let hid = u[U_HEART_ID].to_i32()
+    let len = word_len_u(u).to_i32()
+    let mask = u[U_HEART_MASK]
+    let target_slot: i32 = -1
+    if mask == 0u32 {
+        if slot_req >= 0 && slot_req < len && (u[U_FILLED] & (1u32 << slot_req.to_u32())) == 0u32 {
+            target_slot = slot_req
+        } else {
+            for s in 0i32..len {
+                if (u[U_FILLED] & (1u32 << s.to_u32())) == 0u32 { target_slot = s; break }
+            }
+        }
+        if target_slot < 0 {
+            emit(EV_HEART_STAMP, 0, hid, 1, mut u, mut ev)
+            return false
+        }
+        let tok = u[U_WORD_TOKS + target_slot.to_u64()].to_i32()
+        u[U_FILLED] = u[U_FILLED] | (1u32 << target_slot.to_u32())
+        u[U_LANDED] = u[U_LANDED] | (1u32 << target_slot.to_u32())
+        place_docked(8u64 + target_slot.to_u64(), tok, target_slot, mut f)
+        emit(EV_HEART_STAMP, target_slot, hid, 1, mut u, mut ev)
+        return true
+    }
+
+    if slot_req >= 0 && slot_req < len && (mask & (1u32 << slot_req.to_u32())) != 0u32 && (u[U_FILLED] & (1u32 << slot_req.to_u32())) == 0u32 {
+        target_slot = slot_req
+    } else if slot_req < 0 {
+        for s in 0i32..len {
+            if (mask & (1u32 << s.to_u32())) != 0u32 && (u[U_FILLED] & (1u32 << s.to_u32())) == 0u32 {
+                target_slot = s
+                break
+            }
+        }
+    }
+    if target_slot < 0 { return false }
+    let tok = u[U_WORD_TOKS + target_slot.to_u64()].to_i32()
+    u[U_FILLED] = u[U_FILLED] | (1u32 << target_slot.to_u32())
+    u[U_LANDED] = u[U_LANDED] | (1u32 << target_slot.to_u32())
+    place_docked(8u64 + target_slot.to_u64(), tok, target_slot, mut f)
+    emit(EV_HEART_STAMP, target_slot, hid, 0, mut u, mut ev)
+    true
+}
+
+/// Regular letters go to their places. The heart tile stamps the next tricky part.
+priv fn tap_heart_letter(i: u64, mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    let id = letter_id(i, f)
+    let mask = u[U_HEART_MASK]
+    if id == TOK_HEART && mask != 0u32 {
+        if !stamp_heart_slot(-1, mut f, mut u, mut ev) { return }
+        if (mask & (u[U_FILLED] ^ complete_mask(u))) == 0u32 { dive_letter(i, mut f) }
+        else { f[letter_at(i) + LETTER_WOBBLE] = 0.6 }
+        return
+    }
+    for slot in 0u32..word_len_u(u) {
+        let bit = 1u32 << slot
+        if ((u[U_FILLED] | mask) & bit) == 0u32 && u[U_WORD_TOKS + slot.to_u64()].to_i32() == id {
+            u[U_FILLED] = u[U_FILLED] | bit
+            send_to_board(i, slot.to_i32(), 0.90, mut f, mut u, mut ev)
+            return
+        }
+    }
+    reject_letter(i, next_slot_letter(u), mut f, mut u, mut ev)
+}
+
+priv fn finish_heart_word(mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    let hid = u[U_HEART_ID].to_i32()
+    u[U_HEART_UNLOCKED_MASK] = u[U_HEART_UNLOCKED_MASK] | (1u32 << hid.to_u32())
+    update_reading_mastery(1u32, true, -1, mut u)
+    award_match(mut u)
+    dive_unused_letters(mut f)
+    set_phase(PHASE_CHEER, mut f, mut u)
+    emit(EV_HEART_GOOD, hid, if u[U_HEART_MASK] == 0u32 { 1 } else { 0 }, 0, mut u, mut ev)
+}

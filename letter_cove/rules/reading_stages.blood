@@ -1,0 +1,147 @@
+/// Which letters and words belong to each reading stage, and how a child moves
+/// from one stage to the next.
+namespace cove
+
+pub const DIFF_EASY: u32 = 0u32
+pub const DIFF_MED: u32 = 1u32
+pub const DIFF_HARD: u32 = 2u32
+
+/// Synthetic-phonics stage (1..4) in which letter `c` (`0..25`) is introduced.
+pub fn letter_stage(c: i32) -> u32 {
+    match c {
+        18 | 0 | 19 | 15 | 8 | 13 => 1u32            // s a t p i n
+        12 | 3 | 6 | 14 | 2 | 10 => 2u32             // m d g o c k
+        4 | 20 | 17 | 7 | 1 | 5 | 11 => 3u32         // e u r h b f l
+        _ => 4u32                                    // j v w x y z qu
+    }
+}
+
+/// Earliest stage (`1..6`) at which all graphemes of decodable word `w` are taught.
+pub fn word_stage(w: i32) -> u32 {
+    if is_stage5_word(w) { return 5u32 }
+    if is_stage6_word(w) { return 6u32 }
+    let (_, a, b, c, _) = word_tokens(w)
+    let sa = letter_stage(a)
+    let sb = letter_stage(b)
+    let sc = letter_stage(c)
+    let m = if sa > sb { sa } else { sb }
+    if sc > m { sc } else { m }
+}
+
+pub fn preset_stage_bounds(preset: u32) -> (u32, u32) {
+    match preset {
+        0u32 => (0u32, 2u32)
+        1u32 => (1u32, 4u32)
+        2u32 => (3u32, 6u32)
+        _ => (5u32, 7u32)
+    }
+}
+
+pub fn active_stage(u: [u32]) -> u32 {
+    if u[U_STAGE_OVERRIDE] <= 7u32 {
+        u[U_STAGE_OVERRIDE]
+    } else {
+        let (lo, hi) = preset_stage_bounds(u[U_AGE_PRESET])
+        let s = u[U_STAGE]
+        if s < lo { lo } else if s > hi { hi } else { s }
+    }
+}
+
+pub fn recompute_eff_diff(mut u: [u32]) {
+    let base = u[U_DIFF]
+    if u[U_SCAFFOLD_STREAK] >= 2u32 && base > 0u32 {
+        u[U_EFF_DIFF] = base - 1u32
+    } else {
+        u[U_EFF_DIFF] = base
+    }
+}
+
+pub fn popcount5(bits: u32) -> u32 {
+    let c: u32 = 0u32
+    for i in 0u32..5u32 {
+        if ((bits >> i) & 1u32) != 0u32 { c += 1u32 }
+    }
+    c
+}
+
+/// Updates 3-vector Reading Mastery (`0=Audio, 1=Encode, 2=Decode`),
+/// 80% rolling decode stage promotion, Leitner boxes (`+1/+3/+6`), and `U_EFF_DIFF`.
+pub fn update_reading_mastery(vector: u32, success: bool, word: i32, mut u: [u32]) {
+    let st = active_stage(u)
+    let st_idx = if st > 7u32 { 7u64 } else { st.to_u64() }
+    if vector == 0u32 {
+        if success {
+            u[U_STAGE_AUDIO + st_idx] = u[U_STAGE_AUDIO + st_idx] + 1u32
+            u[U_SCAFFOLD_STREAK] = 0u32
+            if u[U_STAGE_OVERRIDE] > 7u32 && u[U_STAGE] == 0u32 && u[U_STAGE_AUDIO] >= 4u32 {
+                u[U_STAGE] = 1u32
+            }
+        }
+    } else if vector == 1u32 {
+        if success {
+            u[U_STAGE_ENCODE + st_idx] = u[U_STAGE_ENCODE + st_idx] + 1u32
+            u[U_SCAFFOLD_STREAK] = 0u32
+        }
+    } else {
+        let bit: u32 = if success { 1u32 } else { 0u32 }
+        u[U_DECODE_ROLLING_BITS] = ((u[U_DECODE_ROLLING_BITS] << 1u32) | bit) & 0x1Fu32
+        u[U_DECODE_ROLL_COUNT] = u[U_DECODE_ROLL_COUNT] + 1u32
+        if success {
+            u[U_STAGE_DECODE + st_idx] = u[U_STAGE_DECODE + st_idx] + 1u32
+            u[U_SCAFFOLD_STREAK] = 0u32
+            if word >= 0 && word < THREE_LETTER_WORDS {
+                let wi = word.to_u64()
+                let box = u[U_WORD_LEITNER_BOX + wi]
+                let next_box = if box < 3u32 { box + 1u32 } else { 3u32 }
+                u[U_WORD_LEITNER_BOX + wi] = next_box
+                let gap: u32 = match next_box { 1u32 => 1u32, 2u32 => 3u32, _ => 6u32 }
+                u[U_WORD_DUE_ROUND + wi] = u[U_ROUND] + gap
+            }
+            if u[U_DECODE_ROLL_COUNT] >= 5u32 && popcount5(u[U_DECODE_ROLLING_BITS]) >= 4u32 {
+                if u[U_STAGE_OVERRIDE] > 7u32 {
+                    let (_, hi) = preset_stage_bounds(u[U_AGE_PRESET])
+                    if u[U_STAGE] < hi {
+                        u[U_STAGE] = u[U_STAGE] + 1u32
+                        u[U_DECODE_ROLLING_BITS] = 0u32
+                        u[U_DECODE_ROLL_COUNT] = 0u32
+                    }
+                }
+            }
+        } else {
+            u[U_SCAFFOLD_STREAK] = u[U_SCAFFOLD_STREAK] + 1u32
+            if word >= 0 && word < THREE_LETTER_WORDS {
+                let wi = word.to_u64()
+                u[U_WORD_LEITNER_BOX + wi] = 0u32
+                u[U_WORD_DUE_ROUND + wi] = u[U_ROUND] + 2u32
+            }
+        }
+    }
+    recompute_eff_diff(mut u)
+}
+
+pub fn mastery(c: i32, u: [u32]) -> u32 {
+    u[MASTERY + c.to_u64()]
+}
+
+pub fn record_match(c: i32, mut u: [u32]) {
+    let i = MASTERY + c.to_u64()
+    if u[i] < 3u32 { u[i] = u[i] + 1u32 }
+}
+
+pub fn unlocked(w: i32, u: [u32]) -> bool {
+    w >= 0 && w < CRITTER_WORDS && u[UNLOCKED + w.to_u64()] != 0u32
+}
+
+pub fn unlock(w: i32, mut u: [u32]) {
+    if w >= 0 && w < CRITTER_WORDS { u[UNLOCKED + w.to_u64()] = 1u32 }
+}
+
+pub fn unlocked_count(u: [u32]) -> u32 {
+    let n: u32 = 0u32
+    for i in 0u64..18u64 { n += u[UNLOCKED + i] }
+    n
+}
+
+priv fn eff_diff(u: [u32]) -> u32 {
+    u[U_EFF_DIFF]
+}

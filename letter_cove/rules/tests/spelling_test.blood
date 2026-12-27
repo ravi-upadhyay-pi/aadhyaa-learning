@@ -1,0 +1,363 @@
+/// Spelling words, filling in letters, and sight words.
+namespace cove
+
+test "teaching order covers the alphabet and every word is three distinct letters" {
+    let seen = u32s(26u64)
+    for i in 0i32..26i32 { seen[teach_order(i).to_u64()] = 1u32 }
+    for i in 0u64..26u64 { assert(seen[i] == 1u32) }
+    let words = u32s(18u64)
+    for i in 0i32..18i32 { words[word_order(i).to_u64()] = 1u32 }
+    for i in 0u64..18u64 { assert(words[i] == 1u32) }
+    for w in 0i32..18i32 {
+        let (a, b, c) = word_letters(w)
+        assert(a != b && b != c && a != c)
+        assert(is_vowel(b) && !is_vowel(a) && !is_vowel(c))
+    }
+    assert(confusable(1, 3) && confusable(3, 1))
+    assert(confusable(15, 16) && !confusable(18, 19))
+}
+
+test "all eighteen words blend in order, hatch, and walk home" {
+    let f = f32s(STATE_F32_LEN)
+    let u = u32s(STATE_U32_LEN)
+    let ev = events()
+    let _ = init(21u32, mut f, mut u)
+    let n = tick(REQ_WORDS, -1, mut f, mut u, mut ev)
+    let word = find_event(n, EV_ASK_WORD, ev)
+    assert(word == 0)
+    for round in 0u32..18u32 {
+        assert(u[U_WORD].to_i32() == word)
+        run(130u64, mut f, mut u, mut ev)
+        // Middle letter first on odd rounds: any order is accepted.
+        let first = if round % 2u32 == 0u32 { 0 } else { 1 }
+        for k in 0i32..3i32 {
+            let slot = (first + k) % 3
+            let c = tap_letter(word_letter(word, slot), mut f, mut u, mut ev)
+            assert(find_event(c, EV_PICK, ev) == slot)
+            run(20u64, mut f, mut u, mut ev)
+        }
+        assert(wait_ready_blend(200u64, mut f, mut u, mut ev))
+        assert(u[U_WAVE_READY] == 1u32)
+        if round % 2u32 == 0u32 {
+            assert(wait_for_no_collision(EV_WAVE_SWEEP, EV_BLEND, 450u64, mut f, mut u, mut ev) == word)
+        } else {
+            let wc = tick(REQ_WAVE_PLAY, 0, mut f, mut u, mut ev)
+            assert(find_event(wc, EV_WAVE_SWEEP, ev) == word)
+            assert(find_event(wc, EV_BLEND, ev) == -99)
+        }
+        assert(wait_for_no_collision(EV_WORD, EV_BLEND, 200u64, mut f, mut u, mut ev) == word)
+        assert(wait_for(EV_HATCH, 200u64, mut f, mut u, mut ev) == word)
+        assert(unlocked(word, u))
+        assert(u[U_COUNT] == round + 1u32)
+        assert(wait_for(EV_HOME, 1200u64, mut f, mut u, mut ev) == word)
+        assert(f[critter_at(word.to_u64())] == C_HOME)
+        word = wait_for(EV_ASK_WORD, 400u64, mut f, mut u, mut ev)
+    }
+    assert(u[U_COUNT] == 18u32)
+}
+
+test "missing letter mode pre-docks two blocks across positions and advances on completion" {
+    let f = f32s(STATE_F32_LEN)
+    let u = u32s(STATE_U32_LEN)
+    let ev = events()
+    assert(init(19u32, mut f, mut u) == 0)
+
+    for pos_cfg in 0i32..4i32 {
+        let n = tick(REQ_MISS_POS, pos_cfg, mut f, mut u, mut ev)
+        let (ok, w, miss_slot, rep) = find_event_full(n, EV_ASK_MISSING, ev)
+        assert(ok && rep == 0)
+        assert(u[U_MODE] == MODE_MISSING)
+        assert(u[U_MISS_CFG] == pos_cfg.to_u32())
+        if pos_cfg < 3 { assert(miss_slot == pos_cfg) }
+        assert(miss_slot >= 0 && miss_slot < 3)
+        assert(u[U_TARGET].to_i32() == word_letter(w, miss_slot))
+        let expect_mask = 7u32 ^ (1u32 << miss_slot.to_u32())
+        assert(u[U_FILLED] == expect_mask)
+        assert(u[U_LANDED] == expect_mask)
+
+        // Two pre-docked blocks sit in slots 10 and 11.
+        assert(f[letter_at(10u64)] == L_DOCKED)
+        assert(f[letter_at(11u64)] == L_DOCKED)
+
+        run(120u64, mut f, mut u, mut ev)
+        let target = u[U_TARGET].to_i32()
+
+        // Pick a distractor first and confirm friendly feedback keeps us in PLAY.
+        let wrong: i32 = -1
+        for i in 0u64..3u64 {
+            let o = letter_at(i)
+            if f[o] == L_FLOAT && f[o + LETTER_ID].to_i32() != target {
+                wrong = f[o + LETTER_ID].to_i32()
+            }
+        }
+        assert(wrong >= 0)
+        let cw = tap_letter(wrong, mut f, mut u, mut ev)
+        assert(find_event(cw, EV_OTHER, ev) == wrong)
+        assert(u[U_PHASE] == PHASE_PLAY)
+        run(20u64, mut f, mut u, mut ev)
+
+        // Now pick the missing letter and verify READY_BLEND -> EV_WAVE_SWEEP (no EV_BLEND) -> word + advance.
+        let cr = tap_letter(target, mut f, mut u, mut ev)
+        assert(find_event(cr, EV_PICK, ev) == miss_slot)
+        assert(wait_for(EV_DOCK, 200u64, mut f, mut u, mut ev) == miss_slot)
+        assert(wait_ready_blend(10u64, mut f, mut u, mut ev))
+        assert(u[U_WAVE_READY] == 1u32)
+        assert(wait_for_no_collision(EV_WAVE_SWEEP, EV_BLEND, 450u64, mut f, mut u, mut ev) == w)
+        assert(wait_for_no_collision(EV_WORD, EV_BLEND, 200u64, mut f, mut u, mut ev) == w)
+        let next_w = wait_for(EV_ASK_MISSING, 450u64, mut f, mut u, mut ev)
+        assert(next_w >= 0 && next_w != w)
+    }
+}
+
+test "no-spoiler words omits EV_NEXT and letter hint in Medium and Hard" {
+    let f = f32s(STATE_F32_LEN)
+    let u = u32s(STATE_U32_LEN)
+    let ev = events()
+    assert(init(13u32, mut f, mut u) == 0)
+    let _ = tick(REQ_WORDS, 0, mut f, mut u, mut ev)
+
+    for d in 1i32..3i32 {
+        let dn = tick(REQ_DIFF, d, mut f, mut u, mut ev)
+        let (ok_w, w, hint_ch, _) = find_event_full(dn, EV_ASK_WORD, ev)
+        assert(ok_w && hint_ch == -1)
+        run(120u64, mut f, mut u, mut ev)
+        for slot in 0i32..2i32 {
+            let _ = tap_letter(word_letter(w, slot), mut f, mut u, mut ev)
+            for _ in 0u64..100u64 {
+                let n = tick(0, 0, mut f, mut u, mut ev)
+                assert(find_event(n, EV_NEXT, ev) == -99)
+            }
+        }
+    }
+}
+
+test "missing letter mix mode cycles 4-rung ladders and wave buoy sweeps smoothly" {
+    let f = f32s(STATE_F32_LEN)
+    let u = u32s(STATE_U32_LEN)
+    let ev = events()
+    assert(init(17u32, mut f, mut u) == 0)
+    let n = tick(REQ_MISS_POS, 3, mut f, mut u, mut ev)
+    let (ok0, w0, s0, _) = find_event_full(n, EV_ASK_MISSING, ev)
+    assert(ok0 && w0 == 0 && s0 == 0) // cat (onset)
+    run(100u64, mut f, mut u, mut ev)
+    let _ = tap_letter(word_letter(w0, s0), mut f, mut u, mut ev)
+    assert(wait_ready_blend(150u64, mut f, mut u, mut ev))
+    assert(wait_for_no_collision(EV_WAVE_SWEEP, EV_BLEND, 450u64, mut f, mut u, mut ev) == w0)
+    assert(f[F_WAVE_SWEEP] >= 0.0)
+    let w1 = wait_for(EV_ASK_MISSING, 400u64, mut f, mut u, mut ev)
+    assert(w1 == 2) // bat (onset)
+
+    // Test REQ_WORDS + REQ_WAVE_PLAY + REQ_CAR_CLICK isolated phoneme.
+    let nw = tick(REQ_WORDS, 0, mut f, mut u, mut ev)
+    let w = find_event(nw, EV_ASK_WORD, ev)
+    run(120u64, mut f, mut u, mut ev)
+    for slot in 0i32..3i32 {
+        let _ = tap_letter(word_letter(w, slot), mut f, mut u, mut ev)
+        run(20u64, mut f, mut u, mut ev)
+    }
+    assert(wait_ready_blend(150u64, mut f, mut u, mut ev))
+    assert(u[U_WAVE_READY] == 1u32)
+    let wc = tick(REQ_WAVE_PLAY, 0, mut f, mut u, mut ev)
+    assert(find_event(wc, EV_WAVE_SWEEP, ev) == w)
+    assert(find_event(wc, EV_BLEND, ev) == -99)
+    for _ in 0u64..40u64 {
+        let sn = tick(0, 0, mut f, mut u, mut ev)
+        assert(find_event(sn, EV_BLEND, ev) == -99)
+    }
+    assert(f[F_WAVE_SWEEP] > 0.3)
+
+    // Single-car tap in DECODE emits isolated EV_BLEND without EV_WORD.
+    let nd = tick(REQ_DECODE, 0, mut f, mut u, mut ev)
+    assert(find_event(nd, EV_ASK_DECODE, ev) == 0)
+    let cc = tick(REQ_CAR_CLICK, 1, mut f, mut u, mut ev)
+    let (ok_b, bslot, bch, _) = find_event_full(cc, EV_BLEND, ev)
+    assert(ok_b && bslot == 1 && bch == 0)
+    assert(find_event(cc, EV_WORD, ev) == -99)
+}
+
+test "stage 5 digraphs and stage 6 4-car blends populate word_toks and sweep 4 slots" {
+    assert(ALL_WORDS == 72)
+
+    let (fl, ft0, ft1, ft2, _) = word_tokens(32) // fish
+    assert(fl == 3 && ft0 == 5 && ft1 == 8 && ft2 == 200)
+    let (tl, tt0, tt1, tt2, tt3) = word_tokens(55) // tent
+    assert(tl == 4 && tt0 == 19 && tt1 == 4 && tt2 == 13 && tt3 == 19)
+
+    let f = f32s(STATE_F32_LEN)
+    let u = u32s(STATE_U32_LEN)
+    let ev = events()
+    assert(init(202u32, mut f, mut u) == 0)
+
+    // Stage 5: WORDS picks digraph words (200..204) and populates U_WORD_LEN / U_WORD_TOKS.
+    let _ = tick(REQ_STAGE, 5, mut f, mut u, mut ev)
+    let nw5 = tick(REQ_WORDS, -1, mut f, mut u, mut ev)
+    let w5 = find_event(nw5, EV_ASK_WORD, ev)
+    assert(is_stage5_word(w5))
+    assert(u[U_WORD_LEN] == 3u32)
+    run(120u64, mut f, mut u, mut ev)
+    for s in 0i32..3i32 {
+        let tok = u[U_WORD_TOKS + s.to_u64()].to_i32()
+        assert(tap_letter(tok, mut f, mut u, mut ev) >= 0)
+        run(20u64, mut f, mut u, mut ev)
+    }
+    assert(wait_ready_blend(150u64, mut f, mut u, mut ev))
+    assert(wait_for_no_collision(EV_WAVE_SWEEP, EV_BLEND, 450u64, mut f, mut u, mut ev) == w5)
+    assert(wait_for_no_collision(EV_WORD, EV_BLEND, 200u64, mut f, mut u, mut ev) == w5)
+
+    // Stage 6: WORDS builds 4-car blend 'tent' (55) with duplicate 't', docks 4 slots, sweeps via EV_WAVE_SWEEP.
+    let _ = tick(REQ_STAGE, 6, mut f, mut u, mut ev)
+    let nw6 = tick(REQ_WORDS, 55, mut f, mut u, mut ev)
+    assert(find_event(nw6, EV_ASK_WORD, ev) == 55)
+    assert(u[U_WORD_LEN] == 4u32)
+    run(130u64, mut f, mut u, mut ev)
+    assert(tap_letter(19, mut f, mut u, mut ev) >= 0) // first t -> slot 0
+    run(20u64, mut f, mut u, mut ev)
+    assert(tap_letter(4, mut f, mut u, mut ev) >= 0)  // e -> slot 1
+    run(20u64, mut f, mut u, mut ev)
+    assert(tap_letter(13, mut f, mut u, mut ev) >= 0) // n -> slot 2
+    run(20u64, mut f, mut u, mut ev)
+    assert(tap_letter(19, mut f, mut u, mut ev) >= 0) // second t -> slot 3
+    assert(wait_ready_blend(150u64, mut f, mut u, mut ev))
+    assert(u[U_LANDED] == 15u32)
+    assert(wait_for_no_collision(EV_WAVE_SWEEP, EV_BLEND, 450u64, mut f, mut u, mut ev) == 55)
+    assert(wait_for_no_collision(EV_WORD, EV_BLEND, 200u64, mut f, mut u, mut ev) == 55)
+
+    // Stage 6 MISSING & DECODE with 4-car word 'frog' (33).
+    let _ = tick(REQ_MISS_POS, 2, mut f, mut u, mut ev)
+    assert(u[U_WORD_LEN] == 4u32)
+    assert(u[U_FILLED] == 7u32 && u[U_MISS_SLOT] == 3u32)
+    assert(u[U_WORD_TOKS + 3u64] == 6u32)
+    run(120u64, mut f, mut u, mut ev)
+    assert(tap_letter(6, mut f, mut u, mut ev) >= 0)
+    assert(wait_ready_blend(150u64, mut f, mut u, mut ev))
+    assert(wait_for_no_collision(EV_WAVE_SWEEP, EV_BLEND, 450u64, mut f, mut u, mut ev) == 33)
+    assert(wait_for_no_collision(EV_WORD, EV_BLEND, 200u64, mut f, mut u, mut ev) == 33)
+
+    let nd6 = tick(REQ_DECODE, 33, mut f, mut u, mut ev)
+    assert(find_event(nd6, EV_ASK_DECODE, ev) == 33)
+    assert(u[U_WORD_LEN] == 4u32 && u[U_LANDED] == 15u32)
+    assert(u[U_WORD_TOKS] == 5u32 && u[U_WORD_TOKS + 3u64] == 6u32)
+    let cc3 = tick(REQ_CAR_CLICK, 3, mut f, mut u, mut ev)
+    let (okb3, bslot3, btok3, _) = find_event_full(cc3, EV_BLEND, ev)
+    assert(okb3 && bslot3 == 3 && btok3 == 6) // 'g'
+}
+
+test "heart-word bakery handles regular green-star words and tricky heart jam stamps" {
+    let f = f32s(STATE_F32_LEN)
+    let u = u32s(STATE_U32_LEN)
+    let ev = events()
+    assert(init(211u32, mut f, mut u) == 0)
+
+    // 1) Tricky Heart Word: 'said' (10 -> len 3: s=18, ai=210, d=3, mask=2) using REQ_HEART_STAMP.
+    let n1 = tick(REQ_HEART, 10, mut f, mut u, mut ev)
+    let (ok1, hid1, len1, mask1) = find_event_full(n1, EV_ASK_HEART, ev)
+    assert(ok1 && hid1 == 10 && len1 == 3 && mask1 == 2)
+    let rep_h = tick(REQ_REPLAY, 0, mut f, mut u, mut ev)
+    assert(find_event(rep_h, EV_ASK_HEART, ev) == 10)
+    assert(u[U_BIOME] == BIOME_VILLAGE)
+    assert(u[U_WORD_LEN] == 3u32)
+    assert(u[U_WORD_TOKS + 1u64] == 210u32)
+    run(120u64, mut f, mut u, mut ev)
+    assert(floating_slot(220, f) >= 0)
+    assert(tap_letter(18, mut f, mut u, mut ev) >= 0) // s
+    run(20u64, mut f, mut u, mut ev)
+    assert(tap_letter(3, mut f, mut u, mut ev) >= 0)  // d
+    run(20u64, mut f, mut u, mut ev)
+    let st1 = tick(REQ_HEART_STAMP, 1, mut f, mut u, mut ev)
+    let (oks1, sslot1, shid1, sreg1) = find_event_full(st1, EV_HEART_STAMP, ev)
+    assert(oks1 && sslot1 == 1 && shid1 == 10 && sreg1 == 0)
+    let saw_tricky_good = false
+    for _ in 0u64..160u64 {
+        let sn = tick(0, 0, mut f, mut u, mut ev)
+        let (okg, ghid, greg, _) = find_event_full(sn, EV_HEART_GOOD, ev)
+        if okg {
+            assert(ghid == 10 && greg == 0)
+            saw_tricky_good = true
+            break
+        }
+    }
+    assert(saw_tricky_good)
+    assert((u[U_HEART_UNLOCKED_MASK] & (1u32 << 10u32)) != 0u32)
+
+    // 2) Tricky Heart Word: 'the' (0 -> len 2: th=202, e=4, mask=2) using 3D Heart Stamp token (220).
+    let n2 = tick(REQ_HEART, 0, mut f, mut u, mut ev)
+    let (ok2, hid2, len2, mask2) = find_event_full(n2, EV_ASK_HEART, ev)
+    assert(ok2 && hid2 == 0 && len2 == 2 && mask2 == 2)
+    run(120u64, mut f, mut u, mut ev)
+    assert(tap_letter(202, mut f, mut u, mut ev) >= 0) // th
+    run(20u64, mut f, mut u, mut ev)
+    let hc = tap_letter(220, mut f, mut u, mut ev)      // ❤️ token
+    let (oks2, sslot2, shid2, sreg2) = find_event_full(hc, EV_HEART_STAMP, ev)
+    assert(oks2 && sslot2 == 1 && shid2 == 0 && sreg2 == 0)
+    assert(wait_for(EV_HEART_GOOD, 160u64, mut f, mut u, mut ev) == 0)
+    assert((u[U_HEART_UNLOCKED_MASK] & 1u32) != 0u32)
+
+    // 3) Regular Green Star Heart Word: 'and' (3 -> len 3: a=0, n=13, d=3, mask=0).
+    let n3 = tick(REQ_HEART, 3, mut f, mut u, mut ev)
+    let (ok3, hid3, len3, mask3) = find_event_full(n3, EV_ASK_HEART, ev)
+    assert(ok3 && hid3 == 3 && len3 == 3 && mask3 == 0)
+    run(120u64, mut f, mut u, mut ev)
+    assert(floating_slot(220, f) == -1) // no tricky heart token for regular word
+    assert(tap_letter(0, mut f, mut u, mut ev) >= 0)
+    run(20u64, mut f, mut u, mut ev)
+    assert(tap_letter(13, mut f, mut u, mut ev) >= 0)
+    run(20u64, mut f, mut u, mut ev)
+    assert(tap_letter(3, mut f, mut u, mut ev) >= 0)
+    // Wait for landing and EV_HEART_GOOD with isRegular == 1.
+    let saw_reg_good = false
+    for _ in 0u64..160u64 {
+        let sn = tick(0, 0, mut f, mut u, mut ev)
+        let (okg, ghid, greg, _) = find_event_full(sn, EV_HEART_GOOD, ev)
+        if okg {
+            assert(ghid == 3 && greg == 1)
+            saw_reg_good = true
+            break
+        }
+    }
+    assert(saw_reg_good)
+    assert((u[U_HEART_UNLOCKED_MASK] & (1u32 << 3u32)) != 0u32)
+}
+
+/// Whether every empty place in the word has a floating letter that fits it.
+priv fn can_finish_word(f: [f32], u: [u32]) -> bool {
+    let heart_mask = if u[U_MODE] == MODE_HEART { u[U_HEART_MASK] } else { 0u32 }
+    for place in 0u32..u[U_WORD_LEN] {
+        let bit = 1u32 << place
+        if (u[U_FILLED] & bit) == 0u32 {
+            let id = if (heart_mask & bit) != 0u32 { TOK_HEART } else { u[U_WORD_TOKS + place.to_u64()].to_i32() }
+            if floating_slot(id, f) < 0 { return false }
+        }
+    }
+    true
+}
+
+test "every empty place in a word can be filled, however the letters are tapped" {
+    let f = f32s(STATE_F32_LEN)
+    let u = u32s(STATE_U32_LEN)
+    let ev = events()
+    let _ = init(5u32, mut f, mut u)
+    let dice = u32s(2u64)
+    dice[1u64] = 77u32
+    let requests: Vec<i32> = [REQ_WORDS, REQ_MISSING, REQ_HEART]
+    for difficulty in 0i32..3i32 {
+        for stage in 2i32..7i32 {
+            for r in 0u64..3u64 {
+                let _ = tick(REQ_STAGE, stage, mut f, mut u, mut ev)
+                let _ = tick(REQ_DIFF, difficulty, mut f, mut u, mut ev)
+                let _ = tick(requests[r], if r == 1u64 { 3 } else { -1 }, mut f, mut u, mut ev)
+                let first_round = u[U_ROUND]
+                // Tap any letter at random, right or wrong, several times a second.
+                for _ in 0u64..300u64 {
+                    if u[U_PHASE] == PHASE_PLAY { assert(can_finish_word(f, u)) }
+                    let slot = rand_u32(mut dice) % 6u32
+                    let o = letter_at(slot.to_u64())
+                    if f[o] == L_FLOAT && u[U_PHASE] == PHASE_PLAY {
+                        let _ = tap_letter(f[o + LETTER_ID].to_i32(), mut f, mut u, mut ev)
+                    }
+                    run(6u64, mut f, mut u, mut ev)
+                }
+                assert(u[U_ROUND] > first_round)
+            }
+        }
+    }
+}

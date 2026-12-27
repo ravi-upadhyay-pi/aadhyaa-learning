@@ -1,0 +1,124 @@
+/// Starting, saving, and stepping the game.
+namespace cove
+
+pub fn init(seed: u32, mut f: [f32], mut u: [u32]) -> i32 {
+    if f.len() < STATE_F32_LEN || u.len() < STATE_U32_LEN { return -1 }
+    for i in 0u64..STATE_F32_LEN { f[i] = 0.0 }
+    for i in 0u64..STATE_U32_LEN { u[i] = 0u32 }
+    u[U_MAGIC] = INIT_MAGIC
+    u[1u64] = if seed == 0u32 { 0x51A7C07Eu32 } else { seed }
+    u[U_DIFF] = DIFF_EASY
+    u[U_EFF_DIFF] = DIFF_EASY
+    u[U_MISS_CFG] = MISS_MIX
+    u[U_STAGE_OVERRIDE] = 255u32
+    u[U_MATH_OVERRIDE] = 255u32
+    u[U_DECODE_FLIP_IDX] = 99u32
+    u[U_AGE_PRESET] = 1u32
+    0
+}
+
+priv fn restore(packed: i32, mut f: [f32], mut u: [u32]) {
+    let bits = packed.to_u32()
+    for i in 0u64..CRITTER_CAP {
+        if ((bits >> i.to_u32()) & 1u32) == 1u32 {
+            unlock(i.to_i32(), mut u)
+            f[critter_at(i)] = C_HOME
+        }
+    }
+    u[U_COUNT] = unlocked_count(u)
+    u[CURSOR_LETTER] = (bits >> 18u32) & 0xFFFu32
+}
+
+priv fn update_bear(dt: f32, mut f: [f32], u: [u32]) {
+    f[F_BEAR_POSE_T] = f[F_BEAR_POSE_T] + dt
+    let phase = u[U_PHASE]
+    let mode = u[U_MODE]
+    let want: f32 = if phase == PHASE_HATCH {
+        5.0
+    } else if phase == PHASE_CHEER || phase == PHASE_BLEND || phase == PHASE_PARADE {
+        4.0
+    } else if f[F_BEAR_POSE] == 2.0 && f[F_BEAR_POSE_T] < 0.65 {
+        2.0
+    } else if mode == MODE_STARGRID && u[U_STARGRID_SUBMODE] == 0u32 && phase == PHASE_PLAY && f[F_SHUTTER_OPEN] < 0.5 {
+        3.0
+    } else {
+        0.0
+    }
+    if want != f[F_BEAR_POSE] {
+        f[F_BEAR_POSE] = want
+        f[F_BEAR_POSE_T] = 0.0
+    }
+}
+
+/// Where each age group starts: difficulty, reading stage, math skill, missing letter place.
+priv fn age_preset(preset: u32) -> (u32, u32, u32, u32) {
+    match preset {
+        0u32 => (DIFF_EASY, 0u32, SKILL_SUBITIZE_5, MISS_START)
+        1u32 => (DIFF_MED, 1u32, SKILL_FRAME_10, MISS_MIX)
+        2u32 => (DIFF_MED, 3u32, SKILL_COMPARE_QTY, MISS_MIX)
+        _ => (DIFF_HARD, 5u32, SKILL_BOND_10, MISS_MIX)
+    }
+}
+
+priv fn apply_age_preset(preset: i32, mut u: [u32]) {
+    let p = clamp(preset.to_f32(), 0.0, 3.0).to_u32()
+    let (diff, stage, skill, place) = age_preset(p)
+    u[U_AGE_PRESET] = p
+    u[U_DIFF] = diff
+    u[U_STAGE] = stage
+    u[U_MATH_SKILL] = skill
+    u[U_MISS_CFG] = place
+    u[U_STAGE_OVERRIDE] = 255u32
+    u[U_MATH_OVERRIDE] = 255u32
+    u[U_SCAFFOLD_STREAK] = 0u32
+    recompute_eff_diff(mut u)
+}
+
+/// Forgets what the child has done, and keeps what a parent has chosen.
+priv fn reset_progress(mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    let keep_seed = u[1u64]
+    let keep_preset = u[U_AGE_PRESET]
+    let keep_diff = u[U_DIFF]
+    let keep_miss = u[U_MISS_CFG]
+    let keep_st_ovr = u[U_STAGE_OVERRIDE]
+    let keep_ma_ovr = u[U_MATH_OVERRIDE]
+    let keep_mode = u[U_MODE]
+    let keep_biome = u[U_BIOME]
+
+    let _ = init(keep_seed, mut f, mut u)
+    u[U_AGE_PRESET] = keep_preset
+    u[U_DIFF] = keep_diff
+    u[U_MISS_CFG] = keep_miss
+    u[U_STAGE_OVERRIDE] = keep_st_ovr
+    u[U_MATH_OVERRIDE] = keep_ma_ovr
+    let (_, stage, skill, _) = age_preset(keep_preset)
+    u[U_STAGE] = if keep_st_ovr <= 7u32 { keep_st_ovr } else { stage }
+    u[U_MATH_SKILL] = if keep_ma_ovr <= 9u32 { keep_ma_ovr } else { skill }
+    recompute_eff_diff(mut u)
+
+    if keep_mode != MODE_TITLE {
+        enter_mode_internal(keep_mode, -1, keep_biome.to_i32(), mut f, mut u, mut ev)
+    }
+    emit(EV_DIFF, u[U_DIFF].to_i32(), u[U_MISS_CFG].to_i32(), 0, mut u, mut ev)
+}
+
+/// Advances the game by `frame_time` seconds and returns how many events it wrote.
+pub fn step(frame_time: f32, req: i32, arg: i32, mut f: [f32], mut u: [u32], mut ev: [i32]) -> i32 {
+    if f.len() < STATE_F32_LEN || u.len() < STATE_U32_LEN
+        || ev.len() < EVENT_CAP * EVENT_STRIDE {
+        return -1
+    }
+    if u[U_MAGIC] != INIT_MAGIC { return -2 }
+    let dt = clamp(frame_time, 0.0005, 0.05)
+    u[U_FRAME] = u[U_FRAME] + 1u32
+    u[U_EVENTS] = 0u32
+    f[F_INPUT_LOCK] = max2(f[F_INPUT_LOCK] - dt, 0.0)
+
+    if req != 0 { handle_request(req, arg, mut f, mut u, mut ev) }
+
+    step_flow(dt, mut f, mut u, mut ev)
+    step_hints(dt, mut f, mut u, mut ev)
+    step_letters(dt, mut f, mut u, mut ev)
+    update_bear(dt, mut f, u)
+    u[U_EVENTS].to_i32()
+}

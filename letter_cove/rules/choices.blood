@@ -1,0 +1,178 @@
+/// Picks wrong answers that are fair: near enough to teach, never a trick.
+namespace cove
+
+/// Pairs that look or sound alike, never offered together in Easy/Medium,
+/// and intentionally tested in Hard.
+pub fn confusable(a: i32, b: i32) -> bool {
+    if a < 0 || b < 0 || a >= 26 || b >= 26 { return false }
+    let lo = if a < b { a } else { b }
+    let hi = if a < b { b } else { a }
+    match (lo, hi) {
+        (0, 4) => true   // a e
+        (0, 14) => true  // a o
+        (0, 20) => true  // a u
+        (1, 3) => true   // b d
+        (1, 15) => true  // b p
+        (1, 16) => true  // b q
+        (2, 10) => true  // c k
+        (2, 16) => true  // c q
+        (3, 15) => true  // d p
+        (3, 16) => true  // d q
+        (4, 8) => true   // e i
+        (5, 21) => true  // f v
+        (6, 9) => true   // g j
+        (6, 16) => true  // g q
+        (8, 9) => true   // i j
+        (8, 11) => true  // i l
+        (10, 16) => true // k q
+        (12, 13) => true // m n
+        (12, 22) => true // m w
+        (13, 20) => true // n u
+        (14, 20) => true // o u
+        (15, 16) => true // p q
+        (18, 25) => true // s z
+        (20, 21) => true // u v
+        (21, 22) => true // v w
+        (21, 24) => true // v y
+        _ => false
+    }
+}
+
+pub fn is_hunt_safe_distractor(target: i32, st: i32, diff: u32, stage: u32) -> bool {
+    if st == target { return false }
+    let ck = (target == 2 && st == 10) || (target == 10 && st == 2)
+    if ck { return false }
+    if (diff != DIFF_HARD || stage <= 2u32) && confusable(target, st) { return false }
+    if stage <= 2u32 && letter_stage(st) > 2u32 { return false }
+    true
+}
+
+priv fn foil_score(w: i32, cand: i32, diff: u32, shift: i32) -> i32 {
+    let (wn, wa, wb, wc, wd) = word_tokens(w)
+    let (cn, ca, cb, cc, cd) = word_tokens(cand)
+    let m0 = if wa == ca { 1i32 } else { 0i32 }
+    let m1 = if wb == cb { 1i32 } else { 0i32 }
+    let m2 = if wc == cc { 1i32 } else { 0i32 }
+    let m3 = if wn == 4 && cn == 4 && wd == cd { 1i32 } else { 0i32 }
+    let shared = m0 + m1 + m2 + m3
+    let len_bonus: i32 = if wn == cn { 1000i32 } else { 0i32 }
+    let rev = confusable(wa, ca) || confusable(wc, cc)
+    let base: i32 = if diff == DIFF_EASY {
+        if shared == 1 && !rev { 300i32 } else if shared >= 2 && !rev { 200i32 } else if shared == 1 { 150i32 } else { 50i32 }
+    } else if diff == DIFF_MED {
+        if shared >= 2 && m1 == 1 { 500i32 }
+        else if shared >= 2 { 380i32 }
+        else if shared == 1 && m0 == 1 { 240i32 }
+        else if shared == 1 { 160i32 }
+        else { 40i32 }
+    } else {
+        if m0 == 1 && m2 == 1 && m1 == 0 { 600i32 }
+        else if m0 == 1 && m1 == 0 { 480i32 }
+        else if shared >= 2 { 420i32 }
+        else if rev { 320i32 }
+        else if shared == 1 { 180i32 }
+        else { 50i32 }
+    }
+    len_bonus + base * 128 + ((cand + shift) % ALL_WORDS)
+}
+
+/// Fills `out[0..count-1]` with `w` plus `count - 1` minimal-pair distractors.
+pub fn pick_decode_foils(w: i32, diff: u32, count: u32, mut u: [u32], mut out: [i32]) {
+    let n = count.to_u64()
+    if n == 0u64 || out.len() < n { return }
+    out[0u64] = w
+    let shift = (rand_u32(mut u) % ALL_WORDS.to_u32()).to_i32()
+    let used = 1u64
+    while used < n {
+        let best_w: i32 = -1
+        let best_s: i32 = -1
+        for cand in 0i32..ALL_WORDS {
+            if is_decodable_word(cand) {
+                let dup = false
+                for k in 0u64..used {
+                    if out[k] == cand { dup = true }
+                }
+                if !dup {
+                    let sc = foil_score(w, cand, diff, shift)
+                    if sc > best_s {
+                        best_s = sc
+                        best_w = cand
+                    }
+                }
+            }
+        }
+        if best_w < 0 { break }
+        out[used] = best_w
+        used += 1u64
+    }
+}
+
+/// A wrong-answer letter that is distinct from, and not confusable with, any of
+/// the letters already on offer (`-1` entries are ignored).
+pub fn distractor5(a: i32, b: i32, c: i32, d: i32, e: i32, mut u: [u32]) -> i32 {
+    // Before the child has met many letters, stay inside the first teaching group.
+    let pool = if u[CURSOR_LETTER] < 8u32 { 10u32 } else { 20u32 }
+    let start = rand_u32(mut u) % pool
+    for k in 0u64..26u64 {
+        let i = if k < pool.to_u64() { (start + k.to_u32()) % pool } else { k.to_u32() }
+        let x = teach_order(i.to_i32())
+        let clash = x == a || x == b || x == c || x == d || x == e
+            || (a >= 0 && confusable(a, x)) || (b >= 0 && confusable(b, x))
+            || (c >= 0 && confusable(c, x)) || (d >= 0 && confusable(d, x))
+            || (e >= 0 && confusable(e, x))
+        if !clash { return x }
+    }
+    // Only reachable for vowel-heavy sets: fall back to plain distinctness.
+    for k in 0u64..26u64 {
+        let x = teach_order(k.to_i32())
+        if x != a && x != b && x != c && x != d && x != e { return x }
+    }
+    18
+}
+
+/// Four-slot convenience wrapper around `distractor5`.
+pub fn distractor(a: i32, b: i32, c: i32, d: i32, mut u: [u32]) -> i32 {
+    distractor5(a, b, c, d, -1, mut u)
+}
+
+/// Hard-mode distractor: prefers confusable look-alike / sound-alike letters first
+/// (or short vowels when `target` is a vowel, or sibling digraphs for `200..204`),
+/// avoiding duplicates in `(a, b, c, d, e)`.
+pub fn distractor_hard(target: i32, a: i32, b: i32, c: i32, d: i32, e: i32, mut u: [u32]) -> i32 {
+    let start = rand_u32(mut u) % 26u32
+    if target >= TOK_SH && target <= TOK_NG {
+        for k in 0u32..5u32 {
+            let x = TOK_SH + ((start + k) % 5u32).to_i32()
+            if x != a && x != b && x != c && x != d && x != e { return x }
+        }
+    }
+    let target_vowel = target >= 0 && target < 26 && is_vowel(target)
+    for k in 0u64..26u64 {
+        let x = ((start + k.to_u32()) % 26u32).to_i32()
+        let fresh = x != a && x != b && x != c && x != d && x != e
+        let trap = if target_vowel { is_vowel(x) } else { confusable(target, x) }
+        if fresh && trap { return x }
+    }
+    for k in 0u64..26u64 {
+        let x = teach_order(((start + k.to_u32()) % 26u32).to_i32())
+        if x != a && x != b && x != c && x != d && x != e { return x }
+    }
+    18
+}
+
+priv fn pick_distractor(target: i32, a: i32, b: i32, c: i32, d: i32, e: i32, mut u: [u32]) -> i32 {
+    if eff_diff(u) == DIFF_HARD {
+        distractor_hard(target, a, b, c, d, e, mut u)
+    } else {
+        distractor5(a, b, c, d, e, mut u)
+    }
+}
+
+priv fn shuffle_slots(n: u64, mut ids: [i32], mut u: [u32]) {
+    for i in 0u64..n {
+        let j = (rand_u32(mut u) % n.to_u32()).to_u64()
+        let tmp = ids[i]
+        ids[i] = ids[j]
+        ids[j] = tmp
+    }
+}

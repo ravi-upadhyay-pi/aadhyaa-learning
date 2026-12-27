@@ -1,0 +1,162 @@
+/// Read the Word: sound a word out, then pick its picture.
+namespace cove
+
+/// 70/30 Leitner retrieval + stage-gated selection for Mystery Cargo Crates.
+pub fn next_decode_word(mut u: [u32]) -> i32 {
+    let round = u[U_ROUND]
+    let prev = u[U_WORD].to_i32()
+    let stage = active_stage(u)
+    let cur = u[U_CURSOR_DECODE]
+    u[U_CURSOR_DECODE] = cur + 1u32
+
+    if stage >= 6u32 {
+        let w = if (cur % 2u32) == 0u32 { stage6_word((cur / 2u32).to_i32()) } else { stage5_word((cur / 2u32).to_i32()) }
+        if w != prev { return w }
+        return stage6_word(((cur / 2u32) + 1u32).to_i32())
+    }
+    if stage == 5u32 {
+        let w = stage5_word(cur.to_i32())
+        if w != prev { return w }
+        return stage5_word((cur + 1u32).to_i32())
+    }
+
+    // Always prioritize due Box-0 scaffolded items or 30% Leitner retrieval slots.
+    let check_retrieval = (cur % 10u32) >= 7u32
+    let best_due: i32 = -1
+    let best_box: u32 = 99u32
+    for w in 0i32..THREE_LETTER_WORDS {
+        if w != prev {
+            let wi = w.to_u64()
+            let due = u[U_WORD_DUE_ROUND + wi]
+            let box = u[U_WORD_LEITNER_BOX + wi]
+            if due > 0u32 && due <= round && (box == 0u32 || check_retrieval) {
+                if box < best_box {
+                    best_box = box
+                    best_due = w
+                }
+            }
+        }
+    }
+    if best_due >= 0 { return best_due }
+
+    // Curated rich minimal-pair targets per stage.
+    let gate = if stage < 2u32 { 2u32 } else { stage }
+    for step in 0u32..24u32 {
+        let idx = (cur + step) % 21u32
+        let cand = match idx {
+            0u32 => 0   // cat
+            1u32 => 23  // cap
+            2u32 => 18  // map
+            3u32 => 20  // mop
+            4u32 => 2   // bat
+            5u32 => 1   // hat
+            6u32 => 8   // bug
+            7u32 => 9   // bus
+            8u32 => 21  // rug
+            9u32 => 11  // pig
+            10u32 => 12 // wig
+            11u32 => 14 // hen
+            12u32 => 19 // pen
+            13u32 => 16 // jet
+            14u32 => 17 // net
+            15u32 => 6  // pot
+            16u32 => 67 // sat
+            17u32 => 68 // sip
+            18u32 => 69 // mat
+            19u32 => 70 // man
+            _ => 71     // rat
+        }
+        if cand != prev && word_stage(cand) <= gate { return cand }
+    }
+    if prev == 0 { 18 } else { 0 }
+}
+
+pub const DECODE_RESCUE_IDLE: f32 = 14.0
+
+priv fn start_decode_round(word_req: i32, mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    clear_round_ui_flags(mut f, mut u)
+    let diff = eff_diff(u)
+    let w = if word_req >= 0 && is_decodable_word(word_req) {
+        word_req
+    } else {
+        next_decode_word(mut u)
+    }
+    let (len, t0, t1, t2, t3) = word_tokens(w)
+    let count: u32 = if diff == DIFF_HARD { 4u32 } else { 3u32 }
+    let foils: Vec<i32> = [0, 0, 0, 0]
+    pick_decode_foils(w, diff, count, mut u, mut foils)
+    shuffle_slots(count.to_u64(), mut foils, mut u)
+
+    let target_idx: u32 = 0u32
+    for i in 0u64..count.to_u64() {
+        u[U_HUNT_WORDS + i] = foils[i].to_u32()
+        if foils[i] == w { target_idx = i.to_u32() }
+    }
+
+    let full = (1u32 << len.to_u32()) - 1u32
+    u[U_WORD] = w.to_u32()
+    set_word_toks(len, t0, t1, t2, t3, mut u)
+    u[U_TARGET] = w.to_u32()
+    u[U_FILLED] = full
+    u[U_LANDED] = full
+    u[U_HUNT_COUNT] = count
+    u[U_DECODE_TARGET_IDX] = target_idx
+    u[U_ROUND] = u[U_ROUND] + 1u32
+    set_phase(PHASE_PLAY, mut f, mut u)
+
+    let dock_base: u64 = if len >= 4 { 8u64 } else { 9u64 }
+    for s in 0i32..len {
+        place_docked(dock_base + s.to_u64(), word_token(w, s), s, mut f)
+    }
+    emit(EV_ASK_DECODE, w, count.to_i32(), 0, mut u, mut ev)
+}
+
+priv fn rescue_decode(mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    let w = u[U_WORD].to_i32()
+    let target_idx = u[U_DECODE_TARGET_IDX].to_i32()
+    u[U_SCAFFOLDED] = 1u32
+    update_reading_mastery(2u32, false, w, mut u)
+    emit(EV_RESCUE, target_idx, w, 1, mut u, mut ev)
+    set_phase(PHASE_CHEER, mut f, mut u)
+}
+
+priv fn click_crate(idx: i32, mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    if f[F_INPUT_LOCK] > 0.0 { return }
+    if u[U_MODE] != MODE_DECODE || u[U_PHASE] != PHASE_PLAY || idx < 0 || idx.to_u32() >= u[U_HUNT_COUNT] { return }
+    let w = u[U_WORD].to_i32()
+    let target_idx = u[U_DECODE_TARGET_IDX].to_i32()
+    f[F_IDLE] = 0.0
+    f[F_NAG] = 0.0
+
+    if idx == target_idx {
+        f[F_INPUT_LOCK] = TAP_LOCK
+        let unassisted: i32 = if u[U_ROUND_MISSES] == 0u32 && u[U_SCAFFOLDED] == 0u32 { 1 } else { 0 }
+        update_reading_mastery(2u32, unassisted == 1, w, mut u)
+        if unassisted == 1 { award_match(mut u) }
+        emit(EV_DECODE_GOOD, idx, w, unassisted, mut u, mut ev)
+        set_phase(PHASE_CHEER, mut f, mut u)
+        return
+    }
+
+    u[U_ROUND_MISSES] = u[U_ROUND_MISSES] + 1u32
+    let misses = u[U_ROUND_MISSES]
+    let clicked_word = u[U_HUNT_WORDS + idx.to_u64()].to_i32()
+    let diff_slot = first_diff_slot(w, clicked_word)
+    u[U_DECODE_FLIP_IDX] = idx.to_u32()
+    u[U_DECODE_DIFF_SLOT] = diff_slot.to_u32()
+    encourage(mut f)
+
+    if misses == 1u32 {
+        f[F_INPUT_LOCK] = 0.22
+        u[U_DECODE_FADE_MASK] = 0u32
+        emit(EV_CRATE_FLIP, idx, clicked_word, diff_slot, mut u, mut ev)
+    } else if misses == 2u32 {
+        f[F_INPUT_LOCK] = TAP_LOCK
+        u[U_DECODE_FADE_MASK] = u[U_DECODE_FADE_MASK] | (1u32 << idx.to_u32())
+        if idx >= 0 && idx < 4 { f[F_CHOICE_DIM + idx.to_u64()] = 0.58 }
+        emit(EV_STRETCH, w, 2, idx, mut u, mut ev)
+    } else {
+        f[F_INPUT_LOCK] = TAP_LOCK
+        rescue_decode(mut f, mut u, mut ev)
+    }
+}

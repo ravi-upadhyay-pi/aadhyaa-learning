@@ -1,0 +1,32 @@
+load("@rules_blood//buck2:defs.bzl", "blood_library", "blood_test", "blood_wasm")
+
+# The game's rules, written in Blood.
+
+RULES = glob(
+    ["rules/*.blood"],
+    exclude = ["rules/wasm_abi.blood"],
+)
+
+blood_library(
+    name = "cove",
+    srcs = RULES,
+)
+
+blood_test(
+    name = "rules_test",
+    srcs = RULES + glob(["rules/tests/*.blood"]),
+)
+
+blood_wasm(
+    name = "cove_wasm",
+    srcs = ["rules/wasm_abi.blood"],
+    cpu = "-mno-simd128",
+    ffi_symbols = [
+        "cove_init",
+        "cove_layout",
+        "cove_stage_layout",
+        "cove_step",
+    ],
+    release = True,
+    deps = [":cove"],
+)

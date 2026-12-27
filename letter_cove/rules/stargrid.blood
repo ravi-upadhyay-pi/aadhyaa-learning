@@ -1,0 +1,142 @@
+/// Count & Fill: count stars that hide after a moment, or fill a grid.
+namespace cove
+
+pub fn stargrid_flash_dur(diff: u32) -> f32 {
+    if diff == 0u32 { 2.2 } else if diff == 1u32 { 2.0 } else { 1.8 }
+}
+
+pub fn start_stargrid_round(submode_req: i32, mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    reset_math_round_flags(mut f, mut u)
+    let diff = u[U_EFF_DIFF]
+    let skill = active_math_skill(u)
+    let submode: u32 = if submode_req == 0 || submode_req == 1 {
+        submode_req.to_u32()
+    } else if u[U_GRID_TARGET_VAL] == 0u32 {
+        0u32
+    } else {
+        1u32 - (u[U_STARGRID_SUBMODE] & 1u32)
+    }
+    u[U_STARGRID_SUBMODE] = submode
+    u[U_PEEK_COUNT] = 0u32
+
+    if submode == 0u32 {
+        let min_v: i32 = if skill == SKILL_TEEN_10_PLUS || diff == 2u32 { 11 }
+            else if skill == SKILL_FRAME_10 || diff == 1u32 { 4 }
+            else { 1 }
+        let max_v: i32 = if skill == SKILL_TEEN_10_PLUS || diff == 2u32 { 20 }
+            else if skill == SKILL_FRAME_10 || diff == 1u32 { 10 }
+            else { 5 }
+        let target = min_v + (rand_u32(mut u) % (max_v - min_v + 1).to_u32()).to_i32()
+        u[U_TARGET] = target.to_u32()
+        u[U_GRID_TARGET_VAL] = target.to_u32()
+        u[U_STARGRID_PREFILLED] = target.to_u32()
+        let mask: u32 = if target >= 20 { 0xFFFFFu32 } else { (1u32 << target.to_u32()) - 1u32 }
+        u[U_GRID_FILLED_MASK] = mask
+
+        f[F_SHUTTER_OPEN] = 1.0
+        let n: u32 = if diff == 0u32 { 3u32 } else if diff == 1u32 { 4u32 } else { 5u32 }
+        let ids = build_num_choices(target, min_v, max_v, n, 100, diff == 2u32, false, mut u)
+        place_choices(n, ids.view_of(), mut f, mut u)
+        emit(EV_ASK_STARGRID, 0, target, 0, mut u, mut ev)
+    } else {
+        let target: i32 = if diff == 0u32 {
+            3 + (rand_u32(mut u) % 3u32).to_i32()
+        } else {
+            if (u[U_ROUND] % 2u32) == 0u32 { 10 } else { 6 + (rand_u32(mut u) % 5u32).to_i32() }
+        }
+        let prefilled: i32 = if target == 10 && diff > 0u32 && (u[U_ROUND] % 2u32) == 0u32 {
+            3 + (rand_u32(mut u) % 5u32).to_i32()
+        } else {
+            0
+        }
+        u[U_TARGET] = target.to_u32()
+        u[U_GRID_TARGET_VAL] = target.to_u32()
+        u[U_STARGRID_PREFILLED] = prefilled.to_u32()
+        u[U_GRID_FILLED_MASK] = if prefilled > 0 { (1u32 << prefilled.to_u32()) - 1u32 } else { 0u32 }
+        f[F_SHUTTER_OPEN] = 1.0
+        emit(EV_ASK_STARGRID, 1, target, prefilled, mut u, mut ev)
+    }
+}
+
+pub fn step_stargrid(dt: f32, mut f: [f32], mut u: [u32]) {
+    if u[U_MODE] != MODE_STARGRID || u[U_PHASE] != PHASE_PLAY {
+        return
+    }
+    if u[U_STARGRID_SUBMODE] != 0u32 {
+        f[F_SHUTTER_OPEN] = 1.0
+        return
+    }
+    let stay_open = u[U_PEEK_COUNT] >= 2u32 || u[U_ROUND_MISSES] >= 2u32
+    if stay_open {
+        f[F_SHUTTER_OPEN] = f[F_SHUTTER_OPEN] + (1.0 - f[F_SHUTTER_OPEN]) * (1.0 - exp(-8.0 * dt))
+    } else {
+        f[F_SHUTTER_AGE] = f[F_SHUTTER_AGE] + dt
+        let dur = stargrid_flash_dur(u[U_EFF_DIFF])
+        let goal: f32 = if f[F_SHUTTER_AGE] < dur { 1.0 } else { 0.0 }
+        f[F_SHUTTER_OPEN] = f[F_SHUTTER_OPEN] + (goal - f[F_SHUTTER_OPEN]) * (1.0 - exp(-10.0 * dt))
+        if f[F_SHUTTER_AGE] >= dur && f[F_SHUTTER_OPEN] < 0.02 {
+            f[F_SHUTTER_OPEN] = 0.0
+        }
+    }
+}
+
+pub fn handle_peek_again(mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    if u[U_MODE] != MODE_STARGRID || u[U_PHASE] != PHASE_PLAY {
+        return
+    }
+    u[U_PEEK_COUNT] = u[U_PEEK_COUNT] + 1u32
+    f[F_SHUTTER_OPEN] = 1.0
+    f[F_SHUTTER_AGE] = 0.0
+    let stay_open = if u[U_PEEK_COUNT] >= 2u32 || u[U_ROUND_MISSES] >= 2u32 { 1 } else { 0 }
+    emit(EV_STARGRID_PEEK, u[U_PEEK_COUNT].to_i32(), stay_open, 0, mut u, mut ev)
+}
+
+pub fn handle_pod_cell_stargrid(cell: i32, mut f: [f32], mut u: [u32], mut ev: [i32]) -> bool {
+    if u[U_STARGRID_SUBMODE] != 1u32 || u[U_PHASE] != PHASE_PLAY {
+        return false
+    }
+    let cap: i32 = if u[U_GRID_TARGET_VAL] > 10u32 { 20 } else { 10 }
+    let mask = u[U_GRID_FILLED_MASK]
+    let slot: i32 = -1
+    if cell >= 0 && cell < cap && (mask & (1u32 << cell.to_u32())) == 0u32 {
+        slot = cell
+    } else {
+        for s in 0i32..cap {
+            if (mask & (1u32 << s.to_u32())) == 0u32 { slot = s; break }
+        }
+    }
+    if slot < 0 { return false }
+    mask = mask | (1u32 << slot.to_u32())
+    u[U_GRID_FILLED_MASK] = mask
+
+    let filled: i32 = 0
+    for s in 0i32..cap {
+        if (mask & (1u32 << s.to_u32())) != 0u32 { filled += 1 }
+    }
+    let target = u[U_GRID_TARGET_VAL].to_i32()
+    let anchor = if filled == 5 { 5 } else if filled == 10 { 10 } else { 0 }
+    emit(EV_NUM_STEP, filled, target, anchor, mut u, mut ev)
+    if filled >= target {
+        let sk = if target <= 5 { SKILL_SUBITIZE_5 } else { SKILL_FRAME_10 }
+        record_math_outcome(sk, u[U_ROUND_MISSES] == 0u32, mut u)
+        emit(EV_NUM_GOOD, filled, 0, u[U_STARGRID_PREFILLED].to_i32(), mut u, mut ev)
+        return true
+    }
+    false
+}
+
+priv fn tap_star_count(i: u64, mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    if is_right_number(i, f, u) {
+        let target = u[U_TARGET]
+        let skill = if target <= 5u32 { SKILL_SUBITIZE_5 } else if target <= 10u32 { SKILL_FRAME_10 } else { SKILL_TEEN_10_PLUS }
+        accept_answer(i, skill, u[U_ROUND_MISSES] == 0u32 && u[U_PEEK_COUNT] < 2u32, mut f, mut u, mut ev)
+        return
+    }
+    count_miss(i, mut f, mut u)
+    if u[U_ROUND_MISSES] >= 2u32 {
+        u[U_CPA_STEPDOWN] = 1u32
+        f[F_SHUTTER_OPEN] = 1.0
+        emit(EV_STARGRID_PEEK, u[U_PEEK_COUNT].to_i32(), 1, 0, mut u, mut ev)
+    }
+    reject_number(i, mut f, mut u, mut ev)
+}

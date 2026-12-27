@@ -1,0 +1,189 @@
+/// Starts With: find every picture that starts with a letter.
+namespace cove
+
+/// Target starting letters for Starts-With Letter Hunt.
+pub fn hunt_target(i: i32, diff: u32) -> i32 {
+    if diff == DIFF_EASY {
+        return match i % 8 {
+            0 => 2   // c (cat, cup, cap, car, cake)
+            1 => 1   // b (bat, bug, bus, bed, box, ball, boat)
+            2 => 18  // s (sun, star, sock)
+            3 => 12  // m (map, mop, moon)
+            4 => 15  // p (pig, pot, pen)
+            5 => 3   // d (dog, duck, drum)
+            6 => 5   // f (fox, fish, frog)
+            _ => 7   // h (hat, hen, heart)
+        }
+    }
+    if diff == DIFF_MED {
+        return match i % 14 {
+            0 => 2
+            1 => 1
+            2 => 18
+            3 => 12
+            4 => 15
+            5 => 3
+            6 => 5
+            7 => 7
+            8 => 6   // g
+            9 => 9   // j
+            10 => 11 // l
+            11 => 17 // r
+            12 => 21 // v
+            _ => 22  // w
+        }
+    }
+    match i % 17 {
+        0 => 2
+        1 => 1
+        2 => 18
+        3 => 12
+        4 => 15
+        5 => 3
+        6 => 5
+        7 => 7
+        8 => 6
+        9 => 9
+        10 => 10 // k
+        11 => 11
+        12 => 13 // n
+        13 => 17
+        14 => 19 // t
+        15 => 21
+        _ => 22
+    }
+}
+
+/// Stage-hygienic Hunt target selector: Stage 0–2 & Easy stay within taught
+/// Stage 1–2 letters (`s, p, t, n, m, d, g, c`) and never mix `c/k`.
+pub fn hunt_target_stage(i: i32, diff: u32, stage: u32) -> i32 {
+    if stage <= 2u32 || diff == DIFF_EASY {
+        return match i % 8 {
+            0 => 18 // s (sun, sock, star)
+            1 => 15 // p (pig, pot, pen)
+            2 => 19 // t (tent, turtle)
+            3 => 13 // n (net, nest)
+            4 => 12 // m (map, mop, moon)
+            5 => 3  // d (dog, duck, drum)
+            6 => 6  // g (gift, goat, grapes)
+            _ => 2  // c (cat, cup, cap, car, cake)
+        }
+    }
+    if stage == 3u32 {
+        return match i % 13 {
+            0 => 18
+            1 => 15
+            2 => 12
+            3 => 3
+            4 => 6
+            5 => 2
+            6 => 1  // b
+            7 => 5  // f
+            8 => 7  // h
+            9 => 11 // l
+            10 => 17 // r
+            11 => 19 // t
+            _ => 13 // n
+        }
+    }
+    hunt_target(i, diff)
+}
+
+priv fn start_hunt_round(mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    clear_round_ui_flags(mut f, mut u)
+    let diff = eff_diff(u)
+    let stage = active_stage(u)
+    let cur = u[CURSOR_HUNT]
+    u[CURSOR_HUNT] = cur + 1u32
+    let target = hunt_target_stage(cur.to_i32(), diff, stage)
+    u[U_TARGET] = target.to_u32()
+    u[U_ROUND] = u[U_ROUND] + 1u32
+    set_phase(PHASE_PLAY, mut f, mut u)
+
+    let total: u64 = if diff == DIFF_EASY { 4u64 } else if diff == DIFF_MED { 5u64 } else { 6u64 }
+    let want_matches: u64 = if diff == DIFF_EASY { 2u64 } else { 3u64 }
+
+    let matches: Vec<i32> = []
+    let others: Vec<i32> = []
+    let fallback: Vec<i32> = []
+    let shift = (rand_u32(mut u) % ALL_WORDS.to_u32()).to_i32()
+    for k in 0i32..ALL_WORDS {
+        let w = (k + shift) % ALL_WORDS
+        if !is_digraph_initial(w) {
+            let st = all_word_start(w)
+            if st == target {
+                matches.push(w)
+            } else {
+                let ck = (target == 2 && st == 10) || (target == 10 && st == 2)
+                if is_hunt_safe_distractor(target, st, diff, stage) {
+                    others.push(w)
+                } else if !ck && !confusable(target, st) {
+                    fallback.push(w)
+                }
+            }
+        }
+    }
+    let mcount = if matches.len() < want_matches { matches.len() } else { want_matches }
+    let cards: Vec<i32> = []
+    for i in 0u64..mcount { cards.push(matches[i]) }
+    let oi: u64 = 0u64
+    while cards.len() < total && oi < others.len() {
+        cards.push(others[oi])
+        oi += 1u64
+    }
+    let fi: u64 = 0u64
+    while cards.len() < total && fi < fallback.len() {
+        cards.push(fallback[fi])
+        fi += 1u64
+    }
+    shuffle_slots(cards.len(), mut cards, mut u)
+
+    let mask: u32 = 0u32
+    for i in 0u64..cards.len() {
+        u[U_HUNT_WORDS + i] = cards[i].to_u32()
+        if all_word_start(cards[i]) == target { mask = mask | (1u32 << i.to_u32()) }
+    }
+    u[U_HUNT_COUNT] = cards.len().to_u32()
+    u[U_HUNT_MATCH_MASK] = mask
+    u[U_HUNT_FOUND_MASK] = 0u32
+
+    place_letter(0u64, target, 0.0, mut f)
+    emit(EV_ASK_HUNT, target, mcount.to_i32(), 0, mut u, mut ev)
+}
+
+priv fn tap_hunt_letter(i: u64, mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    f[letter_at(i) + LETTER_WOBBLE] = 0.5
+    emit(EV_ASK_HUNT, u[U_TARGET].to_i32(), popcount_6(u[U_HUNT_MATCH_MASK]), 1, mut u, mut ev)
+}
+
+priv fn click_hunt_card(idx: i32, mut f: [f32], mut u: [u32], mut ev: [i32]) {
+    if f[F_INPUT_LOCK] > 0.0 { return }
+    if u[U_MODE] != MODE_HUNT || u[U_PHASE] != PHASE_PLAY || idx < 0 || idx.to_u32() >= u[U_HUNT_COUNT] { return }
+    f[F_INPUT_LOCK] = TAP_LOCK
+    let w = u[U_HUNT_WORDS + idx.to_u64()].to_i32()
+    let bit = 1u32 << idx.to_u32()
+    let target = u[U_TARGET].to_i32()
+    let st = all_word_start(w)
+    f[F_IDLE] = 0.0
+    f[F_NAG] = 0.0
+    if st == target {
+        if (u[U_HUNT_FOUND_MASK] & bit) != 0u32 {
+            emit(EV_WORD, w, 1, 0, mut u, mut ev)
+            return
+        }
+        u[U_HUNT_FOUND_MASK] = u[U_HUNT_FOUND_MASK] | bit
+        let all_done = if u[U_HUNT_FOUND_MASK] == u[U_HUNT_MATCH_MASK] { 1 } else { 0 }
+        emit(EV_HUNT_GOOD, idx, w, all_done, mut u, mut ev)
+        if all_done == 1 {
+            record_match(target, mut u)
+            update_reading_mastery(0u32, true, -1, mut u)
+            award_match(mut u)
+            set_phase(PHASE_CHEER, mut f, mut u)
+        }
+    } else {
+        u[U_ROUND_MISSES] = u[U_ROUND_MISSES] + 1u32
+        if idx >= 0 && idx < 4 && u[U_ROUND_MISSES] >= 2u32 { f[F_CHOICE_DIM + idx.to_u64()] = 0.58 }
+        encourage(mut f)
+        emit(EV_HUNT_WRONG, idx, w, st, mut u, mut ev)
+    }
+}

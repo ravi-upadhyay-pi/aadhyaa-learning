@@ -246,7 +246,7 @@ async function boot() {
       container: stage25dContainer,
       onPickLetter: (slotIdx) => {
         unlockAudio();
-        presses.push({ letterSlot: slotIdx, retries: 24 });
+        presses.push({ letterSlot: slotIdx, round: cove.U[WORLD.round], secondsLeft: 0.6 });
       },
       onHoverLetter: (slotIdx) => {
         if (!audio.ctx) return;
@@ -1293,6 +1293,7 @@ async function boot() {
 
   function step(dt) {
     lastStepDt = dt;
+    while (presses[0] && presses[0].round !== cove.U[WORLD.round]) presses.shift();
     let press = presses.shift();
     let flags = 0;
     if (press && press.letterSlot !== undefined) {
@@ -1300,8 +1301,8 @@ async function boot() {
       const lState = cove.F[o];
       const lAge = cove.F[o + 9];
       const inputLock = cove.F[FRAME.inputLock] || 0;
-      if (lState === 1 && (lAge <= 0.25 || inputLock > 0) && press.retries > 0) {
-        press.retries--;
+      if (lState === 1 && (lAge <= 0.25 || inputLock > 0) && press.secondsLeft > 0) {
+        press.secondsLeft -= dt;
         presses.unshift(press);
         press = null;
       } else if (lState === 1) {

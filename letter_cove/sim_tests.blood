@@ -1868,3 +1868,47 @@ test "the right answer can be in any position" {
         assert(seen == 7u32)
     }
 }
+
+/// Whether every empty place in the word has a floating letter that fits it.
+priv fn can_finish_word(f: [f32], u: [u32]) -> bool {
+    let heart_mask = if u[cove_sim.U_MODE] == cove_sim.HEART { u[cove_sim.U_HEART_MASK] } else { 0u32 }
+    for place in 0u32..u[cove_sim.U_WORD_LEN] {
+        let bit = 1u32 << place
+        if (u[cove_sim.U_FILLED] & bit) == 0u32 {
+            let id = if (heart_mask & bit) != 0u32 { cove_phonics.TOK_HEART } else { u[cove_sim.U_WORD_TOKS + place.to_u64()].to_i32() }
+            if floating_slot(id, f) < 0 { return false }
+        }
+    }
+    true
+}
+
+test "every empty place in a word can be filled, however the letters are tapped" {
+    let f = f32s(cove_world.STATE_F32_LEN)
+    let u = u32s(cove_world.STATE_U32_LEN)
+    let ev = events()
+    let _ = cove_sim.init(5u32, mut f, mut u)
+    let dice = u32s(2u64)
+    dice[1u64] = 77u32
+    let requests: Vec<i32> = [cove_sim.REQ_WORDS, cove_sim.REQ_MISSING, cove_sim.REQ_HEART]
+    for difficulty in 0i32..3i32 {
+        for stage in 2i32..7i32 {
+            for r in 0u64..3u64 {
+                let _ = tick(cove_sim.REQ_STAGE, stage, mut f, mut u, mut ev)
+                let _ = tick(cove_sim.REQ_DIFF, difficulty, mut f, mut u, mut ev)
+                let _ = tick(requests[r], if r == 1u64 { 3 } else { -1 }, mut f, mut u, mut ev)
+                let first_round = u[cove_sim.U_ROUND]
+                // Tap any letter at random, right or wrong, several times a second.
+                for _ in 0u64..300u64 {
+                    if u[cove_sim.U_PHASE] == cove_sim.PLAY { assert(can_finish_word(f, u)) }
+                    let slot = cove_world.rand_u32(mut dice) % 6u32
+                    let o = cove_sim.letter_at(slot.to_u64())
+                    if f[o] == cove_sim.L_FLOAT && u[cove_sim.U_PHASE] == cove_sim.PLAY {
+                        let _ = click_letter(f[o + 1u64].to_i32(), mut f, mut u, mut ev)
+                    }
+                    run(6u64, mut f, mut u, mut ev)
+                }
+                assert(u[cove_sim.U_ROUND] > first_round)
+            }
+        }
+    }
+}

@@ -89,4 +89,17 @@ for (const [tray, count] of [['seesaw-0', WORLD.dinoLeft], ['seesaw-1', WORLD.di
   check(dinos.every((dino) => dino.getBoundingClientRect().height >= 40), `${tray} has tiny dinos`);
 }
 
+// Subtraction draws every dino in the sum, including the biggest ones.
+const HARD = 2;
+const SUBTRACT = 1;
+game.ask(REQ.diff, HARD);
+await waitFor('hard questions', () => game.cove.U[WORLD.diff] === HARD);
+for (let round = 0; round < 8; round++) {
+  const before = game.cove.U[WORLD.round];
+  game.ask(REQ.dino, SUBTRACT);
+  await waitFor('a subtraction round', () => game.cove.U[WORLD.round] > before);
+  const total = game.cove.U[WORLD.numA] + game.cove.U[WORLD.numB];
+  await waitFor(`${total} dinos`, () => document.querySelectorAll('.is-count .s25-baby-dino').length === total);
+}
+
 check(problems.length === 0, problems.join('\n'));

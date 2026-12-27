@@ -814,6 +814,7 @@ priv fn token_span(id: i32) -> f32 {
     }
 }
 
+/// Seats the choices in a random order. The stage draws them left to right by letter index.
 priv fn place_pier_choices(n: u32, ids: [i32], mut f: [f32], mut u: [u32]) {
     let rot = cove_world.rand_u32(mut u) % n
     let stride = if n == 4u32 { 3u32 } else if n == 5u32 { 2u32 } else if n == 6u32 { 5u32 } else { 1u32 }
@@ -845,7 +846,7 @@ priv fn place_pier_choices(n: u32, ids: [i32], mut f: [f32], mut u: [u32]) {
         let w = seat_w[s.to_u64()]
         let x = cursor + w * 0.5
         let z = 23.6 - 0.011 * x * x
-        place_letter(k, ids[k], x, z, 0.2 + s.to_f32() * 0.12, mut f)
+        place_letter(s.to_u64(), ids[k], x, z, 0.2 + s.to_f32() * 0.12, mut f)
         cursor = cursor + w + gap
     }
 }

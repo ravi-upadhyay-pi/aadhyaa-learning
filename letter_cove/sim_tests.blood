@@ -1563,7 +1563,6 @@ test "math modes reset phase to PLAY when advancing rounds after CHEER" {
     assert(u[cove_world.U_PHASE] == cove_sim.PLAY && u[cove_world.U_ROUND] == r_dino + 1u32)
 }
 
-
 test "age presets govern stage bounds, hint timings, and REQ_RESET preserves presets" {
     let f = f32s(cove_world.STATE_F32_LEN)
     let u = u32s(cove_world.STATE_U32_LEN)
@@ -1849,4 +1848,23 @@ test "sculpt numberblock canonical palette and digraph dovetail brass joiner" {
         if cr > 0.80 && cg > 0.50 && cb < 0.10 { saw_gold_collar = true }
     }
     assert(saw_lav && saw_gold_collar)
+}
+
+test "the right answer can be in any position" {
+    let f = f32s(cove_world.STATE_F32_LEN)
+    let u = u32s(cove_world.STATE_U32_LEN)
+    let ev = events()
+    let _ = cove_sim.init(21u32, mut f, mut u)
+    let requests: Vec<i32> = [cove_sim.REQ_DINO, cove_sim.REQ_STARGRID, cove_sim.REQ_ROCKET, cove_sim.REQ_MISSING]
+    let first_ids: Vec<i32> = [100, 100, 300, 0]
+    for r in 0u64..4u64 {
+        let seen = 0u32
+        for _ in 0u64..40u64 {
+            let _ = tick(requests[r], 0, mut f, mut u, mut ev)
+            let slot = floating_slot(first_ids[r] + u[cove_sim.U_TARGET].to_i32(), f)
+            assert(slot >= 0)
+            seen = seen | (1u32 << slot.to_u32())
+        }
+        assert(seen == 7u32)
+    }
 }

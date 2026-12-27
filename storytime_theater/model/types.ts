@@ -1,15 +1,32 @@
-export type MotionKind =
+export type RestingMotion =
   | "idle_breathe"
-  | "enter_pop"
-  | "enter_slide_l"
-  | "enter_slide_r"
-  | "exit_drop"
   | "talk_bob"
   | "hop_happy"
   | "tilt_surprised"
   | "wobble_uhoh"
   | "droop_sad"
-  | "firm_stand";
+  | "firm_stand"
+  | "wave"
+  | "peek"
+  | "spin_joy";
+
+export type LegacyMotion = "enter_pop" | "enter_slide_l" | "enter_slide_r" | "exit_drop";
+export type MotionKind = RestingMotion | LegacyMotion;
+
+export type TravelGait = "walk" | "hop" | "waddle" | "swoop" | "glide";
+export type EnterStyle =
+  | "walk_left"
+  | "walk_right"
+  | "hop_left"
+  | "hop_right"
+  | "swoop_left"
+  | "swoop_right"
+  | "pop"
+  | "fade";
+export type ExitStyle = "walk_left" | "walk_right" | "swoop_up" | "fade";
+export type PropMotion = "idle" | "glow" | "roll_in" | "float" | "tumble" | "wiggle";
+export type TimeOfDay = "sunrise" | "morning" | "afternoon" | "sunset" | "twilight" | "night";
+export type CloudMood = "none" | "fluffy" | "rain";
 
 export type FoleyKind =
   | "curtainSwoosh"
@@ -51,16 +68,25 @@ export interface StoryCatalog {
 
 export interface PuppetCue {
   id: string;
-  slot: number;
+  slot?: number;
+  x?: number;
+  y?: number;
+  scale?: number;
   track?: "upstage" | "downstage";
   expr?: "happy" | "worried";
   motion: MotionKind;
   facing?: "left" | "right";
+  enter?: EnterStyle;
+  exit?: ExitStyle;
+  travel?: TravelGait;
 }
 
 export interface PropCue {
   id: string;
-  slot: number;
+  slot?: number;
+  x?: number;
+  y?: number;
+  motion?: PropMotion;
 }
 
 export interface WordPopDef {
@@ -75,7 +101,10 @@ export interface WordPopDef {
 export interface BeatNode {
   kind: "beat";
   transition?: "curtain_open";
+  branch?: "uhoh";
   backdrop?: string;
+  time_of_day?: TimeOfDay;
+  clouds?: CloudMood;
   atmosphere?: Atmosphere;
   speaker: string;
   sfx?: FoleyKind;
@@ -125,15 +154,17 @@ export interface CurtainCallNode {
 
 export type StoryNode = BeatNode | PauseNode | CurtainCallNode;
 
+export interface StoryAssets {
+  backdrops: string[];
+  puppets: string[];
+  props: string[];
+}
+
 export interface StoryDef {
   schema_version: number;
   id: string;
   title: string;
-  preload: {
-    backdrops: string[];
-    puppets: string[];
-    props: string[];
-  };
+  preload?: StoryAssets;
   entry: string;
   nodes: Record<string, StoryNode>;
 }
@@ -141,6 +172,8 @@ export interface StoryDef {
 export interface StageSnapshot {
   backdrop: string;
   atmosphere: Atmosphere;
+  timeOfDay: TimeOfDay;
+  clouds: CloudMood;
   puppets: PuppetCue[];
   props: PropCue[];
 }
@@ -153,27 +186,67 @@ export type TheaterPhase =
   | "rewind"
   | "curtain_call";
 
-export interface TheaterSession {
+interface SessionBase {
   story: StoryDef;
-  phase: TheaterPhase;
   nodeId: string;
   backdrop: string;
   atmosphere: Atmosphere;
+  timeOfDay: TimeOfDay;
+  clouds: CloudMood;
   puppets: PuppetCue[];
   props: PropCue[];
   activeSpeaker: string;
   wordPop: WordPopDef | null;
-  curtainOpen: boolean;
   triedByPause: Record<string, string[]>;
   prePauseSnapshot: StageSnapshot | null;
+}
+
+export interface BeatSession extends SessionBase {
+  phase: "beat";
+  node: BeatNode;
+  pendingNextNodeId: string | null;
+}
+
+export interface UhOhSession extends SessionBase {
+  phase: "uhoh";
+  node: BeatNode;
   pendingNextNodeId: string | null;
   pendingRewindPauseId: string | null;
   pendingRewindPrompt: string;
-  replyText: string;
-  replyAudioKey: string | undefined;
-  replyWasWise: boolean;
-  beatSeq: number;
 }
+
+export interface PauseSession extends SessionBase {
+  phase: "pause";
+  node: PauseNode;
+}
+
+export interface ReplySession extends SessionBase {
+  phase: "reply";
+  node: PauseNode;
+  replyText: string;
+  replyAudioKey?: string;
+  replyWasWise: boolean;
+  pendingNextNodeId: string | null;
+}
+
+export interface RewindSession extends SessionBase {
+  phase: "rewind";
+  pendingRewindPauseId: string;
+  pendingRewindPrompt: string;
+}
+
+export interface CurtainCallSession extends SessionBase {
+  phase: "curtain_call";
+  node: CurtainCallNode;
+}
+
+export type TheaterSession =
+  | BeatSession
+  | UhOhSession
+  | PauseSession
+  | ReplySession
+  | RewindSession
+  | CurtainCallSession;
 
 export interface TheaterPrefs {
   sound: boolean;

@@ -1,0 +1,164 @@
+.sky {
+  position: absolute;
+  inset: 0;
+  z-index: 14;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.wash {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1.8s ease-in-out;
+}
+
+.washActive {
+  opacity: 1;
+}
+
+.washSunrise {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 206, 158, 0.24) 0%,
+    rgba(255, 162, 130, 0.3) 48%,
+    rgba(255, 224, 168, 0.14) 100%
+  );
+}
+
+.washMorning {
+  background: radial-gradient(
+    ellipse at 26% 14%,
+    rgba(255, 248, 204, 0.24) 0%,
+    rgba(168, 224, 255, 0.1) 52%,
+    transparent 82%
+  );
+}
+
+.washAfternoon {
+  background: radial-gradient(
+    ellipse at 54% 10%,
+    rgba(255, 236, 164, 0.26) 0%,
+    rgba(255, 202, 124, 0.12) 56%,
+    transparent 85%
+  );
+}
+
+.washSunset {
+  background: linear-gradient(
+    180deg,
+    rgba(128, 62, 126, 0.26) 0%,
+    rgba(246, 118, 70, 0.38) 44%,
+    rgba(255, 180, 88, 0.34) 74%,
+    rgba(255, 134, 72, 0.14) 100%
+  );
+}
+
+.washTwilight {
+  background: linear-gradient(
+    180deg,
+    rgba(22, 28, 82, 0.46) 0%,
+    rgba(60, 44, 112, 0.34) 50%,
+    rgba(178, 96, 126, 0.22) 82%,
+    rgba(26, 22, 56, 0.24) 100%
+  );
+}
+
+.washNight {
+  background: linear-gradient(
+    180deg,
+    rgba(10, 16, 48, 0.56) 0%,
+    rgba(18, 26, 72, 0.42) 56%,
+    rgba(14, 20, 52, 0.32) 100%
+  );
+}
+
+.sun {
+  position: absolute;
+  width: clamp(58px, 7.5vw, 94px);
+  height: clamp(58px, 7.5vw, 94px);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffef0 0%, #ffe37a 52%, rgba(255, 186, 62, 0) 100%);
+  box-shadow:
+    0 0 36px 14px rgba(255, 222, 112, 0.65),
+    0 0 88px 34px rgba(255, 196, 86, 0.34);
+  transition:
+    left 1.8s cubic-bezier(0.35, 0, 0.25, 1),
+    top 1.8s cubic-bezier(0.35, 0, 0.25, 1),
+    opacity 1.6s ease,
+    transform 1.8s ease,
+    box-shadow 1.8s ease;
+}
+
+.sunSunset {
+  background: radial-gradient(circle, #fff5d6 0%, #ffb457 52%, rgba(246, 106, 62, 0) 100%);
+  box-shadow:
+    0 0 44px 18px rgba(255, 146, 74, 0.72),
+    0 0 105px 42px rgba(244, 98, 66, 0.4);
+}
+
+.moon {
+  position: absolute;
+  width: clamp(52px, 6.4vw, 78px);
+  height: clamp(52px, 6.4vw, 78px);
+  border-radius: 50%;
+  filter: drop-shadow(0 0 18px rgba(255, 246, 196, 0.85))
+    drop-shadow(0 0 42px rgba(176, 204, 255, 0.48));
+  transition:
+    left 1.8s cubic-bezier(0.35, 0, 0.25, 1),
+    top 1.8s cubic-bezier(0.35, 0, 0.25, 1),
+    opacity 1.6s ease,
+    transform 1.8s ease;
+}
+
+.moonSvg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.clouds {
+  position: absolute;
+  inset: 0 0 55% 0;
+  opacity: 0;
+  transition: opacity 1.4s ease;
+}
+
+.cloudsVisible {
+  opacity: 1;
+}
+
+.cloud {
+  position: absolute;
+  left: -24%;
+  border-radius: 999px;
+  background: rgba(255, 252, 245, 0.72);
+  box-shadow:
+    28px -12px 0 6px rgba(255, 252, 245, 0.68),
+    -24px -6px 0 2px rgba(255, 252, 245, 0.62);
+  transition: background-color 1.4s ease, box-shadow 1.4s ease;
+  animation: cloudDrift 48s linear infinite;
+}
+
+.cloudsWarm .cloud {
+  background: rgba(255, 224, 192, 0.72);
+  box-shadow:
+    28px -12px 0 6px rgba(255, 212, 178, 0.68),
+    -24px -6px 0 2px rgba(255, 206, 172, 0.6);
+}
+
+.cloudsRain .cloud {
+  background: rgba(114, 140, 172, 0.76);
+  box-shadow:
+    28px -12px 0 6px rgba(96, 124, 156, 0.72),
+    -24px -6px 0 2px rgba(126, 150, 180, 0.68);
+}
+
+@keyframes cloudDrift {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(148vw);
+  }
+}

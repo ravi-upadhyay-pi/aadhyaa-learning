@@ -1,15 +1,21 @@
 import { Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { IconButton, NextIcon, StageHud } from "@aadhyaa/ui";
-import { ChoiceTray } from "./components/ChoiceTray";
+import { ChoiceDock } from "./components/ChoiceTray";
 import { CurtainCall } from "./components/CurtainCall";
 import { RewindCrank } from "./components/RewindCrank";
 import { Stage } from "./components/Stage";
 import { StoryShelf } from "./components/StoryShelf";
-import { useTheaterController, type TheaterAppProps } from "./controller/useTheaterController";
+import {
+  useTheaterController,
+  type SpeechRequest,
+  type TheaterAppProps,
+  type TheaterAudioPort,
+  type TheaterTiming,
+} from "./controller/useTheaterController";
 import styles from "./App.module.css";
 
-export type { TheaterAppProps };
+export type { SpeechRequest, TheaterAppProps, TheaterAudioPort, TheaterTiming };
 
 export function TheaterApp(props: TheaterAppProps): JSX.Element {
   const ctrl = useTheaterController(props);
@@ -52,14 +58,14 @@ export function TheaterApp(props: TheaterAppProps): JSX.Element {
               <Stage
                 backdrop={cur().backdrop}
                 atmosphere={cur().atmosphere}
+                timeOfDay={cur().timeOfDay}
+                clouds={cur().clouds}
                 puppets={cur().puppets}
                 propsList={cur().props}
                 activeSpeaker={cur().activeSpeaker}
-                curtainOpen={cur().curtainOpen}
                 phase={cur().phase}
                 wordPop={cur().wordPop}
                 wordLang={ctrl.prefs().wordLang}
-                beatSeq={cur().beatSeq}
                 onTapPuppet={ctrl.tapPuppet}
                 onTapProp={ctrl.tapProp}
                 onTapBarnaby={ctrl.replayVoice}
@@ -67,7 +73,7 @@ export function TheaterApp(props: TheaterAppProps): JSX.Element {
               />
               <Show when={ctrl.currentPause()}>
                 {(pause) => (
-                  <ChoiceTray
+                  <ChoiceDock
                     choices={pause().choices}
                     triedIds={cur().triedByPause[cur().nodeId] ?? []}
                     highlightedId={ctrl.highlightedChoice()}

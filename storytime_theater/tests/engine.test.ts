@@ -5,6 +5,7 @@ import test from "node:test";
 import {
   advanceSession,
   backdropAssetPath,
+  collectStoryAssets,
   completeRewind,
   createSession,
   pickChoice,
@@ -14,6 +15,16 @@ import {
   storyProgress,
   validateStory,
 } from "../model/engine";
+import {
+  defaultTravelFor,
+  diffActors,
+  diffProps,
+  inferClouds,
+  inferTimeOfDay,
+  travelDurationMs,
+  type RenderedActor,
+  type RenderedProp,
+} from "../model/stageDiff";
 import type { StoryCatalog, StoryDef } from "../model/types";
 
 const STATIC_ROOT = path.dirname(new URL(import.meta.url).pathname);
@@ -35,9 +46,7 @@ function readJson<T>(relative: string): T {
     path.join(STATIC_ROOT, "storytime_theater", relative),
   ];
   for (const file of candidates) {
-    if (fs.existsSync(file)) {
-      return JSON.parse(fs.readFileSync(file, "utf8")) as T;
-    }
+    if (fs.existsSync(file)) return JSON.parse(fs.readFileSync(file, "utf8")) as T;
   }
   throw new Error(`Missing test asset ${relative} under ${STATIC_ROOT}`);
 }
@@ -54,9 +63,7 @@ function advanceToPause(story: StoryDef, targetPauseId: string) {
   let session = createSession(story);
   for (let steps = 0; steps < 40 && session.nodeId !== targetPauseId; steps++) {
     if (session.phase === "pause") {
-      const node = story.nodes[session.nodeId];
-      assert.equal(node.kind, "pause");
-      const wise = node.choices.find((c) => c.outcome === "wise")!;
+      const wise = session.node.choices.find((choice) => choice.outcome === "wise")!;
       session = pickChoice(session, wise.id)!.session;
     } else {
       session = advanceSession(session);
@@ -81,7 +88,7 @@ test("catalog_allEightStoriesAndAssets_passGraphValidationAndExistOnDisk", () =>
     assert.ok(catalog.prop_reactions?.[propId], `missing prop_reactions entry for ${propId}`);
   }
 
-  // Act + Assert: validate every story graph and referenced asset
+  // Act + Assert: validate every story graph and referenced asset via collectStoryAssets
   const usedBackdrops = new Set<string>();
   const usedProps = new Set<string>();
   for (const item of catalog.stories) {
@@ -92,37 +99,22 @@ test("catalog_allEightStoriesAndAssets_passGraphValidationAndExistOnDisk", () =>
 
     const story = readJson<StoryDef>(`stories/${item.id}.json`);
     assert.deepEqual(validateStory(story), [], `graph errors in ${item.id}`);
-
-    for (const bg of story.preload.backdrops) {
+    const assets = collectStoryAssets(story);
+    for (const bg of assets.backdrops) {
       usedBackdrops.add(bg);
       assert.ok(assetExists(backdropAssetPath(bg)), `${item.id}: missing ${bg}`);
     }
-    for (const puppet of story.preload.puppets) {
+    for (const puppet of assets.puppets) {
       assert.ok(assetExists(puppetImageByName(puppet)), `${item.id}: missing ${puppet}`);
     }
-    for (const prop of story.preload.props) {
+    for (const prop of assets.props) {
       usedProps.add(prop);
       assert.ok(assetExists(propAssetPath(prop)), `${item.id}: missing ${prop}`);
     }
     for (const node of Object.values(story.nodes)) {
       if (node.kind === "beat") {
-        if (node.backdrop) {
-          assert.ok(assetExists(backdropAssetPath(node.backdrop)), `${item.id}: missing ${node.backdrop}`);
-        }
         for (const puppet of node.stage.puppets) {
           assert.ok(assetExists(puppetAssetPath(puppet)), `${item.id}: missing puppet ${puppet.id}`);
-        }
-        for (const prop of node.stage.props ?? []) {
-          assert.ok(assetExists(propAssetPath(prop.id)), `${item.id}: missing prop ${prop.id}`);
-        }
-      } else if (node.kind === "pause") {
-        for (const choice of node.choices) {
-          if (choice.art.puppet) {
-            assert.ok(assetExists(puppetImageByName(choice.art.puppet)), `${item.id}: missing ${choice.art.puppet}`);
-          }
-          if (choice.art.prop) {
-            assert.ok(assetExists(propAssetPath(choice.art.prop)), `${item.id}: missing ${choice.art.prop}`);
-          }
         }
       }
     }
@@ -156,6 +148,7 @@ test("miloTiger_twoBeatUhOhChain_rewindsAndRestoresBackdropAtmosphereAndStage", 
   assert.equal(session.phase, "pause");
   const backdropBefore = session.backdrop;
   const atmosphereBefore = session.atmosphere;
+  const timeOfDayBefore = session.timeOfDay;
   const puppetsBefore = session.puppets;
   const propsBefore = session.props;
   const progressAtPause = storyProgress(session);
@@ -168,7 +161,7 @@ test("miloTiger_twoBeatUhOhChain_rewindsAndRestoresBackdropAtmosphereAndStage", 
   const crank = advanceSession(uhoh2);
   const restored = completeRewind(crank);
 
-  // Assert: multi-beat uhoh stays in uhoh phase, excludes _uhoh_ from progress, and restores snapshot
+  // Assert: multi-beat uhoh stays in uhoh phase, excludes uhoh structurally, and restores snapshot
   assert.equal(uhoh1.phase, "uhoh");
   assert.equal(uhoh1.nodeId, "s4_uhoh_fib_1");
   assert.equal(uhoh2.phase, "uhoh");
@@ -180,6 +173,7 @@ test("miloTiger_twoBeatUhOhChain_rewindsAndRestoresBackdropAtmosphereAndStage", 
   assert.equal(restored.nodeId, "p4_decide");
   assert.equal(restored.backdrop, backdropBefore);
   assert.equal(restored.atmosphere, atmosphereBefore);
+  assert.equal(restored.timeOfDay, timeOfDayBefore);
   assert.deepEqual(restored.puppets, puppetsBefore);
   assert.deepEqual(restored.props, propsBefore);
   assert.deepEqual(restored.triedByPause["p4_decide"], ["blame_bird"]);
@@ -207,8 +201,243 @@ test("completeRewind_afterBackdropAndAtmosphereChangeInUhOh_restoresPrePauseSnap
   const crank = advanceSession(uhoh2);
   const restored = completeRewind(crank);
 
-  // Assert: pre-pause backdrop and atmosphere are restored cleanly
+  // Assert: pre-pause backdrop, atmosphere, and timeOfDay are restored cleanly
   assert.equal(restored.phase, "pause");
   assert.equal(restored.backdrop, "bg_treehouse");
   assert.equal(restored.atmosphere, "petals");
+  assert.equal(restored.timeOfDay, pauseSession.timeOfDay);
+});
+
+test("diffActors_enteringActors_spawnsOffscreenWithSpeciesDefaultsAndNextFrameTarget", () => {
+  // Arrange: empty previous stage and three entering characters (left walk, right swoop, species defaults)
+  const prev: Record<string, RenderedActor> = {};
+
+  // Act: diff entering cues
+  const diff = diffActors(prev, [
+    { id: "kiki", x: 24, y: 0, facing: "left", motion: "wave" },
+    { id: "nani", x: 80, y: 36, facing: "left", enter: "swoop_right", motion: "talk_bob" },
+    { id: "toto", x: 45, y: 0, motion: "enter_slide_l" },
+  ]);
+
+  // Assert: species default gaits, off-screen spawns, next-frame arrival, and resting settle poses
+  assert.equal(defaultTravelFor("kiki"), "hop");
+  assert.equal(defaultTravelFor("toto"), "waddle");
+  assert.equal(defaultTravelFor("nani"), "swoop");
+  assert.equal(defaultTravelFor("babu"), "walk");
+  assert.deepEqual(diff.ids, ["kiki", "nani", "toto"]);
+  assert.equal(diff.immediate.kiki.x, -18);
+  assert.equal(diff.immediate.kiki.lifecycle, "entering");
+  assert.equal(diff.immediate.kiki.travel, "hop");
+  assert.equal(diff.nextFrame.kiki.x, 24);
+  assert.equal(diff.nextFrame.kiki.facing, "right");
+  assert.equal(diff.immediate.nani.x, 116);
+  assert.ok(diff.immediate.nani.y >= 78, "expected swoop spawn high in sky");
+  assert.equal(diff.nextFrame.nani.x, 80);
+  assert.equal(diff.nextFrame.nani.y, 36);
+  assert.equal(diff.immediate.toto.travel, "waddle");
+  const settledKiki = diff.settle.find((step) => step.id === "kiki")!.settled;
+  assert.equal(settledKiki.lifecycle, "present");
+  assert.equal(settledKiki.moving, false);
+  assert.equal(settledKiki.facing, "left");
+  assert.equal(settledKiki.motion, "wave");
+});
+
+test("diffActors_movingAcrossStage_autoFacesDirectionWithProportionalDuration", () => {
+  // Arrange: milo currently resting at x=25 and babu at x=75
+  const initial = diffActors({}, [
+    { id: "milo", x: 25, y: 0, facing: "left", motion: "idle_breathe" },
+    { id: "babu", x: 75, y: 0, facing: "right", motion: "idle_breathe" },
+  ]);
+  const seated: Record<string, RenderedActor> = {};
+  for (const step of initial.settle) seated[step.id] = step.settled;
+
+  // Act: move milo right (25 -> 68) and babu left (75 -> 20)
+  const moved = diffActors(seated, [
+    { id: "milo", x: 68, y: 0, facing: "left", travel: "hop", motion: "hop_happy" },
+    { id: "babu", x: 20, y: 0, facing: "right", motion: "talk_bob" },
+  ]);
+
+  // Assert: auto-faces direction of travel while moving, uses clamped distance duration, restores rest facing
+  assert.equal(moved.immediate.milo.moving, true);
+  assert.equal(moved.immediate.milo.facing, "right");
+  assert.equal(moved.immediate.milo.moveMs, travelDurationMs(25, 0, 68, 0));
+  assert.equal(moved.immediate.babu.moving, true);
+  assert.equal(moved.immediate.babu.facing, "left");
+  assert.equal(moved.immediate.babu.moveMs, travelDurationMs(75, 0, 20, 0));
+  assert.equal(moved.settle.find((s) => s.id === "milo")!.settled.facing, "left");
+  assert.equal(moved.settle.find((s) => s.id === "babu")!.settled.facing, "right");
+  assert.equal(travelDurationMs(0, 0, 1, 0), 450);
+  assert.equal(travelDurationMs(0, 0, 200, 0), 1400);
+});
+
+test("diffActors_exitingAndReentering_keepsMountedUntilPruneAndCancelsOnReenter", () => {
+  // Arrange: babu and nani currently seated on stage
+  const start = diffActors({}, [
+    { id: "babu", x: 22, y: 0, exit: "walk_left", motion: "idle_breathe" },
+    { id: "nani", x: 80, y: 32, exit: "swoop_up", travel: "swoop", motion: "wave" },
+  ]);
+  const seated: Record<string, RenderedActor> = {};
+  for (const step of start.settle) seated[step.id] = step.settled;
+
+  // Act: remove both actors -> exiting; then re-enter babu before prune finishes
+  const exiting = diffActors(seated, []);
+  const reentered = diffActors(exiting.immediate, [
+    { id: "babu", x: 35, y: 0, facing: "right", motion: "talk_bob" },
+  ]);
+
+  // Assert: exiting keeps actors mounted with off-screen targets & prune steps; re-enter flips back to present
+  assert.deepEqual(exiting.ids, ["babu", "nani"]);
+  assert.equal(exiting.immediate.babu.lifecycle, "exiting");
+  assert.equal(exiting.immediate.babu.x, -20);
+  assert.equal(exiting.immediate.babu.facing, "left");
+  assert.equal(exiting.immediate.nani.lifecycle, "exiting");
+  assert.ok(exiting.immediate.nani.y > 90);
+  assert.equal(exiting.prune.length, 2);
+  assert.equal(reentered.immediate.babu.lifecycle, "present");
+  assert.equal(reentered.immediate.babu.x, 35);
+  assert.equal(reentered.immediate.babu.moving, true);
+  assert.equal(reentered.immediate.nani.lifecycle, "exiting");
+  assert.equal(reentered.prune.length, 0, "already-exiting actor must not schedule duplicate prune");
+});
+
+test("diffProps_enterMoveAndExit_reconcilesByStableId", () => {
+  // Arrange: empty prop map
+  const prev: Record<string, RenderedProp> = {};
+
+  // Act: enter rolling wagon, move it across stage, then remove it
+  const entered = diffProps(prev, [{ id: "prop_red_wagon", x: 28, y: 0, motion: "roll_in" }]);
+  const settled = { prop_red_wagon: entered.settle[0].settled };
+  const moved = diffProps(settled, [{ id: "prop_red_wagon", x: 64, y: 0, motion: "idle" }]);
+  const exited = diffProps(moved.immediate, []);
+
+  // Assert: roll_in spawns off-screen, move transitions smoothly, exit fades and schedules prune
+  assert.equal(entered.immediate.prop_red_wagon.x, -16);
+  assert.equal(entered.nextFrame.prop_red_wagon.x, 28);
+  assert.equal(moved.immediate.prop_red_wagon.x, 64);
+  assert.equal(moved.immediate.prop_red_wagon.lifecycle, "present");
+  assert.equal(exited.immediate.prop_red_wagon.lifecycle, "exiting");
+  assert.equal(exited.immediate.prop_red_wagon.opacity, 0);
+  assert.equal(exited.prune.length, 1);
+});
+
+test("inferTimeOfDayAndClouds_legacyAndExplicitCues_resolveExpectedSkyStates", () => {
+  // Arrange + Act + Assert: explicit overrides and legacy backdrop/atmosphere inference
+  assert.equal(inferTimeOfDay("bg_hillside", "sunbeams", "sunset"), "sunset");
+  assert.equal(inferTimeOfDay("bg_starry_camp", "stars"), "night");
+  assert.equal(inferTimeOfDay("bg_twilight_hill", "fireflies"), "twilight");
+  assert.equal(inferTimeOfDay("bg_twilight_hill", "sunbeams"), "sunset");
+  assert.equal(inferTimeOfDay("bg_brook", "fireflies"), "twilight");
+  assert.equal(inferTimeOfDay("bg_hillside", "sunbeams"), "morning");
+  assert.equal(inferTimeOfDay("bg_hillside", "petals"), "sunrise");
+  assert.equal(inferTimeOfDay("bg_rainy_garden", "raindrops"), "afternoon");
+
+  assert.equal(inferClouds("bg_hillside", "sunbeams", "morning"), "fluffy");
+  assert.equal(inferClouds("bg_rainy_garden", "raindrops", "afternoon"), "rain");
+  assert.equal(inferClouds("bg_cozy_kitchen", "sunbeams", "morning"), "none");
+  assert.equal(inferClouds("bg_starry_camp", "stars", "night"), "none");
+  assert.equal(inferClouds("bg_twilight_hill", "fireflies", "sunset", "fluffy"), "fluffy");
+});
+
+test("storyProgress_uhOhIdsWithoutSubstring_excludesUhOhStructurally", () => {
+  // Arrange: story whose uh-oh node IDs have no "_uhoh_" substring
+  const story: StoryDef = {
+    schema_version: 1,
+    id: "custom_ids",
+    title: "Custom",
+    entry: "start",
+    nodes: {
+      start: {
+        kind: "beat",
+        backdrop: "bg_hillside",
+        speaker: "milo",
+        text: "Start",
+        stage: { puppets: [{ id: "milo", x: 30, motion: "wave" }] },
+        next: "decide",
+      },
+      decide: {
+        kind: "pause",
+        pause_kind: "decide",
+        prompt: "Choose",
+        choices: [
+          { id: "oops", outcome: "tricky_rewind", spoken: "Oops", art: {}, uhoh_node: "detour_a" },
+          { id: "good", outcome: "wise", spoken: "Good", art: {}, reply: "Yay", next: "finale" },
+        ],
+      },
+      detour_a: {
+        kind: "beat",
+        branch: "uhoh",
+        speaker: "milo",
+        text: "Detour 1",
+        stage: { puppets: [{ id: "milo", x: 30, motion: "wobble_uhoh" }] },
+        next: "detour_b",
+      },
+      detour_b: {
+        kind: "beat",
+        speaker: "milo",
+        text: "Detour 2",
+        stage: { puppets: [{ id: "milo", x: 30, motion: "droop_sad" }] },
+        rewind_to: "decide",
+      },
+      finale: { kind: "curtain_call", takeaway_rhyme: "Done!" },
+    },
+  };
+
+  // Act: advance into pause, then walk both non-substring uh-oh beats and rewind
+  const atPause = advanceSession(createSession(story));
+  const atDetourA = pickChoice(atPause, "oops")!.session;
+  const atDetourB = advanceSession(atDetourA);
+  const atRewind = advanceSession(atDetourB);
+
+  // Assert: main path has 3 nodes (start, decide, finale) and detour maps back to decide
+  assert.deepEqual(storyProgress(atPause), { current: 2, total: 3 });
+  assert.deepEqual(storyProgress(atDetourA), { current: 2, total: 3 });
+  assert.deepEqual(storyProgress(atDetourB), { current: 2, total: 3 });
+  assert.deepEqual(storyProgress(atRewind), { current: 2, total: 3 });
+});
+
+test("collectStoryAssets_storyWithoutPreload_derivesBackdropsPuppetsAndPropsFromNodes", () => {
+  // Arrange: story with no manual preload list
+  const story: StoryDef = {
+    schema_version: 1,
+    id: "derived",
+    title: "Derived",
+    entry: "open",
+    nodes: {
+      open: {
+        kind: "beat",
+        backdrop: "bg_twilight_hill",
+        speaker: "milo",
+        text: "Hi",
+        stage: {
+          props: [{ id: "prop_lantern", x: 50 }],
+          puppets: [{ id: "milo", x: 30, expr: "worried", motion: "wave" }],
+        },
+        next: "p1",
+      },
+      p1: {
+        kind: "pause",
+        pause_kind: "decide",
+        prompt: "Pick",
+        choices: [
+          {
+            id: "a",
+            outcome: "wise",
+            spoken: "A",
+            art: { puppet: "babu", prop: "prop_mango_pie" },
+            reply: "Nice",
+            next: "end",
+          },
+        ],
+      },
+      end: { kind: "curtain_call", takeaway_rhyme: "End" },
+    },
+  };
+
+  // Act: collect assets structurally
+  const assets = collectStoryAssets(story);
+
+  // Assert: worried puppet variant, backdrop, choice art puppet, and all props are derived
+  assert.deepEqual(assets.backdrops, ["bg_twilight_hill"]);
+  assert.deepEqual(assets.puppets.sort(), ["babu", "milo_worried"]);
+  assert.deepEqual(assets.props.sort(), ["prop_lantern", "prop_mango_pie"]);
 });

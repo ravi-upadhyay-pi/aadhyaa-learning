@@ -5,7 +5,7 @@ import { propAssetPath, puppetImageByName } from "../model/engine";
 import type { ChoiceDef } from "../model/types";
 import styles from "./ChoiceTray.module.css";
 
-export interface ChoiceTrayProps {
+export interface ChoiceDockProps {
   choices: ChoiceDef[];
   triedIds: string[];
   highlightedId: string | null;
@@ -13,21 +13,24 @@ export interface ChoiceTrayProps {
   onHearChoice: (choice: ChoiceDef) => void;
 }
 
-export function ChoiceTray(props: ChoiceTrayProps): JSX.Element {
+export type ChoiceTrayProps = ChoiceDockProps;
+
+export function ChoiceDock(props: ChoiceDockProps): JSX.Element {
   return (
-    <div class={styles.tray} data-testid="choice-tray" role="group" aria-label="Story choices">
+    <div class={styles.dock} data-testid="choice-tray" role="group" aria-label="Story choices">
       <For each={props.choices}>
         {(choice) => {
-          const isTried = () => props.triedIds.includes(choice.id);
-          const isLit = () => props.highlightedId === choice.id;
+          const isTried = (): boolean => props.triedIds.includes(choice.id);
+          const isLit = (): boolean => props.highlightedId === choice.id;
           const tileState = (): ChoiceState => (isLit() ? "hint" : "idle");
-          const cardClass = () => (isTried() && !isLit() ? `${styles.card} ${styles.tried}` : styles.card);
+          const pillClass = (): string =>
+            isTried() && !isLit() ? `${styles.pill} ${styles.tried}` : styles.pill;
           return (
             <div class={[styles.wrap, { [styles.lit]: isLit() }]}>
               <ChoiceTile
                 variant="card"
                 state={tileState()}
-                class={cardClass()}
+                class={pillClass()}
                 testId={`choice-${choice.id}`}
                 aria-label={choice.spoken}
                 onSelect={() => props.onPick(choice)}
@@ -80,3 +83,5 @@ export function ChoiceTray(props: ChoiceTrayProps): JSX.Element {
     </div>
   );
 }
+
+export { ChoiceDock as ChoiceTray };

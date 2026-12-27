@@ -1,0 +1,83 @@
+.layer {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  overflow: hidden;
+  pointer-events: none;
+  background: #1b2840;
+  animation: openFade 0.4s ease-out;
+}
+
+.img {
+  position: absolute;
+  inset: -2.5%;
+  width: 105%;
+  height: 105%;
+  object-fit: cover;
+  display: block;
+}
+
+.active {
+  z-index: 10;
+  animation: kenBurns 20s ease-in-out infinite alternate;
+}
+
+.entering {
+  animation: backdropIn 0.7s ease-out forwards, kenBurns 20s ease-in-out 0.7s infinite alternate;
+}
+
+.leaving {
+  z-index: 11;
+  animation: backdropOut 0.7s ease-out forwards;
+}
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  background: radial-gradient(
+    ellipse at 50% 52%,
+    transparent 62%,
+    rgba(16, 20, 34, 0.24) 100%
+  );
+}
+
+@keyframes openFade {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes kenBurns {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.045) translate3d(-0.9%, -0.5%, 0);
+  }
+}
+
+@keyframes backdropIn {
+  0% {
+    opacity: 0.72;
+    transform: scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes backdropOut {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+}

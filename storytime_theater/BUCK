@@ -25,6 +25,9 @@ solid_lib(
     srcs = glob([
         "components/*.tsx",
         "components/*.module.css",
+        "components/stage/*.tsx",
+        "components/stage/*.ts",
+        "components/stage/*.module.css",
         "controller/*.ts",
     ]) + [
         "App.tsx",

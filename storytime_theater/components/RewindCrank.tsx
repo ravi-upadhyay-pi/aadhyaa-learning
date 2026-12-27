@@ -21,7 +21,7 @@ export function RewindCrank(props: RewindCrankProps): JSX.Element {
         class={[styles.btn, { [styles.spinning]: spinning() }]}
         data-testid="rewind-crank"
         data-spinning={spinning() ? "true" : undefined}
-        aria-label="Turn the cardboard rewind crank"
+        aria-label="Spin magic time wheel to try another way"
         onClick={handleClick}
       >
         <CrankWheelSvg class={styles.wheel} />

@@ -1,0 +1,40 @@
+import { Show, createEffect } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { useTimedValue } from "@aadhyaa/ui";
+import { backdropAssetPath } from "../../model/engine";
+import styles from "./BackdropLayer.module.css";
+
+export interface BackdropLayerProps {
+  backdrop: string;
+}
+
+export function BackdropLayer(props: BackdropLayerProps): JSX.Element {
+  const [outgoing, showOutgoing] = useTimedValue<string>(720);
+  createEffect(
+    () => props.backdrop,
+    (next, prev) => {
+      if (prev !== undefined && next !== prev) showOutgoing(prev);
+    },
+  );
+  return (
+    <div class={styles.layer} aria-hidden="true">
+      <img
+        class={[styles.img, styles.active, { [styles.entering]: Boolean(outgoing()) }]}
+        src={backdropAssetPath(props.backdrop)}
+        alt=""
+        draggable={false}
+      />
+      <Show when={outgoing()}>
+        {(prev) => (
+          <img
+            class={[styles.img, styles.leaving]}
+            src={backdropAssetPath(prev())}
+            alt=""
+            draggable={false}
+          />
+        )}
+      </Show>
+      <div class={styles.vignette} />
+    </div>
+  );
+}

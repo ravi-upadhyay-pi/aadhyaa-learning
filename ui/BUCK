@@ -1,0 +1,43 @@
+load("@rolldown_plugin_solid//:defs.bzl", "SOLID_TS_OPTIONS", "solid_plugin")
+load("@rules_rolldown//:defs.bzl", "rolldown_lib", "rolldown_test")
+
+# Shared Solid v2 component primitives, CSS tokens, and bundled Kannada font.
+rolldown_lib(
+    name = "ui",
+    srcs = glob([
+        "*.tsx",
+        "*.ts",
+        "*.css",
+        "fonts/*.woff2",
+    ]),
+    exports = {
+        ".": "index.ts",
+        "./tokens.css": "tokens.css",
+    },
+    module_name = "@aadhyaa/ui",
+    # Uses the repo-level [rolldown] toolchain with the Solid JSX transform and TS typecheck config.
+    plugins = [solid_plugin()],
+    # Pre-compile Solid JSX and CSS Modules once so downstream apps consume a single shared module.
+    prebundle = True,
+    typecheck = SOLID_TS_OPTIONS,
+    visibility = ["PUBLIC"],
+    deps = [
+        "@third_party//npm/scopes/solidjs/web:web",
+        "@third_party//npm/solid-js:solid-js",
+    ],
+)
+
+# Fast Happy DOM component suite validating UI primitives without launching Chrome.
+rolldown_test(
+    name = "ui_test",
+    srcs = ["tests/ui.test.tsx"],
+    env = "happy-dom",
+    plugins = [solid_plugin()],
+    deps = [
+        ":ui",
+        "//core:core",
+        "@third_party//npm/scopes/solidjs/testing-library:testing-library",
+        "@third_party//npm/scopes/solidjs/web:web",
+        "@third_party//npm/solid-js:solid-js",
+    ],
+)

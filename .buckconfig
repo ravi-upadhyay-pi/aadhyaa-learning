@@ -1,28 +1,36 @@
 # Used when this repository is checked out on its own. In a larger workspace, the workspace's
 # `.buckconfig` decides which copies of these cells to use.
+# Declare the repo cell, bundled Buck2 prelude, and JS/Solid build cells.
 [cells]
 aadhyaa_learning = .
-toolchains = toolchains
-rules_blood = rules_blood
 rules_rolldown = rules_rolldown
+third_party = third_party
+rolldown_plugin_solid = rolldown_plugin_solid
 prelude = prelude
 none = none
 
+# Pin external rule and npm-package cells to reproducible Git commits.
 [external_cells]
-rules_blood = git
 rules_rolldown = git
+third_party = git
+rolldown_plugin_solid = git
 prelude = bundled
-
-[external_cell_rules_blood]
-git_origin = https://github.com/ravi-upadhyay-pi/rules-blood.git
-commit_hash = 19cc2a1603fc26c10d49ba0ccd5197b87aca8820
 
 [external_cell_rules_rolldown]
 git_origin = https://github.com/ravi-upadhyay-pi/rules-rolldown.git
-commit_hash = 5787ded76af88ed8d7aeebff81c19927e1673ece
+commit_hash = d223d03d1cdbab81c16dc2a99a5ae0fc93d65eb2
 
-# The Buck2 prelude refers to these names.
+[external_cell_third_party]
+git_origin = https://github.com/ravi-upadhyay-pi/third-party.git
+commit_hash = 9151d8f60a06b641462533034f7268711f5d0f95
+
+[external_cell_rolldown_plugin_solid]
+git_origin = https://github.com/ravi-upadhyay-pi/rolldown-plugin-solid.git
+commit_hash = c5532e2c700ed68dea83e6e6c8e67c5bb656fe84
+
+# Route prelude's `toolchains//...` lookups to the shared Rust/C++ toolchains in `third_party`.
 [cell_aliases]
+toolchains = third_party
 config = prelude
 ovr_config = prelude
 fbcode = none
@@ -30,8 +38,14 @@ fbsource = none
 fbcode_macros = none
 buck = none
 
+# Map every local and external cell onto the prelude default platform.
 [parser]
-target_platform_detector_spec = target:aadhyaa_learning//...->prelude//platforms:default
+target_platform_detector_spec = target:aadhyaa_learning//...->prelude//platforms:default target:rules_rolldown//...->prelude//platforms:default target:third_party//...->prelude//platforms:default target:rolldown_plugin_solid//...->prelude//platforms:default
 
 [build]
 execution_platforms = prelude//platforms:default
+
+# Resolve every `rolldown_*` target against the Solid-enabled runner, embedded `tsrs` type checker, and hermetic Node.js binary.
+[rolldown]
+toolchain = rolldown_plugin_solid//:solid
+node = third_party//node:node

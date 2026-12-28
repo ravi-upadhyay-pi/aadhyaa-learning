@@ -1,4 +1,5 @@
 import { readStorageJson, removeStorage, writeStorageJson } from "@aadhyaa/core";
+import { lettersOnly } from "../shared/words.ts";
 import { CRITTER_SET, activeReadingStage, presetStageBounds } from "./curriculum.ts";
 import { createRng, generateRound, roundKey } from "./generators.ts";
 import type {
@@ -229,6 +230,52 @@ export function answerRound(
         session: { ...session, misses: session.misses + 1, round: { ...round, wrongPicked } },
         progress: recordMiss(progress),
         feedback: { kind: "heart_wrong", effect: "wrong", picked, target: round.word },
+        completedRound: false,
+      };
+    }
+    case "story": {
+      const index = Number(input);
+      if (round.step === "spot") {
+        const word = lettersOnly(round.lines.flat()[index] ?? "");
+        if (round.targetPositions.includes(index) && !round.spottedPositions.includes(index)) {
+          const spottedPositions = [...round.spottedPositions, index];
+          const allFound = spottedPositions.length >= round.targetPositions.length;
+          return {
+            session: {
+              ...session,
+              round: { ...round, spottedPositions, step: allFound ? "scene" : "spot" },
+            },
+            progress,
+            feedback: allFound
+              ? { kind: "story_pick_scene", effect: "pageTurn" }
+              : { kind: "story_word_hit", effect: "star", word },
+            completedRound: false,
+          };
+        }
+        return {
+          session,
+          progress,
+          feedback: { kind: "story_word_read", effect: "tap", word },
+          completedRound: false,
+        };
+      }
+      if (index === round.correctScene) {
+        const { progress: baseProg } = recordReadingSuccess(progress, "decode");
+        const completedStories = baseProg.completedStories.includes(round.storyIndex)
+          ? baseProg.completedStories
+          : [...baseProg.completedStories, round.storyIndex];
+        return {
+          session: { ...session, round: { ...round, solved: true } },
+          progress: { ...baseProg, completedStories },
+          feedback: { kind: "story_good", effect: "correct", title: round.title },
+          completedRound: true,
+        };
+      }
+      const wrongScenes = round.wrongScenes.includes(index) ? round.wrongScenes : [...round.wrongScenes, index];
+      return {
+        session: { ...session, misses: session.misses + 1, round: { ...round, wrongScenes } },
+        progress: recordMiss(progress),
+        feedback: { kind: "story_scene_wrong", effect: "wrong" },
         completedRound: false,
       };
     }

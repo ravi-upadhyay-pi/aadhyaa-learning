@@ -1,4 +1,5 @@
-import { ANCHORS, HEART_WORDS } from "../shared/words.ts";
+import { STORIES } from "../shared/stories.ts";
+import { ANCHORS, HEART_WORDS, lettersOnly } from "../shared/words.ts";
 import {
   ALL_SOUNDS_FOR_DISTRACTORS,
   activeReadingStage,
@@ -18,6 +19,7 @@ import type {
   SafariRound,
   SpellRound,
   SpellTile,
+  StoryRound,
 } from "./types.ts";
 
 export interface Rng {
@@ -167,6 +169,43 @@ function makeHeartRound(progress: ProgressState, lastKey: string, rng: Rng): Hea
   };
 }
 
+const SIGHT_CANDIDATES = new Set(HEART_WORDS.map((item) => item.word));
+
+/** Picks a staged story and indexes every occurrence of 1–2 sight words to spot before scene matching. */
+function makeStoryRound(progress: ProgressState, lastKey: string, rng: Rng): StoryRound {
+  const stage = activeReadingStage(progress);
+  const indices = STORIES.map((story, idx) => ({ story, idx }))
+    .filter(({ story }) => story.stage <= Math.max(2, stage))
+    .map(({ idx }) => idx);
+  const pool = indices.length > 0 ? indices : [0, 1];
+  const storyIndex = pickFresh(pool, lastKey, (idx) => String(idx), rng);
+  const story = STORIES[storyIndex];
+  const flatWords = story.lines.flat();
+  const sightWordsInStory = [...new Set(flatWords.map(lettersOnly).filter((w) => SIGHT_CANDIDATES.has(w)))];
+  const maxTargetKinds = effectiveDifficulty(progress) === 0 ? 1 : 2;
+  const chosenKinds = rng.shuffle(sightWordsInStory).slice(0, Math.max(1, maxTargetKinds));
+  const targetSet = new Set(chosenKinds);
+  const targetPositions: number[] = [];
+  flatWords.forEach((raw, idx) => {
+    if (targetSet.has(lettersOnly(raw))) targetPositions.push(idx);
+  });
+  const orderedKinds = [...new Set(targetPositions.map((idx) => lettersOnly(flatWords[idx])))];
+  return {
+    kind: "story",
+    storyIndex,
+    title: story.title,
+    lines: story.lines,
+    targetWords: orderedKinds,
+    targetPositions,
+    spottedPositions: [],
+    step: "spot",
+    correctScene: story.correctScene,
+    scenes: story.scenes,
+    wrongScenes: [],
+    solved: false,
+  };
+}
+
 /** Computes a stable identifier so back-to-back rounds avoid repeating the same prompt target. */
 export function roundKey(round: GameRound): string {
   switch (round.kind) {
@@ -175,6 +214,7 @@ export function roundKey(round: GameRound): string {
     case "missing": return round.word;
     case "decode": return round.word;
     case "heart": return round.word;
+    case "story": return String(round.storyIndex);
   }
 }
 
@@ -185,5 +225,6 @@ export function generateRound(activity: ActivityId, progress: ProgressState, las
     case "missing": return makeMissingRound(progress, lastKey, rng);
     case "decode": return makeDecodeRound(progress, lastKey, rng);
     case "heart": return makeHeartRound(progress, lastKey, rng);
+    case "story": return makeStoryRound(progress, lastKey, rng);
   }
 }

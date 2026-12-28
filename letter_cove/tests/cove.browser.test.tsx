@@ -84,6 +84,26 @@ try {
   }
   const solvedSlots = host.querySelectorAll('[data-testid^="spell-slot-"][data-slot-state="solved"]');
   assert(solvedSlots.length === slotCount, `expected ${slotCount} solved slots, got ${solvedSlots.length}`);
+
+  // Act + Assert: Return home and play Story Spotter through scene selection
+  fireEvent.click(screen.getByTestId("cove-home-btn"));
+  flush();
+  fireEvent.click(screen.getByTestId("activity-story"));
+  flush();
+  assert(screen.getByTestId("story-parchment") !== null, "missing story parchment");
+  assert(host.querySelectorAll('[data-testid^="story-target-"]').length >= 1, "missing golden target chips");
+  const storyTargets = Array.from(host.querySelectorAll<HTMLButtonElement>('[data-testid^="story-word-"][data-target="true"]'));
+  for (const btn of storyTargets) {
+    fireEvent.click(btn);
+    flush();
+  }
+  await waitForImages(host);
+  assert(screen.getByTestId("story-scene-stage") !== null, "story did not advance to scene step");
+  const rightScene = host.querySelector<HTMLButtonElement>('[data-testid^="story-scene-"][data-correct="true"]');
+  assert(rightScene !== null, "missing right story scene");
+  fireEvent.click(rightScene);
+  flush();
+  assert(rightScene.getAttribute("data-state") === "solved", "story scene did not mark solved");
 } finally {
   cleanup();
   host.remove();

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ACTIVITIES } from "../engine/curriculum.ts";
-import { helpForRound, promptForRound } from "../engine/narrator.ts";
-import { answerRound, createProgress, normalizeProgress, startActivity } from "../engine/session.ts";
+import { describeStorySpotPrompt, helpForRound, promptForRound, voiceForFeedback } from "../engine/narrator.ts";
+import { answerRound, createProgress, normalizeProgress, startActivity, updateSettings } from "../engine/session.ts";
 
 test("startActivity_registeredActivities_generateValidRoundsAndPrompts", () => {
   // Arrange
@@ -61,6 +61,36 @@ test("spellTheWord_repeatedWrongTaps_neverDropUntappedTilesAndAlwaysCompletes", 
   assert.equal(session.round.solved, true);
   assert.equal(progress.stars, 1);
   assert.ok(progress.hatchedCritters.length <= 1);
+});
+
+test("storySpotter_multipleTargetWords_speaksAllTargetsAndAdvancesToScenePick", () => {
+  // Arrange
+  let progress = updateSettings(createProgress(), { difficulty: 1, readingStageOverride: 2 });
+  let session = startActivity("story", progress, 99);
+  assert.equal(session.round.kind, "story");
+  const promptText = describeStorySpotPrompt(session.round.targetWords);
+
+  // Assert prompt lists every distinct target word (e.g. "and" and "is")
+  for (const target of session.round.targetWords) {
+    assert.ok(promptText.includes(target), `expected "${promptText}" to include "${target}"`);
+  }
+
+  // Act: spot all target positions then pick the right scene
+  for (const pos of session.round.targetPositions) {
+    const res = answerRound(session, progress, pos);
+    session = res.session;
+    progress = res.progress;
+    assert.ok(voiceForFeedback(res.feedback));
+  }
+  assert.equal(session.round.kind, "story");
+  assert.equal(session.round.step, "scene");
+
+  const finalRes = answerRound(session, progress, session.round.correctScene);
+
+  // Assert
+  assert.equal(finalRes.completedRound, true);
+  assert.equal(finalRes.session.round.solved, true);
+  assert.ok(finalRes.progress.completedStories.includes(session.round.storyIndex));
 });
 
 test("normalizeProgress_partialAndCorruptArrays_preservesValidFieldsAndResetsBadLengths", () => {

@@ -7,7 +7,8 @@ export type ActivityId =
   | "spell"
   | "missing"
   | "decode"
-  | "heart";
+  | "heart"
+  | "story";
 
 export type ActivityCategory = "reading" | "math";
 
@@ -99,12 +100,28 @@ export interface HeartRound {
   solved: boolean;
 }
 
+export interface StoryRound {
+  kind: "story";
+  storyIndex: number;
+  title: string;
+  lines: string[][];
+  targetWords: string[];
+  targetPositions: number[];
+  spottedPositions: number[];
+  step: "spot" | "scene";
+  correctScene: number;
+  scenes: { picture: string; label: string }[];
+  wrongScenes: number[];
+  solved: boolean;
+}
+
 export type GameRound =
   | SafariRound
   | SpellRound
   | MissingRound
   | DecodeRound
-  | HeartRound;
+  | HeartRound
+  | StoryRound;
 
 export type RoundEffect =
   | "tap"
@@ -129,7 +146,12 @@ export type FeedbackEvent =
   | { kind: "decode_good"; effect: "correct"; word: string; sounds: string[] }
   | { kind: "decode_wrong"; effect: "wrong"; picked: string; first: string }
   | { kind: "heart_good"; effect: "correct"; word: string }
-  | { kind: "heart_wrong"; effect: "wrong"; picked: string; target: string };
+  | { kind: "heart_wrong"; effect: "wrong"; picked: string; target: string }
+  | { kind: "story_word_hit"; effect: "star"; word: string }
+  | { kind: "story_word_read"; effect: "tap"; word: string }
+  | { kind: "story_pick_scene"; effect: "pageTurn" }
+  | { kind: "story_good"; effect: "correct"; title: string }
+  | { kind: "story_scene_wrong"; effect: "wrong" };
 
 /** Active activity play session holding RNG state, consecutive misses, and de-duplication key. */
 export interface GameSession {

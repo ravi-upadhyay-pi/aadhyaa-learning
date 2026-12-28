@@ -1,6 +1,18 @@
 import type { VoiceLine, VoicePart } from "../sound/voice.ts";
 import type { FeedbackEvent, GameRound } from "./types.ts";
 
+function joinWordsSpoken(words: readonly string[]): string {
+  if (words.length === 0) return "";
+  if (words.length === 1) return words[0];
+  if (words.length === 2) return `${words[0]} and ${words[1]}`;
+  return `${words.slice(0, -1).join(", ")}, and ${words[words.length - 1]}`;
+}
+
+/** Formats Story Spotter sight-word targets into one spoken instruction. */
+export function describeStorySpotPrompt(targetWords: readonly string[]): string {
+  return `Tap every ${joinWordsSpoken(targetWords)}!`;
+}
+
 /** Composes the spoken opening instruction for `round`. */
 export function promptForRound(round: GameRound): VoiceLine {
   switch (round.kind) {
@@ -55,6 +67,17 @@ export function promptForRound(round: GameRound): VoiceLine {
           { say: `Tap ${round.word}!` },
         ],
       };
+    case "story":
+      if (round.step === "scene") {
+        return {
+          kind: "prompt",
+          parts: [{ say: "Great spotting! Which picture matches the story?" }],
+        };
+      }
+      return {
+        kind: "prompt",
+        parts: [{ say: describeStorySpotPrompt(round.targetWords) }],
+      };
   }
 }
 
@@ -106,6 +129,10 @@ export function helpForRound(round: GameRound): VoiceLine {
         kind: "prompt",
         parts: [{ say: `Find the card that says ${round.word}!` }],
       };
+    case "story":
+      return round.step === "spot"
+        ? { kind: "prompt", parts: [{ say: describeStorySpotPrompt(round.targetWords) }] }
+        : { kind: "prompt", parts: [{ say: "Tap the picture that shows what happened in the story!" }] };
   }
 }
 
@@ -153,5 +180,14 @@ export function voiceForFeedback(feedback: FeedbackEvent): VoiceLine | null {
       return { kind: "celebration", parts: [{ say: `${feedback.word}! Great job!` }] };
     case "heart_wrong":
       return { kind: "correction", parts: [{ say: `That says ${feedback.picked}. Find ${feedback.target}!` }] };
+    case "story_word_hit":
+    case "story_word_read":
+      return { kind: "answer", parts: [{ say: feedback.word }] };
+    case "story_pick_scene":
+      return { kind: "prompt", parts: [{ say: "Awesome! Now tap the picture that matches the story!" }] };
+    case "story_good":
+      return { kind: "celebration", parts: [{ say: `Hooray! You read ${feedback.title}!` }] };
+    case "story_scene_wrong":
+      return { kind: "correction", parts: [{ say: "Look closely at the story and try another picture!" }] };
   }
 }

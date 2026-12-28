@@ -1,0 +1,110 @@
+load("@rolldown_plugin_solid//:defs.bzl", "SOLID_TS_OPTIONS", "solid_plugin")
+load("@rules_rolldown//:defs.bzl", "rolldown_bundle", "rolldown_dev", "rolldown_lib", "rolldown_test")
+load("//:site.bzl", "OLDEST_BROWSER")
+
+# Unified Home screen, reactive context provider, router, and migrated storage.
+rolldown_lib(
+    name = "ui",
+    srcs = [
+        "App.tsx",
+        "AppContext.tsx",
+        "HomeScreen.tsx",
+        "HomeScreen.module.css",
+        "router.ts",
+        "storage.ts",
+    ],
+    exports = {
+        ".": "App.tsx",
+        "./router": "router.ts",
+        "./storage": "storage.ts",
+    },
+    module_name = "@aadhyaa/app",
+    # Compiles Solid v2 JSX with reactive transforms and pre-bundles into one reusable artifact.
+    plugins = [solid_plugin()],
+    prebundle = True,
+    typecheck = SOLID_TS_OPTIONS,
+    visibility = ["PUBLIC"],
+    deps = [
+        "//core:core",
+        "//letter_cove:ui",
+        "//storytime_theater:ui",
+        "//ui:ui",
+        "@third_party//npm/scopes/solidjs/web:web",
+        "@third_party//npm/solid-js:solid-js",
+    ],
+)
+
+# Browser entry point mounting `<App />` into index.html's `#app` element.
+rolldown_lib(
+    name = "web",
+    srcs = ["main.tsx"],
+    exports = {".": "main.tsx"},
+    plugins = [solid_plugin()],
+    typecheck = SOLID_TS_OPTIONS,
+    visibility = ["PUBLIC"],
+    deps = [
+        ":ui",
+        "@third_party//npm/scopes/solidjs/web:web",
+    ],
+)
+
+# Mount PWA metadata plus Letter Cove, Storytime, and WASM TTS directories at root.
+STATIC_FILES = {
+    "apple-touch-icon.png": "apple-touch-icon.png",
+    "index.html": "index.html",
+    "manifest.json": "manifest.json",
+    "cove": "//letter_cove:assets",
+    "stories": "//storytime_theater:assets",
+    "tts": "//tts:assets",
+}
+
+# Minified production root SPA bundle targeting Safari 15.6+ for GitHub Pages.
+rolldown_bundle(
+    name = "app",
+    entries = {"app": ":web"},
+    minify = True,
+    static_files = STATIC_FILES,
+    target = OLDEST_BROWSER,
+    visibility = ["PUBLIC"],
+)
+
+# buck2 run //app:dev
+rolldown_dev(
+    name = "dev",
+    entries = {"app": ":web"},
+    static_files = STATIC_FILES,
+    target = OLDEST_BROWSER,
+)
+
+# Fast Happy DOM suite checking Home filtering, navigation, Parent Settings, and legacy storage migration.
+rolldown_test(
+    name = "ui_dom_test",
+    srcs = ["tests/app.dom.test.tsx"],
+    env = "happy-dom",
+    plugins = [solid_plugin()],
+    deps = [
+        ":ui",
+        "//core:core",
+        "//storytime_theater:ui",
+        "@third_party//npm/scopes/solidjs/testing-library:testing-library",
+        "@third_party//npm/scopes/solidjs/web:web",
+        "@third_party//npm/solid-js:solid-js",
+    ],
+)
+
+# Real Chrome integration test serving full Storytime, Letter Cove, and TTS static assets.
+rolldown_test(
+    name = "browser_test",
+    srcs = ["tests/app.browser.test.tsx"],
+    env = "browser",
+    plugins = [solid_plugin()],
+    static_files = STATIC_FILES,
+    deps = [
+        ":ui",
+        "//core:core",
+        "//storytime_theater:ui",
+        "@third_party//npm/scopes/solidjs/testing-library:testing-library",
+        "@third_party//npm/scopes/solidjs/web:web",
+        "@third_party//npm/solid-js:solid-js",
+    ],
+)

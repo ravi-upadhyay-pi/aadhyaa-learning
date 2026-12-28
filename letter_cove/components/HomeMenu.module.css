@@ -1,0 +1,126 @@
+.home {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #2f7d94;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(16, 44, 68, 0.42) 0%, rgba(16, 44, 68, 0.24) 48%, rgba(16, 44, 68, 0.46) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.topBar {
+  position: relative;
+  z-index: 10;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding:
+    calc(clamp(10px, 1.8vh, 18px) + env(safe-area-inset-top, 0px))
+    calc(clamp(14px, 2.4vw, 28px) + env(safe-area-inset-right, 0px))
+    clamp(6px, 1vh, 12px)
+    calc(clamp(14px, 2.4vw, 28px) + env(safe-area-inset-left, 0px));
+}
+
+.brandGroup {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 1.5vw, 18px);
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(24px, 3.2vw, 40px);
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  color: var(--ui-cream);
+  text-shadow: 0 3px 0 rgba(48, 25, 8, 0.55), 0 8px 18px rgba(18, 30, 52, 0.35);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 1.4vw, 16px);
+  flex: none;
+}
+
+.sections {
+  position: relative;
+  z-index: 10;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(14px, 2.4vh, 28px);
+  padding:
+    clamp(6px, 1vh, 14px)
+    calc(clamp(14px, 2.4vw, 28px) + env(safe-area-inset-right, 0px))
+    calc(clamp(14px, 2vh, 24px) + env(safe-area-inset-bottom, 0px))
+    calc(clamp(14px, 2.4vw, 28px) + env(safe-area-inset-left, 0px));
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.2vh, 14px);
+}
+
+.sectionTitle {
+  margin: 0;
+  align-self: flex-start;
+  padding: 5px 16px;
+  border-radius: var(--ui-radius-pill);
+  background: rgba(255, 253, 245, 0.92);
+  color: var(--ui-ink-warm);
+  font-size: clamp(14px, 1.5vw, 19px);
+  font-weight: 900;
+  box-shadow: 0 4px 0 rgba(91, 58, 34, 0.3), 0 8px 16px rgba(18, 30, 52, 0.18);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(10px, 1.5vw, 18px);
+}
+
+.activityCard {
+  min-width: 60px;
+  min-height: 60px;
+}
+
+@media (max-width: 860px), (orientation: portrait) {
+  .sections {
+    justify-content: flex-start;
+  }
+
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(10px, 2vw, 16px);
+  }
+}

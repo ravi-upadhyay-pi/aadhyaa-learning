@@ -1,0 +1,352 @@
+import { createEffect, createMemo, createSignal, onSettled, untrack } from "solid-js";
+import type { SoundSwitches, SwitchName } from "@aadhyaa/core";
+import type { MathBoardCallbacks, ReadingBoardCallbacks } from "../boards/types";
+import { ACTIVITY_BY_ID } from "../engine/curriculum";
+import { helpForRound, promptForRound, voiceForFeedback } from "../engine/narrator";
+import {
+  answerRound,
+  loadProgress,
+  nextRound,
+  resetProgress,
+  saveProgress,
+  startActivity,
+  updateSettings,
+} from "../engine/session";
+import type {
+  ActivityId,
+  ActivityMeta,
+  AgePreset,
+  Difficulty,
+  GameSession,
+  ProgressState,
+  RoundEffect,
+  WorldId,
+} from "../engine/types";
+import { DEFAULT_COVE_ASSET_BASE, coveAsset } from "../shared/assets";
+import { Sound } from "../sound/sound";
+
+export interface LetterCoveAppProps {
+  initialActivity?: ActivityId;
+  initialProgress?: ProgressState;
+  sound?: Sound;
+  seed?: number;
+  assetBase?: string;
+  progress?: () => ProgressState;
+  onProgressChange?: (next: ProgressState) => void;
+  onExitActivity?: () => void;
+}
+
+export interface WorldAssets {
+  bg: string;
+  hero: string;
+}
+
+export type SettingsPatch = Partial<{
+  agePreset: AgePreset;
+  difficulty: Difficulty;
+  readingStageOverride: number | null;
+  mathSkillOverride: number | null;
+}>;
+
+const WORLD_ASSET_PATHS: Record<WorldId, WorldAssets> = {
+  reef: {
+    bg: "img/stage_reef/bg_coral_reef.webp",
+    hero: "img/stage_reef/hero_barnaby_sub.webp",
+  },
+  city: {
+    bg: "img/stage_city/bg_toy_city.webp",
+    hero: "img/stage_city/hero_barnaby_train.webp",
+  },
+  village: {
+    bg: "img/stage_village/bg_storybook_village.webp",
+    hero: "img/stage_village/hero_barnaby_village.webp",
+  },
+  moon: {
+    bg: "img/stage_moon/bg_moonbase.webp",
+    hero: "img/stage_moon/hero_barnaby_rover.webp",
+  },
+  dino: {
+    bg: "img/stage_dino/bg_dino_valley.webp",
+    hero: "img/stage_dino/hero_barnaby_jeep.webp",
+  },
+  sanctuary: {
+    bg: "img/stage_sanctuary/bg_sanctuary.webp",
+    hero: "img/stage_village/hero_barnaby_village.webp",
+  },
+};
+
+/** Builds full backdrop and Barnaby hero asset URLs for `world`. */
+export function worldAssetsFor(world: WorldId, base = DEFAULT_COVE_ASSET_BASE): WorldAssets {
+  const rel = WORLD_ASSET_PATHS[world];
+  return { bg: coveAsset(rel.bg, base), hero: coveAsset(rel.hero, base) };
+}
+
+const CELEBRATION_MS = 900;
+
+/** Owns Letter Cove session state, audio orchestration, keyboard shortcuts, and URL deep-linking. */
+export function useCoveController(props: LetterCoveAppProps) {
+  const assetBase = untrack(() => props.assetBase) ?? DEFAULT_COVE_ASSET_BASE;
+  const sound = untrack(() => props.sound) ?? new Sound({ assetBase });
+  // Supports standalone localStorage persistence or controlled state lifted into the unified root app.
+  const isControlledProgress = untrack(() => Boolean(props.progress && props.onProgressChange));
+  const initialProgress = untrack(() =>
+    props.progress ? props.progress() : (props.initialProgress ?? loadProgress()),
+  );
+  const initialActivity = untrack(() => props.initialActivity);
+  const initialSeed = untrack(() => props.seed);
+  const [localProgress, setLocalProgress] = createSignal<ProgressState>(initialProgress);
+  const progress = (): ProgressState => (props.progress ? props.progress() : localProgress());
+  const setProgress = (next: ProgressState): void => {
+    if (props.onProgressChange) props.onProgressChange(next);
+    else setLocalProgress(next);
+  };
+  const [session, setSession] = createSignal<GameSession | null>(
+    initialActivity ? startActivity(initialActivity, initialProgress, initialSeed) : null,
+  );
+  const [showSettings, setShowSettings] = createSignal(false);
+  const [switches, setSwitches] = createSignal<SoundSwitches>({ ...sound.switches });
+  const [celebrating, setCelebrating] = createSignal(false);
+  const [hopSeq, setHopSeq] = createSignal(0);
+  let nextTimer: number | undefined;
+  const activeMeta = createMemo<ActivityMeta | null>(() => {
+    const current = session();
+    return current ? ACTIVITY_BY_ID[current.activity] ?? null : null;
+  });
+  const worldAssets = createMemo<WorldAssets | null>(() => {
+    const meta = activeMeta();
+    return meta ? worldAssetsFor(meta.world, assetBase) : null;
+  });
+  const clearNextTimer = (): void => {
+    if (nextTimer === undefined) return;
+    window.clearTimeout(nextTimer);
+    nextTimer = undefined;
+  };
+  const ensureAudio = (world: WorldId): void => {
+    sound.unlock();
+    sound.update(world);
+  };
+  const currentWorld = (): WorldId => activeMeta()?.world ?? "sanctuary";
+  const openActivity = (id: ActivityId): void => {
+    clearNextTimer();
+    setCelebrating(false);
+    setShowSettings(false);
+    ensureAudio(ACTIVITY_BY_ID[id].world);
+    sound.effects.tapPop();
+    const started = startActivity(id, progress(), props.seed);
+    setSession(started);
+    sound.voice.say(promptForRound(started.round));
+  };
+  const goHome = (): void => {
+    clearNextTimer();
+    setCelebrating(false);
+    sound.voice.stop();
+    if (props.onExitActivity) {
+      sound.effects.tapPop();
+      sound.ambience.stop();
+      setSession(null);
+      props.onExitActivity();
+      return;
+    }
+    ensureAudio("sanctuary");
+    sound.effects.tapPop();
+    setSession(null);
+  };
+  const handleAnswer = (input: string | number): void => {
+    const current = session();
+    if (!current || current.round.solved) return;
+    ensureAudio(ACTIVITY_BY_ID[current.activity].world);
+    const result = answerRound(current, progress(), input);
+    setSession(result.session);
+    setProgress(result.progress);
+    playRoundEffect(sound, result.feedback.effect);
+    const line = voiceForFeedback(result.feedback);
+    if (line) sound.voice.say(line);
+    if (!result.completedRound) return;
+    setCelebrating(true);
+    setHopSeq((count) => count + 1);
+    clearNextTimer();
+    // Hold briefly so confetti and fanfare finish before dealing the next round.
+    nextTimer = window.setTimeout(() => {
+      nextTimer = undefined;
+      setCelebrating(false);
+      const latest = session();
+      if (!latest) return;
+      const advanced = nextRound(latest, progress());
+      setSession(advanced);
+      sound.voice.say(promptForRound(advanced.round));
+    }, CELEBRATION_MS);
+  };
+  const replay = (): void => {
+    const current = session();
+    if (!current) return;
+    ensureAudio(ACTIVITY_BY_ID[current.activity].world);
+    sound.effects.tapPop();
+    sound.voice.say(promptForRound(current.round));
+  };
+  const tapBarnabyHelp = (): void => {
+    const current = session();
+    if (!current) return;
+    ensureAudio(ACTIVITY_BY_ID[current.activity].world);
+    setHopSeq((count) => count + 1);
+    sound.effects.boing();
+    sound.voice.say(helpForRound(current.round));
+  };
+  const tapHomeBarnaby = (): void => {
+    ensureAudio("sanctuary");
+    sound.effects.boing();
+    sound.voice.say({ kind: "prompt", parts: [{ say: "Hi friend! Pick any game card to play!" }] });
+  };
+  const handleTapStar = (_index: number): void => {};
+  const speakSound = (value: string): void => {
+    ensureAudio(currentWorld());
+    sound.effects.woodTap();
+    sound.voice.say({ kind: "answer", parts: [{ sound: value }] });
+  };
+  const speakWord = (word: string): void => {
+    ensureAudio(currentWorld());
+    sound.effects.tapPop();
+    sound.voice.say({ kind: "answer", parts: [{ word }] });
+  };
+  const speakText = (text: string): void => {
+    ensureAudio(currentWorld());
+    sound.effects.tapPop();
+    sound.voice.say({ kind: "answer", parts: [{ say: text }] });
+  };
+  const toggleMasterSound = (): void => {
+    ensureAudio(currentWorld());
+    const nextMuted = !switches().muted;
+    sound.setSwitch("muted", nextMuted);
+    setSwitches({ ...sound.switches });
+    if (!nextMuted) sound.effects.tapPop();
+  };
+  const toggleChannel = (name: SwitchName): void => {
+    ensureAudio(currentWorld());
+    sound.setSwitch(name, !switches()[name]);
+    setSwitches({ ...sound.switches });
+  };
+  const openSettings = (): void => {
+    ensureAudio("sanctuary");
+    sound.effects.tapPop();
+    setShowSettings(true);
+  };
+  const closeSettings = (): void => {
+    setShowSettings(false);
+  };
+  const patchSettings = (patch: SettingsPatch): void => {
+    setProgress(updateSettings(progress(), patch));
+  };
+  const resetAllProgress = (): void => {
+    setProgress(resetProgress());
+  };
+  const readingCallbacks: ReadingBoardCallbacks = {
+    onAnswer: handleAnswer,
+    onSpeakSound: speakSound,
+    onSpeakWord: speakWord,
+    onSpeakText: speakText,
+  };
+  const mathCallbacks: MathBoardCallbacks = {
+    onAnswer: handleAnswer,
+    onTapStar: handleTapStar,
+    onReplay: replay,
+  };
+  createEffect(
+    () => localProgress(),
+    (next, prev) => {
+      if (!isControlledProgress && prev !== undefined) saveProgress(next);
+    },
+  );
+  createEffect(
+    () => props.initialActivity,
+    (nextId, prevId) => {
+      if (prevId !== undefined && nextId && nextId !== prevId) openActivity(nextId);
+    },
+  );
+  // Wait until reactive setup settles before triggering initial narration, deep links, and listeners.
+  onSettled(() => {
+    const initial = session();
+    if (initial && props.onExitActivity) {
+      sound.update(ACTIVITY_BY_ID[initial.activity].world);
+      sound.voice.say(promptForRound(initial.round));
+    } else if (!props.initialActivity && !props.onExitActivity) {
+      const requested = new URLSearchParams(window.location.search).get("activity");
+      if (requested && requested in ACTIVITY_BY_ID) {
+        setSession(startActivity(requested as ActivityId, progress(), props.seed));
+      }
+    }
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.key === "Escape") {
+        if (showSettings()) closeSettings();
+        else if (session()) goHome();
+      } else if ((event.key === "r" || event.key === "R") && session() && !showSettings()) {
+        replay();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      clearNextTimer();
+      if (props.sound) {
+        sound.voice.stop();
+        sound.ambience.stop();
+      } else {
+        sound.dispose();
+      }
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  });
+  return {
+    progress,
+    session,
+    showSettings,
+    switches,
+    celebrating,
+    hopSeq,
+    activeMeta,
+    worldAssets,
+    openActivity,
+    goHome,
+    replay,
+    tapBarnabyHelp,
+    tapHomeBarnaby,
+    toggleMasterSound,
+    toggleChannel,
+    openSettings,
+    closeSettings,
+    patchSettings,
+    resetAllProgress,
+    readingCallbacks,
+    mathCallbacks,
+  };
+}
+
+/** Maps logical engine feedback effects to WebAudio synthesized sound cues. */
+function playRoundEffect(sound: Sound, effect: RoundEffect): void {
+  switch (effect) {
+    case "tap":
+      sound.effects.tapPop();
+      return;
+    case "dock":
+      sound.effects.clack();
+      return;
+    case "correct":
+      sound.effects.fanfare();
+      return;
+    case "wrong":
+      sound.effects.softBonk();
+      return;
+    case "hatch":
+      sound.effects.eggCrack();
+      return;
+    case "star":
+      sound.effects.starCollect();
+      return;
+    case "splash":
+      sound.effects.splash(0.8);
+      return;
+    case "rocket":
+      sound.effects.whistle();
+      return;
+    case "pageTurn":
+      sound.effects.pageTurn();
+      return;
+  }
+}

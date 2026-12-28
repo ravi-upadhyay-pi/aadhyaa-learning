@@ -1,0 +1,68 @@
+.root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #1b4d6e;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 48%, rgba(18, 34, 58, 0.14) 0%, rgba(14, 26, 46, 0.36) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.coralLeft,
+.coralRight {
+  position: absolute;
+  bottom: 0;
+  width: clamp(120px, 18vw, 240px);
+  height: auto;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.coralLeft {
+  left: 0;
+}
+
+.coralRight {
+  right: 0;
+}
+
+.boardHost {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding:
+    clamp(8px, 1.4vh, 18px)
+    calc(clamp(14px, 2.5vw, 32px) + env(safe-area-inset-right, 0px))
+    calc(clamp(16px, 2.4vh, 28px) + env(safe-area-inset-bottom, 0px))
+    calc(clamp(14px, 2.5vw, 32px) + env(safe-area-inset-left, 0px));
+  z-index: 10;
+}

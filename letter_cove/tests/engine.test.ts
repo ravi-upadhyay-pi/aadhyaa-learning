@@ -1,6 +1,25 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { normalizeProgress } from "../engine/session.ts";
+import { ACTIVITIES } from "../engine/curriculum.ts";
+import { helpForRound, promptForRound } from "../engine/narrator.ts";
+import { createProgress, normalizeProgress, startActivity } from "../engine/session.ts";
+
+test("startActivity_registeredActivities_generateValidRoundsAndPrompts", () => {
+  // Arrange
+  const progress = createProgress();
+
+  // Act & Assert
+  for (const meta of ACTIVITIES) {
+    const session = startActivity(meta.id, progress, 12345);
+    assert.equal(session.activity, meta.id);
+    assert.equal(session.round.kind, meta.id);
+    assert.equal(session.round.solved, false);
+    const prompt = promptForRound(session.round);
+    const help = helpForRound(session.round);
+    assert.ok(prompt.parts.length > 0, `expected voice prompt for ${meta.id}`);
+    assert.ok(help.parts.length > 0, `expected help voice for ${meta.id}`);
+  }
+});
 
 test("normalizeProgress_partialAndCorruptArrays_preservesValidFieldsAndResetsBadLengths", () => {
   // Arrange: mix valid mastery array, corrupt short array, and valid critters

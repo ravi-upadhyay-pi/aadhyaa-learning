@@ -1,0 +1,33 @@
+load("@rules_rolldown//:defs.bzl", "rolldown_lib", "rolldown_test")
+
+# Shared audio, neural TTS, storage, and test utilities imported across all packages.
+rolldown_lib(
+    name = "core",
+    srcs = glob([
+        "*.ts",
+        "audio/*.ts",
+    ]),
+    # Expose barrel exports so downstream packages import `@aadhyaa/core` directly.
+    exports = {".": "index.ts"},
+    module_name = "@aadhyaa/core",
+    typecheck = True,
+    visibility = ["PUBLIC"],
+)
+
+# Pure Node unit suite using the built-in `node:test` runner.
+rolldown_test(
+    name = "core_test",
+    srcs = ["tests/core.test.ts"],
+    env = "node",
+    deps = [":core"],
+)
+
+# Headless Chrome test verifying WASM SIMD128 detection and live mesm-tts synthesis.
+rolldown_test(
+    name = "tts_browser_test",
+    srcs = ["tests/tts.browser.test.ts"],
+    env = "browser",
+    # Mount //tts:assets at `./tts/` on the test server to mirror production static layout.
+    static_files = {"tts": "//tts:assets"},
+    deps = [":core"],
+)

@@ -10,6 +10,7 @@ import {
   resetProgress,
   saveProgress,
   startActivity,
+  tapCountingStar,
   updateSettings,
 } from "../engine/session";
 import type {
@@ -196,7 +197,16 @@ export function useCoveController(props: LetterCoveAppProps) {
     sound.effects.boing();
     sound.voice.say({ kind: "prompt", parts: [{ say: "Hi friend! Pick any game card to play!" }] });
   };
-  const handleTapStar = (_index: number): void => {};
+  const handleTapStar = (index: number): void => {
+    const current = session();
+    if (!current || current.round.kind !== "counting" || current.round.solved) return;
+    ensureAudio("moon");
+    const updated = tapCountingStar(current, index);
+    setSession(updated);
+    const count = updated.round.kind === "counting" ? updated.round.tappedStars.length : index + 1;
+    sound.effects.marimba(count - 1);
+    sound.voice.say({ kind: "answer", parts: [{ number: count }] });
+  };
   const speakSound = (value: string): void => {
     ensureAudio(currentWorld());
     sound.effects.woodTap();

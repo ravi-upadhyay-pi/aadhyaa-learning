@@ -2,6 +2,7 @@ import { STORIES } from "../shared/stories.ts";
 import { ANCHORS, HEART_WORDS, lettersOnly } from "../shared/words.ts";
 import {
   ALL_SOUNDS_FOR_DISTRACTORS,
+  activeMathSkill,
   activeReadingStage,
   decodableWordsForStage,
   effectiveDifficulty,
@@ -11,6 +12,7 @@ import {
 } from "./curriculum.ts";
 import type {
   ActivityId,
+  CountingRound,
   DecodeRound,
   GameRound,
   HeartRound,
@@ -54,6 +56,22 @@ export function createRng(initialSeed: number): Rng {
 function pickFresh<T>(items: readonly T[], lastKey: string, keyOf: (item: T) => string, rng: Rng): T {
   const fresh = items.filter((item) => keyOf(item) !== lastKey);
   return rng.pick(fresh.length > 0 ? fresh : items);
+}
+
+/** Samples unique numeric choices around `target` within `[min, max]`, sometimes including `0`. */
+function uniqueNumbers(target: number, min: number, max: number, count: number, rng: Rng): number[] {
+  const chosen = new Set<number>([target]);
+  if (min === 0 && target !== 0 && count > 2 && rng.next() < 0.35) chosen.add(0);
+  const pool: number[] = [];
+  for (let n = min; n <= max; n++) {
+    if (!chosen.has(n)) pool.push(n);
+  }
+  const shuffled = rng.shuffle(pool);
+  for (const n of shuffled) {
+    if (chosen.size >= count) break;
+    chosen.add(n);
+  }
+  return rng.shuffle([...chosen]);
 }
 
 /** Samples phoneme distractors matching consonant/vowel category so choices stay plausible. */
@@ -206,6 +224,26 @@ function makeStoryRound(progress: ProgressState, lastKey: string, rng: Rng): Sto
   };
 }
 
+/** Deals a 5-, 10-, or 20-frame star counting round scaled to the active math skill. */
+function makeCountingRound(progress: ProgressState, lastKey: string, rng: Rng): CountingRound {
+  const skill = activeMathSkill(progress);
+  const frameSize: 5 | 10 | 20 = skill >= 8 ? 20 : skill >= 1 ? 10 : 5;
+  const minVal = frameSize === 20 ? 11 : 1;
+  const maxVal = frameSize === 20 ? 19 : frameSize;
+  const range = Array.from({ length: maxVal - minVal + 1 }, (_, i) => minVal + i);
+  const targetCount = pickFresh(range, lastKey, (n) => String(n), rng);
+  const choiceCount = effectiveDifficulty(progress) === 0 ? 3 : 4;
+  return {
+    kind: "counting",
+    targetCount,
+    frameSize,
+    choices: uniqueNumbers(targetCount, minVal, maxVal, choiceCount, rng),
+    wrongPicked: [],
+    tappedStars: [],
+    solved: false,
+  };
+}
+
 /** Computes a stable identifier so back-to-back rounds avoid repeating the same prompt target. */
 export function roundKey(round: GameRound): string {
   switch (round.kind) {
@@ -215,6 +253,7 @@ export function roundKey(round: GameRound): string {
     case "decode": return round.word;
     case "heart": return round.word;
     case "story": return String(round.storyIndex);
+    case "counting": return String(round.targetCount);
   }
 }
 
@@ -226,5 +265,6 @@ export function generateRound(activity: ActivityId, progress: ProgressState, las
     case "decode": return makeDecodeRound(progress, lastKey, rng);
     case "heart": return makeHeartRound(progress, lastKey, rng);
     case "story": return makeStoryRound(progress, lastKey, rng);
+    case "counting": return makeCountingRound(progress, lastKey, rng);
   }
 }

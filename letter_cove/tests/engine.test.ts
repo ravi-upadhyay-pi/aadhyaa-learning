@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { ACTIVITIES } from "../engine/curriculum.ts";
 import { describeStorySpotPrompt, helpForRound, promptForRound, voiceForFeedback } from "../engine/narrator.ts";
 import { answerRound, createProgress, normalizeProgress, startActivity, updateSettings } from "../engine/session.ts";
+import type { ActivityId } from "../engine/types.ts";
 
 test("startActivity_registeredActivities_generateValidRoundsAndPrompts", () => {
   // Arrange
@@ -91,6 +92,25 @@ test("storySpotter_multipleTargetWords_speaksAllTargetsAndAdvancesToScenePick", 
   assert.equal(finalRes.completedRound, true);
   assert.equal(finalRes.session.round.solved, true);
   assert.ok(finalRes.progress.completedStories.includes(session.round.storyIndex));
+});
+
+test("mathActivities_correctAnswers_completeCleanly", () => {
+  // Arrange
+  const mathIds: ActivityId[] = ["counting"];
+  let progress = createProgress();
+
+  // Act & Assert
+  for (const id of mathIds) {
+    const session = startActivity(id, progress, 31415);
+    const r = session.round;
+    let answer: string | number = 0;
+    if (r.kind === "counting") answer = r.targetCount;
+    const res = answerRound(session, progress, answer);
+    assert.equal(res.completedRound, true, `expected ${id} to complete`);
+    assert.ok(voiceForFeedback(res.feedback));
+    progress = res.progress;
+  }
+  assert.equal(progress.stars, mathIds.length);
 });
 
 test("normalizeProgress_partialAndCorruptArrays_preservesValidFieldsAndResetsBadLengths", () => {

@@ -27,6 +27,16 @@ export function promptForRound(round: GameRound): VoiceLine {
           { sound: round.sounds[round.filledCount] ?? round.sounds[0] },
         ],
       };
+    case "missing":
+      return {
+        kind: "prompt",
+        parts: [
+          { say: "Which sound is missing in" },
+          { word: round.word },
+          { gap: 140 },
+          { sound: round.targetSound },
+        ],
+      };
   }
 }
 
@@ -55,6 +65,16 @@ export function helpForRound(round: GameRound): VoiceLine {
         ],
       };
     }
+    case "missing":
+      return {
+        kind: "prompt",
+        parts: [
+          { say: "Say" },
+          { word: round.word },
+          { say: "slowly! Tap the missing sound:" },
+          { sound: round.targetSound },
+        ],
+      };
   }
 }
 
@@ -84,6 +104,13 @@ export function voiceForFeedback(feedback: FeedbackEvent): VoiceLine | null {
       return {
         kind: "correction",
         parts: [{ say: "That says" }, { sound: feedback.picked }, { gap: 90 }, { say: "Next sound is" }, { sound: feedback.expected }],
+      };
+    case "missing_good":
+      return { kind: "celebration", parts: [{ blend: feedback.sounds, word: feedback.word }] };
+    case "missing_wrong":
+      return {
+        kind: "correction",
+        parts: [{ say: "That says" }, { sound: feedback.picked }, { say: "Try" }, { sound: feedback.expected }],
       };
   }
 }

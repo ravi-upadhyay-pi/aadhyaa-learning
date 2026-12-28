@@ -175,6 +175,25 @@ export function answerRound(
         completedRound: false,
       };
     }
+    case "missing": {
+      const picked = String(input);
+      if (picked === round.targetSound) {
+        const { progress: nextProg } = recordReadingSuccess(progress, "encode");
+        return {
+          session: { ...session, round: { ...round, solved: true } },
+          progress: nextProg,
+          feedback: { kind: "missing_good", effect: "correct", word: round.word, sounds: round.sounds },
+          completedRound: true,
+        };
+      }
+      const wrongPicked = round.wrongPicked.includes(picked) ? round.wrongPicked : [...round.wrongPicked, picked];
+      return {
+        session: { ...session, misses: session.misses + 1, round: { ...round, wrongPicked } },
+        progress: recordMiss(progress),
+        feedback: { kind: "missing_wrong", effect: "wrong", picked, expected: round.targetSound },
+        completedRound: false,
+      };
+    }
   }
 }
 

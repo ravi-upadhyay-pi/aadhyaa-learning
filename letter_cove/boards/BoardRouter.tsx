@@ -2,6 +2,7 @@ import { Match, Switch } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { GameRound } from "../engine/types";
 import { DecodeBoard } from "./DecodeBoard";
+import { HeartBoard } from "./HeartBoard";
 import { MissingBoard } from "./MissingBoard";
 import { SafariBoard } from "./SafariBoard";
 import { SpellBoard } from "./SpellBoard";
@@ -29,6 +30,9 @@ export function BoardRouter(props: BoardRouterProps): JSX.Element {
       </Match>
       <Match when={matchRound(props.round, "decode")}>
         {(round) => <DecodeBoard round={round()} misses={props.misses} cb={props.reading} />}
+      </Match>
+      <Match when={matchRound(props.round, "heart")}>
+        {(round) => <HeartBoard round={round()} misses={props.misses} cb={props.reading} />}
       </Match>
     </Switch>
   );

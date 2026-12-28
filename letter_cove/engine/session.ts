@@ -213,6 +213,25 @@ export function answerRound(
         completedRound: false,
       };
     }
+    case "heart": {
+      const picked = String(input);
+      if (picked === round.word) {
+        const { progress: nextProg } = recordReadingSuccess(progress, "decode");
+        return {
+          session: { ...session, round: { ...round, solved: true } },
+          progress: nextProg,
+          feedback: { kind: "heart_good", effect: "correct", word: round.word },
+          completedRound: true,
+        };
+      }
+      const wrongPicked = round.wrongPicked.includes(picked) ? round.wrongPicked : [...round.wrongPicked, picked];
+      return {
+        session: { ...session, misses: session.misses + 1, round: { ...round, wrongPicked } },
+        progress: recordMiss(progress),
+        feedback: { kind: "heart_wrong", effect: "wrong", picked, target: round.word },
+        completedRound: false,
+      };
+    }
   }
 }
 

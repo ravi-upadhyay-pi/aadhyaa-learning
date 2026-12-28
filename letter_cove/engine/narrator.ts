@@ -42,6 +42,19 @@ export function promptForRound(round: GameRound): VoiceLine {
         kind: "prompt",
         parts: [{ say: "Sound out the word and tap the matching picture!" }],
       };
+    case "heart":
+      return {
+        kind: "prompt",
+        parts: [
+          { say: "Remember this heart word:" },
+          { gap: 100 },
+          { say: round.word },
+          { gap: 180 },
+          { say: round.sentence },
+          { gap: 180 },
+          { say: `Tap ${round.word}!` },
+        ],
+      };
   }
 }
 
@@ -88,6 +101,11 @@ export function helpForRound(round: GameRound): VoiceLine {
           { blend: round.sounds },
         ],
       };
+    case "heart":
+      return {
+        kind: "prompt",
+        parts: [{ say: `Find the card that says ${round.word}!` }],
+      };
   }
 }
 
@@ -131,5 +149,9 @@ export function voiceForFeedback(feedback: FeedbackEvent): VoiceLine | null {
         kind: "correction",
         parts: [{ say: "That is" }, { word: feedback.picked }, { say: "Look at the first sound:" }, { sound: feedback.first }],
       };
+    case "heart_good":
+      return { kind: "celebration", parts: [{ say: `${feedback.word}! Great job!` }] };
+    case "heart_wrong":
+      return { kind: "correction", parts: [{ say: `That says ${feedback.picked}. Find ${feedback.target}!` }] };
   }
 }

@@ -1,0 +1,821 @@
+{
+  "schema_version": 1,
+  "id": "kiki_brave_no",
+  "title": "Kiki's Brave Voice at the Treehouse",
+  "preload": {
+    "backdrops": [
+      "bg_park",
+      "bg_treehouse",
+      "bg_porch"
+    ],
+    "puppets": [
+      "barnaby",
+      "kiki",
+      "kiki_worried",
+      "toto",
+      "toto_worried",
+      "zuzu",
+      "piku",
+      "mama_ellie"
+    ],
+    "props": [
+      "prop_red_ball"
+    ]
+  },
+  "entry": "open",
+  "nodes": {
+    "open": {
+      "kind": "beat",
+      "transition": "curtain_open",
+      "backdrop": "bg_park",
+      "time_of_day": "morning",
+      "clouds": "fluffy",
+      "atmosphere": "sunbeams",
+      "speaker": "barnaby",
+      "text": "Hooray, Aadhyaa! Morning sunshine is sparkling in the park, where Kiki Bunny and little Toto Duckling are playing with a bouncy red ball!",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_red_ball",
+            "x": 54,
+            "y": 0,
+            "slot": 2,
+            "motion": "roll_in"
+          }
+        ],
+        "puppets": [
+          {
+            "id": "toto",
+            "x": 24,
+            "y": 0,
+            "slot": 0,
+            "scale": 0.86,
+            "facing": "right",
+            "enter": "hop_left",
+            "travel": "waddle",
+            "motion": "hop_happy"
+          },
+          {
+            "id": "kiki",
+            "x": 72,
+            "y": 0,
+            "slot": 3,
+            "scale": 0.96,
+            "facing": "left",
+            "enter": "hop_right",
+            "travel": "hop",
+            "motion": "wave"
+          }
+        ]
+      },
+      "next": "s1_park_boing"
+    },
+    "s1_park_boing": {
+      "kind": "beat",
+      "backdrop": "bg_park",
+      "time_of_day": "morning",
+      "clouds": "fluffy",
+      "atmosphere": "sunbeams",
+      "speaker": "toto",
+      "sfx": "puppetHop",
+      "text": "Boing, boing! Quack-giggle! My red star ball just bounced right off my beak! Catch it, Kiki!",
+      "word_pop": {
+        "text": "BALL!",
+        "kn": "ಚೆಂಡು!",
+        "style": "burst",
+        "slot": 2
+      },
+      "stage": {
+        "props": [
+          {
+            "id": "prop_red_ball",
+            "x": 46,
+            "y": 14,
+            "slot": 1,
+            "motion": "float"
+          }
+        ],
+        "puppets": [
+          {
+            "id": "toto",
+            "x": 26,
+            "y": 0,
+            "slot": 0,
+            "scale": 0.86,
+            "facing": "right",
+            "travel": "waddle",
+            "motion": "spin_joy"
+          },
+          {
+            "id": "kiki",
+            "x": 68,
+            "y": 0,
+            "slot": 2,
+            "scale": 0.96,
+            "facing": "left",
+            "travel": "hop",
+            "motion": "hop_happy"
+          }
+        ]
+      },
+      "next": "s1_zuzu_scoops"
+    },
+    "s1_zuzu_scoops": {
+      "kind": "beat",
+      "backdrop": "bg_park",
+      "time_of_day": "morning",
+      "clouds": "fluffy",
+      "atmosphere": "sunbeams",
+      "speaker": "zuzu",
+      "sfx": "puppetHop",
+      "text": "Hee-hee, yoink! Hey Kiki, leave the tiny duckling down here! Come up to my super cool treehouse club—I brought his ball!",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_red_ball",
+            "x": 74,
+            "y": 8,
+            "slot": 3,
+            "motion": "wiggle"
+          }
+        ],
+        "puppets": [
+          {
+            "id": "toto",
+            "x": 18,
+            "y": 0,
+            "slot": 0,
+            "scale": 0.86,
+            "expr": "worried",
+            "facing": "right",
+            "travel": "waddle",
+            "motion": "tilt_surprised"
+          },
+          {
+            "id": "kiki",
+            "x": 48,
+            "y": 0,
+            "slot": 1,
+            "scale": 0.96,
+            "expr": "worried",
+            "facing": "right",
+            "travel": "hop",
+            "motion": "tilt_surprised"
+          },
+          {
+            "id": "zuzu",
+            "x": 80,
+            "y": 0,
+            "slot": 3,
+            "scale": 0.96,
+            "facing": "left",
+            "enter": "walk_right",
+            "exit": "walk_right",
+            "travel": "walk",
+            "motion": "wave"
+          }
+        ]
+      },
+      "next": "s2_treehouse_dare"
+    },
+    "s2_treehouse_dare": {
+      "kind": "beat",
+      "backdrop": "bg_treehouse",
+      "time_of_day": "afternoon",
+      "clouds": "fluffy",
+      "atmosphere": "petals",
+      "speaker": "zuzu",
+      "sfx": "softBonk",
+      "text": "Psst, Kiki! Let's hide Toto's red ball under these cushions and tell him he's too little to climb up! Then you're in my secret club!",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_red_ball",
+            "x": 58,
+            "y": 0,
+            "slot": 2,
+            "motion": "wiggle"
+          }
+        ],
+        "puppets": [
+          {
+            "id": "kiki",
+            "x": 30,
+            "y": 0,
+            "slot": 1,
+            "scale": 0.96,
+            "expr": "worried",
+            "facing": "right",
+            "enter": "hop_left",
+            "travel": "hop",
+            "motion": "tilt_surprised"
+          },
+          {
+            "id": "zuzu",
+            "x": 74,
+            "y": 0,
+            "slot": 3,
+            "scale": 0.96,
+            "facing": "left",
+            "enter": "walk_right",
+            "travel": "walk",
+            "motion": "peek"
+          }
+        ]
+      },
+      "next": "p1_judge"
+    },
+    "p1_judge": {
+      "kind": "pause",
+      "pause_kind": "judge",
+      "prompt": "Whoa, Aadhyaa! Zuzu wants Kiki to hide Toto's favorite ball and leave little Toto out. Is that a kind game or an unkind dare?",
+      "choices": [
+        {
+          "id": "unkind_dare",
+          "outcome": "wise",
+          "spoken": "Unkind dare—that hurts Toto's feelings!",
+          "art": {
+            "badge": "badge_not_good",
+            "puppet": "toto_worried"
+          },
+          "reply": "You spotted that right away, Aadhyaa! True friends never dare you to hide someone's toy! Let's peek down at the park.",
+          "next": "s2_branch_unkind"
+        },
+        {
+          "id": "secret_club",
+          "outcome": "guide",
+          "spoken": "Ooh, a secret club sounds exciting!",
+          "art": {
+            "badge": "emo_confused",
+            "puppet": "zuzu"
+          },
+          "reply": "Secret clubs sound fun—until someone gets left out! Let's peek down from the treehouse window at little Toto.",
+          "next": "s2_branch_club"
+        }
+      ]
+    },
+    "s2_branch_unkind": {
+      "kind": "beat",
+      "backdrop": "bg_park",
+      "time_of_day": "afternoon",
+      "clouds": "fluffy",
+      "atmosphere": "sunbeams",
+      "speaker": "toto",
+      "sfx": "softBonk",
+      "text": "Quack... where did my red star ball roll? I looked behind every single bush, and nobody is playing with me.",
+      "stage": {
+        "props": [],
+        "puppets": [
+          {
+            "id": "toto",
+            "x": 34,
+            "y": 0,
+            "slot": 1,
+            "scale": 0.86,
+            "expr": "worried",
+            "facing": "right",
+            "travel": "waddle",
+            "motion": "droop_sad"
+          },
+          {
+            "id": "kiki",
+            "x": 76,
+            "y": 22,
+            "slot": 3,
+            "scale": 0.82,
+            "expr": "worried",
+            "facing": "left",
+            "enter": "fade",
+            "travel": "hop",
+            "motion": "peek"
+          }
+        ]
+      },
+      "next": "s3_kiki_speaks_up"
+    },
+    "s2_branch_club": {
+      "kind": "beat",
+      "backdrop": "bg_park",
+      "time_of_day": "afternoon",
+      "clouds": "fluffy",
+      "atmosphere": "sunbeams",
+      "speaker": "toto",
+      "sfx": "softBonk",
+      "text": "Quack-sniffle... Kiki? Zuzu? Did you see my red star ball? Playing all alone feels super lonely!",
+      "stage": {
+        "props": [],
+        "puppets": [
+          {
+            "id": "toto",
+            "x": 34,
+            "y": 0,
+            "slot": 1,
+            "scale": 0.86,
+            "expr": "worried",
+            "facing": "right",
+            "travel": "waddle",
+            "motion": "droop_sad"
+          },
+          {
+            "id": "kiki",
+            "x": 76,
+            "y": 22,
+            "slot": 3,
+            "scale": 0.82,
+            "expr": "worried",
+            "facing": "left",
+            "enter": "fade",
+            "travel": "hop",
+            "motion": "peek"
+          }
+        ]
+      },
+      "next": "s3_kiki_speaks_up"
+    },
+    "s3_kiki_speaks_up": {
+      "kind": "beat",
+      "backdrop": "bg_treehouse",
+      "time_of_day": "afternoon",
+      "clouds": "fluffy",
+      "atmosphere": "petals",
+      "speaker": "kiki",
+      "sfx": "chimeWarm",
+      "text": "Look down there, Zuzu—Toto is super sad searching for his ball! Hiding a friend's toy doesn't feel fun at all.",
+      "word_pop": {
+        "text": "KIND!",
+        "kn": "ದಯೆ!",
+        "style": "sparkle",
+        "slot": 1
+      },
+      "stage": {
+        "props": [
+          {
+            "id": "prop_red_ball",
+            "x": 58,
+            "y": 0,
+            "slot": 2,
+            "motion": "idle"
+          }
+        ],
+        "puppets": [
+          {
+            "id": "kiki",
+            "x": 32,
+            "y": 0,
+            "slot": 1,
+            "scale": 0.96,
+            "expr": "worried",
+            "facing": "right",
+            "travel": "hop",
+            "motion": "talk_bob"
+          },
+          {
+            "id": "zuzu",
+            "x": 74,
+            "y": 0,
+            "slot": 3,
+            "scale": 0.96,
+            "facing": "left",
+            "travel": "walk",
+            "motion": "idle_breathe"
+          }
+        ]
+      },
+      "next": "s3_zuzu_dares"
+    },
+    "s3_zuzu_dares": {
+      "kind": "beat",
+      "backdrop": "bg_treehouse",
+      "time_of_day": "afternoon",
+      "clouds": "fluffy",
+      "atmosphere": "petals",
+      "speaker": "zuzu",
+      "sfx": "softBonk",
+      "text": "Aw, come on, Kiki! Hide it with me right now, or you can't be in my super cool treehouse club!",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_red_ball",
+            "x": 58,
+            "y": 0,
+            "slot": 2,
+            "motion": "wiggle"
+          }
+        ],
+        "puppets": [
+          {
+            "id": "kiki",
+            "x": 30,
+            "y": 0,
+            "slot": 1,
+            "scale": 0.96,
+            "expr": "worried",
+            "facing": "right",
+            "travel": "hop",
+            "motion": "wobble_uhoh"
+          },
+          {
+            "id": "zuzu",
+            "x": 70,
+            "y": 0,
+            "slot": 3,
+            "scale": 0.98,
+            "facing": "left",
+            "travel": "walk",
+            "motion": "talk_bob"
+          }
+        ]
+      },
+      "next": "s3_kiki_breathes"
+    },
+    "s3_kiki_breathes": {
+      "kind": "beat",
+      "backdrop": "bg_treehouse",
+      "time_of_day": "afternoon",
+      "clouds": "fluffy",
+      "atmosphere": "petals",
+      "speaker": "narrator",
+      "sfx": "chimeWarm",
+      "text": "Kiki's bunny heart beats fast—Zuzu is waving the red ball right in front of her! She takes one calm breath to decide what to do.",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_red_ball",
+            "x": 56,
+            "y": 0,
+            "slot": 2,
+            "motion": "idle"
+          }
+        ],
+        "puppets": [
+          {
+            "id": "kiki",
+            "x": 34,
+            "y": 0,
+            "slot": 1,
+            "scale": 0.96,
+            "expr": "worried",
+            "facing": "right",
+            "travel": "hop",
+            "motion": "idle_breathe"
+          },
+          {
+            "id": "zuzu",
+            "x": 72,
+            "y": 0,
+            "slot": 3,
+            "scale": 0.96,
+            "facing": "left",
+            "travel": "walk",
+            "motion": "idle_breathe"
+          }
+        ]
+      },
+      "next": "p2_decide"
+    },
+    "p2_decide": {
+      "kind": "pause",
+      "pause_kind": "decide",
+      "prompt": "Zuzu is daring Kiki to hide Toto's ball right now! What is the bravest choice for Kiki?",
+      "choices": [
+        {
+          "id": "join_dare",
+          "outcome": "tricky_rewind",
+          "spoken": "Go along with Zuzu's dare and hide the ball.",
+          "art": {
+            "badge": "badge_not_good",
+            "puppet": "zuzu"
+          },
+          "uhoh_node": "s3_uhoh_join_1"
+        },
+        {
+          "id": "brave_no",
+          "outcome": "wise",
+          "spoken": "Say a calm, brave No and bring Toto's ball right back!",
+          "art": {
+            "badge": "badge_heart_safe",
+            "puppet": "kiki",
+            "prop": "prop_red_ball"
+          },
+          "reply": "Bravo, Aadhyaa! Using a calm, strong voice to say No to mean dares is true courage!",
+          "next": "s4_brave_no"
+        }
+      ]
+    },
+    "s3_uhoh_join_1": {
+      "kind": "beat",
+      "branch": "uhoh",
+      "backdrop": "bg_treehouse",
+      "time_of_day": "afternoon",
+      "clouds": "fluffy",
+      "atmosphere": "petals",
+      "speaker": "narrator",
+      "sfx": "softBonk",
+      "text": "Uh-oh! Kiki tucks Toto's shiny red ball behind a cushion just so Zuzu won't grump—and her own floppy ears droop right down.",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_red_ball",
+            "x": 58,
+            "y": 0,
+            "slot": 2,
+            "motion": "idle"
+          }
+        ],
+        "puppets": [
+          {
+            "id": "kiki",
+            "x": 34,
+            "y": 0,
+            "slot": 1,
+            "scale": 0.96,
+            "expr": "worried",
+            "facing": "right",
+            "travel": "hop",
+            "motion": "droop_sad"
+          },
+          {
+            "id": "zuzu",
+            "x": 74,
+            "y": 0,
+            "slot": 3,
+            "scale": 0.96,
+            "facing": "left",
+            "travel": "walk",
+            "motion": "wobble_uhoh"
+          }
+        ]
+      },
+      "next": "s3_uhoh_join_2"
+    },
+    "s3_uhoh_join_2": {
+      "kind": "beat",
+      "branch": "uhoh",
+      "backdrop": "bg_park",
+      "time_of_day": "afternoon",
+      "clouds": "fluffy",
+      "atmosphere": "sunbeams",
+      "speaker": "narrator",
+      "sfx": "softBonk",
+      "text": "Down in the park, little Toto wipes a tiny tear—and Kiki's tummy feels super heavy and yucky inside. Going along with a mean dare feels terrible!",
+      "stage": {
+        "props": [],
+        "puppets": [
+          {
+            "id": "toto",
+            "x": 26,
+            "y": 0,
+            "slot": 0,
+            "scale": 0.86,
+            "expr": "worried",
+            "facing": "right",
+            "travel": "waddle",
+            "motion": "droop_sad"
+          },
+          {
+            "id": "kiki",
+            "x": 64,
+            "y": 0,
+            "slot": 2,
+            "scale": 0.96,
+            "expr": "worried",
+            "facing": "left",
+            "travel": "hop",
+            "motion": "droop_sad"
+          }
+        ]
+      },
+      "rewind_to": "p2_decide",
+      "rewind_prompt": "Hiding a friend's toy felt yucky inside! Turn the magic time wheel so Kiki can use her calm, brave voice!"
+    },
+    "s4_brave_no": {
+      "kind": "beat",
+      "backdrop": "bg_treehouse",
+      "time_of_day": "afternoon",
+      "clouds": "fluffy",
+      "atmosphere": "petals",
+      "speaker": "kiki",
+      "sfx": "chimeWarm",
+      "text": "No, Zuzu! That's not kind. I don't hide my friends' toys—I'm bringing Toto's red ball right back down to the park!",
+      "word_pop": {
+        "text": "BRAVE!",
+        "kn": "ಧೈರ್ಯ!",
+        "style": "sparkle",
+        "slot": 1
+      },
+      "stage": {
+        "props": [
+          {
+            "id": "prop_red_ball",
+            "x": 52,
+            "y": 0,
+            "slot": 2,
+            "motion": "glow"
+          }
+        ],
+        "puppets": [
+          {
+            "id": "kiki",
+            "x": 38,
+            "y": 0,
+            "slot": 1,
+            "scale": 0.98,
+            "facing": "right",
+            "travel": "hop",
+            "motion": "firm_stand"
+          },
+          {
+            "id": "zuzu",
+            "x": 76,
+            "y": 0,
+            "slot": 3,
+            "scale": 0.94,
+            "facing": "left",
+            "travel": "walk",
+            "motion": "tilt_surprised"
+          }
+        ]
+      },
+      "next": "s5_ball_return"
+    },
+    "s5_ball_return": {
+      "kind": "beat",
+      "backdrop": "bg_park",
+      "time_of_day": "sunset",
+      "clouds": "fluffy",
+      "atmosphere": "sunbeams",
+      "speaker": "toto",
+      "sfx": "puppetHop",
+      "text": "Quack-hooray! You brought my red star ball back! Thank you for being my true, brave friend, Kiki!",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_red_ball",
+            "x": 46,
+            "y": 0,
+            "slot": 1,
+            "motion": "roll_in"
+          }
+        ],
+        "puppets": [
+          {
+            "id": "toto",
+            "x": 26,
+            "y": 0,
+            "slot": 0,
+            "scale": 0.86,
+            "facing": "right",
+            "travel": "waddle",
+            "motion": "spin_joy"
+          },
+          {
+            "id": "kiki",
+            "x": 64,
+            "y": 0,
+            "slot": 2,
+            "scale": 0.96,
+            "facing": "left",
+            "enter": "hop_right",
+            "travel": "hop",
+            "motion": "hop_happy"
+          }
+        ]
+      },
+      "next": "s5_zuzu_tries_kind"
+    },
+    "s5_zuzu_tries_kind": {
+      "kind": "beat",
+      "backdrop": "bg_porch",
+      "time_of_day": "sunset",
+      "clouds": "fluffy",
+      "atmosphere": "petals",
+      "speaker": "zuzu",
+      "sfx": "chimeWarm",
+      "text": "Um... sorry, Toto! Bossy clubs are actually kinda lonely up there. May I play fair catch with kind hands and kind words?",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_red_ball",
+            "x": 48,
+            "y": 0,
+            "slot": 2,
+            "motion": "idle"
+          }
+        ],
+        "puppets": [
+          {
+            "id": "toto",
+            "x": 18,
+            "y": 0,
+            "slot": 0,
+            "scale": 0.86,
+            "facing": "right",
+            "enter": "hop_left",
+            "travel": "waddle",
+            "motion": "hop_happy"
+          },
+          {
+            "id": "kiki",
+            "x": 36,
+            "y": 0,
+            "slot": 1,
+            "scale": 0.96,
+            "facing": "right",
+            "enter": "hop_left",
+            "travel": "hop",
+            "motion": "wave"
+          },
+          {
+            "id": "zuzu",
+            "x": 78,
+            "y": 0,
+            "slot": 3,
+            "scale": 0.94,
+            "facing": "left",
+            "enter": "walk_right",
+            "travel": "walk",
+            "motion": "peek"
+          }
+        ]
+      },
+      "next": "s6_porch_celebrate"
+    },
+    "s6_porch_celebrate": {
+      "kind": "beat",
+      "backdrop": "bg_porch",
+      "time_of_day": "sunset",
+      "clouds": "fluffy",
+      "atmosphere": "petals",
+      "speaker": "mama_ellie",
+      "sfx": "starCollect",
+      "text": "Boing, laugh, catch! Look how much happier everyone is on the sunset porch—true friends lift each other up with kindness!",
+      "word_pop": {
+        "text": "FRIENDS!",
+        "kn": "ಗೆಳೆಯರು!",
+        "style": "sparkle",
+        "slot": 2
+      },
+      "stage": {
+        "props": [
+          {
+            "id": "prop_red_ball",
+            "x": 50,
+            "y": 14,
+            "slot": 2,
+            "motion": "float"
+          }
+        ],
+        "puppets": [
+          {
+            "id": "toto",
+            "x": 16,
+            "y": 0,
+            "slot": 0,
+            "scale": 0.86,
+            "facing": "right",
+            "travel": "waddle",
+            "motion": "hop_happy"
+          },
+          {
+            "id": "kiki",
+            "x": 34,
+            "y": 0,
+            "slot": 1,
+            "scale": 0.96,
+            "facing": "right",
+            "travel": "hop",
+            "motion": "spin_joy"
+          },
+          {
+            "id": "piku",
+            "x": 64,
+            "y": 8,
+            "slot": 2,
+            "scale": 0.88,
+            "facing": "left",
+            "enter": "hop_right",
+            "travel": "waddle",
+            "motion": "hop_happy"
+          },
+          {
+            "id": "mama_ellie",
+            "x": 84,
+            "y": 0,
+            "slot": 3,
+            "scale": 1.08,
+            "facing": "left",
+            "enter": "walk_right",
+            "travel": "walk",
+            "motion": "wave"
+          }
+        ]
+      },
+      "next": "curtain_call"
+    },
+    "curtain_call": {
+      "kind": "curtain_call",
+      "sfx": "applauseClap",
+      "takeaway_rhyme": "Superstar, Aadhyaa! Remember: Real friends are gentle and kind—a calm, brave No keeps mean games behind!"
+    }
+  }
+}

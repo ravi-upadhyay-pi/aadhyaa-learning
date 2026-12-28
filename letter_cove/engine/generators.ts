@@ -18,6 +18,8 @@ import type {
   GameRound,
   HeartRound,
   MissingRound,
+  PatternItem,
+  PatternRound,
   ProgressState,
   RocketRound,
   SafariRound,
@@ -286,6 +288,40 @@ function makeDinoRound(progress: ProgressState, lastKey: string, rng: Rng): Dino
   };
 }
 
+/** Deals a skip-counting sequence (2/5/10) or a valley-object repeating pattern round. */
+function makePatternRound(progress: ProgressState, lastKey: string, rng: Rng): PatternRound {
+  const skill = activeMathSkill(progress);
+  if (skill === 7 || (effectiveDifficulty(progress) === 2 && rng.next() < 0.4)) {
+    const step = pickFresh([2, 5, 10], lastKey, (s) => `skip-${s}`, rng);
+    const start = step === 2 ? 2 * (1 + rng.int(3)) : step;
+    const seq: PatternItem[] = [0, 1, 2, 3].map((i) => ({ kind: "number", value: start + i * step, theme: 0 }));
+    const answerVal = start + 4 * step;
+    const answer: PatternItem = { kind: "number", value: answerVal, theme: 0 };
+    const choices = uniqueNumbers(answerVal, Math.max(1, answerVal - step * 2), answerVal + step * 2, 3, rng).map(
+      (value): PatternItem => ({ kind: "number", value, theme: 0 }),
+    );
+    return { kind: "patterns", sequence: seq, answer, choices, wrongPicked: [], solved: false };
+  }
+  const theme = rng.int(5);
+  const templates: readonly { seq: number[]; answer: number }[] =
+    effectiveDifficulty(progress) === 0
+      ? [
+          { seq: [0, 1, 0, 1, 0], answer: 1 },
+          { seq: [0, 1, 1, 0, 1], answer: 1 },
+        ]
+      : [
+          { seq: [0, 1, 0, 1, 0], answer: 1 },
+          { seq: [0, 0, 1, 0, 0], answer: 1 },
+          { seq: [0, 1, 2, 0, 1], answer: 2 },
+        ];
+  const chosen = pickFresh(templates, lastKey, (tpl) => `${theme}-${tpl.seq.join("")}`, rng);
+  const sequence: PatternItem[] = chosen.seq.map((value) => ({ kind: "valley", value, theme }));
+  const answer: PatternItem = { kind: "valley", value: chosen.answer, theme };
+  const choiceValues = rng.shuffle([0, 1, 2]);
+  const choices: PatternItem[] = choiceValues.map((value) => ({ kind: "valley", value, theme }));
+  return { kind: "patterns", sequence, answer, choices, wrongPicked: [], solved: false };
+}
+
 /** Computes a stable identifier so back-to-back rounds avoid repeating the same prompt target. */
 export function roundKey(round: GameRound): string {
   switch (round.kind) {
@@ -298,6 +334,7 @@ export function roundKey(round: GameRound): string {
     case "counting": return String(round.targetCount);
     case "rocket": return `${round.whole}-${round.partA}`;
     case "dino": return `${round.leftCount}-${round.rightCount}-${round.askMore}`;
+    case "patterns": return `${round.answer.kind}-${round.answer.value}-${round.answer.theme}`;
   }
 }
 
@@ -312,5 +349,6 @@ export function generateRound(activity: ActivityId, progress: ProgressState, las
     case "counting": return makeCountingRound(progress, lastKey, rng);
     case "rocket": return makeRocketRound(progress, lastKey, rng);
     case "dino": return makeDinoRound(progress, lastKey, rng);
+    case "patterns": return makePatternRound(progress, lastKey, rng);
   }
 }

@@ -117,6 +117,15 @@ export const ACTIVITIES: readonly ActivityMeta[] = [
     previewImage: "img/stage_dino/prop_dino_wagon.webp",
     helpCharacter: "Explorer Barnaby",
   },
+  {
+    id: "subtraction",
+    title: "Fish Splash",
+    category: "math",
+    world: "reef",
+    accent: "#0891b2",
+    previewImage: "img/stage_reef/prop_clownfish.webp",
+    helpCharacter: "Barnaby in his submarine",
+  },
 ];
 
 export const ACTIVITY_BY_ID: Record<string, ActivityMeta> = Object.fromEntries(

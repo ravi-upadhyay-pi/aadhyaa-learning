@@ -368,6 +368,24 @@ export function answerRound(
         completedRound: false,
       };
     }
+    case "subtraction": {
+      const picked = Number(input);
+      if (picked === round.remaining) {
+        return {
+          session: { ...session, round: { ...round, solved: true } },
+          progress: recordMathSuccess(progress, 5),
+          feedback: { kind: "subtraction_good", effect: "splash", remaining: round.remaining },
+          completedRound: true,
+        };
+      }
+      const wrongPicked = round.wrongPicked.includes(picked) ? round.wrongPicked : [...round.wrongPicked, picked];
+      return {
+        session: { ...session, misses: session.misses + 1, round: { ...round, wrongPicked } },
+        progress: recordMiss(progress),
+        feedback: { kind: "math_wrong", effect: "wrong", picked },
+        completedRound: false,
+      };
+    }
   }
 }
 

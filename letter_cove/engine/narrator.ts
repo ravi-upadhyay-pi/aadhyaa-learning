@@ -104,6 +104,16 @@ export function promptForRound(round: GameRound): VoiceLine {
         kind: "prompt",
         parts: [{ say: "Look at the pattern train! What comes next?" }],
       };
+    case "subtraction":
+      return {
+        kind: "prompt",
+        parts: [
+          { number: round.startCount },
+          { say: "fish on the raft." },
+          { number: round.takeAway },
+          { say: "splash away! How many fish are left?" },
+        ],
+      };
   }
 }
 
@@ -183,6 +193,11 @@ export function helpForRound(round: GameRound): VoiceLine {
       return {
         kind: "prompt",
         parts: [{ say: "Say the train cars out loud in order to hear what comes next!" }],
+      };
+    case "subtraction":
+      return {
+        kind: "prompt",
+        parts: [{ say: "Count the fish still sitting on the raft!" }],
       };
   }
 }
@@ -277,6 +292,11 @@ export function voiceForFeedback(feedback: FeedbackEvent): VoiceLine | null {
       return { kind: "celebration", parts: [{ say: "Spot on! That completes the pattern!" }] };
     case "pattern_wrong":
       return { kind: "correction", parts: [{ say: "Not quite! Look at how the pattern repeats!" }] };
+    case "subtraction_good":
+      return {
+        kind: "celebration",
+        parts: [{ number: feedback.remaining }, { say: "left on the raft! Great job!" }],
+      };
     case "math_wrong":
       return {
         kind: "correction",

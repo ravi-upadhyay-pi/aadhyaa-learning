@@ -18,6 +18,7 @@ import type {
   HeartRound,
   MissingRound,
   ProgressState,
+  RocketRound,
   SafariRound,
   SpellRound,
   SpellTile,
@@ -244,6 +245,25 @@ function makeCountingRound(progress: ProgressState, lastKey: string, rng: Rng): 
   };
 }
 
+/** Generates a number-bond round totaling 5 or 10 based on the child's active math skill. */
+function makeRocketRound(progress: ProgressState, lastKey: string, rng: Rng): RocketRound {
+  const skill = activeMathSkill(progress);
+  const whole = skill >= 4 ? 10 : 5;
+  const parts = Array.from({ length: whole - 1 }, (_, i) => i + 1);
+  const partA = pickFresh(parts, lastKey, (n) => `${whole}-${n}`, rng);
+  const missingPart = whole - partA;
+  const choiceCount = effectiveDifficulty(progress) === 0 ? 3 : 4;
+  return {
+    kind: "rocket",
+    whole,
+    partA,
+    missingPart,
+    choices: uniqueNumbers(missingPart, 1, whole - 1, choiceCount, rng),
+    wrongPicked: [],
+    solved: false,
+  };
+}
+
 /** Computes a stable identifier so back-to-back rounds avoid repeating the same prompt target. */
 export function roundKey(round: GameRound): string {
   switch (round.kind) {
@@ -254,6 +274,7 @@ export function roundKey(round: GameRound): string {
     case "heart": return round.word;
     case "story": return String(round.storyIndex);
     case "counting": return String(round.targetCount);
+    case "rocket": return `${round.whole}-${round.partA}`;
   }
 }
 
@@ -266,5 +287,6 @@ export function generateRound(activity: ActivityId, progress: ProgressState, las
     case "heart": return makeHeartRound(progress, lastKey, rng);
     case "story": return makeStoryRound(progress, lastKey, rng);
     case "counting": return makeCountingRound(progress, lastKey, rng);
+    case "rocket": return makeRocketRound(progress, lastKey, rng);
   }
 }

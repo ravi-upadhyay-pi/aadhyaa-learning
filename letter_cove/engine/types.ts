@@ -9,7 +9,8 @@ export type ActivityId =
   | "decode"
   | "heart"
   | "story"
-  | "counting";
+  | "counting"
+  | "rocket";
 
 export type ActivityCategory = "reading" | "math";
 
@@ -126,6 +127,16 @@ export interface CountingRound {
   solved: boolean;
 }
 
+export interface RocketRound {
+  kind: "rocket";
+  whole: number;
+  partA: number;
+  missingPart: number;
+  choices: number[];
+  wrongPicked: number[];
+  solved: boolean;
+}
+
 export type GameRound =
   | SafariRound
   | SpellRound
@@ -133,7 +144,8 @@ export type GameRound =
   | DecodeRound
   | HeartRound
   | StoryRound
-  | CountingRound;
+  | CountingRound
+  | RocketRound;
 
 export type RoundEffect =
   | "tap"
@@ -165,6 +177,8 @@ export type FeedbackEvent =
   | { kind: "story_good"; effect: "correct"; title: string }
   | { kind: "story_scene_wrong"; effect: "wrong" }
   | { kind: "counting_good"; effect: "correct"; count: number }
+  | { kind: "rocket_good"; effect: "rocket"; partA: number; partB: number; whole: number }
+  | { kind: "rocket_wrong"; effect: "wrong"; picked: number; whole: number }
   | { kind: "math_wrong"; effect: "wrong"; picked: number };
 
 /** Active activity play session holding RNG state, consecutive misses, and de-duplication key. */

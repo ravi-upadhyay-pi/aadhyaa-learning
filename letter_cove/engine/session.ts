@@ -307,6 +307,25 @@ export function answerRound(
         completedRound: false,
       };
     }
+    case "rocket": {
+      const picked = Number(input);
+      if (picked === round.missingPart) {
+        const skillSlot = round.whole >= 10 ? 4 : 3;
+        return {
+          session: { ...session, round: { ...round, solved: true } },
+          progress: recordMathSuccess(progress, skillSlot),
+          feedback: { kind: "rocket_good", effect: "rocket", partA: round.partA, partB: picked, whole: round.whole },
+          completedRound: true,
+        };
+      }
+      const wrongPicked = round.wrongPicked.includes(picked) ? round.wrongPicked : [...round.wrongPicked, picked];
+      return {
+        session: { ...session, misses: session.misses + 1, round: { ...round, wrongPicked } },
+        progress: recordMiss(progress),
+        feedback: { kind: "rocket_wrong", effect: "wrong", picked, whole: round.whole },
+        completedRound: false,
+      };
+    }
   }
 }
 

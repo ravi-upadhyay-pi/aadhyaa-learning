@@ -5,6 +5,7 @@ import { CountingBoard } from "./CountingBoard";
 import { DecodeBoard } from "./DecodeBoard";
 import { HeartBoard } from "./HeartBoard";
 import { MissingBoard } from "./MissingBoard";
+import { RocketBoard } from "./RocketBoard";
 import { SafariBoard } from "./SafariBoard";
 import { SpellBoard } from "./SpellBoard";
 import { StoryBoard } from "./StoryBoard";
@@ -41,6 +42,9 @@ export function BoardRouter(props: BoardRouterProps): JSX.Element {
       </Match>
       <Match when={matchRound(props.round, "counting")}>
         {(round) => <CountingBoard round={round()} misses={props.misses} cb={props.math} />}
+      </Match>
+      <Match when={matchRound(props.round, "rocket")}>
+        {(round) => <RocketBoard round={round()} misses={props.misses} cb={props.math} />}
       </Match>
     </Switch>
   );

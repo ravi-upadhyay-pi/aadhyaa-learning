@@ -135,6 +135,46 @@ export function answerRound(
         completedRound: false,
       };
     }
+    case "spell": {
+      const tileId = String(input);
+      const tile = round.tiles.find((t) => t.id === tileId && !(tileId in round.placedSlots));
+      if (!tile) {
+        return { session, progress, feedback: { kind: "noop", effect: "tap" }, completedRound: false };
+      }
+      const expected = round.sounds[round.filledCount];
+      if (tile.sound === expected) {
+        const nextFilled = round.filledCount + 1;
+        const placedSlots = { ...round.placedSlots, [tileId]: round.filledCount };
+        if (nextFilled >= round.sounds.length) {
+          const { progress: nextProg, hatchedNew } = recordReadingSuccess(progress, "encode", round.word);
+          return {
+            session: { ...session, round: { ...round, placedSlots, filledCount: nextFilled, solved: true, hatchedNew } },
+            progress: nextProg,
+            feedback: {
+              kind: "spell_good",
+              effect: hatchedNew ? "hatch" : "correct",
+              word: round.word,
+              sounds: round.sounds,
+              hatchedNew,
+            },
+            completedRound: true,
+          };
+        }
+        return {
+          session: { ...session, round: { ...round, placedSlots, filledCount: nextFilled } },
+          progress,
+          feedback: { kind: "spell_dock", effect: "dock", sound: tile.sound },
+          completedRound: false,
+        };
+      }
+      // Wrong letter never removes or hides any tile; it only gives spoken guidance.
+      return {
+        session: { ...session, misses: session.misses + 1 },
+        progress: recordMiss(progress),
+        feedback: { kind: "spell_wrong", effect: "wrong", picked: tile.sound, expected },
+        completedRound: false,
+      };
+    }
   }
 }
 

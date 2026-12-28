@@ -59,6 +59,31 @@ try {
   fireEvent.click(screen.getByTestId("parent-close-btn"));
   flush();
   assert(screen.queryByRole("dialog", { name: "Parent Settings" }) === null, "Parent Settings failed to close");
+
+  // Act + Assert: Spell the Word retains tiles on wrong taps and solves cleanly
+  fireEvent.click(screen.getByTestId("activity-spell"));
+  flush();
+  await waitForImages(host);
+  assert(screen.queryByLabelText("Parent settings") === null, "settings gear visible during gameplay");
+  const spellHeaderBtns = host.querySelector("header")!.querySelectorAll("button, a");
+  assert(spellHeaderBtns.length === 2, `expected 2 gameplay HUD buttons, got ${spellHeaderBtns.length}`);
+  const initialSpellTiles = Array.from(host.querySelectorAll<HTMLButtonElement>('[data-testid^="spell-tile-"]'));
+  const wrongTile = initialSpellTiles.find((el) => el.getAttribute("data-correct") !== "true");
+  assert(wrongTile !== undefined, "missing wrong distractor tile");
+  fireEvent.click(wrongTile);
+  flush();
+  const afterWrongTiles = Array.from(host.querySelectorAll<HTMLButtonElement>('[data-testid^="spell-tile-"]'));
+  assert(afterWrongTiles.length === initialSpellTiles.length, "wrong tap hid a spell tile");
+  assert(afterWrongTiles.every((el) => !el.disabled), "wrong tap disabled an untapped spell tile");
+  const slotCount = host.querySelectorAll('[data-testid^="spell-slot-"]').length;
+  for (let i = 0; i < slotCount; i++) {
+    const rightTile = host.querySelector<HTMLButtonElement>('[data-testid^="spell-tile-"][data-correct="true"]');
+    assert(rightTile !== null, `missing correct spell tile at step ${i}`);
+    fireEvent.click(rightTile);
+    flush();
+  }
+  const solvedSlots = host.querySelectorAll('[data-testid^="spell-slot-"][data-slot-state="solved"]');
+  assert(solvedSlots.length === slotCount, `expected ${slotCount} solved slots, got ${solvedSlots.length}`);
 } finally {
   cleanup();
   host.remove();

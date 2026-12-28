@@ -2,7 +2,9 @@ import type { WorldId } from "../shared/worlds.ts";
 
 export type { WorldId };
 
-export type ActivityId = "safari";
+export type ActivityId =
+  | "safari"
+  | "spell";
 
 export type ActivityCategory = "reading" | "math";
 
@@ -47,7 +49,25 @@ export interface SafariRound {
   solved: boolean;
 }
 
-export type GameRound = SafariRound;
+export interface SpellTile {
+  id: string;
+  sound: string;
+}
+
+export interface SpellRound {
+  kind: "spell";
+  word: string;
+  sounds: string[];
+  filledCount: number;
+  tiles: SpellTile[];
+  placedSlots: Record<string, number>;
+  solved: boolean;
+  hatchedNew: boolean;
+}
+
+export type GameRound =
+  | SafariRound
+  | SpellRound;
 
 export type RoundEffect =
   | "tap"
@@ -63,7 +83,10 @@ export type RoundEffect =
 export type FeedbackEvent =
   | { kind: "noop"; effect: "tap" }
   | { kind: "safari_good"; effect: "correct"; letter: string; anchor: string }
-  | { kind: "safari_wrong"; effect: "wrong"; picked: string; target: string };
+  | { kind: "safari_wrong"; effect: "wrong"; picked: string; target: string }
+  | { kind: "spell_dock"; effect: "dock"; sound: string }
+  | { kind: "spell_good"; effect: "correct" | "hatch"; word: string; sounds: string[]; hatchedNew: boolean }
+  | { kind: "spell_wrong"; effect: "wrong"; picked: string; expected: string };
 
 /** Active activity play session holding RNG state, consecutive misses, and de-duplication key. */
 export interface GameSession {

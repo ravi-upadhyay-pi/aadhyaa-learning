@@ -36,6 +36,15 @@ export const ACTIVITIES: readonly ActivityMeta[] = [
     previewImage: "img/words/sun.webp",
     helpCharacter: "Barnaby in his submarine",
   },
+  {
+    id: "spell",
+    title: "Spell the Word",
+    category: "reading",
+    world: "city",
+    accent: "#e85d4a",
+    previewImage: "img/words/cat.webp",
+    helpCharacter: "Conductor Barnaby",
+  },
 ];
 
 export const ACTIVITY_BY_ID: Record<string, ActivityMeta> = Object.fromEntries(

@@ -13,7 +13,8 @@ export type ActivityId =
   | "rocket"
   | "dino"
   | "patterns"
-  | "subtraction";
+  | "subtraction"
+  | "story_math";
 
 export type ActivityCategory = "reading" | "math";
 
@@ -175,6 +176,23 @@ export interface SubtractionRound {
   solved: boolean;
 }
 
+export interface StoryMathRound {
+  kind: "story_math";
+  problemIndex: number;
+  isSub: boolean;
+  a: number;
+  b: number;
+  answer: number;
+  noun: string;
+  nounPlural: string;
+  lines: string[][];
+  spoken: string;
+  question: string;
+  choices: number[];
+  wrongPicked: number[];
+  solved: boolean;
+}
+
 export type GameRound =
   | SafariRound
   | SpellRound
@@ -186,7 +204,8 @@ export type GameRound =
   | RocketRound
   | DinoRound
   | PatternRound
-  | SubtractionRound;
+  | SubtractionRound
+  | StoryMathRound;
 
 export type RoundEffect =
   | "tap"
@@ -225,6 +244,7 @@ export type FeedbackEvent =
   | { kind: "pattern_good"; effect: "correct" }
   | { kind: "pattern_wrong"; effect: "wrong" }
   | { kind: "subtraction_good"; effect: "splash"; remaining: number }
+  | { kind: "story_math_good"; effect: "correct"; answer: number; noun: string }
   | { kind: "math_wrong"; effect: "wrong"; picked: number };
 
 /** Active activity play session holding RNG state, consecutive misses, and de-duplication key. */

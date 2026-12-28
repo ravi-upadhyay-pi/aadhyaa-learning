@@ -5,6 +5,10 @@ import { describeStorySpotPrompt, helpForRound, promptForRound, voiceForFeedback
 import { answerRound, createProgress, nextRound, normalizeProgress, startActivity, updateSettings } from "../engine/session.ts";
 import type { ActivityId } from "../engine/types.ts";
 
+test("activities_finalCurriculum_registersAllTwelveActivities", () => {
+  assert.equal(ACTIVITIES.length, 12);
+});
+
 test("startActivity_registeredActivities_generateValidRoundsAndPrompts", () => {
   // Arrange
   const progress = createProgress();
@@ -114,7 +118,7 @@ test("dinoCompare_twentyRounds_alwaysHasDistinctLeftAndRightCounts", () => {
 
 test("mathActivities_correctAnswers_completeCleanly", () => {
   // Arrange
-  const mathIds: ActivityId[] = ["counting", "rocket", "dino", "patterns", "subtraction"];
+  const mathIds: ActivityId[] = ["counting", "rocket", "dino", "patterns", "subtraction", "story_math"];
   let progress = createProgress();
 
   // Act & Assert
@@ -127,6 +131,7 @@ test("mathActivities_correctAnswers_completeCleanly", () => {
     else if (r.kind === "dino") answer = (r.askMore ? r.leftCount > r.rightCount : r.leftCount < r.rightCount) ? "left" : "right";
     else if (r.kind === "patterns") answer = r.choices.findIndex((c) => c.kind === r.answer.kind && c.value === r.answer.value);
     else if (r.kind === "subtraction") answer = r.remaining;
+    else if (r.kind === "story_math") answer = r.answer;
     const res = answerRound(session, progress, answer);
     assert.equal(res.completedRound, true, `expected ${id} to complete`);
     assert.ok(voiceForFeedback(res.feedback));

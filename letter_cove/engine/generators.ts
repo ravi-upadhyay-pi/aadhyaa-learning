@@ -1,4 +1,4 @@
-import { STORIES } from "../shared/stories.ts";
+import { STORIES, STORY_PROBLEMS } from "../shared/stories.ts";
 import { ANCHORS, HEART_WORDS, lettersOnly } from "../shared/words.ts";
 import {
   ALL_SOUNDS_FOR_DISTRACTORS,
@@ -25,6 +25,7 @@ import type {
   SafariRound,
   SpellRound,
   SpellTile,
+  StoryMathRound,
   StoryRound,
   SubtractionRound,
 } from "./types.ts";
@@ -345,6 +346,31 @@ function makeSubtractionRound(progress: ProgressState, lastKey: string, rng: Rng
   };
 }
 
+/** Deals an illustrated addition or subtraction story problem from `STORY_PROBLEMS`. */
+function makeStoryMathRound(progress: ProgressState, lastKey: string, rng: Rng): StoryMathRound {
+  const indices = STORY_PROBLEMS.map((_, idx) => idx);
+  const problemIndex = pickFresh(indices, lastKey, (idx) => String(idx), rng);
+  const problem = STORY_PROBLEMS[problemIndex];
+  const answer = problem.isSub ? problem.a - problem.b : problem.a + problem.b;
+  const choiceCount = effectiveDifficulty(progress) === 0 ? 3 : 4;
+  return {
+    kind: "story_math",
+    problemIndex,
+    isSub: problem.isSub,
+    a: problem.a,
+    b: problem.b,
+    answer,
+    noun: problem.noun,
+    nounPlural: problem.nounPlural,
+    lines: problem.lines,
+    spoken: problem.spoken,
+    question: problem.question,
+    choices: uniqueNumbers(answer, 0, Math.max(6, answer + 3), choiceCount, rng),
+    wrongPicked: [],
+    solved: false,
+  };
+}
+
 /** Computes a stable identifier so back-to-back rounds avoid repeating the same prompt target. */
 export function roundKey(round: GameRound): string {
   switch (round.kind) {
@@ -359,9 +385,11 @@ export function roundKey(round: GameRound): string {
     case "dino": return `${round.leftCount}-${round.rightCount}-${round.askMore}`;
     case "patterns": return `${round.answer.kind}-${round.answer.value}-${round.answer.theme}`;
     case "subtraction": return `${round.startCount}-${round.takeAway}`;
+    case "story_math": return String(round.problemIndex);
   }
 }
 
+/** Generates one seeded round for `activity` while avoiding repeating `lastKey`. */
 export function generateRound(activity: ActivityId, progress: ProgressState, lastKey: string, rng: Rng): GameRound {
   switch (activity) {
     case "safari": return makeSafariRound(progress, lastKey, rng);
@@ -375,5 +403,6 @@ export function generateRound(activity: ActivityId, progress: ProgressState, las
     case "dino": return makeDinoRound(progress, lastKey, rng);
     case "patterns": return makePatternRound(progress, lastKey, rng);
     case "subtraction": return makeSubtractionRound(progress, lastKey, rng);
+    case "story_math": return makeStoryMathRound(progress, lastKey, rng);
   }
 }

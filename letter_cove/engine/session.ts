@@ -326,6 +326,29 @@ export function answerRound(
         completedRound: false,
       };
     }
+    case "dino": {
+      const side = String(input) as "left" | "right";
+      const leftWins = round.askMore ? round.leftCount > round.rightCount : round.leftCount < round.rightCount;
+      if (side === (leftWins ? "left" : "right")) {
+        return {
+          session: { ...session, round: { ...round, solved: true } },
+          progress: recordMathSuccess(progress, 2),
+          feedback: { kind: "dino_good", effect: "correct", left: round.leftCount, right: round.rightCount },
+          completedRound: true,
+        };
+      }
+      return {
+        session: { ...session, misses: session.misses + 1, round: { ...round, wrongSide: side } },
+        progress: recordMiss(progress),
+        feedback: {
+          kind: "dino_wrong",
+          effect: "wrong",
+          askMore: round.askMore,
+          pickedCount: side === "left" ? round.leftCount : round.rightCount,
+        },
+        completedRound: false,
+      };
+    }
   }
 }
 

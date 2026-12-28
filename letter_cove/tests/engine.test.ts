@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ACTIVITIES } from "../engine/curriculum.ts";
 import { describeStorySpotPrompt, helpForRound, promptForRound, voiceForFeedback } from "../engine/narrator.ts";
-import { answerRound, createProgress, normalizeProgress, startActivity, updateSettings } from "../engine/session.ts";
+import { answerRound, createProgress, nextRound, normalizeProgress, startActivity, updateSettings } from "../engine/session.ts";
 import type { ActivityId } from "../engine/types.ts";
 
 test("startActivity_registeredActivities_generateValidRoundsAndPrompts", () => {
@@ -94,9 +94,27 @@ test("storySpotter_multipleTargetWords_speaksAllTargetsAndAdvancesToScenePick", 
   assert.ok(finalRes.progress.completedStories.includes(session.round.storyIndex));
 });
 
+test("dinoCompare_twentyRounds_alwaysHasDistinctLeftAndRightCounts", () => {
+  // Arrange
+  const progress = createProgress();
+  let session = startActivity("dino", progress, 777);
+
+  // Act & Assert
+  for (let i = 0; i < 20; i++) {
+    assert.equal(session.round.kind, "dino");
+    assert.notEqual(session.round.leftCount, session.round.rightCount);
+    const winningSide = session.round.askMore
+      ? (session.round.leftCount > session.round.rightCount ? "left" : "right")
+      : (session.round.leftCount < session.round.rightCount ? "left" : "right");
+    const res = answerRound(session, progress, winningSide);
+    assert.equal(res.completedRound, true);
+    session = nextRound(res.session, res.progress);
+  }
+});
+
 test("mathActivities_correctAnswers_completeCleanly", () => {
   // Arrange
-  const mathIds: ActivityId[] = ["counting", "rocket"];
+  const mathIds: ActivityId[] = ["counting", "rocket", "dino"];
   let progress = createProgress();
 
   // Act & Assert
@@ -106,6 +124,7 @@ test("mathActivities_correctAnswers_completeCleanly", () => {
     let answer: string | number = 0;
     if (r.kind === "counting") answer = r.targetCount;
     else if (r.kind === "rocket") answer = r.missingPart;
+    else if (r.kind === "dino") answer = (r.askMore ? r.leftCount > r.rightCount : r.leftCount < r.rightCount) ? "left" : "right";
     const res = answerRound(session, progress, answer);
     assert.equal(res.completedRound, true, `expected ${id} to complete`);
     assert.ok(voiceForFeedback(res.feedback));

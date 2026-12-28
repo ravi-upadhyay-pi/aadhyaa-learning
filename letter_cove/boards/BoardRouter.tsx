@@ -3,6 +3,7 @@ import type { JSX } from "@solidjs/web";
 import type { GameRound } from "../engine/types";
 import { CountingBoard } from "./CountingBoard";
 import { DecodeBoard } from "./DecodeBoard";
+import { DinoBoard } from "./DinoBoard";
 import { HeartBoard } from "./HeartBoard";
 import { MissingBoard } from "./MissingBoard";
 import { RocketBoard } from "./RocketBoard";
@@ -45,6 +46,9 @@ export function BoardRouter(props: BoardRouterProps): JSX.Element {
       </Match>
       <Match when={matchRound(props.round, "rocket")}>
         {(round) => <RocketBoard round={round()} misses={props.misses} cb={props.math} />}
+      </Match>
+      <Match when={matchRound(props.round, "dino")}>
+        {(round) => <DinoBoard round={round()} misses={props.misses} cb={props.math} />}
       </Match>
     </Switch>
   );

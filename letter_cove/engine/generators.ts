@@ -14,6 +14,7 @@ import type {
   ActivityId,
   CountingRound,
   DecodeRound,
+  DinoRound,
   GameRound,
   HeartRound,
   MissingRound,
@@ -264,6 +265,27 @@ function makeRocketRound(progress: ProgressState, lastKey: string, rng: Rng): Ro
   };
 }
 
+/** Generates unequal left/right dino or egg counts for MORE/FEWER comparison. */
+function makeDinoRound(progress: ProgressState, lastKey: string, rng: Rng): DinoRound {
+  const maxCount = effectiveDifficulty(progress) === 0 ? 5 : 8;
+  const askMore = rng.next() < 0.65;
+  let leftCount = 1 + rng.int(maxCount);
+  let rightCount = 1 + rng.int(maxCount);
+  while (rightCount === leftCount || `${leftCount}-${rightCount}-${askMore}` === lastKey) {
+    leftCount = 1 + rng.int(maxCount);
+    rightCount = 1 + rng.int(maxCount);
+  }
+  return {
+    kind: "dino",
+    askMore,
+    leftCount,
+    rightCount,
+    itemTheme: rng.next() < 0.55 ? "dino" : "egg",
+    wrongSide: null,
+    solved: false,
+  };
+}
+
 /** Computes a stable identifier so back-to-back rounds avoid repeating the same prompt target. */
 export function roundKey(round: GameRound): string {
   switch (round.kind) {
@@ -275,6 +297,7 @@ export function roundKey(round: GameRound): string {
     case "story": return String(round.storyIndex);
     case "counting": return String(round.targetCount);
     case "rocket": return `${round.whole}-${round.partA}`;
+    case "dino": return `${round.leftCount}-${round.rightCount}-${round.askMore}`;
   }
 }
 
@@ -288,5 +311,6 @@ export function generateRound(activity: ActivityId, progress: ProgressState, las
     case "story": return makeStoryRound(progress, lastKey, rng);
     case "counting": return makeCountingRound(progress, lastKey, rng);
     case "rocket": return makeRocketRound(progress, lastKey, rng);
+    case "dino": return makeDinoRound(progress, lastKey, rng);
   }
 }

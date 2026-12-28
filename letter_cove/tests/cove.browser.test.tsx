@@ -104,6 +104,22 @@ try {
   fireEvent.click(rightScene);
   flush();
   assert(rightScene.getAttribute("data-state") === "solved", "story scene did not mark solved");
+
+  // Act + Assert: Return home and verify generous Dino Compare trays and solve state
+  fireEvent.click(screen.getByTestId("cove-home-btn"));
+  flush();
+  fireEvent.click(screen.getByTestId("activity-dino"));
+  flush();
+  await waitForImages(host);
+  const leftTray = screen.getByTestId("dino-tray-left");
+  const rightTray = screen.getByTestId("dino-tray-right");
+  assert(leftTray.getBoundingClientRect().height >= 150, `left dino tray too short: ${leftTray.getBoundingClientRect().height}`);
+  assert(rightTray.getBoundingClientRect().height >= 150, `right dino tray too short: ${rightTray.getBoundingClientRect().height}`);
+  const winningTray = host.querySelector<HTMLButtonElement>('[data-testid^="dino-tray-"][data-correct="true"]');
+  assert(winningTray !== null, "missing winning dino tray");
+  fireEvent.click(winningTray);
+  flush();
+  assert(winningTray.getAttribute("data-state") === "solved", "dino tray did not enter solved state");
 } finally {
   cleanup();
   host.remove();

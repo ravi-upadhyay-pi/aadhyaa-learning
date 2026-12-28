@@ -141,6 +141,21 @@ await runTest("StoryBoard_spotStep_rendersParchmentAndTargetChipsAndAdvancesToSc
   assert(rightScene.getAttribute("data-state") === "solved", "expected solved state on right scene");
 });
 
+await runTest("DinoBoard_correctTrayTap_marksTraySolved", () => {
+  // Arrange: start Dino Compare
+  render(() => <LetterCoveApp initialActivity="dino" initialProgress={createProgress()} seed={777} />);
+  assert(screen.getByTestId("dino-prompt") !== null, "missing MORE/FEWER prompt");
+  const rightTray = document.querySelector<HTMLButtonElement>('[data-testid^="dino-tray-"][data-correct="true"]');
+  assert(rightTray !== null, "expected a winning dino tray");
+
+  // Act: select winning tray
+  fireEvent.click(rightTray);
+  flush();
+
+  // Assert: winning tray enters solved state
+  assert(rightTray.getAttribute("data-state") === "solved", "expected dino tray data-state=solved");
+});
+
 await runTest("LetterCoveApp_registeredActivities_renderInteractiveBoards", () => {
   // Assert: every ActivityId mounts its board cleanly
   const progress = createProgress();

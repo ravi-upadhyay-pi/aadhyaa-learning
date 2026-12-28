@@ -10,7 +10,8 @@ export type ActivityId =
   | "heart"
   | "story"
   | "counting"
-  | "rocket";
+  | "rocket"
+  | "dino";
 
 export type ActivityCategory = "reading" | "math";
 
@@ -137,6 +138,16 @@ export interface RocketRound {
   solved: boolean;
 }
 
+export interface DinoRound {
+  kind: "dino";
+  askMore: boolean;
+  leftCount: number;
+  rightCount: number;
+  itemTheme: "dino" | "egg";
+  wrongSide: "left" | "right" | null;
+  solved: boolean;
+}
+
 export type GameRound =
   | SafariRound
   | SpellRound
@@ -145,7 +156,8 @@ export type GameRound =
   | HeartRound
   | StoryRound
   | CountingRound
-  | RocketRound;
+  | RocketRound
+  | DinoRound;
 
 export type RoundEffect =
   | "tap"
@@ -179,6 +191,8 @@ export type FeedbackEvent =
   | { kind: "counting_good"; effect: "correct"; count: number }
   | { kind: "rocket_good"; effect: "rocket"; partA: number; partB: number; whole: number }
   | { kind: "rocket_wrong"; effect: "wrong"; picked: number; whole: number }
+  | { kind: "dino_good"; effect: "correct"; left: number; right: number }
+  | { kind: "dino_wrong"; effect: "wrong"; askMore: boolean; pickedCount: number }
   | { kind: "math_wrong"; effect: "wrong"; picked: number };
 
 /** Active activity play session holding RNG state, consecutive misses, and de-duplication key. */

@@ -53,6 +53,37 @@ await runTest("LetterCoveApp_parentModal_opensUpdatesAndCloses", () => {
   assert(screen.queryByRole("dialog", { name: "Parent Settings" }) === null, "modal did not close");
 });
 
+await runTest("LetterCoveApp_gameplayHud_showsOnlyHomeAndReplayWithoutClutter", () => {
+  // Arrange: render home menu
+  render(() => <LetterCoveApp initialProgress={createProgress()} seed={2026} />);
+
+  // Act: enter Sound Safari gameplay
+  fireEvent.click(screen.getByTestId("activity-safari"));
+  flush();
+
+  // Assert: minimal HUD has ONLY Home and Replay; zero settings or sound toggle
+  const header = document.querySelector("header");
+  assert(header !== null, "expected gameplay StageHud header");
+  const hudButtons = header.querySelectorAll("button, a");
+  assert(hudButtons.length === 2, `expected exactly 2 HUD controls, got ${hudButtons.length}`);
+  assert(screen.getByTestId("cove-home-btn") !== null, "missing gameplay Home button");
+  assert(screen.getByTestId("cove-replay-btn") !== null, "missing gameplay Replay button");
+  assert(screen.getByTestId("barnaby-helper") !== null, "missing Barnaby helper");
+  assert(screen.queryByLabelText("Parent settings") === null, "settings gear must not appear in gameplay");
+  assert(screen.queryByTestId("home-sound-btn") === null, "sound toggle must not appear in gameplay");
+});
+
+await runTest("LetterCoveApp_registeredActivities_renderInteractiveBoards", () => {
+  // Assert: every ActivityId mounts its board cleanly
+  const progress = createProgress();
+  for (const meta of ACTIVITIES) {
+    render(() => <LetterCoveApp initialActivity={meta.id} initialProgress={progress} seed={31415} />);
+    const boardId = `board-${meta.id.replace("_", "-")}`;
+    assert(screen.getByTestId(boardId) !== null, `expected board ${boardId} for ${meta.id}`);
+    cleanup();
+  }
+});
+
 await runTest("LetterCoveApp_injectedSound_stopsWithoutDisposingSharedSoundOnUnmount", () => {
   // Arrange: spy on dispose/stop methods of an injected shared Sound instance
   const sharedSound = new Sound({ assetBase: "." });
@@ -64,7 +95,7 @@ await runTest("LetterCoveApp_injectedSound_stopsWithoutDisposingSharedSoundOnUnm
   sharedSound.ambience.stop = () => { ambienceStops++; };
 
   // Act: mount and unmount LetterCoveApp with injected sound
-  render(() => <LetterCoveApp sound={sharedSound} seed={12} />);
+  render(() => <LetterCoveApp initialActivity="safari" sound={sharedSound} seed={12} />);
   flush();
   cleanup();
 

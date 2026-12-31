@@ -2,7 +2,7 @@ import type { WorldId } from "../shared/worlds.ts";
 
 export type { WorldId };
 
-export type ActivityId = never;
+export type ActivityId = "safari";
 
 export type ActivityCategory = "reading" | "math";
 
@@ -38,10 +38,16 @@ export interface ProgressState {
   roundCounter: number;
 }
 
-export type GameRound = {
-  kind: never;
+export interface SafariRound {
+  kind: "safari";
+  targetLetter: string;
+  anchorWord: string;
+  choices: string[];
+  wrongPicked: string[];
   solved: boolean;
-};
+}
+
+export type GameRound = SafariRound;
 
 export type RoundEffect =
   | "tap"
@@ -54,7 +60,10 @@ export type RoundEffect =
   | "rocket"
   | "pageTurn";
 
-export type FeedbackEvent = { kind: "noop"; effect: "tap" };
+export type FeedbackEvent =
+  | { kind: "noop"; effect: "tap" }
+  | { kind: "safari_good"; effect: "correct"; letter: string; anchor: string }
+  | { kind: "safari_wrong"; effect: "wrong"; picked: string; target: string };
 
 /** Active activity play session holding RNG state, consecutive misses, and de-duplication key. */
 export interface GameSession {

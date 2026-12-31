@@ -1,5 +1,5 @@
 import { readStorageJson, removeStorage, writeStorageJson } from "@aadhyaa/core";
-import { presetStageBounds } from "./curriculum.ts";
+import { CRITTER_SET, activeReadingStage, presetStageBounds } from "./curriculum.ts";
 import { createRng, generateRound, roundKey } from "./generators.ts";
 import type {
   ActivityId,
@@ -109,12 +109,72 @@ export function nextRound(session: GameSession, progress: ProgressState): GameSe
 export function answerRound(
   session: GameSession,
   progress: ProgressState,
-  _input: string | number,
+  input: string | number,
 ): AnswerResult {
   const { round } = session;
   if (round.solved) {
     return { session, progress, feedback: { kind: "noop", effect: "tap" }, completedRound: false };
   }
-  const exhaustive: never = round.kind;
-  return exhaustive;
+  switch (round.kind) {
+    case "safari": {
+      const picked = String(input);
+      if (picked === round.targetLetter) {
+        const { progress: nextProg } = recordReadingSuccess(progress, "audio");
+        return {
+          session: { ...session, round: { ...round, solved: true } },
+          progress: nextProg,
+          feedback: { kind: "safari_good", effect: "correct", letter: picked, anchor: round.anchorWord },
+          completedRound: true,
+        };
+      }
+      const wrongPicked = round.wrongPicked.includes(picked) ? round.wrongPicked : [...round.wrongPicked, picked];
+      return {
+        session: { ...session, misses: session.misses + 1, round: { ...round, wrongPicked } },
+        progress: recordMiss(progress),
+        feedback: { kind: "safari_wrong", effect: "wrong", picked, target: round.targetLetter },
+        completedRound: false,
+      };
+    }
+  }
+}
+
+/** Increments stage vector mastery, advances auto stage at threshold, and unlocks critter words. */
+function recordReadingSuccess(
+  progress: ProgressState,
+  vector: "audio" | "encode" | "decode",
+  word?: string,
+): { progress: ProgressState; hatchedNew: boolean } {
+  const stage = Math.max(0, Math.min(7, activeReadingStage(progress)));
+  const audio = [...progress.readingAudio];
+  const encode = [...progress.readingEncode];
+  const decode = [...progress.readingDecode];
+  if (vector === "audio") audio[stage]++;
+  else if (vector === "encode") encode[stage]++;
+  else decode[stage]++;
+  let readingStage = progress.readingStage;
+  if (progress.readingStageOverride === null) {
+    const [, hi] = presetStageBounds(progress.agePreset);
+    if (audio[stage] + encode[stage] + decode[stage] >= 6 && readingStage < hi) readingStage++;
+  }
+  const hatchedNew = Boolean(word && CRITTER_SET.has(word) && !progress.hatchedCritters.includes(word));
+  const hatchedCritters = hatchedNew ? [...progress.hatchedCritters, word!] : progress.hatchedCritters;
+  return {
+    hatchedNew,
+    progress: {
+      ...progress,
+      readingStage,
+      readingAudio: audio,
+      readingEncode: encode,
+      readingDecode: decode,
+      hatchedCritters,
+      stars: progress.stars + 1,
+      scaffoldStreak: 0,
+      roundCounter: progress.roundCounter + 1,
+    },
+  };
+}
+
+/** Tracks consecutive misses so `effectiveDifficulty` can soften after repeated struggles. */
+function recordMiss(progress: ProgressState): ProgressState {
+  return { ...progress, scaffoldStreak: progress.scaffoldStreak + 1 };
 }

@@ -1,7 +1,8 @@
-import { Switch } from "solid-js";
+import { Match, Switch } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { GameRound } from "../engine/types";
-import type { MathBoardCallbacks, ReadingBoardCallbacks } from "./types";
+import { SafariBoard } from "./SafariBoard";
+import { matchRound, type MathBoardCallbacks, type ReadingBoardCallbacks } from "./types";
 
 export interface BoardRouterProps {
   round: GameRound;
@@ -11,6 +12,12 @@ export interface BoardRouterProps {
 }
 
 /** Routes each discriminated GameRound variant to its dedicated board component. */
-export function BoardRouter(_props: BoardRouterProps): JSX.Element {
-  return <Switch>{null}</Switch>;
+export function BoardRouter(props: BoardRouterProps): JSX.Element {
+  return (
+    <Switch>
+      <Match when={matchRound(props.round, "safari")}>
+        {(round) => <SafariBoard round={round()} misses={props.misses} cb={props.reading} />}
+      </Match>
+    </Switch>
+  );
 }

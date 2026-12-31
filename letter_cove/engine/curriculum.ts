@@ -26,7 +26,17 @@ export const MATH_SKILL_LABELS: readonly string[] = [
   "9 · Story Math",
 ];
 
-export const ACTIVITIES: readonly ActivityMeta[] = [];
+export const ACTIVITIES: readonly ActivityMeta[] = [
+  {
+    id: "safari",
+    title: "Sound Safari",
+    category: "reading",
+    world: "reef",
+    accent: "#16a394",
+    previewImage: "img/words/sun.webp",
+    helpCharacter: "Barnaby in his submarine",
+  },
+];
 
 export const ACTIVITY_BY_ID: Record<string, ActivityMeta> = Object.fromEntries(
   ACTIVITIES.map((item) => [item.id, item]),

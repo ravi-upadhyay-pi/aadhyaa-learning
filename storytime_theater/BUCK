@@ -1,0 +1,16 @@
+load("//:site.bzl", "asset_dir")
+
+# Pre-baked 10-voice MP3 cast, WebP stage/puppet/prop artwork, and Living Storyboard v2 JSON packs.
+ASSET_SRCS = glob([
+    "audio/*.json",
+    "audio/**/*.mp3",
+    "img/**/*.webp",
+    "stories/*.json",
+])
+
+# Packages Storytime media and JSON storybooks into one servable `./stories` directory.
+asset_dir(
+    name = "assets",
+    srcs = ASSET_SRCS,
+    visibility = ["PUBLIC"],
+)

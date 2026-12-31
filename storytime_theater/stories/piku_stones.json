@@ -1,0 +1,765 @@
+{
+  "schema_version": 1,
+  "id": "piku_stones",
+  "title": "Piku & the Whispering Stream",
+  "preload": {
+    "backdrops": [
+      "bg_cozy_kitchen",
+      "bg_rainy_garden",
+      "bg_brook",
+      "bg_porch"
+    ],
+    "puppets": [
+      "barnaby",
+      "piku",
+      "piku_worried",
+      "mama_ellie"
+    ],
+    "props": [
+      "prop_cozy_towel",
+      "prop_berry_basket",
+      "prop_butterfly_pebble",
+      "prop_lantern"
+    ]
+  },
+  "entry": "open",
+  "nodes": {
+    "open": {
+      "kind": "beat",
+      "transition": "curtain_open",
+      "backdrop": "bg_cozy_kitchen",
+      "time_of_day": "morning",
+      "clouds": "fluffy",
+      "atmosphere": "sunbeams",
+      "speaker": "barnaby",
+      "text": "Toot-toot, Aadhyaa! Curious little Piku Elephant and Mama Ellie are getting ready for a puddle-splashing walk to the Whispering Stream!",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_cozy_towel",
+            "x": 66,
+            "y": 0,
+            "slot": 2,
+            "motion": "idle"
+          }
+        ],
+        "puppets": [
+          {
+            "id": "mama_ellie",
+            "x": 24,
+            "y": 0,
+            "slot": 0,
+            "scale": 1.1,
+            "facing": "right",
+            "enter": "walk_left",
+            "travel": "walk",
+            "motion": "wave"
+          },
+          {
+            "id": "piku",
+            "x": 48,
+            "y": 0,
+            "slot": 1,
+            "scale": 0.9,
+            "facing": "right",
+            "enter": "hop_left",
+            "travel": "waddle",
+            "motion": "hop_happy"
+          }
+        ]
+      },
+      "next": "s1_elephant_umbrella"
+    },
+    "s1_elephant_umbrella": {
+      "kind": "beat",
+      "backdrop": "bg_cozy_kitchen",
+      "time_of_day": "morning",
+      "clouds": "fluffy",
+      "atmosphere": "sunbeams",
+      "speaker": "piku",
+      "sfx": "puppetHop",
+      "text": "Look, Amma! I'm folding my big ears over my head like an elephant umbrella! Raindrops can't even tickle my snoot!",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_cozy_towel",
+            "x": 64,
+            "y": 0,
+            "slot": 2,
+            "motion": "idle"
+          },
+          {
+            "id": "prop_berry_basket",
+            "x": 80,
+            "y": 0,
+            "slot": 3,
+            "motion": "idle"
+          }
+        ],
+        "puppets": [
+          {
+            "id": "mama_ellie",
+            "x": 26,
+            "y": 0,
+            "slot": 0,
+            "scale": 1.1,
+            "facing": "right",
+            "travel": "walk",
+            "motion": "talk_bob"
+          },
+          {
+            "id": "piku",
+            "x": 46,
+            "y": 0,
+            "slot": 1,
+            "scale": 0.9,
+            "facing": "left",
+            "travel": "waddle",
+            "motion": "spin_joy"
+          }
+        ]
+      },
+      "next": "s1_amma_promise"
+    },
+    "s1_amma_promise": {
+      "kind": "beat",
+      "backdrop": "bg_rainy_garden",
+      "time_of_day": "afternoon",
+      "clouds": "rain",
+      "atmosphere": "raindrops",
+      "speaker": "mama_ellie",
+      "sfx": "splash",
+      "text": "Splish, splash in the rainy garden! Remember, sweet Piku: rain makes stream stones super slippery, so always stay right beside Amma!",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_butterfly_pebble",
+            "x": 78,
+            "y": 14,
+            "slot": 3,
+            "motion": "float"
+          }
+        ],
+        "puppets": [
+          {
+            "id": "mama_ellie",
+            "x": 22,
+            "y": 0,
+            "slot": 0,
+            "scale": 1.1,
+            "facing": "right",
+            "enter": "walk_left",
+            "travel": "walk",
+            "motion": "talk_bob"
+          },
+          {
+            "id": "piku",
+            "x": 48,
+            "y": 0,
+            "slot": 1,
+            "scale": 0.9,
+            "facing": "right",
+            "enter": "hop_left",
+            "travel": "waddle",
+            "motion": "tilt_surprised"
+          }
+        ]
+      },
+      "next": "s1_butterfly_zoom"
+    },
+    "s1_butterfly_zoom": {
+      "kind": "beat",
+      "backdrop": "bg_rainy_garden",
+      "time_of_day": "afternoon",
+      "clouds": "rain",
+      "atmosphere": "raindrops",
+      "speaker": "piku",
+      "sfx": "puppetHop",
+      "text": "Ooh! A sparkly blue butterfly just tickled my trunk and fluttered toward the stream! Hee-hee, wait for me, pretty butterfly!",
+      "word_pop": {
+        "text": "BUTTERFLY!",
+        "kn": "ಚಿಟ್ಟೆ!",
+        "style": "sparkle",
+        "slot": 3
+      },
+      "stage": {
+        "props": [
+          {
+            "id": "prop_butterfly_pebble",
+            "x": 82,
+            "y": 20,
+            "slot": 3,
+            "motion": "float"
+          }
+        ],
+        "puppets": [
+          {
+            "id": "mama_ellie",
+            "x": 18,
+            "y": 8,
+            "slot": 0,
+            "scale": 1.02,
+            "facing": "right",
+            "travel": "walk",
+            "motion": "idle_breathe"
+          },
+          {
+            "id": "piku",
+            "x": 58,
+            "y": 0,
+            "slot": 2,
+            "scale": 0.9,
+            "facing": "right",
+            "travel": "waddle",
+            "motion": "hop_happy"
+          }
+        ]
+      },
+      "next": "p1_judge"
+    },
+    "p1_judge": {
+      "kind": "pause",
+      "pause_kind": "judge",
+      "prompt": "Hold on, Aadhyaa! The sparkly blue butterfly is zipping toward the stream! Should Piku wait and call Amma, or dash ahead all by himself?",
+      "choices": [
+        {
+          "id": "call_amma",
+          "outcome": "wise",
+          "spoken": "Wave and wait for Amma!",
+          "art": {
+            "badge": "badge_heart_safe",
+            "puppet": "mama_ellie"
+          },
+          "reply": "You remembered Amma's safety promise right away, Aadhyaa! Watch Piku wave his trunk!",
+          "next": "s2_branch_wait"
+        },
+        {
+          "id": "chase_alone",
+          "outcome": "guide",
+          "spoken": "Dash after the butterfly alone!",
+          "art": {
+            "badge": "badge_not_good",
+            "prop": "prop_butterfly_pebble"
+          },
+          "reply": "Chasing a sparkling butterfly sure is tempting! Let's see what happens when Piku almost zooms ahead...",
+          "next": "s2_branch_dash"
+        }
+      ]
+    },
+    "s2_branch_wait": {
+      "kind": "beat",
+      "backdrop": "bg_rainy_garden",
+      "time_of_day": "afternoon",
+      "clouds": "rain",
+      "atmosphere": "raindrops",
+      "speaker": "piku",
+      "sfx": "chimeWarm",
+      "text": "Amma, come look! A sparkly blue butterfly! Hold my trunk, Amma—let's walk down to the stream together!",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_butterfly_pebble",
+            "x": 80,
+            "y": 16,
+            "slot": 3,
+            "motion": "float"
+          }
+        ],
+        "puppets": [
+          {
+            "id": "mama_ellie",
+            "x": 34,
+            "y": 0,
+            "slot": 1,
+            "scale": 1.1,
+            "facing": "right",
+            "travel": "walk",
+            "motion": "hop_happy"
+          },
+          {
+            "id": "piku",
+            "x": 54,
+            "y": 0,
+            "slot": 2,
+            "scale": 0.9,
+            "facing": "left",
+            "travel": "waddle",
+            "motion": "wave"
+          }
+        ]
+      },
+      "next": "s3_sunset_bubbles"
+    },
+    "s2_branch_dash": {
+      "kind": "beat",
+      "backdrop": "bg_rainy_garden",
+      "time_of_day": "afternoon",
+      "clouds": "rain",
+      "atmosphere": "raindrops",
+      "speaker": "mama_ellie",
+      "sfx": "puppetHop",
+      "text": "Whoa, slow those bouncy feet, sweet Piku! Remember our promise—hold Amma's trunk near water, and we'll follow the butterfly together!",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_butterfly_pebble",
+            "x": 80,
+            "y": 16,
+            "slot": 3,
+            "motion": "float"
+          }
+        ],
+        "puppets": [
+          {
+            "id": "mama_ellie",
+            "x": 30,
+            "y": 0,
+            "slot": 1,
+            "scale": 1.1,
+            "facing": "right",
+            "travel": "walk",
+            "motion": "talk_bob"
+          },
+          {
+            "id": "piku",
+            "x": 50,
+            "y": 0,
+            "slot": 2,
+            "scale": 0.9,
+            "facing": "left",
+            "travel": "waddle",
+            "motion": "hop_happy"
+          }
+        ]
+      },
+      "next": "s3_sunset_bubbles"
+    },
+    "s3_sunset_bubbles": {
+      "kind": "beat",
+      "backdrop": "bg_brook",
+      "time_of_day": "sunset",
+      "clouds": "fluffy",
+      "atmosphere": "sunbeams",
+      "speaker": "piku",
+      "sfx": "splash",
+      "text": "The rain clears into golden sunset! Bloop, bloop—look, Amma, my trunk bubbles made a green frog sing ribbit! And there's our butterfly on a mossy stone!",
+      "word_pop": {
+        "text": "SPLASH!",
+        "kn": "ನೀರು!",
+        "style": "splash",
+        "slot": 2
+      },
+      "stage": {
+        "props": [
+          {
+            "id": "prop_butterfly_pebble",
+            "x": 76,
+            "y": 0,
+            "slot": 3,
+            "motion": "float"
+          }
+        ],
+        "puppets": [
+          {
+            "id": "mama_ellie",
+            "x": 22,
+            "y": 0,
+            "slot": 0,
+            "scale": 1.1,
+            "facing": "right",
+            "enter": "walk_left",
+            "travel": "walk",
+            "motion": "idle_breathe"
+          },
+          {
+            "id": "piku",
+            "x": 46,
+            "y": 0,
+            "slot": 1,
+            "scale": 0.9,
+            "facing": "right",
+            "enter": "hop_left",
+            "travel": "waddle",
+            "motion": "hop_happy"
+          }
+        ]
+      },
+      "next": "s3_soap_warning"
+    },
+    "s3_soap_warning": {
+      "kind": "beat",
+      "backdrop": "bg_brook",
+      "time_of_day": "sunset",
+      "clouds": "fluffy",
+      "atmosphere": "fireflies",
+      "speaker": "mama_ellie",
+      "sfx": "chimeWarm",
+      "text": "Careful, Piku—after rain, shiny green moss is as slippery as soap! Let's look around for a safe place to watch.",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_butterfly_pebble",
+            "x": 78,
+            "y": 0,
+            "slot": 3,
+            "motion": "float"
+          }
+        ],
+        "puppets": [
+          {
+            "id": "mama_ellie",
+            "x": 26,
+            "y": 0,
+            "slot": 0,
+            "scale": 1.1,
+            "facing": "right",
+            "travel": "walk",
+            "motion": "talk_bob"
+          },
+          {
+            "id": "piku",
+            "x": 52,
+            "y": 0,
+            "slot": 2,
+            "scale": 0.9,
+            "facing": "right",
+            "travel": "waddle",
+            "motion": "peek"
+          }
+        ]
+      },
+      "next": "s3_bridge_glow"
+    },
+    "s3_bridge_glow": {
+      "kind": "beat",
+      "backdrop": "bg_brook",
+      "time_of_day": "twilight",
+      "clouds": "none",
+      "atmosphere": "fireflies",
+      "speaker": "mama_ellie",
+      "sfx": "chimeWarm",
+      "text": "Look right beside us as twilight sparkles awake—a sturdy wooden bridge crosses right over the singing frogs and glowing fireflies!",
+      "word_pop": {
+        "text": "BRIDGE!",
+        "kn": "ಸೇತುವೆ!",
+        "style": "burst",
+        "slot": 2
+      },
+      "stage": {
+        "props": [
+          {
+            "id": "prop_butterfly_pebble",
+            "x": 76,
+            "y": 4,
+            "slot": 3,
+            "motion": "float"
+          }
+        ],
+        "puppets": [
+          {
+            "id": "mama_ellie",
+            "x": 28,
+            "y": 0,
+            "slot": 1,
+            "scale": 1.1,
+            "facing": "right",
+            "travel": "walk",
+            "motion": "wave"
+          },
+          {
+            "id": "piku",
+            "x": 50,
+            "y": 0,
+            "slot": 2,
+            "scale": 0.9,
+            "facing": "right",
+            "travel": "waddle",
+            "motion": "tilt_surprised"
+          }
+        ]
+      },
+      "next": "p2_decide"
+    },
+    "p2_decide": {
+      "kind": "pause",
+      "pause_kind": "decide",
+      "prompt": "Piku really wants to see the sparkling blue butterfly and glowing fireflies up close! Which way should Piku go?",
+      "choices": [
+        {
+          "id": "mossy_stone",
+          "outcome": "tricky_rewind",
+          "spoken": "Tiptoe out onto the wet mossy stone!",
+          "art": {
+            "badge": "badge_not_good",
+            "puppet": "piku_worried",
+            "prop": "prop_butterfly_pebble"
+          },
+          "uhoh_node": "s3_uhoh_slip_1"
+        },
+        {
+          "id": "walk_bridge",
+          "outcome": "wise",
+          "spoken": "Hold Amma's trunk and walk onto the safe wooden bridge!",
+          "art": {
+            "badge": "badge_heart_safe",
+            "puppet": "mama_ellie"
+          },
+          "reply": "Yes, Aadhyaa! Holding Amma's trunk on the wooden bridge is safe and gives the very best view!",
+          "next": "s4_bridge_fireflies"
+        }
+      ]
+    },
+    "s3_uhoh_slip_1": {
+      "kind": "beat",
+      "branch": "uhoh",
+      "backdrop": "bg_brook",
+      "time_of_day": "twilight",
+      "clouds": "none",
+      "atmosphere": "fireflies",
+      "speaker": "piku",
+      "sfx": "softBonk",
+      "text": "Uh-oh! Just one tiny tiptoe on the shiny green stone—whoa, wibble, wobble! My elephant feet are skating sideways!",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_butterfly_pebble",
+            "x": 80,
+            "y": 14,
+            "slot": 3,
+            "motion": "float"
+          }
+        ],
+        "puppets": [
+          {
+            "id": "mama_ellie",
+            "x": 22,
+            "y": 0,
+            "slot": 0,
+            "scale": 1.1,
+            "facing": "right",
+            "travel": "walk",
+            "motion": "tilt_surprised"
+          },
+          {
+            "id": "piku",
+            "x": 62,
+            "y": 0,
+            "slot": 2,
+            "scale": 0.9,
+            "expr": "worried",
+            "facing": "right",
+            "travel": "waddle",
+            "motion": "wobble_uhoh"
+          }
+        ]
+      },
+      "next": "s3_uhoh_slip_2"
+    },
+    "s3_uhoh_slip_2": {
+      "kind": "beat",
+      "branch": "uhoh",
+      "backdrop": "bg_brook",
+      "time_of_day": "twilight",
+      "clouds": "none",
+      "atmosphere": "fireflies",
+      "speaker": "narrator",
+      "sfx": "splash",
+      "text": "Splash! Piku plops bottom-first into the chilly water with a startled toot! Mama Ellie wraps her soggy little elephant burrito in the fluffy towel.",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_cozy_towel",
+            "x": 58,
+            "y": 0,
+            "slot": 2,
+            "motion": "wiggle"
+          }
+        ],
+        "puppets": [
+          {
+            "id": "mama_ellie",
+            "x": 24,
+            "y": 0,
+            "slot": 0,
+            "scale": 1.1,
+            "facing": "right",
+            "travel": "walk",
+            "motion": "talk_bob"
+          },
+          {
+            "id": "piku",
+            "x": 46,
+            "y": 0,
+            "slot": 1,
+            "scale": 0.9,
+            "expr": "worried",
+            "facing": "left",
+            "travel": "waddle",
+            "motion": "droop_sad"
+          }
+        ]
+      },
+      "rewind_to": "p2_decide",
+      "rewind_prompt": "Brrr, that mossy stone really was soapy! Turn the magic time wheel so Piku can cross the safe wooden bridge!"
+    },
+    "s4_bridge_fireflies": {
+      "kind": "beat",
+      "backdrop": "bg_brook",
+      "time_of_day": "twilight",
+      "clouds": "none",
+      "atmosphere": "fireflies",
+      "speaker": "piku",
+      "sfx": "starCollect",
+      "text": "Toot-hooray! Holding Amma's trunk on the wooden bridge feels rock solid—and golden fireflies are twinkling right around my ears!",
+      "word_pop": {
+        "text": "FIREFLIES!",
+        "kn": "ಮಿಂಚುಹುಳು!",
+        "style": "sparkle",
+        "slot": 2
+      },
+      "stage": {
+        "props": [
+          {
+            "id": "prop_butterfly_pebble",
+            "x": 66,
+            "y": 14,
+            "slot": 2,
+            "motion": "float"
+          }
+        ],
+        "puppets": [
+          {
+            "id": "mama_ellie",
+            "x": 30,
+            "y": 6,
+            "slot": 1,
+            "scale": 1.08,
+            "facing": "right",
+            "travel": "walk",
+            "motion": "hop_happy"
+          },
+          {
+            "id": "piku",
+            "x": 52,
+            "y": 6,
+            "slot": 2,
+            "scale": 0.9,
+            "facing": "right",
+            "travel": "waddle",
+            "motion": "spin_joy"
+          }
+        ]
+      },
+      "next": "s4_nose_tickle"
+    },
+    "s4_nose_tickle": {
+      "kind": "beat",
+      "backdrop": "bg_brook",
+      "time_of_day": "twilight",
+      "clouds": "none",
+      "atmosphere": "fireflies",
+      "speaker": "mama_ellie",
+      "sfx": "chimeWarm",
+      "text": "Hee-hee, look at your trunk, Piku! The sparkly blue butterfly flew right up to say hello! I'm so proud you listened and stayed safe!",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_butterfly_pebble",
+            "x": 60,
+            "y": 16,
+            "slot": 2,
+            "motion": "float"
+          }
+        ],
+        "puppets": [
+          {
+            "id": "mama_ellie",
+            "x": 36,
+            "y": 6,
+            "slot": 1,
+            "scale": 1.08,
+            "facing": "right",
+            "travel": "walk",
+            "motion": "talk_bob"
+          },
+          {
+            "id": "piku",
+            "x": 54,
+            "y": 6,
+            "slot": 2,
+            "scale": 0.9,
+            "facing": "left",
+            "travel": "waddle",
+            "motion": "hop_happy"
+          }
+        ]
+      },
+      "next": "s5_twilight_porch"
+    },
+    "s5_twilight_porch": {
+      "kind": "beat",
+      "backdrop": "bg_porch",
+      "time_of_day": "twilight",
+      "clouds": "none",
+      "atmosphere": "fireflies",
+      "speaker": "piku",
+      "sfx": "starCollect",
+      "text": "Mmm, warm berries, my fluffy cozy towel, and twinkling fireflies on the porch! Goodnight, sparkly blue butterfly!",
+      "stage": {
+        "props": [
+          {
+            "id": "prop_cozy_towel",
+            "x": 56,
+            "y": 0,
+            "slot": 2,
+            "motion": "idle"
+          },
+          {
+            "id": "prop_berry_basket",
+            "x": 70,
+            "y": 0,
+            "slot": 3,
+            "motion": "idle"
+          },
+          {
+            "id": "prop_lantern",
+            "x": 84,
+            "y": 10,
+            "slot": 3,
+            "motion": "glow"
+          }
+        ],
+        "puppets": [
+          {
+            "id": "mama_ellie",
+            "x": 22,
+            "y": 0,
+            "slot": 0,
+            "scale": 1.1,
+            "facing": "right",
+            "enter": "walk_left",
+            "travel": "walk",
+            "motion": "hop_happy"
+          },
+          {
+            "id": "piku",
+            "x": 42,
+            "y": 0,
+            "slot": 1,
+            "scale": 0.9,
+            "facing": "left",
+            "enter": "hop_left",
+            "travel": "waddle",
+            "motion": "wave"
+          }
+        ]
+      },
+      "next": "curtain_call"
+    },
+    "curtain_call": {
+      "kind": "curtain_call",
+      "sfx": "applauseClap",
+      "takeaway_rhyme": "Wonderful, Aadhyaa! Remember: Mama and Papa's rules come from love—they keep our big adventures safe and fun!"
+    }
+  }
+}

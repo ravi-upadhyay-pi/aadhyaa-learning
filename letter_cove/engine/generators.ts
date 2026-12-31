@@ -10,6 +10,7 @@ import {
 import type {
   ActivityId,
   GameRound,
+  MissingRound,
   ProgressState,
   SafariRound,
   SpellRound,
@@ -102,11 +103,38 @@ function makeSpellRound(progress: ProgressState, lastKey: string, rng: Rng): Spe
   };
 }
 
+/** Deals a word round with one hidden phoneme slot (initial sound on Easy) and matched distractors. */
+function makeMissingRound(progress: ProgressState, lastKey: string, rng: Rng): MissingRound {
+  const words = decodableWordsForStage(activeReadingStage(progress));
+  const word = pickFresh(words, lastKey, (w) => w, rng);
+  const sounds = wordSounds(word);
+  const diff = effectiveDifficulty(progress);
+  const blankSlot = diff === 0 ? 0 : rng.int(sounds.length);
+  const targetSound = sounds[blankSlot];
+  const choiceCount = diff === 0 ? 3 : 4;
+  const isVowel = "aeiou".includes(targetSound);
+  const extras =
+    targetSound.length === 2
+      ? rng.shuffle(["sh", "ch", "th", "ck", "ng"].filter((s) => s !== targetSound)).slice(0, choiceCount - 1)
+      : distractorSounds(new Set([targetSound]), isVowel, choiceCount - 1, rng);
+  return {
+    kind: "missing",
+    word,
+    sounds,
+    blankSlot,
+    targetSound,
+    choices: rng.shuffle([targetSound, ...extras]),
+    wrongPicked: [],
+    solved: false,
+  };
+}
+
 /** Computes a stable identifier so back-to-back rounds avoid repeating the same prompt target. */
 export function roundKey(round: GameRound): string {
   switch (round.kind) {
     case "safari": return round.targetLetter;
     case "spell": return round.word;
+    case "missing": return round.word;
   }
 }
 
@@ -114,5 +142,6 @@ export function generateRound(activity: ActivityId, progress: ProgressState, las
   switch (activity) {
     case "safari": return makeSafariRound(progress, lastKey, rng);
     case "spell": return makeSpellRound(progress, lastKey, rng);
+    case "missing": return makeMissingRound(progress, lastKey, rng);
   }
 }

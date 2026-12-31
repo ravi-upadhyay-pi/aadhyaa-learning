@@ -1,0 +1,64 @@
+load("@rules_rolldown//:defs.bzl", "rolldown_lib", "rolldown_test")
+load("//:site.bzl", "asset_dir")
+
+# Shared word lists, stories, glyphs, pictures, and world ids.
+rolldown_lib(
+    name = "shared",
+    srcs = glob(["shared/*.ts"]),
+    visibility = ["PUBLIC"],
+)
+
+# Recorded voices, synthesized digraphs, and world ambience.
+rolldown_lib(
+    name = "sound",
+    srcs = glob(["sound/*.ts"]),
+    tsconfig = "//core:dom",
+    visibility = ["PUBLIC"],
+    deps = [
+        ":shared",
+        "//core:core",
+    ],
+)
+
+ASSET_SRCS = glob([
+    "audio/*.json",
+    "audio/**/*.mp3",
+    "img/**/*.webp",
+])
+
+# Packages all Letter Cove WebP images and MP3 recordings into one servable directory.
+asset_dir(
+    name = "assets",
+    srcs = ASSET_SRCS,
+    visibility = ["PUBLIC"],
+)
+
+# Mount source media files and WASM TTS assets at the test server root for browser tests.
+TEST_STATIC_FILES = {file: file for file in ASSET_SRCS} | {
+    "tts": "//tts:assets",
+}
+
+rolldown_test(
+    name = "voice_queue_test",
+    srcs = ["tests/voice_queue.test.ts"],
+    # Associate internal sibling targets so tests can import relative source modules directly.
+    associates = [
+        ":shared",
+        ":sound",
+    ],
+    env = "node",
+    tsconfig = "//core:dom",
+    types = ["@third_party_npm//npm/scopes/types/node/24.19.5:node"],
+    deps = ["//core:core"],
+)
+
+rolldown_test(
+    name = "sound_browser_test",
+    srcs = ["tests/sound.browser.test.ts"],
+    associates = [
+        ":shared",
+        ":sound",
+    ],
+    env = "browser",
+    static_files = TEST_STATIC_FILES,
+)

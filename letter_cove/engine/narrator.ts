@@ -114,6 +114,11 @@ export function promptForRound(round: GameRound): VoiceLine {
           { say: "splash away! How many fish are left?" },
         ],
       };
+    case "story_math":
+      return {
+        kind: "prompt",
+        parts: [{ say: round.spoken }],
+      };
   }
 }
 
@@ -198,6 +203,11 @@ export function helpForRound(round: GameRound): VoiceLine {
       return {
         kind: "prompt",
         parts: [{ say: "Count the fish still sitting on the raft!" }],
+      };
+    case "story_math":
+      return {
+        kind: "prompt",
+        parts: [{ say: round.spoken }],
       };
   }
 }
@@ -296,6 +306,11 @@ export function voiceForFeedback(feedback: FeedbackEvent): VoiceLine | null {
       return {
         kind: "celebration",
         parts: [{ number: feedback.remaining }, { say: "left on the raft! Great job!" }],
+      };
+    case "story_math_good":
+      return {
+        kind: "celebration",
+        parts: [{ number: feedback.answer }, { say: `${feedback.noun}! Wonderful!` }],
       };
     case "math_wrong":
       return {

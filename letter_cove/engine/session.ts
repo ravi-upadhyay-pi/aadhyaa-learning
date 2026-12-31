@@ -386,6 +386,29 @@ export function answerRound(
         completedRound: false,
       };
     }
+    case "story_math": {
+      const picked = Number(input);
+      if (picked === round.answer) {
+        return {
+          session: { ...session, round: { ...round, solved: true } },
+          progress: recordMathSuccess(progress, 9),
+          feedback: {
+            kind: "story_math_good",
+            effect: "correct",
+            answer: round.answer,
+            noun: round.answer === 1 ? round.noun : round.nounPlural,
+          },
+          completedRound: true,
+        };
+      }
+      const wrongPicked = round.wrongPicked.includes(picked) ? round.wrongPicked : [...round.wrongPicked, picked];
+      return {
+        session: { ...session, misses: session.misses + 1, round: { ...round, wrongPicked } },
+        progress: recordMiss(progress),
+        feedback: { kind: "math_wrong", effect: "wrong", picked },
+        completedRound: false,
+      };
+    }
   }
 }
 

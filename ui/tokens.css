@@ -1,0 +1,67 @@
+:root {
+  --ui-ink: #1e2d45;
+  --ui-ink-warm: #57351a;
+  --ui-cream: #fffdf5;
+  --ui-cardstock: #fff7e6;
+  --ui-wood: #d8a264;
+  --ui-wood-dark: #94602c;
+  --ui-kraft-light: #e5c397;
+  --ui-kraft-mid: #c89660;
+  --ui-kraft-dark: #8a5b32;
+  --ui-gold: #fbbf24;
+  --ui-gold-deep: #b45309;
+  --ui-emerald: #22c55e;
+  --ui-emerald-deep: #15803d;
+  --ui-sky: #0ea5e9;
+  --ui-sky-deep: #0284c7;
+  --ui-rose: #f43f5e;
+  --ui-teal: #1f9a92;
+  --ui-teal-deep: #115e59;
+  --ui-coral: #d94436;
+  --ui-coral-deep: #99261b;
+
+  --ui-radius-sm: 14px;
+  --ui-radius-md: 22px;
+  --ui-radius-lg: 28px;
+  --ui-radius-pill: 999px;
+  --ui-shadow-soft: 0 12px 28px rgba(18, 30, 52, 0.24);
+  --ui-shadow-warm: 0 10px 20px rgba(61, 35, 14, 0.25);
+
+  --ui-font-display: "Avenir Next Rounded", ui-rounded, "Nunito", "Quicksand", "SF Pro Rounded", system-ui, -apple-system, sans-serif;
+  --ui-font-kannada: "Noto Sans Kannada", "Kannada Sangam MN", "Tunga", ui-rounded, system-ui, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--ui-font-display);
+  color: var(--ui-ink-warm);
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+button,
+a {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 4px solid var(--ui-cream);
+  outline-offset: 3px;
+}

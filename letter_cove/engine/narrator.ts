@@ -83,6 +83,15 @@ export function promptForRound(round: GameRound): VoiceLine {
         kind: "prompt",
         parts: [{ say: "How many glowing stars do you see? Tap the stars to count!" }],
       };
+    case "rocket":
+      return {
+        kind: "prompt",
+        parts: [
+          { number: round.partA },
+          { say: "and what number make" },
+          { number: round.whole },
+        ],
+      };
   }
 }
 
@@ -143,6 +152,14 @@ export function helpForRound(round: GameRound): VoiceLine {
         kind: "prompt",
         parts: [{ say: "Tap each star to count out loud, then tap the matching number below!" }],
       };
+    case "rocket":
+      return {
+        kind: "prompt",
+        parts: [
+          { say: "Count the empty rocket spots to make" },
+          { number: round.whole },
+        ],
+      };
   }
 }
 
@@ -201,6 +218,23 @@ export function voiceForFeedback(feedback: FeedbackEvent): VoiceLine | null {
       return { kind: "correction", parts: [{ say: "Look closely at the story and try another picture!" }] };
     case "counting_good":
       return { kind: "celebration", parts: [{ number: feedback.count }, { say: "stars! Awesome counting!" }] };
+    case "rocket_good":
+      return {
+        kind: "celebration",
+        parts: [
+          { number: feedback.partA },
+          { say: "and" },
+          { number: feedback.partB },
+          { say: "make" },
+          { number: feedback.whole },
+          { say: "Blast off!" },
+        ],
+      };
+    case "rocket_wrong":
+      return {
+        kind: "correction",
+        parts: [{ number: feedback.picked }, { say: "is close! Count the empty spots to reach" }, { number: feedback.whole }],
+      };
     case "math_wrong":
       return {
         kind: "correction",

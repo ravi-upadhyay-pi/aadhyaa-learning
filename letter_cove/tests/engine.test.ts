@@ -98,7 +98,7 @@ test("storySpotter_multipleTargetWords_speaksAllTargetsAndAdvancesToScenePick", 
 
 test("mathActivities_correctAnswers_completeCleanly", () => {
   // Arrange
-  const mathIds: ActivityId[] = ["counting"];
+  const mathIds: ActivityId[] = ["counting", "rocket"];
   let progress = createProgress();
 
   // Act & Assert
@@ -107,6 +107,7 @@ test("mathActivities_correctAnswers_completeCleanly", () => {
     const r = session.round;
     let answer: string | number = 0;
     if (r.kind === "counting") answer = r.targetCount;
+    else if (r.kind === "rocket") answer = r.missingPart;
     const res = answerRound(session, progress, answer);
     assert.equal(res.completedRound, true, `expected ${id} to complete`);
     assert.ok(voiceForFeedback(res.feedback));

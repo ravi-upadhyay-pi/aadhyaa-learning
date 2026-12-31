@@ -1,0 +1,256 @@
+import {
+  createContext,
+  createSignal,
+  onSettled,
+  useContext,
+  type Accessor,
+} from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { Effects, Mixer, type SoundSwitches, type SwitchName } from "@aadhyaa/core";
+import {
+  DEFAULT_COVE_ASSET_BASE,
+  Sound,
+  updateSettings,
+  type ActivityId,
+  type ProgressState,
+  type SettingsPatch,
+} from "@aadhyaa/letter_cove_ui";
+import {
+  DEFAULT_STORY_ASSET_BASE,
+  TheaterAudio,
+  storyAsset,
+  type StoryCatalog,
+  type StoryDef,
+  type TheaterAudioPort,
+  type TheaterTiming,
+  type WordLang,
+} from "@aadhyaa/storytime_ui";
+import { parseUrlState, pushRoute, type AppRoute } from "./router";
+import { loadAppState, resetAppProgress, saveAppState, type UnifiedAppState } from "./storage";
+
+const LANG_ORDER: readonly WordLang[] = ["en", "both", "kn"];
+const WELCOME_HOME_LINE =
+  "Welcome to Aadhyaa's World! Tap a story or pick a fun reading or math game!";
+
+export interface AppProviderProps {
+  children?: JSX.Element;
+  initialCatalog?: StoryCatalog;
+  initialStories?: Record<string, StoryDef>;
+  initialRoute?: AppRoute;
+  initialState?: UnifiedAppState;
+  coveAssetBase?: string;
+  storyAssetBase?: string;
+  theaterAudio?: TheaterAudioPort;
+  coveSound?: Sound;
+  timing?: TheaterTiming;
+  seed?: number;
+}
+
+export interface AppContextValue {
+  route: Accessor<AppRoute>;
+  switches: Accessor<SoundSwitches>;
+  wordLang: Accessor<WordLang>;
+  storyStars: Accessor<Record<string, boolean>>;
+  coveProgress: Accessor<ProgressState>;
+  catalog: Accessor<StoryCatalog | null>;
+  showSettings: Accessor<boolean>;
+  coveAssetBase: string;
+  storyAssetBase: string;
+  coveSound: Sound;
+  theaterAudio: TheaterAudioPort;
+  timing?: TheaterTiming;
+  seed?: number;
+  initialStoryFor: (storyId: string) => StoryDef | undefined;
+  openStory: (storyId: string) => void;
+  openActivity: (activityId: ActivityId) => void;
+  goHome: () => void;
+  toggleMasterSound: () => void;
+  toggleChannel: (name: SwitchName) => void;
+  setWordLang: (lang: WordLang) => void;
+  cycleWordLang: () => void;
+  earnStoryStar: (storyId: string) => void;
+  setCoveProgress: (next: ProgressState) => void;
+  patchCoveSettings: (patch: SettingsPatch) => void;
+  resetAllProgress: () => void;
+  openSettings: () => void;
+  closeSettings: () => void;
+  tapHomeBarnaby: () => void;
+}
+
+const AppContext = createContext<AppContextValue>();
+
+/** Reads unified app state and actions inside components wrapped by `<AppProvider>`. */
+export function useApp(): AppContextValue {
+  const ctx = useContext(AppContext);
+  if (!ctx) throw new Error("useApp must be called inside <AppProvider>");
+  return ctx;
+}
+
+/** Provides unified audio, storage, catalog, routing, and settings state across Stories and Games. */
+export function AppProvider(props: AppProviderProps): JSX.Element {
+  const coveAssetBase = props.coveAssetBase ?? DEFAULT_COVE_ASSET_BASE;
+  const storyAssetBase = props.storyAssetBase ?? DEFAULT_STORY_ASSET_BASE;
+  const urlState =
+    typeof window !== "undefined" ? parseUrlState(window.location.search) : { route: { view: "home" as const } };
+  const loaded = props.initialState ?? loadAppState();
+  const initialState: UnifiedAppState = urlState.lang ? { ...loaded, wordLang: urlState.lang } : loaded;
+  // Share a single Mixer and Effects instance so audio switches apply across both worlds.
+  const mixer = new Mixer({ initialSwitches: initialState.switches });
+  const effects = new Effects(mixer);
+  const coveSound = props.coveSound ?? new Sound({ mixer, effects, assetBase: coveAssetBase });
+  const theaterAudio: TheaterAudioPort =
+    props.theaterAudio ?? new TheaterAudio({ mixer, effects, assetBase: storyAssetBase });
+  const [state, setState] = createSignal<UnifiedAppState>(initialState);
+  const [route, setRoute] = createSignal<AppRoute>(props.initialRoute ?? urlState.route);
+  const [catalog, setCatalog] = createSignal<StoryCatalog | null>(props.initialCatalog ?? null);
+  const [showSettings, setShowSettings] = createSignal(false);
+  const updateState = (updater: (prev: UnifiedAppState) => UnifiedAppState): void => {
+    const next = updater(state());
+    setState(next);
+    saveAppState(next);
+  };
+  const unlockSharedAudio = (): void => {
+    coveSound.unlock();
+  };
+  const openStory = (storyId: string): void => {
+    setShowSettings(false);
+    // Halt any ongoing Letter Cove speech or ambient loop before entering a storybook.
+    coveSound.voice.stop();
+    coveSound.ambience.stop();
+    unlockSharedAudio();
+    const nextRoute: AppRoute = { view: "story", storyId };
+    pushRoute(nextRoute);
+    setRoute(nextRoute);
+  };
+  const openActivity = (activityId: ActivityId): void => {
+    setShowSettings(false);
+    theaterAudio.stopSpeech();
+    unlockSharedAudio();
+    coveSound.effects.tapPop();
+    const nextRoute: AppRoute = { view: "activity", activityId };
+    pushRoute(nextRoute);
+    setRoute(nextRoute);
+  };
+  const goHome = (): void => {
+    theaterAudio.stopSpeech();
+    coveSound.voice.stop();
+    coveSound.ambience.stop();
+    const nextRoute: AppRoute = { view: "home" };
+    pushRoute(nextRoute);
+    setRoute(nextRoute);
+  };
+  const toggleMasterSound = (): void => {
+    unlockSharedAudio();
+    const nextMuted = !state().switches.muted;
+    coveSound.setSwitch("muted", nextMuted);
+    if (nextMuted) theaterAudio.stopSpeech();
+    else coveSound.effects.tapPop();
+    updateState((prev) => ({ ...prev, switches: { ...coveSound.switches } }));
+  };
+  const toggleChannel = (name: SwitchName): void => {
+    unlockSharedAudio();
+    const nextVal = !state().switches[name];
+    coveSound.setSwitch(name, nextVal);
+    if (!coveSound.mixer.isOn("voice")) theaterAudio.stopSpeech();
+    updateState((prev) => ({ ...prev, switches: { ...coveSound.switches } }));
+  };
+  const setWordLang = (lang: WordLang): void => {
+    updateState((prev) => ({ ...prev, wordLang: lang }));
+  };
+  const cycleWordLang = (): void => {
+    const idx = LANG_ORDER.indexOf(state().wordLang);
+    setWordLang(LANG_ORDER[(idx + 1) % LANG_ORDER.length]);
+  };
+  const earnStoryStar = (storyId: string): void => {
+    if (state().storyStars[storyId]) return;
+    updateState((prev) => ({ ...prev, storyStars: { ...prev.storyStars, [storyId]: true } }));
+  };
+  const setCoveProgress = (next: ProgressState): void => {
+    updateState((prev) => ({ ...prev, coveProgress: next }));
+  };
+  const patchCoveSettings = (patch: SettingsPatch): void => {
+    updateState((prev) => ({ ...prev, coveProgress: updateSettings(prev.coveProgress, patch) }));
+  };
+  const resetAllProgress = (): void => {
+    updateState((prev) => resetAppProgress(prev));
+  };
+  const openSettings = (): void => {
+    unlockSharedAudio();
+    coveSound.effects.tapPop();
+    setShowSettings(true);
+  };
+  const closeSettings = (): void => {
+    setShowSettings(false);
+  };
+  const tapHomeBarnaby = (): void => {
+    unlockSharedAudio();
+    theaterAudio.playFoley("puppetHop");
+    theaterAudio.speak({ text: WELCOME_HOME_LINE, speaker: "barnaby" });
+  };
+  onSettled(() => {
+    if (!props.theaterAudio) void theaterAudio.loadManifest();
+    // Load story catalog once on mount and synchronize browser Back/Forward history navigation.
+    const catalogAbort = new AbortController();
+    if (!catalog()) {
+      fetch(storyAsset("stories/catalog.json", storyAssetBase), { signal: catalogAbort.signal })
+        .then((resp) => (resp.ok ? (resp.json() as Promise<StoryCatalog>) : Promise.reject()))
+        .then((data) => {
+          if (!catalogAbort.signal.aborted) setCatalog(data);
+        })
+        .catch(() => {});
+    }
+    const onPopState = (): void => {
+      const parsed = parseUrlState(window.location.search);
+      setShowSettings(false);
+      theaterAudio.stopSpeech();
+      coveSound.voice.stop();
+      coveSound.ambience.stop();
+      setRoute(parsed.route);
+    };
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.key === "Escape" && route().view === "home" && showSettings()) {
+        closeSettings();
+      }
+    };
+    window.addEventListener("popstate", onPopState);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      catalogAbort.abort();
+      window.removeEventListener("popstate", onPopState);
+      window.removeEventListener("keydown", onKeyDown);
+      theaterAudio.stopSpeech();
+      if (!props.coveSound) coveSound.dispose();
+    };
+  });
+  const value: AppContextValue = {
+    route,
+    switches: () => state().switches,
+    wordLang: () => state().wordLang,
+    storyStars: () => state().storyStars,
+    coveProgress: () => state().coveProgress,
+    catalog,
+    showSettings,
+    coveAssetBase,
+    storyAssetBase,
+    coveSound,
+    theaterAudio,
+    timing: props.timing,
+    seed: props.seed,
+    initialStoryFor: (storyId) => props.initialStories?.[storyId],
+    openStory,
+    openActivity,
+    goHome,
+    toggleMasterSound,
+    toggleChannel,
+    setWordLang,
+    cycleWordLang,
+    earnStoryStar,
+    setCoveProgress,
+    patchCoveSettings,
+    resetAllProgress,
+    openSettings,
+    closeSettings,
+    tapHomeBarnaby,
+  };
+  return <AppContext value={value}>{props.children}</AppContext>;
+}

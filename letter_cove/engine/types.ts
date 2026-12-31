@@ -6,7 +6,8 @@ export type ActivityId =
   | "safari"
   | "spell"
   | "missing"
-  | "decode";
+  | "decode"
+  | "heart";
 
 export type ActivityCategory = "reading" | "math";
 
@@ -87,11 +88,23 @@ export interface DecodeRound {
   solved: boolean;
 }
 
+export interface HeartRound {
+  kind: "heart";
+  word: string;
+  sounds: string[];
+  heartMask: number;
+  sentence: string;
+  choices: string[];
+  wrongPicked: string[];
+  solved: boolean;
+}
+
 export type GameRound =
   | SafariRound
   | SpellRound
   | MissingRound
-  | DecodeRound;
+  | DecodeRound
+  | HeartRound;
 
 export type RoundEffect =
   | "tap"
@@ -114,7 +127,9 @@ export type FeedbackEvent =
   | { kind: "missing_good"; effect: "correct"; word: string; sounds: string[] }
   | { kind: "missing_wrong"; effect: "wrong"; picked: string; expected: string }
   | { kind: "decode_good"; effect: "correct"; word: string; sounds: string[] }
-  | { kind: "decode_wrong"; effect: "wrong"; picked: string; first: string };
+  | { kind: "decode_wrong"; effect: "wrong"; picked: string; first: string }
+  | { kind: "heart_good"; effect: "correct"; word: string }
+  | { kind: "heart_wrong"; effect: "wrong"; picked: string; target: string };
 
 /** Active activity play session holding RNG state, consecutive misses, and de-duplication key. */
 export interface GameSession {

@@ -1,9 +1,10 @@
-import { ANCHORS } from "../shared/words.ts";
+import { ANCHORS, HEART_WORDS } from "../shared/words.ts";
 import {
   ALL_SOUNDS_FOR_DISTRACTORS,
   activeReadingStage,
   decodableWordsForStage,
   effectiveDifficulty,
+  heartWordsForStage,
   lettersForStage,
   wordSounds,
 } from "./curriculum.ts";
@@ -11,6 +12,7 @@ import type {
   ActivityId,
   DecodeRound,
   GameRound,
+  HeartRound,
   MissingRound,
   ProgressState,
   SafariRound,
@@ -145,6 +147,26 @@ function makeDecodeRound(progress: ProgressState, lastKey: string, rng: Rng): De
   };
 }
 
+/** Deals a sight-word round carrying the bitmask of irregular "by-heart" sound segments. */
+function makeHeartRound(progress: ProgressState, lastKey: string, rng: Rng): HeartRound {
+  const pool = heartWordsForStage(activeReadingStage(progress));
+  const target = pickFresh(pool, lastKey, (item) => item.word, rng);
+  const choiceCount = effectiveDifficulty(progress) === 0 ? 3 : 4;
+  const others = rng
+    .shuffle(HEART_WORDS.filter((item) => item.word !== target.word).map((item) => item.word))
+    .slice(0, choiceCount - 1);
+  return {
+    kind: "heart",
+    word: target.word,
+    sounds: wordSounds(target.word),
+    heartMask: target.mask,
+    sentence: target.sentence,
+    choices: rng.shuffle([target.word, ...others]),
+    wrongPicked: [],
+    solved: false,
+  };
+}
+
 /** Computes a stable identifier so back-to-back rounds avoid repeating the same prompt target. */
 export function roundKey(round: GameRound): string {
   switch (round.kind) {
@@ -152,6 +174,7 @@ export function roundKey(round: GameRound): string {
     case "spell": return round.word;
     case "missing": return round.word;
     case "decode": return round.word;
+    case "heart": return round.word;
   }
 }
 
@@ -161,5 +184,6 @@ export function generateRound(activity: ActivityId, progress: ProgressState, las
     case "spell": return makeSpellRound(progress, lastKey, rng);
     case "missing": return makeMissingRound(progress, lastKey, rng);
     case "decode": return makeDecodeRound(progress, lastKey, rng);
+    case "heart": return makeHeartRound(progress, lastKey, rng);
   }
 }

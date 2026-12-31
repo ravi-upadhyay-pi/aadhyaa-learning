@@ -92,6 +92,13 @@ export function promptForRound(round: GameRound): VoiceLine {
           { number: round.whole },
         ],
       };
+    case "dino": {
+      const noun = round.itemTheme === "egg" ? "dino eggs" : "baby dinos";
+      return {
+        kind: "prompt",
+        parts: [{ say: round.askMore ? `Tap the tray with MORE ${noun}!` : `Tap the tray with FEWER ${noun}!` }],
+      };
+    }
   }
 }
 
@@ -160,6 +167,13 @@ export function helpForRound(round: GameRound): VoiceLine {
           { number: round.whole },
         ],
       };
+    case "dino": {
+      const noun = round.itemTheme === "egg" ? "eggs" : "dinos";
+      return {
+        kind: "prompt",
+        parts: [{ say: round.askMore ? `Count both sides and tap the tray with MORE ${noun}!` : `Count both sides and tap the tray with FEWER ${noun}!` }],
+      };
+    }
   }
 }
 
@@ -234,6 +248,20 @@ export function voiceForFeedback(feedback: FeedbackEvent): VoiceLine | null {
       return {
         kind: "correction",
         parts: [{ number: feedback.picked }, { say: "is close! Count the empty spots to reach" }, { number: feedback.whole }],
+      };
+    case "dino_good":
+      return {
+        kind: "celebration",
+        parts: [{ number: feedback.left }, { say: "and" }, { number: feedback.right }, { say: "You got it!" }],
+      };
+    case "dino_wrong":
+      return {
+        kind: "correction",
+        parts: [
+          { say: "That tray has" },
+          { number: feedback.pickedCount },
+          { say: feedback.askMore ? "Let's find MORE!" : "Let's find FEWER!" },
+        ],
       };
     case "math_wrong":
       return {

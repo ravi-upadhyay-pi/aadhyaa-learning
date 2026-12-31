@@ -99,6 +99,15 @@ export const ACTIVITIES: readonly ActivityMeta[] = [
     previewImage: "img/words/rocket.webp",
     helpCharacter: "Astronaut Barnaby",
   },
+  {
+    id: "dino",
+    title: "Dino Compare",
+    category: "math",
+    world: "dino",
+    accent: "#22a06b",
+    previewImage: "img/stage_dino/prop_baby_dino.webp",
+    helpCharacter: "Explorer Barnaby",
+  },
 ];
 
 export const ACTIVITY_BY_ID: Record<string, ActivityMeta> = Object.fromEntries(

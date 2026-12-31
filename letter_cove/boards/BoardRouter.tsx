@@ -11,6 +11,7 @@ import { RocketBoard } from "./RocketBoard";
 import { SafariBoard } from "./SafariBoard";
 import { SpellBoard } from "./SpellBoard";
 import { StoryBoard } from "./StoryBoard";
+import { SubtractionBoard } from "./SubtractionBoard";
 import { matchRound, type MathBoardCallbacks, type ReadingBoardCallbacks } from "./types";
 
 export interface BoardRouterProps {
@@ -53,6 +54,9 @@ export function BoardRouter(props: BoardRouterProps): JSX.Element {
       </Match>
       <Match when={matchRound(props.round, "patterns")}>
         {(round) => <PatternBoard round={round()} misses={props.misses} cb={props.math} />}
+      </Match>
+      <Match when={matchRound(props.round, "subtraction")}>
+        {(round) => <SubtractionBoard round={round()} misses={props.misses} cb={props.math} />}
       </Match>
     </Switch>
   );

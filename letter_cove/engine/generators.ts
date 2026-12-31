@@ -26,6 +26,7 @@ import type {
   SpellRound,
   SpellTile,
   StoryRound,
+  SubtractionRound,
 } from "./types.ts";
 
 export interface Rng {
@@ -322,6 +323,28 @@ function makePatternRound(progress: ProgressState, lastKey: string, rng: Rng): P
   return { kind: "patterns", sequence, answer, choices, wrongPicked: [], solved: false };
 }
 
+/** Deals a raft subtraction round including zero-remaining outcomes. */
+function makeSubtractionRound(progress: ProgressState, lastKey: string, rng: Rng): SubtractionRound {
+  const maxStart = effectiveDifficulty(progress) === 0 ? 5 : 8;
+  let startCount = 2 + rng.int(maxStart - 1);
+  let takeAway = 1 + rng.int(startCount);
+  if (`${startCount}-${takeAway}` === lastKey) {
+    startCount = Math.max(2, ((startCount + 1) % maxStart) + 1);
+    takeAway = Math.min(startCount, Math.max(1, takeAway));
+  }
+  const remaining = startCount - takeAway;
+  const choiceCount = effectiveDifficulty(progress) === 0 ? 3 : 4;
+  return {
+    kind: "subtraction",
+    startCount,
+    takeAway,
+    remaining,
+    choices: uniqueNumbers(remaining, 0, Math.max(5, startCount), choiceCount, rng),
+    wrongPicked: [],
+    solved: false,
+  };
+}
+
 /** Computes a stable identifier so back-to-back rounds avoid repeating the same prompt target. */
 export function roundKey(round: GameRound): string {
   switch (round.kind) {
@@ -335,6 +358,7 @@ export function roundKey(round: GameRound): string {
     case "rocket": return `${round.whole}-${round.partA}`;
     case "dino": return `${round.leftCount}-${round.rightCount}-${round.askMore}`;
     case "patterns": return `${round.answer.kind}-${round.answer.value}-${round.answer.theme}`;
+    case "subtraction": return `${round.startCount}-${round.takeAway}`;
   }
 }
 
@@ -350,5 +374,6 @@ export function generateRound(activity: ActivityId, progress: ProgressState, las
     case "rocket": return makeRocketRound(progress, lastKey, rng);
     case "dino": return makeDinoRound(progress, lastKey, rng);
     case "patterns": return makePatternRound(progress, lastKey, rng);
+    case "subtraction": return makeSubtractionRound(progress, lastKey, rng);
   }
 }

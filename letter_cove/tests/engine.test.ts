@@ -116,7 +116,7 @@ test("dinoCompare_twentyRounds_alwaysHasDistinctLeftAndRightCounts", () => {
 
 test("mathActivities_correctAnswers_completeCleanly", () => {
   // Arrange
-  const mathIds: ActivityId[] = ["counting", "rocket", "dino", "patterns"];
+  const mathIds: ActivityId[] = ["counting", "rocket", "dino", "patterns", "subtraction"];
   let progress = createProgress();
 
   // Act & Assert
@@ -128,6 +128,7 @@ test("mathActivities_correctAnswers_completeCleanly", () => {
     else if (r.kind === "rocket") answer = r.missingPart;
     else if (r.kind === "dino") answer = (r.askMore ? r.leftCount > r.rightCount : r.leftCount < r.rightCount) ? "left" : "right";
     else if (r.kind === "patterns") answer = r.choices.findIndex((c) => c.kind === r.answer.kind && c.value === r.answer.value);
+    else if (r.kind === "subtraction") answer = r.remaining;
     const res = answerRound(session, progress, answer);
     assert.equal(res.completedRound, true, `expected ${id} to complete`);
     assert.ok(voiceForFeedback(res.feedback));
@@ -150,6 +151,20 @@ test("patterns_thirtyRounds_alwaysProvideValidAnswerChoices", () => {
     );
     assert.ok(matchIdx >= 0, "expected pattern answer inside choices");
     patSession = nextRound(patSession, progress);
+  }
+});
+
+test("subtraction_thirtyRounds_alwaysProvideValidAnswerChoices", () => {
+  // Arrange
+  const progress = updateSettings(createProgress(), { difficulty: 1 });
+  let session = startActivity("subtraction", progress, 202);
+
+  // Act & Assert
+  for (let i = 0; i < 30; i++) {
+    assert.equal(session.round.kind, "subtraction");
+    assert.equal(session.round.remaining, session.round.startCount - session.round.takeAway);
+    assert.ok(session.round.choices.includes(session.round.remaining));
+    session = nextRound(session, progress);
   }
 });
 

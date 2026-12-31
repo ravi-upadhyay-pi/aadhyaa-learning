@@ -1,0 +1,199 @@
+.weather {
+  position: absolute;
+  inset: 0;
+  z-index: 18;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.band {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.65s ease;
+}
+
+.band > * {
+  animation-play-state: paused;
+}
+
+.active {
+  opacity: 1;
+}
+
+.active > * {
+  animation-play-state: running;
+}
+
+.bandSunbeams {
+  background: radial-gradient(ellipse at 50% 16%, rgba(255, 240, 195, 0.2) 0%, transparent 64%);
+}
+
+.bandPetals {
+  background: radial-gradient(ellipse at 50% 14%, rgba(255, 232, 240, 0.14) 0%, transparent 68%);
+}
+
+.bandRaindrops {
+  background: linear-gradient(180deg, rgba(124, 170, 210, 0.22) 0%, rgba(88, 130, 172, 0.08) 65%, transparent 100%);
+}
+
+.bandFireflies {
+  background: radial-gradient(ellipse at 50% 35%, rgba(255, 210, 118, 0.1) 0%, rgba(36, 28, 66, 0.12) 85%);
+}
+
+.bandStars {
+  background: linear-gradient(180deg, rgba(16, 22, 58, 0.22) 0%, transparent 58%);
+}
+
+.sunbeamRays {
+  position: absolute;
+  inset: -12% -10% 20% -10%;
+  background: repeating-linear-gradient(
+    118deg,
+    rgba(255, 246, 205, 0.14) 0px,
+    rgba(255, 246, 205, 0.14) 44px,
+    transparent 44px,
+    transparent 112px
+  );
+  opacity: 0.72;
+}
+
+.dustMote {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 249, 216, 0.92) 0%, rgba(255, 224, 128, 0) 72%);
+  animation: dustFloat 6.6s ease-in-out infinite;
+}
+
+.petal {
+  position: absolute;
+  width: 14px;
+  height: 10px;
+  border-radius: 75% 15% 75% 15%;
+  box-shadow: 0 2px 4px rgba(124, 62, 74, 0.2);
+  animation: petalDrift 7.6s linear infinite;
+}
+
+.petalRose {
+  background: linear-gradient(135deg, #fff1f5 0%, #ffb6c9 100%);
+}
+
+.petalPeach {
+  background: linear-gradient(135deg, #fff6e6 0%, #ffcfa6 100%);
+}
+
+.raindrop {
+  position: absolute;
+  width: 6px;
+  height: 15px;
+  border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+  background: linear-gradient(180deg, rgba(235, 250, 255, 0.92) 0%, rgba(126, 206, 246, 0.85) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  animation: rainFall 1.5s linear infinite;
+}
+
+.firefly {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffde0 0%, #ffd954 55%, rgba(255, 196, 48, 0) 100%);
+  box-shadow: 0 0 14px rgba(255, 224, 102, 0.95);
+  animation: fireflyGlow 5s ease-in-out infinite;
+}
+
+.nightStar {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  background: #fff9d2;
+  clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+  filter: drop-shadow(0 0 6px rgba(255, 236, 150, 0.9));
+  animation: starTwinkle 3s ease-in-out infinite;
+}
+
+@keyframes dustFloat {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(0.8);
+    opacity: 0.3;
+  }
+  50% {
+    transform: translate(12px, -18px) scale(1.25);
+    opacity: 0.78;
+  }
+}
+
+@keyframes petalDrift {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.92;
+  }
+  85% {
+    opacity: 0.86;
+  }
+  100% {
+    transform: translate(48px, 108vh) rotate(320deg);
+    opacity: 0;
+  }
+}
+
+@keyframes rainFall {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.88;
+  }
+  85% {
+    opacity: 0.82;
+  }
+  100% {
+    transform: translate(-18px, 110vh);
+    opacity: 0;
+  }
+}
+
+@keyframes fireflyGlow {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(0.75);
+    opacity: 0.22;
+  }
+  35% {
+    transform: translate(14px, -16px) scale(1.25);
+    opacity: 0.95;
+  }
+  70% {
+    transform: translate(-10px, -8px) scale(0.9);
+    opacity: 0.45;
+  }
+}
+
+@keyframes starTwinkle {
+  0%,
+  100% {
+    transform: scale(0.55) rotate(0deg);
+    opacity: 0.32;
+  }
+  50% {
+    transform: scale(1.18) rotate(22deg);
+    opacity: 0.98;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .band {
+    transition-duration: 0.01ms;
+  }
+
+  .band > * {
+    animation: none;
+  }
+}

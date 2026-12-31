@@ -1,25 +1,46 @@
 # Used when this repository is checked out on its own. In a larger workspace, the workspace's
 # `.buckconfig` decides which copies of these cells to use.
+# Declare the repo cell, bundled Buck2 prelude, and JS/Solid build cells.
 [cells]
 aadhyaa_learning = .
-toolchains = toolchains
-rules_blood = rules_blood
 rules_rolldown = rules_rolldown
+third_party = third_party
+third_party_npm = third_party_npm
+rolldown_plugin_solid = rolldown_plugin_solid
+rules_blood = rules_blood
+# Route prelude's `toolchains//...` lookups to the shared Rust/C++ toolchains in `third_party`.
+toolchains = third_party
 prelude = prelude
 none = none
 
+# Pin external rule and npm-package cells to reproducible Git commits.
 [external_cells]
-rules_blood = git
 rules_rolldown = git
+third_party = git
+third_party_npm = git
+rolldown_plugin_solid = git
+rules_blood = git
 prelude = bundled
-
-[external_cell_rules_blood]
-git_origin = https://github.com/ravi-upadhyay-pi/rules-blood.git
-commit_hash = 19cc2a1603fc26c10d49ba0ccd5197b87aca8820
 
 [external_cell_rules_rolldown]
 git_origin = https://github.com/ravi-upadhyay-pi/rules-rolldown.git
-commit_hash = 5787ded76af88ed8d7aeebff81c19927e1673ece
+commit_hash = a8b962113c8cb6635ec37a62e9fc871fdb475c50
+
+[external_cell_third_party]
+git_origin = https://github.com/ravi-upadhyay-pi/third-party.git
+commit_hash = 0857084b83087c8fb4f5ba0fe2dc95ff86478b9f
+
+[external_cell_third_party_npm]
+git_origin = https://github.com/ravi-upadhyay-pi/third-party-npm.git
+commit_hash = b08cf47a36e8ed6f51bb209ae7e1e63c015e9a1f
+
+[external_cell_rolldown_plugin_solid]
+git_origin = https://github.com/ravi-upadhyay-pi/rolldown-plugin-solid.git
+commit_hash = 9e748fcab62d71fed6b4461e0c5a6b0bd17d23ae
+
+[external_cell_rules_blood]
+git_origin = https://github.com/ravi-upadhyay-pi/rules-blood.git
+commit_hash = 7a15d2b0ffe7b8c1379d89d8aeb3b05ec63ec0fd
 
 # The Buck2 prelude refers to these names.
 [cell_aliases]
@@ -30,8 +51,17 @@ fbsource = none
 fbcode_macros = none
 buck = none
 
+[project]
+ignore = .git
+
+# Map every local and external cell onto the prelude default platform.
 [parser]
-target_platform_detector_spec = target:aadhyaa_learning//...->prelude//platforms:default
+target_platform_detector_spec = target:aadhyaa_learning//...->prelude//platforms:default target:rules_rolldown//...->prelude//platforms:default target:third_party//...->prelude//platforms:default target:third_party_npm//...->prelude//platforms:default target:rolldown_plugin_solid//...->prelude//platforms:default target:rules_blood//...->prelude//platforms:default
 
 [build]
 execution_platforms = prelude//platforms:default
+
+# Resolve every `rolldown_*` target against the Solid-enabled runner, embedded `tsrs` type checker, and hermetic Node.js binary.
+[rolldown]
+toolchain = rolldown_plugin_solid//:toolchain
+node = third_party//node:node

@@ -1,0 +1,9 @@
+export_file(
+    name = "site_bundle.sh",
+    visibility = ["PUBLIC"],
+)
+
+export_file(
+    name = "asset_dir.sh",
+    visibility = ["PUBLIC"],
+)

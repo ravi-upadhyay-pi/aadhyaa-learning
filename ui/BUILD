@@ -15,7 +15,7 @@ rolldown_lib(
     },
     module_name = "@aadhyaa/ui",
     platforms = ["browser"],
-    # Uses the repo-level [rolldown] toolchain with the Solid JSX transform and TS typecheck config.
+    # Uses the repo-level `config = {"rolldown": ...}` toolchain with the Solid JSX transform and TS typecheck config.
     plugins = ["@rolldown_plugin_solid//:solid"],
     # Pre-compile Solid JSX and CSS Modules once so downstream apps consume a single shared module.
     prebundle = True,

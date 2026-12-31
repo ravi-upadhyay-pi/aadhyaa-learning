@@ -1,0 +1,34 @@
+repo(
+    name = "aadhyaa_learning",
+    toolchains = ["@third_party//:rust", "@third_party//:cxx"],
+    config = {
+        "rolldown": {
+            "toolchain": "@rolldown_plugin_solid//:toolchain",
+            "node": "@third_party//node:node",
+        },
+    },
+)
+
+git_dep(
+    name = "rules_rolldown",
+    url = "https://github.com/ravi-upadhyay-pi/rules-rolldown.git",
+    rev = "0323fa3e9921a5d108a0ac576538b75c44d753d4",
+)
+
+git_dep(
+    name = "rolldown_plugin_solid",
+    url = "https://github.com/ravi-upadhyay-pi/rolldown-plugin-solid.git",
+    rev = "aed8bed59effd4060e36b1d440d4a02bde8f43a6",
+)
+
+git_dep(
+    name = "third_party_npm",
+    url = "https://github.com/ravi-upadhyay-pi/third-party-npm.git",
+    rev = "a1f7037d6f998dc311059870c38e88af8210eaaa",
+)
+
+git_dep(
+    name = "third_party",
+    url = "https://github.com/ravi-upadhyay-pi/third-party.git",
+    rev = "92c542fdbe9522e44592997d6224fbf957041b95",
+)

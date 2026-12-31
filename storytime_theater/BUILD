@@ -39,7 +39,7 @@ rolldown_lib(
     exports = {".": "index.ts"},
     module_name = "@aadhyaa/storytime_ui",
     platforms = ["browser"],
-    # Compiles Solid v2 JSX with reactive transforms and pre-bundles into one reusable artifact.
+    # Compiles Solid v2 JSX with reactive transforms and pre-bundles into one reusable library artifact.
     plugins = ["@rolldown_plugin_solid//:solid"],
     prebundle = True,
     visibility = ["PUBLIC"],

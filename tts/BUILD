@@ -5,8 +5,8 @@ asset_dir(
     name = "assets",
     srcs = glob(
         ["**"],
-        # Keep the Buck2 build file out of the served runtime directory.
-        exclude = ["BUCK"],
+        # Keep the Weld build file out of the served runtime directory.
+        exclude = ["BUILD"],
     ),
     visibility = ["PUBLIC"],
 )

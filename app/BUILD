@@ -58,7 +58,7 @@ STATIC_FILES = {
 }
 
 # Minified production root SPA bundle targeting Safari 15.6+ for GitHub Pages.
-# Also `buck2 run //app:app_dev` and `buck2 run //app:app_dev_watch`.
+# Also `weld run //app:app_dev` and `weld run //app:app_dev_watch`.
 rolldown_bundle(
     name = "app",
     entries = {"app": ":web"},

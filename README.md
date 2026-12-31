@@ -1,6 +1,6 @@
 # aadhyaa-learning
 
-Calm, ad-free early-learning web games and interactive stories for 4-year-old Aadhyaa, built in pure TypeScript, Solid v2, CSS Modules, and Buck2 for desktop browsers and older iPads (iPadOS 15.8 / Safari 15.6).
+Calm, ad-free early-learning web games and interactive stories for 4-year-old Aadhyaa, built in pure TypeScript, Solid v2, CSS Modules, and Weld for desktop browsers and older iPads (iPadOS 15.8 / Safari 15.6).
 
 ## Unified App Structure
 
@@ -13,16 +13,16 @@ Deployed as a single root SPA (**Aadhyaa's World**, [`app/`](app)) with zero-bun
 
 ## Build, play, and test
 
-Requirements: [Buck2](https://buck2.build) and Google Chrome (`browser_test`). Build rules and hermetic Rust/Node.js toolchains come from [rules-rolldown](https://github.com/ravi-upadhyay-pi/rules-rolldown), [rolldown-plugin-solid](https://github.com/ravi-upadhyay-pi/rolldown-plugin-solid), [third-party](https://github.com/ravi-upadhyay-pi/third-party), and [third-party-npm](https://github.com/ravi-upadhyay-pi/third-party-npm) pinned in `.buckconfig`.
+Requirements: [Weld](https://github.com/ravi-upadhyay-pi/weld) and Google Chrome (`browser_test`). Build rules and hermetic Rust/Node.js toolchains come from [rules-rolldown](https://github.com/ravi-upadhyay-pi/rules-rolldown), [rolldown-plugin-solid](https://github.com/ravi-upadhyay-pi/rolldown-plugin-solid), [third-party](https://github.com/ravi-upadhyay-pi/third-party), and [third-party-npm](https://github.com/ravi-upadhyay-pi/third-party-npm) pinned in `WELD`.
 
 ```sh
-buck2 build //:site        # assembled root SPA + /cove/, /stories/, /tts/ + legacy redirects
-buck2 run //app:app_dev_watch  # play Aadhyaa's World with live reload
-buck2 test //...           # run all engine, @solidjs/testing-library, and Chrome tests
+weld build //:site        # assembled root SPA + /cove/, /stories/, /tts/ + legacy redirects
+weld run //app:app_dev_watch  # play Aadhyaa's World with live reload
+weld test //...           # run all engine, @solidjs/testing-library, and Chrome tests
 ```
 
 To play from an iPad on your local network:
 
 ```sh
-buck2 run //app:app_dev_watch -- --host 0.0.0.0 --port 8080
+weld run //app:app_dev_watch -- --host 0.0.0.0 --port 8080
 ```

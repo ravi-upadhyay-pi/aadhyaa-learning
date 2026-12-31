@@ -17,43 +17,36 @@ _REDIRECT_HTML = """<!doctype html>
 """
 
 def _site_bundle_impl(ctx):
-    """Copies the built root app directory and adds redirect stubs for legacy subpaths."""
-    out = ctx.actions.declare_output("site", dir = True)
+    """Merges the built root app directory with `.nojekyll` and legacy subpath redirects."""
+    overlay = {".nojekyll": ctx.actions.write(".nojekyll", "")}
     redirect_stub = ctx.actions.write("_redirect.html", _REDIRECT_HTML)
-    cmd = cmd_args(
-        ctx.attrs._bundle_script,
-        out.as_output(),
-        ctx.attrs.root[DefaultInfo].default_outputs[0],
-        redirect_stub,
+    for subpath in ctx.attrs.redirects:
+        overlay[subpath + "/index.html"] = redirect_stub
+    out = ctx.actions.merged_dir(
+        "site",
+        [
+            ctx.attrs.root[DefaultInfo].default_outputs[0],
+            ctx.actions.copied_dir("_site_overlay", overlay),
+        ],
     )
-    for sub in ctx.attrs.redirects:
-        cmd.add(sub)
-    # Skip REAPI upload because nothing downstream depends on the final packaged site directory.
-    ctx.actions.run(cmd, category = "site_bundle", allow_cache_upload = False)
     return [DefaultInfo(default_output = out)]
 
 site_bundle = rule(
     impl = _site_bundle_impl,
     attrs = {
-        "root": attrs.dep(),
+        "root": attrs.dep(providers = [DefaultInfo]),
         "redirects": attrs.list(attrs.string(), default = []),
-        "_bundle_script": attrs.source(default = "//tools:site_bundle.sh"),
     },
 )
 
 def _asset_dir_impl(ctx):
     """Packages static files into one output directory while preserving relative paths."""
-    out = ctx.actions.declare_output(ctx.label.name, dir = True)
-    cmd = cmd_args(ctx.attrs._asset_script, out.as_output())
-    for src in ctx.attrs.srcs:
-        cmd.add(src.short_path, src)
-    ctx.actions.run(cmd, category = "asset_dir")
-    return [DefaultInfo(default_output = out)]
+    files = {src.short_path: src for src in ctx.attrs.srcs}
+    return [DefaultInfo(default_output = ctx.actions.copied_dir(ctx.label.name, files))]
 
 asset_dir = rule(
     impl = _asset_dir_impl,
     attrs = {
         "srcs": attrs.list(attrs.source()),
-        "_asset_script": attrs.source(default = "//tools:asset_dir.sh"),
     },
 )

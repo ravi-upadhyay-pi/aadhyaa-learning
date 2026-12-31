@@ -6,6 +6,7 @@ import { HeartBoard } from "./HeartBoard";
 import { MissingBoard } from "./MissingBoard";
 import { SafariBoard } from "./SafariBoard";
 import { SpellBoard } from "./SpellBoard";
+import { StoryBoard } from "./StoryBoard";
 import { matchRound, type MathBoardCallbacks, type ReadingBoardCallbacks } from "./types";
 
 export interface BoardRouterProps {
@@ -33,6 +34,9 @@ export function BoardRouter(props: BoardRouterProps): JSX.Element {
       </Match>
       <Match when={matchRound(props.round, "heart")}>
         {(round) => <HeartBoard round={round()} misses={props.misses} cb={props.reading} />}
+      </Match>
+      <Match when={matchRound(props.round, "story")}>
+        {(round) => <StoryBoard round={round()} misses={props.misses} cb={props.reading} />}
       </Match>
     </Switch>
   );

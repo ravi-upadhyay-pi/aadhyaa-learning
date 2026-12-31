@@ -29,7 +29,7 @@ export function HomeMenu(props: HomeMenuProps): JSX.Element {
           {(item) => (
             <PictureCard
               src={activityPreviewImage(item, assetBase)}
-              fit="contain"
+              fit={item.id === "story" ? "cover" : "contain"}
               aspect="landscape"
               accent={item.accent}
               caption={item.title}

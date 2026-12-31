@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from "@solidjs/testing-library";
 import { assert, runTest as runCoreTest } from "@aadhyaa/core";
 import { LetterCoveApp, Sound } from "@aadhyaa/letter_cove_ui";
 import { ACTIVITIES } from "../engine/curriculum";
-import { createProgress } from "../engine/session";
+import { createProgress, updateSettings } from "../engine/session";
 
 const runTest = (name: string, body: () => void): Promise<void> => runCoreTest(name, body, cleanup);
 
@@ -110,6 +110,35 @@ await runTest("SpellBoard_wrongTileTap_keepsAllTilesEnabledAndCompletesWord", ()
   // Assert: every letter slot reports semantic data-slot-state="solved"
   const solvedSlots = document.querySelectorAll('[data-testid^="spell-slot-"][data-slot-state="solved"]');
   assert(solvedSlots.length === slots.length, `expected ${slots.length} solved slots, got ${solvedSlots.length}`);
+});
+
+await runTest("StoryBoard_spotStep_rendersParchmentAndTargetChipsAndAdvancesToScene", () => {
+  // Arrange: start Story Spotter at difficulty 1 so target words populate clearly
+  const progress = updateSettings(createProgress(), { difficulty: 1, readingStageOverride: 2 });
+  render(() => <LetterCoveApp initialActivity="story" initialProgress={progress} seed={99} />);
+
+  // Assert: warm parchment and golden target word chips render
+  assert(screen.getByTestId("story-parchment") !== null, "missing story parchment");
+  const targetChips = document.querySelectorAll('[data-testid^="story-target-"]');
+  assert(targetChips.length >= 1, "expected at least one golden target chip");
+
+  // Act: tap every target word in the story
+  const targets = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-testid^="story-word-"][data-target="true"]'));
+  assert(targets.length >= 1, "expected target story word buttons");
+  for (const btn of targets) {
+    fireEvent.click(btn);
+    flush();
+  }
+
+  // Assert: advances to scene step with 3 scene cards and solves on right pick
+  assert(screen.getByTestId("story-scene-stage") !== null, "expected scene selection stage");
+  const scenes = document.querySelectorAll('button[data-testid^="story-scene-"]');
+  assert(scenes.length === 3, `expected 3 scene choices, got ${scenes.length}`);
+  const rightScene = document.querySelector<HTMLButtonElement>('[data-testid^="story-scene-"][data-correct="true"]');
+  assert(rightScene !== null, "expected correct scene card");
+  fireEvent.click(rightScene);
+  flush();
+  assert(rightScene.getAttribute("data-state") === "solved", "expected solved state on right scene");
 });
 
 await runTest("LetterCoveApp_registeredActivities_renderInteractiveBoards", () => {

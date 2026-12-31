@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ACTIVITIES } from "../engine/curriculum.ts";
 import { helpForRound, promptForRound } from "../engine/narrator.ts";
-import { createProgress, normalizeProgress, startActivity } from "../engine/session.ts";
+import { answerRound, createProgress, normalizeProgress, startActivity } from "../engine/session.ts";
 
 test("startActivity_registeredActivities_generateValidRoundsAndPrompts", () => {
   // Arrange
@@ -19,6 +19,50 @@ test("startActivity_registeredActivities_generateValidRoundsAndPrompts", () => {
     assert.ok(prompt.parts.length > 0, `expected voice prompt for ${meta.id}`);
     assert.ok(help.parts.length > 0, `expected help voice for ${meta.id}`);
   }
+});
+
+test("spellTheWord_repeatedWrongTaps_neverDropUntappedTilesAndAlwaysCompletes", () => {
+  // Arrange
+  let progress = createProgress();
+  let session = startActivity("spell", progress, 42);
+  assert.equal(session.round.kind, "spell");
+  const initialTileCount = session.round.tiles.length;
+
+  // Act: tap every wrong tile repeatedly before tapping right letters
+  for (let attempt = 0; attempt < 10; attempt++) {
+    assert.equal(session.round.kind, "spell");
+    const round = session.round;
+    const expectedSound = round.sounds[round.filledCount];
+    const wrongTile = round.tiles.find((t) => !(t.id in round.placedSlots) && t.sound !== expectedSound);
+    assert.ok(wrongTile, "expected a wrong distractor tile");
+    const res = answerRound(session, progress, wrongTile.id);
+    session = res.session;
+    progress = res.progress;
+    assert.equal(res.completedRound, false);
+    assert.equal(session.round.kind, "spell");
+    assert.equal(session.round.tiles.length, initialTileCount);
+    assert.equal(Object.keys(session.round.placedSlots).length, 0);
+  }
+
+  // Now complete every needed sound in order
+  let completed = false;
+  while (!completed) {
+    assert.equal(session.round.kind, "spell");
+    const round = session.round;
+    const expectedSound = round.sounds[round.filledCount];
+    const rightTile = round.tiles.find((t) => !(t.id in round.placedSlots) && t.sound === expectedSound);
+    assert.ok(rightTile, `expected tile for sound ${expectedSound}`);
+    const res = answerRound(session, progress, rightTile.id);
+    session = res.session;
+    progress = res.progress;
+    completed = res.completedRound;
+  }
+
+  // Assert
+  assert.equal(session.round.kind, "spell");
+  assert.equal(session.round.solved, true);
+  assert.equal(progress.stars, 1);
+  assert.ok(progress.hatchedCritters.length <= 1);
 });
 
 test("normalizeProgress_partialAndCorruptArrays_preservesValidFieldsAndResetsBadLengths", () => {

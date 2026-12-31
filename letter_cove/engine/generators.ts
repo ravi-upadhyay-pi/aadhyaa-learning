@@ -1,10 +1,20 @@
 import { ANCHORS } from "../shared/words.ts";
 import {
+  ALL_SOUNDS_FOR_DISTRACTORS,
   activeReadingStage,
+  decodableWordsForStage,
   effectiveDifficulty,
   lettersForStage,
+  wordSounds,
 } from "./curriculum.ts";
-import type { ActivityId, GameRound, ProgressState, SafariRound } from "./types.ts";
+import type {
+  ActivityId,
+  GameRound,
+  ProgressState,
+  SafariRound,
+  SpellRound,
+  SpellTile,
+} from "./types.ts";
 
 export interface Rng {
   next(): number;
@@ -40,6 +50,19 @@ function pickFresh<T>(items: readonly T[], lastKey: string, keyOf: (item: T) => 
   return rng.pick(fresh.length > 0 ? fresh : items);
 }
 
+/** Samples phoneme distractors matching consonant/vowel category so choices stay plausible. */
+function distractorSounds(exclude: Set<string>, preferVowel: boolean, count: number, rng: Rng): string[] {
+  const vowels = ["a", "e", "i", "o", "u"];
+  const pool = ALL_SOUNDS_FOR_DISTRACTORS.filter((sound) => {
+    if (exclude.has(sound)) return false;
+    if (sound.length === 2) return false;
+    return preferVowel ? vowels.includes(sound) : !vowels.includes(sound);
+  });
+  const fallback = ALL_SOUNDS_FOR_DISTRACTORS.filter((s) => !exclude.has(s) && s.length === 1);
+  const picked = rng.shuffle(pool.length >= count ? pool : fallback).slice(0, count);
+  return picked;
+}
+
 /** Deals a phoneme-matching round matched to the active reading stage. */
 function makeSafariRound(progress: ProgressState, lastKey: string, rng: Rng): SafariRound {
   const pool = lettersForStage(activeReadingStage(progress));
@@ -56,15 +79,40 @@ function makeSafariRound(progress: ProgressState, lastKey: string, rng: Rng): Sa
   };
 }
 
+/** Builds a staged word-spelling round with scrambled sound tiles and consonant distractors. */
+function makeSpellRound(progress: ProgressState, lastKey: string, rng: Rng): SpellRound {
+  const words = decodableWordsForStage(activeReadingStage(progress));
+  const word = pickFresh(words, lastKey, (w) => w, rng);
+  const sounds = wordSounds(word);
+  const extraCount = effectiveDifficulty(progress) === 0 ? 1 : 2;
+  const extras = distractorSounds(new Set(sounds), false, extraCount, rng);
+  const rawTiles: SpellTile[] = [...sounds, ...extras].map((sound, idx) => ({
+    id: `t-${idx}-${sound}`,
+    sound,
+  }));
+  return {
+    kind: "spell",
+    word,
+    sounds,
+    filledCount: 0,
+    tiles: rng.shuffle(rawTiles),
+    placedSlots: {},
+    solved: false,
+    hatchedNew: false,
+  };
+}
+
 /** Computes a stable identifier so back-to-back rounds avoid repeating the same prompt target. */
 export function roundKey(round: GameRound): string {
   switch (round.kind) {
     case "safari": return round.targetLetter;
+    case "spell": return round.word;
   }
 }
 
 export function generateRound(activity: ActivityId, progress: ProgressState, lastKey: string, rng: Rng): GameRound {
   switch (activity) {
     case "safari": return makeSafariRound(progress, lastKey, rng);
+    case "spell": return makeSpellRound(progress, lastKey, rng);
   }
 }

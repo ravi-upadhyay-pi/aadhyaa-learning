@@ -1,4 +1,4 @@
-import type { VoiceLine } from "../sound/voice.ts";
+import type { VoiceLine, VoicePart } from "../sound/voice.ts";
 import type { FeedbackEvent, GameRound } from "./types.ts";
 
 /** Composes the spoken opening instruction for `round`. */
@@ -14,6 +14,17 @@ export function promptForRound(round: GameRound): VoiceLine {
           { gap: 160 },
           { say: "like" },
           { word: round.anchorWord },
+        ],
+      };
+    case "spell":
+      return {
+        kind: "prompt",
+        parts: [
+          { say: "Let's spell" },
+          { word: round.word },
+          { gap: 160 },
+          { say: "Tap the first sound:" },
+          { sound: round.sounds[round.filledCount] ?? round.sounds[0] },
         ],
       };
   }
@@ -32,6 +43,18 @@ export function helpForRound(round: GameRound): VoiceLine {
           { word: round.anchorWord },
         ],
       };
+    case "spell": {
+      const nextSound = round.sounds[round.filledCount] ?? round.sounds[0];
+      return {
+        kind: "prompt",
+        parts: [
+          { say: "We are spelling" },
+          { word: round.word },
+          { say: "Next, tap the tile that says" },
+          { sound: nextSound },
+        ],
+      };
+    }
   }
 }
 
@@ -49,6 +72,18 @@ export function voiceForFeedback(feedback: FeedbackEvent): VoiceLine | null {
       return {
         kind: "correction",
         parts: [{ say: "That says" }, { sound: feedback.picked }, { gap: 100 }, { say: "Try finding" }, { sound: feedback.target }],
+      };
+    case "spell_dock":
+      return { kind: "answer", parts: [{ sound: feedback.sound }] };
+    case "spell_good": {
+      const parts: VoicePart[] = [{ blend: feedback.sounds, word: feedback.word }];
+      if (feedback.hatchedNew) parts.push({ gap: 120 }, { say: "New friend hatched!" });
+      return { kind: "celebration", parts };
+    }
+    case "spell_wrong":
+      return {
+        kind: "correction",
+        parts: [{ say: "That says" }, { sound: feedback.picked }, { gap: 90 }, { say: "Next sound is" }, { sound: feedback.expected }],
       };
   }
 }

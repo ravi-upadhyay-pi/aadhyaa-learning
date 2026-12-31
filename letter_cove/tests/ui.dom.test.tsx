@@ -73,6 +73,45 @@ await runTest("LetterCoveApp_gameplayHud_showsOnlyHomeAndReplayWithoutClutter", 
   assert(screen.queryByTestId("home-sound-btn") === null, "sound toggle must not appear in gameplay");
 });
 
+await runTest("SpellBoard_wrongTileTap_keepsAllTilesEnabledAndCompletesWord", () => {
+  // Arrange: start Spell the Word directly
+  render(() => <LetterCoveApp initialActivity="spell" initialProgress={createProgress()} seed={42} />);
+  const initialTiles = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-testid^="spell-tile-"]'));
+  assert(initialTiles.length >= 4, `expected at least 4 spell tiles, got ${initialTiles.length}`);
+
+  // Act: tap wrong tile three times
+  const wrongTile = initialTiles.find((el) => el.getAttribute("data-correct") !== "true");
+  assert(wrongTile !== undefined, "expected a wrong distractor tile");
+  for (let i = 0; i < 3; i++) {
+    fireEvent.click(wrongTile);
+    flush();
+  }
+
+  // Assert: zero tiles removed or disabled after wrong taps
+  const tilesAfterWrong = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-testid^="spell-tile-"]'));
+  assert(tilesAfterWrong.length === initialTiles.length, "wrong tap must never remove spell tiles");
+  assert(tilesAfterWrong.every((el) => !el.disabled), "wrong tap must never disable untapped tiles");
+
+  // Act: tap each next correct tile until solved, confirming tiles never remount on placement
+  const slots = document.querySelectorAll('[data-testid^="spell-slot-"]');
+  for (let step = 0; step < slots.length; step++) {
+    const nextCorrect = document.querySelector<HTMLButtonElement>('[data-testid^="spell-tile-"][data-correct="true"]');
+    assert(nextCorrect !== null, `expected correct tile at step ${step}`);
+    const tileTestId = nextCorrect.getAttribute("data-testid")!;
+    fireEvent.click(nextCorrect);
+    flush();
+    assert(
+      screen.getByTestId(tileTestId) === nextCorrect,
+      "placing a spell tile must keep the existing button DOM node without remounting",
+    );
+    assert(nextCorrect.getAttribute("data-state") === "placed", "placed spell tile missing data-state=placed");
+  }
+
+  // Assert: every letter slot reports semantic data-slot-state="solved"
+  const solvedSlots = document.querySelectorAll('[data-testid^="spell-slot-"][data-slot-state="solved"]');
+  assert(solvedSlots.length === slots.length, `expected ${slots.length} solved slots, got ${solvedSlots.length}`);
+});
+
 await runTest("LetterCoveApp_registeredActivities_renderInteractiveBoards", () => {
   // Assert: every ActivityId mounts its board cleanly
   const progress = createProgress();

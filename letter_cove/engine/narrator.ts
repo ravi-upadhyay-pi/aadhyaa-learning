@@ -78,6 +78,11 @@ export function promptForRound(round: GameRound): VoiceLine {
         kind: "prompt",
         parts: [{ say: describeStorySpotPrompt(round.targetWords) }],
       };
+    case "counting":
+      return {
+        kind: "prompt",
+        parts: [{ say: "How many glowing stars do you see? Tap the stars to count!" }],
+      };
   }
 }
 
@@ -133,6 +138,11 @@ export function helpForRound(round: GameRound): VoiceLine {
       return round.step === "spot"
         ? { kind: "prompt", parts: [{ say: describeStorySpotPrompt(round.targetWords) }] }
         : { kind: "prompt", parts: [{ say: "Tap the picture that shows what happened in the story!" }] };
+    case "counting":
+      return {
+        kind: "prompt",
+        parts: [{ say: "Tap each star to count out loud, then tap the matching number below!" }],
+      };
   }
 }
 
@@ -189,5 +199,12 @@ export function voiceForFeedback(feedback: FeedbackEvent): VoiceLine | null {
       return { kind: "celebration", parts: [{ say: `Hooray! You read ${feedback.title}!` }] };
     case "story_scene_wrong":
       return { kind: "correction", parts: [{ say: "Look closely at the story and try another picture!" }] };
+    case "counting_good":
+      return { kind: "celebration", parts: [{ number: feedback.count }, { say: "stars! Awesome counting!" }] };
+    case "math_wrong":
+      return {
+        kind: "correction",
+        parts: [{ number: feedback.picked }, { say: "Try counting one more time!" }],
+      };
   }
 }

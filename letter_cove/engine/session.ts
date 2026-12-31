@@ -106,6 +106,15 @@ export function nextRound(session: GameSession, progress: ProgressState): GameSe
   return { activity: session.activity, round, misses: 0, seed: rng.seed(), lastKey: roundKey(round) };
 }
 
+/** Records a tapped star index so CountingBoard labels stars in the child's tap order. */
+export function tapCountingStar(session: GameSession, starIndex: number): GameSession {
+  if (session.round.kind !== "counting" || session.round.solved) return session;
+  const tapped = session.round.tappedStars.includes(starIndex)
+    ? session.round.tappedStars
+    : [...session.round.tappedStars, starIndex];
+  return { ...session, round: { ...session.round, tappedStars: tapped } };
+}
+
 /** Grades one player input against the active round and updates mastery and reward counters. */
 export function answerRound(
   session: GameSession,
@@ -279,6 +288,25 @@ export function answerRound(
         completedRound: false,
       };
     }
+    case "counting": {
+      const picked = Number(input);
+      if (picked === round.targetCount) {
+        const skillSlot = round.frameSize === 20 ? 8 : round.frameSize === 10 ? 1 : 0;
+        return {
+          session: { ...session, round: { ...round, solved: true } },
+          progress: recordMathSuccess(progress, skillSlot),
+          feedback: { kind: "counting_good", effect: "correct", count: picked },
+          completedRound: true,
+        };
+      }
+      const wrongPicked = round.wrongPicked.includes(picked) ? round.wrongPicked : [...round.wrongPicked, picked];
+      return {
+        session: { ...session, misses: session.misses + 1, round: { ...round, wrongPicked } },
+        progress: recordMiss(progress),
+        feedback: { kind: "math_wrong", effect: "wrong", picked },
+        completedRound: false,
+      };
+    }
   }
 }
 
@@ -315,6 +343,25 @@ function recordReadingSuccess(
       scaffoldStreak: 0,
       roundCounter: progress.roundCounter + 1,
     },
+  };
+}
+
+/** Increments math skill mastery and advances the auto skill slot after 3 successes. */
+function recordMathSuccess(progress: ProgressState, skillSlot: number): ProgressState {
+  const slot = Math.max(0, Math.min(9, skillSlot));
+  const mastery = [...progress.mathMastery];
+  mastery[slot] = Math.min(20, mastery[slot] + 1);
+  let mathSkill = progress.mathSkill;
+  if (progress.mathSkillOverride === null && mastery[slot] >= 3 && mathSkill < 9) {
+    mathSkill = (mathSkill + 1) % 10;
+  }
+  return {
+    ...progress,
+    mathSkill,
+    mathMastery: mastery,
+    stars: progress.stars + 1,
+    scaffoldStreak: 0,
+    roundCounter: progress.roundCounter + 1,
   };
 }
 

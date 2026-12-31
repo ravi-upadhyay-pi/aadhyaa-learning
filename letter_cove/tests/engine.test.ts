@@ -116,7 +116,7 @@ test("dinoCompare_twentyRounds_alwaysHasDistinctLeftAndRightCounts", () => {
 
 test("mathActivities_correctAnswers_completeCleanly", () => {
   // Arrange
-  const mathIds: ActivityId[] = ["counting", "rocket", "dino"];
+  const mathIds: ActivityId[] = ["counting", "rocket", "dino", "patterns"];
   let progress = createProgress();
 
   // Act & Assert
@@ -127,12 +127,30 @@ test("mathActivities_correctAnswers_completeCleanly", () => {
     if (r.kind === "counting") answer = r.targetCount;
     else if (r.kind === "rocket") answer = r.missingPart;
     else if (r.kind === "dino") answer = (r.askMore ? r.leftCount > r.rightCount : r.leftCount < r.rightCount) ? "left" : "right";
+    else if (r.kind === "patterns") answer = r.choices.findIndex((c) => c.kind === r.answer.kind && c.value === r.answer.value);
     const res = answerRound(session, progress, answer);
     assert.equal(res.completedRound, true, `expected ${id} to complete`);
     assert.ok(voiceForFeedback(res.feedback));
     progress = res.progress;
   }
   assert.equal(progress.stars, mathIds.length);
+});
+
+test("patterns_thirtyRounds_alwaysProvideValidAnswerChoices", () => {
+  // Arrange
+  const progress = updateSettings(createProgress(), { difficulty: 1 });
+  let patSession = startActivity("patterns", progress, 101);
+
+  // Act & Assert
+  for (let i = 0; i < 30; i++) {
+    assert.equal(patSession.round.kind, "patterns");
+    const round = patSession.round;
+    const matchIdx = round.choices.findIndex(
+      (c) => c.kind === round.answer.kind && c.value === round.answer.value,
+    );
+    assert.ok(matchIdx >= 0, "expected pattern answer inside choices");
+    patSession = nextRound(patSession, progress);
+  }
 });
 
 test("normalizeProgress_partialAndCorruptArrays_preservesValidFieldsAndResetsBadLengths", () => {

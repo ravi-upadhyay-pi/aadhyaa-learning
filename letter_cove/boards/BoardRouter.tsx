@@ -6,6 +6,7 @@ import { DecodeBoard } from "./DecodeBoard";
 import { DinoBoard } from "./DinoBoard";
 import { HeartBoard } from "./HeartBoard";
 import { MissingBoard } from "./MissingBoard";
+import { PatternBoard } from "./PatternBoard";
 import { RocketBoard } from "./RocketBoard";
 import { SafariBoard } from "./SafariBoard";
 import { SpellBoard } from "./SpellBoard";
@@ -49,6 +50,9 @@ export function BoardRouter(props: BoardRouterProps): JSX.Element {
       </Match>
       <Match when={matchRound(props.round, "dino")}>
         {(round) => <DinoBoard round={round()} misses={props.misses} cb={props.math} />}
+      </Match>
+      <Match when={matchRound(props.round, "patterns")}>
+        {(round) => <PatternBoard round={round()} misses={props.misses} cb={props.math} />}
       </Match>
     </Switch>
   );

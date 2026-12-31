@@ -349,6 +349,25 @@ export function answerRound(
         completedRound: false,
       };
     }
+    case "patterns": {
+      const index = Number(input);
+      const picked = round.choices[index];
+      if (picked && picked.kind === round.answer.kind && picked.value === round.answer.value) {
+        return {
+          session: { ...session, round: { ...round, solved: true } },
+          progress: recordMathSuccess(progress, picked.kind === "number" ? 7 : 6),
+          feedback: { kind: "pattern_good", effect: "correct" },
+          completedRound: true,
+        };
+      }
+      const wrongPicked = round.wrongPicked.includes(index) ? round.wrongPicked : [...round.wrongPicked, index];
+      return {
+        session: { ...session, misses: session.misses + 1, round: { ...round, wrongPicked } },
+        progress: recordMiss(progress),
+        feedback: { kind: "pattern_wrong", effect: "wrong" },
+        completedRound: false,
+      };
+    }
   }
 }
 

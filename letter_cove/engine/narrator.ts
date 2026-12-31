@@ -99,6 +99,11 @@ export function promptForRound(round: GameRound): VoiceLine {
         parts: [{ say: round.askMore ? `Tap the tray with MORE ${noun}!` : `Tap the tray with FEWER ${noun}!` }],
       };
     }
+    case "patterns":
+      return {
+        kind: "prompt",
+        parts: [{ say: "Look at the pattern train! What comes next?" }],
+      };
   }
 }
 
@@ -174,6 +179,11 @@ export function helpForRound(round: GameRound): VoiceLine {
         parts: [{ say: round.askMore ? `Count both sides and tap the tray with MORE ${noun}!` : `Count both sides and tap the tray with FEWER ${noun}!` }],
       };
     }
+    case "patterns":
+      return {
+        kind: "prompt",
+        parts: [{ say: "Say the train cars out loud in order to hear what comes next!" }],
+      };
   }
 }
 
@@ -263,6 +273,10 @@ export function voiceForFeedback(feedback: FeedbackEvent): VoiceLine | null {
           { say: feedback.askMore ? "Let's find MORE!" : "Let's find FEWER!" },
         ],
       };
+    case "pattern_good":
+      return { kind: "celebration", parts: [{ say: "Spot on! That completes the pattern!" }] };
+    case "pattern_wrong":
+      return { kind: "correction", parts: [{ say: "Not quite! Look at how the pattern repeats!" }] };
     case "math_wrong":
       return {
         kind: "correction",

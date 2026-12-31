@@ -9,6 +9,7 @@ import {
 } from "./curriculum.ts";
 import type {
   ActivityId,
+  DecodeRound,
   GameRound,
   MissingRound,
   ProgressState,
@@ -129,12 +130,28 @@ function makeMissingRound(progress: ProgressState, lastKey: string, rng: Rng): M
   };
 }
 
+/** Deals a decoding round pairing segmented word sounds with three picture cards. */
+function makeDecodeRound(progress: ProgressState, lastKey: string, rng: Rng): DecodeRound {
+  const words = decodableWordsForStage(activeReadingStage(progress));
+  const word = pickFresh(words, lastKey, (w) => w, rng);
+  const others = rng.shuffle(words.filter((w) => w !== word)).slice(0, 2);
+  return {
+    kind: "decode",
+    word,
+    sounds: wordSounds(word),
+    choices: rng.shuffle([word, ...others]),
+    wrongPicked: [],
+    solved: false,
+  };
+}
+
 /** Computes a stable identifier so back-to-back rounds avoid repeating the same prompt target. */
 export function roundKey(round: GameRound): string {
   switch (round.kind) {
     case "safari": return round.targetLetter;
     case "spell": return round.word;
     case "missing": return round.word;
+    case "decode": return round.word;
   }
 }
 
@@ -143,5 +160,6 @@ export function generateRound(activity: ActivityId, progress: ProgressState, las
     case "safari": return makeSafariRound(progress, lastKey, rng);
     case "spell": return makeSpellRound(progress, lastKey, rng);
     case "missing": return makeMissingRound(progress, lastKey, rng);
+    case "decode": return makeDecodeRound(progress, lastKey, rng);
   }
 }

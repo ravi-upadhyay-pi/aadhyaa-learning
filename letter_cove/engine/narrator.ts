@@ -37,6 +37,11 @@ export function promptForRound(round: GameRound): VoiceLine {
           { sound: round.targetSound },
         ],
       };
+    case "decode":
+      return {
+        kind: "prompt",
+        parts: [{ say: "Sound out the word and tap the matching picture!" }],
+      };
   }
 }
 
@@ -75,6 +80,14 @@ export function helpForRound(round: GameRound): VoiceLine {
           { sound: round.targetSound },
         ],
       };
+    case "decode":
+      return {
+        kind: "prompt",
+        parts: [
+          { say: "Tap each letter to hear its sound:" },
+          { blend: round.sounds },
+        ],
+      };
   }
 }
 
@@ -106,11 +119,17 @@ export function voiceForFeedback(feedback: FeedbackEvent): VoiceLine | null {
         parts: [{ say: "That says" }, { sound: feedback.picked }, { gap: 90 }, { say: "Next sound is" }, { sound: feedback.expected }],
       };
     case "missing_good":
+    case "decode_good":
       return { kind: "celebration", parts: [{ blend: feedback.sounds, word: feedback.word }] };
     case "missing_wrong":
       return {
         kind: "correction",
         parts: [{ say: "That says" }, { sound: feedback.picked }, { say: "Try" }, { sound: feedback.expected }],
+      };
+    case "decode_wrong":
+      return {
+        kind: "correction",
+        parts: [{ say: "That is" }, { word: feedback.picked }, { say: "Look at the first sound:" }, { sound: feedback.first }],
       };
   }
 }

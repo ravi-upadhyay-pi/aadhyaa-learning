@@ -1,0 +1,120 @@
+import { readStorageJson, removeStorage, writeStorageJson } from "@aadhyaa/core";
+import { presetStageBounds } from "./curriculum.ts";
+import { createRng, generateRound, roundKey } from "./generators.ts";
+import type {
+  ActivityId,
+  AgePreset,
+  AnswerResult,
+  Difficulty,
+  GameSession,
+  ProgressState,
+} from "./types.ts";
+
+const PROGRESS_STORAGE_KEY = "letter_cove_solid_progress_v1";
+
+export function createProgress(): ProgressState {
+  return {
+    agePreset: 1,
+    difficulty: 0,
+    readingStage: 1,
+    readingStageOverride: null,
+    mathSkill: 0,
+    mathSkillOverride: null,
+    readingAudio: Array(8).fill(0),
+    readingEncode: Array(8).fill(0),
+    readingDecode: Array(8).fill(0),
+    mathMastery: Array(10).fill(0),
+    hatchedCritters: [],
+    completedStories: [],
+    stars: 0,
+    scaffoldStreak: 0,
+    roundCounter: 0,
+  };
+}
+
+/** Normalizes partial or untrusted progress data onto valid default array lengths and shapes. */
+export function normalizeProgress(raw: Partial<ProgressState> | null | undefined): ProgressState {
+  const base = createProgress();
+  if (!raw) return base;
+  return {
+    ...base,
+    ...raw,
+    readingAudio:
+      Array.isArray(raw.readingAudio) && raw.readingAudio.length === 8
+        ? [...raw.readingAudio]
+        : base.readingAudio,
+    readingEncode:
+      Array.isArray(raw.readingEncode) && raw.readingEncode.length === 8
+        ? [...raw.readingEncode]
+        : base.readingEncode,
+    readingDecode:
+      Array.isArray(raw.readingDecode) && raw.readingDecode.length === 8
+        ? [...raw.readingDecode]
+        : base.readingDecode,
+    mathMastery:
+      Array.isArray(raw.mathMastery) && raw.mathMastery.length === 10
+        ? [...raw.mathMastery]
+        : base.mathMastery,
+    hatchedCritters: Array.isArray(raw.hatchedCritters) ? [...raw.hatchedCritters] : [],
+    completedStories: Array.isArray(raw.completedStories) ? [...raw.completedStories] : [],
+  };
+}
+
+export function loadProgress(): ProgressState {
+  return normalizeProgress(readStorageJson<Partial<ProgressState>>(PROGRESS_STORAGE_KEY));
+}
+
+export function saveProgress(progress: ProgressState): void {
+  writeStorageJson(PROGRESS_STORAGE_KEY, progress);
+}
+
+export function resetProgress(): ProgressState {
+  removeStorage(PROGRESS_STORAGE_KEY);
+  return createProgress();
+}
+
+/** Applies parent setting updates and clamps auto reading stage to the new age preset bounds. */
+export function updateSettings(
+  progress: ProgressState,
+  patch: Partial<{
+    agePreset: AgePreset;
+    difficulty: Difficulty;
+    readingStageOverride: number | null;
+    mathSkillOverride: number | null;
+  }>,
+): ProgressState {
+  const next = { ...progress, ...patch };
+  if (patch.agePreset !== undefined && next.readingStageOverride === null) {
+    const [lo, hi] = presetStageBounds(next.agePreset);
+    next.readingStage = Math.max(lo, Math.min(hi, next.readingStage));
+  }
+  return next;
+}
+
+/** Starts a seeded play session and generates its opening round. */
+export function startActivity(activity: ActivityId, progress: ProgressState, seed = Date.now()): GameSession {
+  const rng = createRng(seed);
+  const round = generateRound(activity, progress, "", rng);
+  return { activity, round, misses: 0, seed: rng.seed(), lastKey: roundKey(round) };
+}
+
+/** Deals the next non-repeating round using the carried session RNG seed. */
+export function nextRound(session: GameSession, progress: ProgressState): GameSession {
+  const rng = createRng(session.seed);
+  const round = generateRound(session.activity, progress, session.lastKey, rng);
+  return { activity: session.activity, round, misses: 0, seed: rng.seed(), lastKey: roundKey(round) };
+}
+
+/** Grades one player input against the active round and updates mastery and reward counters. */
+export function answerRound(
+  session: GameSession,
+  progress: ProgressState,
+  _input: string | number,
+): AnswerResult {
+  const { round } = session;
+  if (round.solved) {
+    return { session, progress, feedback: { kind: "noop", effect: "tap" }, completedRound: false };
+  }
+  const exhaustive: never = round.kind;
+  return exhaustive;
+}

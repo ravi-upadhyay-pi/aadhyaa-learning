@@ -1,0 +1,65 @@
+import { flush } from "solid-js";
+import { cleanup, fireEvent, render, screen } from "@solidjs/testing-library";
+import { assert } from "@aadhyaa/core";
+import { ACTIVITIES, LetterCoveApp } from "@aadhyaa/letter_cove_ui";
+
+async function waitForImages(root: ParentNode): Promise<void> {
+  const images = Array.from(root.querySelectorAll("img"));
+  await Promise.all(
+    images.map(
+      (img) =>
+        new Promise<void>((resolve) => {
+          if (img.complete) {
+            resolve();
+            return;
+          }
+          img.addEventListener("load", () => resolve(), { once: true });
+          img.addEventListener("error", () => resolve(), { once: true });
+        }),
+    ),
+  );
+}
+
+function createViewportHost(): HTMLDivElement {
+  const host = document.createElement("div");
+  host.style.width = "100vw";
+  host.style.height = "100vh";
+  document.body.appendChild(host);
+  return host;
+}
+
+const host = createViewportHost();
+try {
+  // Arrange: render full LetterCoveApp in real browser viewport
+  render(() => <LetterCoveApp assetBase="." seed={2026} />, { container: host });
+  flush();
+  await waitForImages(host);
+
+  // Assert: Home artwork decodes and registered activity cards have generous boxes and high artwork fill
+  for (const img of Array.from(host.querySelectorAll("img"))) {
+    assert(img.naturalWidth > 0, `home image failed to decode: ${img.getAttribute("src")}`);
+  }
+  const cards = Array.from(host.querySelectorAll<HTMLButtonElement>('[data-testid^="activity-"]'));
+  assert(cards.length === ACTIVITIES.length, `expected ${ACTIVITIES.length} home cards, got ${cards.length}`);
+  for (const card of cards) {
+    const rect = card.getBoundingClientRect();
+    assert(rect.width >= 60 && rect.height >= 60, `card ${card.dataset.testid} too small: ${rect.width}x${rect.height}`);
+    const img = card.querySelector("img");
+    assert(img !== null && img.naturalWidth > 0, `card ${card.dataset.testid} image failed to decode`);
+    const frameRect = img.parentElement!.getBoundingClientRect();
+    const imgRect = img.getBoundingClientRect();
+    const fillRatio = Math.max(imgRect.width / frameRect.width, imgRect.height / frameRect.height);
+    assert(fillRatio >= 0.85, `card ${card.dataset.testid} image fill ${fillRatio.toFixed(2)} < 0.85`);
+  }
+
+  // Act + Assert: Parent Modal opens and closes cleanly on Home
+  fireEvent.click(screen.getByLabelText("Parent settings"));
+  flush();
+  assert(screen.getByRole("dialog", { name: "Parent Settings" }) !== null, "Parent Settings dialog missing");
+  fireEvent.click(screen.getByTestId("parent-close-btn"));
+  flush();
+  assert(screen.queryByRole("dialog", { name: "Parent Settings" }) === null, "Parent Settings failed to close");
+} finally {
+  cleanup();
+  host.remove();
+}

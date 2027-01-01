@@ -9,7 +9,7 @@ import layout from "./BoardLayout.module.css";
 import styles from "./SafariBoard.module.css";
 import type { BoardProps, ReadingBoardCallbacks } from "./types";
 
-/** Floating bubble phoneme safari with anchor photo reward reveal on solve. */
+/** Floating bubble phoneme safari supporting 2-6 bubbles in a responsive grid. */
 export function SafariBoard(props: BoardProps<SafariRound, ReadingBoardCallbacks>): JSX.Element {
   const assetBase = useCoveAssetBase();
   return (
@@ -28,18 +28,19 @@ export function SafariBoard(props: BoardProps<SafariRound, ReadingBoardCallbacks
           </div>
         )}
       </Show>
-      <div class={styles.bubbleField} role="group" aria-label="Letter bubbles">
+      <div class={styles.bubbleField} data-count={props.round.choices.length} role="group" aria-label="Letter bubbles">
         <For each={props.round.choices}>
           {(letter, idx) => (
             <ChoiceTile
               variant="bubble"
+              class={styles.bubble}
               state={resolveChoiceState({
-                isTarget: letter === props.round.targetLetter,
+                isTarget: letter === props.round.targetChoice,
                 isWrong: props.round.wrongPicked.includes(letter),
                 solved: props.round.solved,
                 misses: props.misses,
               })}
-              correct={letter === props.round.targetLetter}
+              correct={letter === props.round.targetChoice}
               disabled={props.round.solved}
               style={{ "animation-delay": `${idx() * 0.25}s` }}
               testId={`safari-bubble-${letter}`}

@@ -1,4 +1,4 @@
-import { For, Show } from "solid-js";
+import { For, Show, createEffect, createSignal } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { ChoiceTile, HeartIcon, resolveChoiceState } from "@aadhyaa/ui";
 import type { HeartRound } from "../engine/types";
@@ -6,35 +6,75 @@ import layout from "./BoardLayout.module.css";
 import styles from "./HeartBoard.module.css";
 import type { BoardProps, ReadingBoardCallbacks } from "./types";
 
-/** Heart-word board highlighting tricky sight-word parts above a big word-choice row. */
+const PEEK_MS = 2200;
+
+/** Heart-word board supporting full display, timed peek-and-hide, and cloze sentence modes. */
 export function HeartBoard(props: BoardProps<HeartRound, ReadingBoardCallbacks>): JSX.Element {
+  const [peekHidden, setPeekHidden] = createSignal(false);
+  const [revealed, setRevealed] = createSignal(false);
+  createEffect(
+    () => `${props.round.word}|${props.round.bannerMode}|${props.round.sentence}`,
+    () => {
+      setPeekHidden(false);
+      setRevealed(false);
+      if (props.round.bannerMode !== "peek") return;
+      const timer = window.setTimeout(() => setPeekHidden(true), PEEK_MS);
+      return () => window.clearTimeout(timer);
+    },
+  );
+  const bannerState = (): "show" | "hidden" | "cloze" | "revealed" => {
+    if (props.round.solved || props.misses >= 1 || revealed()) return "revealed";
+    if (props.round.bannerMode === "cloze") return "cloze";
+    if (props.round.bannerMode === "peek" && peekHidden()) return "hidden";
+    return "show";
+  };
+  const clozeParts = (): [string, string] => splitClozeSentence(props.round.sentence, props.round.word);
+  const handleBannerTap = (): void => {
+    if (bannerState() === "hidden" || bannerState() === "cloze") setRevealed(true);
+    props.cb.onSpeakText(props.round.word);
+  };
   return (
     <div class={layout.board} data-testid="board-heart">
       <button
         type="button"
         class={styles.banner}
+        data-banner-mode={bannerState()}
         data-testid="heart-banner"
         aria-label={`Hear heart word ${props.round.word}`}
-        onClick={() => props.cb.onSpeakText(props.round.word)}
+        onClick={handleBannerTap}
       >
-        <div class={styles.partsRow}>
-          <For each={props.round.sounds}>
-            {(sound, idx) => {
-              // Bit `idx` marks irregular letter groups decoded "by heart" rather than phonetically.
-              const isTricky = () => (props.round.heartMask & (1 << idx())) !== 0;
-              return (
-                <span class={[styles.part, { [styles.tricky]: isTricky() }]}>
-                  <span class={styles.heartSlot} aria-hidden="true">
-                    <Show when={isTricky()}>
-                      <HeartIcon class={styles.heartIcon} />
-                    </Show>
+        <Show
+          when={bannerState() !== "cloze"}
+          fallback={
+            <div class={styles.clozeRow} data-testid="heart-cloze">
+              <span>{clozeParts()[0]}</span>
+              <span class={styles.clozeBlank} aria-hidden="true">___</span>
+              <span>{clozeParts()[1]}</span>
+            </div>
+          }
+        >
+          <div class={styles.partsRow}>
+            <For each={props.round.sounds}>
+              {(sound, idx) => {
+                // Bit `idx` marks irregular letter groups decoded "by heart" rather than phonetically.
+                const isTricky = () => (props.round.heartMask & (1 << idx())) !== 0;
+                const isHidden = () => bannerState() === "hidden";
+                return (
+                  <span class={[styles.part, { [styles.tricky]: isTricky() }]}>
+                    <span class={styles.heartSlot} aria-hidden="true">
+                      <Show when={isTricky() || isHidden()}>
+                        <HeartIcon class={styles.heartIcon} />
+                      </Show>
+                    </span>
+                    <span class={[styles.letters, { [styles.hiddenBox]: isHidden() }]}>
+                      {isHidden() ? "?" : sound}
+                    </span>
                   </span>
-                  <span class={styles.letters}>{sound}</span>
-                </span>
-              );
-            }}
-          </For>
-        </div>
+                );
+              }}
+            </For>
+          </div>
+        </Show>
       </button>
       <div class={layout.tileTray} role="group" aria-label="Sight word choices">
         <For each={props.round.choices}>
@@ -60,4 +100,11 @@ export function HeartBoard(props: BoardProps<HeartRound, ReadingBoardCallbacks>)
       </div>
     </div>
   );
+}
+
+function splitClozeSentence(sentence: string, word: string): [string, string] {
+  const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const match = new RegExp(`\\b${escaped}\\b`, "i").exec(sentence);
+  if (!match) return [sentence, ""];
+  return [sentence.slice(0, match.index), sentence.slice(match.index + match[0].length)];
 }

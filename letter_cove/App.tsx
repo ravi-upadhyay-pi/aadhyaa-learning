@@ -76,6 +76,7 @@ export function LetterCoveApp(props: LetterCoveAppProps): JSX.Element {
                 <BoardRouter
                   round={current().round}
                   misses={current().misses}
+                  usedHelp={current().usedHelp}
                   reading={ctrl.readingCallbacks}
                   math={ctrl.mathCallbacks}
                 />

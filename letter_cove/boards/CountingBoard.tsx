@@ -21,7 +21,7 @@ export function CountingBoard(props: BoardProps<CountingRound, MathBoardCallback
               <Repeat count={cellsPerRow()}>
                 {(colIdx) => {
                   const cellIndex = rowIdx * 10 + colIdx;
-                  const hasStar = () => cellIndex < props.round.targetCount;
+                  const hasStar = () => props.round.starPositions.includes(cellIndex);
                   const countBadge = () => tapOrder(cellIndex);
                   return (
                     <Show

@@ -1,4 +1,4 @@
-import { For, Repeat } from "solid-js";
+import { For, Repeat, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { useCoveAssetBase } from "../components/AssetBaseContext";
 import { NumberChoiceRow } from "../components/NumberChoiceRow";
@@ -8,10 +8,15 @@ import layout from "./BoardLayout.module.css";
 import styles from "./StoryMathBoard.module.css";
 import type { BoardProps, MathBoardCallbacks } from "./types";
 
-/** Visual story-math board pairing grouped animal pictures with a concise 2-line prompt. */
+/** Visual story-math board supporting add, subtract, missing-addend stories, and optional equation badges. */
 export function StoryMathBoard(props: BoardProps<StoryMathRound, MathBoardCallbacks>): JSX.Element {
   const assetBase = useCoveAssetBase();
   const animalSrc = () => wordPicture(props.round.noun, assetBase);
+  const equationText = (): string => {
+    const solvedVal = props.round.solved ? String(props.round.answer) : "?";
+    if (props.round.missingAddend) return `${props.round.a} + ${solvedVal} = ${props.round.b}`;
+    return `${props.round.a} ${props.round.isSub ? "−" : "+"} ${props.round.b} = ${solvedVal}`;
+  };
   return (
     <div class={layout.board} data-testid="board-story-math">
       <button
@@ -21,6 +26,9 @@ export function StoryMathBoard(props: BoardProps<StoryMathRound, MathBoardCallba
         aria-label="Hear story math problem again"
         onClick={() => props.cb.onReplay()}
       >
+        <Show when={props.round.showEquation}>
+          <div class={styles.eqBadge} data-testid="story-math-equation">{equationText()}</div>
+        </Show>
         <div class={styles.visualRow}>
           <div class={styles.animalGroup}>
             <Repeat count={props.round.a}>
@@ -34,11 +42,24 @@ export function StoryMathBoard(props: BoardProps<StoryMathRound, MathBoardCallba
           >
             {props.round.isSub ? "−" : "+"}
           </span>
-          <div class={[styles.animalGroup, { [styles.leavingGroup]: props.round.isSub }]}>
-            <Repeat count={props.round.b}>
-              {() => <img class={styles.animalImg} src={animalSrc()} alt="" draggable={false} />}
-            </Repeat>
-          </div>
+          <Show
+            when={!props.round.missingAddend}
+            fallback={
+              <>
+                <span class={styles.mysteryBox} data-testid="story-math-missing">
+                  {props.round.solved ? props.round.answer : "?"}
+                </span>
+                <span class={styles.eqSign}>=</span>
+                <span class={styles.totalPill}>{props.round.b}</span>
+              </>
+            }
+          >
+            <div class={[styles.animalGroup, { [styles.leavingGroup]: props.round.isSub }]}>
+              <Repeat count={props.round.b}>
+                {() => <img class={styles.animalImg} src={animalSrc()} alt="" draggable={false} />}
+              </Repeat>
+            </div>
+          </Show>
         </div>
         <div class={styles.textBlock}>
           <For each={props.round.lines}>

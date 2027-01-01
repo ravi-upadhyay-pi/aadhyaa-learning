@@ -29,6 +29,25 @@
   border-color: var(--ui-sky);
 }
 
+.compactChip {
+  min-width: clamp(180px, 28vw, 280px);
+  padding: clamp(10px, 1.6vh, 16px) clamp(24px, 3.6vw, 40px);
+  border-radius: var(--ui-radius-sm);
+  border: 3px solid rgba(148, 96, 44, 0.28);
+  background: #fffdf5;
+  color: var(--ui-ink);
+  font-size: clamp(44px, 6.2vw, 66px);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: 0.04em;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.compactChip:active {
+  transform: scale(0.95);
+  border-color: var(--ui-sky);
+}
+
 .glyphWrap {
   width: 100%;
   flex: 1;
@@ -52,6 +71,21 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(14px, 2.2vw, 26px);
+}
+
+.choiceGrid[data-count="2"] {
+  max-width: 560px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.choiceGrid[data-count="4"] {
+  max-width: 680px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(12px, 1.8vw, 20px);
+}
+
+.choiceGrid[data-count="4"] .picChoice {
+  height: clamp(138px, 23vh, 196px);
 }
 
 .picChoice {

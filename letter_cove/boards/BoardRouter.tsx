@@ -18,6 +18,7 @@ import { matchRound, type MathBoardCallbacks, type ReadingBoardCallbacks } from 
 export interface BoardRouterProps {
   round: GameRound;
   misses: number;
+  usedHelp?: boolean;
   reading: ReadingBoardCallbacks;
   math: MathBoardCallbacks;
 }
@@ -42,7 +43,7 @@ export function BoardRouter(props: BoardRouterProps): JSX.Element {
         {(round) => <HeartBoard round={round()} misses={props.misses} cb={props.reading} />}
       </Match>
       <Match when={matchRound(props.round, "story")}>
-        {(round) => <StoryBoard round={round()} misses={props.misses} cb={props.reading} />}
+        {(round) => <StoryBoard round={round()} misses={props.misses} usedHelp={props.usedHelp} cb={props.reading} />}
       </Match>
       <Match when={matchRound(props.round, "counting")}>
         {(round) => <CountingBoard round={round()} misses={props.misses} cb={props.math} />}

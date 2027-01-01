@@ -14,11 +14,12 @@ interface DinoTrayProps {
   theme: "dino" | "egg";
   state: ChoiceState;
   correct: boolean;
+  solved: boolean;
   disabled: boolean;
   onSelect: () => void;
 }
 
-/** Interactive tilting wooden seesaw comparing big baby dinos or spotted dino eggs. */
+/** Interactive wooden seesaw starting level at T3-T5 and showing count badges after solving. */
 export function DinoBoard(props: BoardProps<DinoRound, MathBoardCallbacks>): JSX.Element {
   const correctSide = (): "left" | "right" => {
     const leftWins = props.round.askMore
@@ -27,9 +28,9 @@ export function DinoBoard(props: BoardProps<DinoRound, MathBoardCallbacks>): JSX
     return leftWins ? "left" : "right";
   };
   const tiltDeg = (): number => {
+    if (props.round.levelStart && props.misses < 1 && !props.round.solved) return 0;
     const heavierLeft = props.round.leftCount > props.round.rightCount;
-    // Tip slightly steeper on solve so the heavier tray noticeably dips down.
-    const magnitude = props.round.solved ? 5.5 : 3;
+    const magnitude = props.round.solved ? 6 : 3;
     return heavierLeft ? -magnitude : magnitude;
   };
   const trayState = (side: "left" | "right"): ChoiceState =>
@@ -49,7 +50,12 @@ export function DinoBoard(props: BoardProps<DinoRound, MathBoardCallbacks>): JSX
         {props.round.askMore ? "▲ MORE" : "▼ FEWER"}
       </div>
       <div class={styles.seesawWrap}>
-        <div class={styles.seesawAssembly} style={{ transform: `rotate(${tiltDeg()}deg)` }}>
+        <div
+          class={styles.seesawAssembly}
+          data-tilt={String(tiltDeg())}
+          data-testid="dino-seesaw"
+          style={{ transform: `rotate(${tiltDeg()}deg)` }}
+        >
           <div class={styles.traysRow} role="group" aria-label="Comparison trays">
             <DinoTray
               side="left"
@@ -57,6 +63,7 @@ export function DinoBoard(props: BoardProps<DinoRound, MathBoardCallbacks>): JSX
               theme={props.round.itemTheme}
               state={trayState("left")}
               correct={correctSide() === "left"}
+              solved={props.round.solved}
               disabled={props.round.solved}
               onSelect={() => props.cb.onAnswer("left")}
             />
@@ -66,6 +73,7 @@ export function DinoBoard(props: BoardProps<DinoRound, MathBoardCallbacks>): JSX
               theme={props.round.itemTheme}
               state={trayState("right")}
               correct={correctSide() === "right"}
+              solved={props.round.solved}
               disabled={props.round.solved}
               onSelect={() => props.cb.onAnswer("right")}
             />
@@ -110,6 +118,11 @@ function DinoTray(props: DinoTrayProps): JSX.Element {
             )}
           </Repeat>
         </div>
+        <Show when={props.solved}>
+          <span class={styles.countBadge} data-testid={`dino-count-${props.side}`}>
+            {props.count}
+          </span>
+        </Show>
       </ChoiceTile>
     </div>
   );

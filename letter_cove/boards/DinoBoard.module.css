@@ -47,8 +47,28 @@
 }
 
 .dinoTray {
+  position: relative;
   min-height: clamp(220px, 38vh, 320px);
   padding: 8px;
+}
+
+.countBadge {
+  position: absolute;
+  top: -12px;
+  right: 12px;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: var(--ui-radius-pill);
+  border: 3px solid var(--ui-cream);
+  background: var(--ui-ink);
+  color: var(--ui-cream);
+  font-size: 22px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 5px 10px rgba(18, 30, 52, 0.36);
 }
 
 .plank {
@@ -124,4 +144,20 @@
 .critterGrid[data-count="8"] .critterEgg {
   width: clamp(64px, 10.5vh, 92px);
   height: clamp(64px, 10.5vh, 92px);
+}
+
+.critterGrid[data-count="9"] .critterImg,
+.critterGrid[data-count="9"] .critterEgg,
+.critterGrid[data-count="10"] .critterImg,
+.critterGrid[data-count="10"] .critterEgg {
+  width: clamp(56px, 9.2vh, 80px);
+  height: clamp(56px, 9.2vh, 80px);
+}
+
+.critterGrid[data-count="11"] .critterImg,
+.critterGrid[data-count="11"] .critterEgg,
+.critterGrid[data-count="12"] .critterImg,
+.critterGrid[data-count="12"] .critterEgg {
+  width: clamp(50px, 8.2vh, 72px);
+  height: clamp(50px, 8.2vh, 72px);
 }

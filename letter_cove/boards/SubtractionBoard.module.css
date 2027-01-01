@@ -1,3 +1,14 @@
+.eqPill {
+  padding: 8px 24px;
+  border-radius: var(--ui-radius-pill);
+  border: 4px solid var(--ui-cream);
+  background: rgba(12, 74, 110, 0.85);
+  color: var(--ui-cream);
+  font-size: clamp(22px, 3vw, 32px);
+  font-weight: 900;
+  box-shadow: 0 6px 0 rgba(8, 47, 73, 0.65);
+}
+
 .lagoonStage {
   width: min(860px, 100%);
   display: grid;
@@ -29,6 +40,37 @@
   gap: 8px;
   margin-bottom: -14px;
   z-index: 2;
+}
+
+.fishBtn {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 0.14s ease;
+}
+
+.fishBtn:active {
+  transform: scale(0.9);
+}
+
+.tapBadge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 5px;
+  border-radius: var(--ui-radius-pill);
+  border: 2px solid var(--ui-cream);
+  background: var(--ui-sky);
+  color: var(--ui-cream);
+  font-size: 13px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .raftImg {
@@ -81,11 +123,20 @@
 }
 
 .clownfish {
-  width: clamp(54px, 7vw, 82px);
+  width: clamp(50px, 6.4vw, 76px);
   height: auto;
   display: block;
   pointer-events: none;
   filter: drop-shadow(0 5px 8px rgba(8, 47, 73, 0.32));
+}
+
+.lagoonStage[data-compact="true"] .clownfish {
+  width: clamp(38px, 4.6vw, 54px);
+}
+
+.lagoonStage[data-compact="true"] .raftFishRow,
+.lagoonStage[data-compact="true"] .splashFishRow {
+  gap: 5px;
 }
 
 .splashing {

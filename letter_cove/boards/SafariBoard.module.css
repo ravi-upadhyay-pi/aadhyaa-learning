@@ -1,14 +1,27 @@
 .bubbleField {
+  width: min(760px, 100%);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: clamp(18px, 3vw, 34px);
+  gap: clamp(14px, 2.4vw, 30px);
+}
+
+.bubbleField[data-count="5"],
+.bubbleField[data-count="6"] {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  justify-items: center;
+  gap: clamp(12px, 2vw, 24px);
+}
+
+.bubble {
+  max-width: 100%;
 }
 
 .rewardWrap {
-  width: clamp(140px, 18vw, 192px);
-  height: clamp(140px, 18vw, 192px);
+  width: clamp(132px, 17vw, 184px);
+  height: clamp(132px, 17vw, 184px);
   border-radius: var(--ui-radius-lg);
   border: 5px solid var(--ui-emerald);
   background: radial-gradient(circle at 50% 35%, #fffdf7 0%, #dcfce7 100%);
@@ -20,6 +33,13 @@
 .rewardCard {
   width: 100%;
   height: 100%;
+}
+
+@media (max-width: 720px) {
+  .bubbleField[data-count="5"],
+  .bubbleField[data-count="6"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @keyframes rewardPop {

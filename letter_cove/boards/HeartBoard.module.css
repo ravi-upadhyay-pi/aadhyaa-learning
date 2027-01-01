@@ -1,5 +1,6 @@
 .banner {
-  padding: clamp(18px, 2.8vh, 30px) clamp(30px, 5vw, 56px);
+  max-width: min(820px, 100%);
+  padding: clamp(18px, 2.8vh, 30px) clamp(26px, 4.5vw, 52px);
   border-radius: var(--ui-radius-lg);
   border: 5px solid var(--ui-cream);
   background: linear-gradient(180deg, #fffdf7 0%, #ffe8ef 100%);
@@ -47,12 +48,46 @@
   color: var(--ui-ink);
 }
 
+.hiddenBox {
+  min-width: clamp(50px, 6.8vw, 74px);
+  padding: 4px 10px;
+  border-radius: var(--ui-radius-sm);
+  border: 3px dashed #be185d;
+  background: rgba(244, 63, 94, 0.12);
+  color: #be185d;
+  font-size: clamp(36px, 5vw, 52px);
+}
+
+.clozeRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: clamp(26px, 3.6vw, 40px);
+  font-weight: 900;
+  line-height: 1.25;
+  color: var(--ui-ink);
+}
+
+.clozeBlank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: clamp(68px, 10vw, 110px);
+  padding: 0 10px;
+  border-radius: var(--ui-radius-sm);
+  border: 3px dashed #be185d;
+  background: rgba(244, 63, 94, 0.14);
+  color: #be185d;
+}
+
 .tricky .letters {
   color: #be185d;
 }
 
 .choiceWord {
-  font-size: clamp(32px, 4.4vw, 48px);
+  font-size: clamp(30px, 4.1vw, 46px);
   font-weight: 900;
   line-height: 1.05;
   color: var(--ui-ink);

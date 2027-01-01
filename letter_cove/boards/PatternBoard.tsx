@@ -3,28 +3,37 @@ import type { JSX } from "@solidjs/web";
 import { ChoiceTile, resolveChoiceState } from "@aadhyaa/ui";
 import { NumberGlyph, ValleyEmblem } from "../components/Glyph";
 import type { PatternItem, PatternRound } from "../engine/types";
+import { valleyItem } from "../shared/valley";
 import layout from "./BoardLayout.module.css";
 import styles from "./PatternBoard.module.css";
 import type { BoardProps, MathBoardCallbacks } from "./types";
 
 const CAR_COLORS = ["#f97316", "#0ea5e9", "#22c55e", "#a855f7", "#ec4899"] as const;
 
-/** Linked colorful pattern train with a glowing '?' caboose and wooden ChoiceTiles. */
+/** Linked colorful pattern train with tappable speaking cars and wooden ChoiceTiles. */
 export function PatternBoard(props: BoardProps<PatternRound, MathBoardCallbacks>): JSX.Element {
   const isTargetChoice = (choice: PatternItem): boolean =>
     choice.kind === props.round.answer.kind && choice.value === props.round.answer.value;
+  const speakCar = (item: PatternItem): void => {
+    if (item.kind === "number") props.cb.onSpeakNumber?.(item.value);
+    else props.cb.onSpeakText?.(valleyItem(item.theme, item.value).name);
+  };
   return (
     <div class={layout.board} data-testid="board-patterns">
       <div class={styles.trainTrack} role="group" aria-label="Pattern train">
         <For each={props.round.sequence}>
           {(item, idx) => (
             <div class={styles.carWrap}>
-              <div
+              <button
+                type="button"
                 class={styles.trainCar}
+                data-testid={`pattern-car-${idx()}`}
+                aria-label={item.kind === "number" ? `Car ${item.value}` : `Car ${valleyItem(item.theme, item.value).name}`}
                 style={{ "border-bottom-color": CAR_COLORS[idx() % CAR_COLORS.length] }}
+                onClick={() => speakCar(item)}
               >
                 <PatternItemView item={item} />
-              </div>
+              </button>
               <div class={styles.wheels} aria-hidden="true">
                 <span class={styles.wheel} />
                 <span class={styles.wheel} />

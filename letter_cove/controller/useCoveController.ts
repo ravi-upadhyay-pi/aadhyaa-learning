@@ -218,6 +218,11 @@ export function useCoveController(props: LetterCoveAppProps) {
     sound.effects.tapPop();
     sound.voice.say({ kind: "answer", parts: [{ say: text }] });
   };
+  const speakNumber = (value: number): void => {
+    ensureAudio(currentWorld());
+    sound.effects.marimba(Math.max(0, (value - 1) % 10));
+    sound.voice.say({ kind: "answer", parts: [{ number: value }] });
+  };
   const toggleMasterSound = (): void => {
     ensureAudio(currentWorld());
     const nextMuted = !switches().muted;
@@ -254,6 +259,8 @@ export function useCoveController(props: LetterCoveAppProps) {
     onAnswer: handleAnswer,
     onTapStar: handleTapStar,
     onReplay: replay,
+    onSpeakNumber: speakNumber,
+    onSpeakText: speakText,
   };
   createEffect(
     () => localProgress(),

@@ -87,12 +87,15 @@ export function StoryBoard(props: BoardProps<StoryRound, ReadingBoardCallbacks>)
                     {(item) => {
                       const isTarget = () => props.round.targetPositions.includes(item.flatIndex);
                       const isSpotted = () => props.round.spottedPositions.includes(item.flatIndex);
+                      const showHint = () =>
+                        isTarget() && !isSpotted() && (props.round.nonTargetTaps >= 4 || Boolean(props.usedHelp));
                       return (
                         <button
                           type="button"
-                          class={styles.wordBtn}
+                          class={[styles.wordBtn, { [styles.wordHint]: showHint() }]}
                           data-target={isTarget() ? "true" : undefined}
                           data-spotted={isSpotted() ? "true" : undefined}
+                          data-hint={showHint() ? "true" : undefined}
                           data-testid={`story-word-${item.flatIndex}`}
                           onClick={() => props.cb.onAnswer(item.flatIndex)}
                         >

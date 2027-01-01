@@ -49,8 +49,54 @@
   transform: scale(0.92);
 }
 
+.eqBadge {
+  padding: 6px 20px;
+  border-radius: var(--ui-radius-pill);
+  border: 3px solid var(--ui-cream);
+  background: var(--ui-ink);
+  color: var(--ui-cream);
+  font-size: clamp(20px, 2.5vw, 28px);
+  font-weight: 900;
+}
+
+.mysteryBox {
+  min-width: clamp(54px, 6.8vw, 72px);
+  height: clamp(54px, 6.8vw, 72px);
+  padding: 0 12px;
+  border-radius: var(--ui-radius-sm);
+  border: 4px dashed var(--ui-gold-deep);
+  background: #fef9c3;
+  color: var(--ui-ink-warm);
+  font-size: clamp(28px, 3.6vw, 40px);
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.eqSign {
+  font-size: clamp(28px, 3.6vw, 40px);
+  font-weight: 900;
+  color: var(--ui-ink-warm);
+}
+
+.totalPill {
+  min-width: clamp(54px, 6.8vw, 72px);
+  height: clamp(54px, 6.8vw, 72px);
+  padding: 0 14px;
+  border-radius: var(--ui-radius-sm);
+  border: 4px solid var(--ui-cream);
+  background: var(--ui-teal);
+  color: var(--ui-cream);
+  font-size: clamp(28px, 3.6vw, 40px);
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .animalImg {
-  width: clamp(50px, 6.4vw, 76px);
+  width: clamp(44px, 5.4vw, 66px);
   height: clamp(50px, 6.4vw, 76px);
   object-fit: contain;
   display: block;

@@ -11,11 +11,14 @@ export interface MathBoardCallbacks {
   onAnswer: (input: string | number) => void;
   onTapStar: (index: number) => void;
   onReplay: () => void;
+  onSpeakNumber?: (value: number) => void;
+  onSpeakText?: (text: string) => void;
 }
 
 export interface BoardProps<R extends GameRound, C> {
   round: R;
   misses: number;
+  usedHelp?: boolean;
   cb: C;
 }
 

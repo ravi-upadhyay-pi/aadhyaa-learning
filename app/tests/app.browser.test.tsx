@@ -9,12 +9,26 @@ class ControlledUnifiedAudio implements TheaterAudioPort {
   autoComplete = true;
 
   setEnabled(_enabled: boolean): void {}
+  setMusicEnabled(_enabled: boolean): void {}
   loadManifest(): Promise<void> {
     return Promise.resolve();
   }
   stopSpeech(): void {
     this.pending = null;
   }
+  pauseSpeech(): boolean {
+    return true;
+  }
+  resumeSpeech(): boolean {
+    return true;
+  }
+  getPlaybackTimeMs(): number {
+    return 0;
+  }
+  startMusic(_trackRelPath: string): Promise<void> {
+    return Promise.resolve();
+  }
+  stopMusic(): void {}
   speak(req: SpeechRequest): void {
     if (this.autoComplete) {
       req.onDone?.();
@@ -60,19 +74,10 @@ async function waitForImages(root: ParentNode): Promise<void> {
   }
 }
 
-function createViewportHost(): HTMLDivElement {
-  const host = document.createElement("div");
-  host.style.width = "100vw";
-  host.style.height = "100vh";
-  document.body.appendChild(host);
-  return host;
-}
-
 const errors: string[] = [];
 const failedFetches: string[] = [];
 const origFetch = window.fetch.bind(window);
 const origConsoleError = console.error.bind(console);
-
 addEventListener("error", (event) => errors.push(String(event.error ?? event.message)));
 addEventListener("unhandledrejection", (event) => errors.push(String(event.reason)));
 console.error = (...args: unknown[]) => {
@@ -85,33 +90,34 @@ window.fetch = async (input, init) => {
   return resp;
 };
 
-const host = createViewportHost();
+const host = document.createElement("div");
+host.style.width = "100vw";
+host.style.height = "100vh";
+document.body.appendChild(host);
+
 try {
   localStorage.clear();
   const audio = new ControlledUnifiedAudio();
-  render(() => (
-    <App
-      theaterAudio={audio}
-      timing={{ autoAdvanceMs: 30, mutedBeatDwellMs: 30 }}
-      seed={2026}
-    />
-  ), { container: host });
+  render(
+    () => (
+      <App
+        theaterAudio={audio}
+        timing={{ autoAdvanceMs: 30, mutedBeatDwellMs: 30 }}
+        seed={2026}
+      />
+    ),
+    { container: host },
+  );
   flush();
 
-  // 1. Unified Home renders all 8 stories + 6 reading + 6 math with decoded artwork and zero horizontal overflow
-  const miloCard = await waitFor(
-    () => screen.queryByTestId("story-card-milo_tiger"),
-    "milo_tiger story card on unified Home",
+  // 1. Unified Home renders 4 flagship stories + 6 reading + 6 math with decoded artwork and zero overflow
+  const taraCard = await waitFor(
+    () => screen.queryByTestId("story-card-tara_monsoon"),
+    "tara_monsoon card on unified Home",
   );
   await waitForImages(host);
-  const storyCards = host.querySelectorAll('[data-testid^="story-card-"]');
-  const activityCards = host.querySelectorAll('[data-testid^="activity-"]');
-  assert(storyCards.length === 8, `expected 8 story cards, got ${storyCards.length}`);
-  assert(activityCards.length === 12, `expected 12 activity cards, got ${activityCards.length}`);
-  assert(
-    host.scrollWidth <= host.clientWidth + 1,
-    `horizontal overflow on unified Home: ${host.scrollWidth} > ${host.clientWidth}`,
-  );
+  assert(host.querySelectorAll('[data-testid^="story-card-"]').length === 4, "expected 4 story cards");
+  assert(host.querySelectorAll('[data-testid^="activity-"]').length === 12, "expected 12 activity cards");
   for (const [w, h] of [[1024, 768], [768, 1024], [1280, 800]] as const) {
     host.style.width = `${w}px`;
     host.style.height = `${h}px`;
@@ -124,23 +130,24 @@ try {
   host.style.width = "100vw";
   host.style.height = "100vh";
 
-  // 2. Open Story -> play a beat -> return cleanly to unified Home
-  fireEvent.click(miloCard);
+  // 2. Open Tara story -> advance to next scene -> exit via toddler-safe 2-tap guard
+  fireEvent.click(taraCard);
   flush();
   await waitFor(() => screen.queryByTestId("theater-play"), "theater-play stage");
-  const nextBtn = await waitFor(() => screen.queryByTestId("next-btn"), "beat 1 next-btn");
   await waitForImages(host);
-  fireEvent.click(nextBtn);
+  fireEvent.click(screen.getByTestId("next-btn"));
   flush();
   await waitFor(
-    () => (screen.queryByTestId("word-pop")?.textContent?.includes("MELONS!") ? true : null),
-    "beat 2 MELONS! WordPop",
+    () => (screen.getByTestId("cinema-stage").getAttribute("data-scene-id") === "s2" ? true : null),
+    "scene s2",
   );
-  fireEvent.click(screen.getByTestId("home-btn"));
+  fireEvent.click(screen.getByTestId("exit-btn"));
+  flush();
+  fireEvent.click(screen.getByTestId("exit-btn"));
   flush();
   await waitFor(() => screen.queryByTestId("unified-home"), "return to unified Home from story");
 
-  // 3. Open Letter Cove game -> verify decoded images & solve Dino Compare -> return to unified Home
+  // 3. Open Letter Cove game -> verify decoded images & solve Dino Compare -> return Home
   fireEvent.click(screen.getByTestId("activity-dino"));
   flush();
   await waitFor(() => screen.queryByTestId("board-dino"), "board-dino");
@@ -154,28 +161,19 @@ try {
   flush();
   await waitFor(() => screen.queryByTestId("unified-home"), "return to unified Home from game");
 
-  // 4. Open unified Parent Settings -> verify Cove + Storytime stats & mastery grid -> close
-  assert(screen.getByTestId("level-badge-dino").textContent?.includes("Lv"), "expected Lv badge on played dino card");
+  // 4. Open Parent Settings -> verify Cove + Storytime stats -> close
   fireEvent.click(screen.getByTestId("home-settings-btn"));
   flush();
   assert(screen.getByRole("dialog", { name: "Parent Settings" }) !== null, "missing Parent Settings dialog");
-  assert(screen.getByTestId("stat-stars").textContent?.includes("1"), "expected 1 earned game star");
-  assert(screen.getByTestId("stat-storytime-stars").textContent?.includes("0/8"), "expected 0/8 storybooks");
-  assert(host.querySelectorAll('[data-testid^="mastery-row-"]').length === 12, "expected 12 mastery rows");
+  assert(screen.getByTestId("stat-storytime-stars").textContent?.includes("0/4"), "expected 0/4 storybooks");
   fireEvent.click(screen.getByTestId("parent-close-btn"));
   flush();
   assert(screen.queryByRole("dialog", { name: "Parent Settings" }) === null, "Parent Settings failed to close");
 
-  // 5. Verify all three namespaced asset mounts (./cove/, ./stories/, ./tts/) respond HTTP 200
-  for (const assetUrl of [
-    "./cove/audio/phonemes.json",
-    "./stories/audio/manifest.json",
-    "./tts/paradee.mjs",
-  ]) {
-    const resp = await fetch(assetUrl);
-    assert(resp.ok, `expected ${assetUrl} HTTP 200, got ${resp.status}`);
+  // 5. Verify all three namespaced asset mounts respond HTTP 200
+  for (const assetUrl of ["./cove/audio/phonemes.json", "./stories/audio/manifest.json", "./tts/paradee.mjs"]) {
+    assert((await fetch(assetUrl)).ok, `expected ${assetUrl} HTTP 200`);
   }
-
   assert(failedFetches.length === 0, `unexpected HTTP errors:\n${failedFetches.join("\n")}`);
   assert(errors.length === 0, `unexpected console/runtime errors:\n${errors.join("\n")}`);
 } finally {

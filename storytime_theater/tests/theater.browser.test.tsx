@@ -1,22 +1,47 @@
 import { flush } from "solid-js";
 import { cleanup, fireEvent, render, screen } from "@solidjs/testing-library";
 import { assert } from "@aadhyaa/core";
-import { TheaterApp, type SpeechRequest, type TheaterAudioPort } from "@aadhyaa/storytime_ui";
+import {
+  TheaterApp,
+  type FoleyKind,
+  type SpeechRequest,
+  type StoryCatalog,
+  type StoryDef,
+  type TheaterAudioPort,
+} from "@aadhyaa/storytime_ui";
 
 class ControlledBrowserAudio implements TheaterAudioPort {
   private pending: SpeechRequest | null = null;
+  stopSpeechCalls = 0;
+  foley: FoleyKind[] = [];
+  musicTrack: string | null = null;
   autoComplete = false;
 
   setEnabled(_enabled: boolean): void {}
-
+  setMusicEnabled(_enabled: boolean): void {}
   loadManifest(): Promise<void> {
     return Promise.resolve();
   }
-
   stopSpeech(): void {
+    this.stopSpeechCalls++;
     this.pending = null;
   }
-
+  pauseSpeech(): boolean {
+    return true;
+  }
+  resumeSpeech(): boolean {
+    return true;
+  }
+  getPlaybackTimeMs(): number {
+    return 0;
+  }
+  startMusic(trackRelPath: string): Promise<void> {
+    this.musicTrack = trackRelPath;
+    return Promise.resolve();
+  }
+  stopMusic(): void {
+    this.musicTrack = null;
+  }
   speak(req: SpeechRequest): void {
     if (this.autoComplete) {
       req.onDone?.();
@@ -24,9 +49,9 @@ class ControlledBrowserAudio implements TheaterAudioPort {
     }
     this.pending = req;
   }
-
-  playFoley(): void {}
-
+  playFoley(kind: FoleyKind): void {
+    this.foley.push(kind);
+  }
   finishSpeaking(): void {
     const active = this.pending;
     this.pending = null;
@@ -37,216 +62,196 @@ class ControlledBrowserAudio implements TheaterAudioPort {
 
 async function waitFor<T>(fn: () => T | null | undefined, label: string): Promise<T> {
   for (let i = 0; i < 80; i++) {
-    const val = fn();
-    if (val) return val;
+    const value = fn();
+    if (value) return value;
     await new Promise((resolve) => setTimeout(resolve, 40));
   }
   throw new Error(`Timed out waiting for ${label}`);
 }
 
-function clickAndFlush(element: Element): void {
-  fireEvent.click(element);
-  flush();
-}
-
-async function run(): Promise<void> {
-  const audio = new ControlledBrowserAudio();
-  const { container } = render(() => (
-    <TheaterApp audio={audio} assetBase="." timing={{ autoAdvanceMs: 30, mutedBeatDwellMs: 30 }} />
-  ));
-  try {
-    // Verify all 8 story cards load on the shelf
-    const miloCard = await waitFor(
-      () => screen.queryByTestId("story-card-milo_tiger"),
-      "milo_tiger story card",
-    );
-    const allCards = container.querySelectorAll('[data-testid^="story-card-"]');
-    assert(allCards.length === 8, `expected 8 story cards, got ${allCards.length}`);
-
-    // Open Milo & the Lantern on Tiger Hill: Next button stays hidden while speaking
-    clickAndFlush(miloCard);
-    const skyLayer = await waitFor(() => screen.queryByTestId("sky-layer"), "sky layer");
-    assert(
-      skyLayer.getAttribute("data-time-of-day") === "morning",
-      `expected morning sky on beat 1, got ${skyLayer.getAttribute("data-time-of-day")}`,
-    );
-    assert(
-      screen.queryByTestId("next-btn") === null,
-      "next button must be hidden while beat 1 is speaking",
-    );
-    assert(
-      container.querySelectorAll('[class*="stick"]').length === 0,
-      "expected zero popsicle stick elements on full-screen stage",
-    );
-
-    // Finish beat 1 speech -> Next button appears with full toddler tap target
-    audio.finishSpeaking();
-    const nextBtn = await waitFor(() => screen.queryByTestId("next-btn"), "beat 1 next button");
-    assert(nextBtn.getBoundingClientRect().width >= 48, "next button below toddler tap target");
-
-    // Verify dynamic sunbeams atmosphere and Milo WebP decoding
-    const atmosphere = screen.getByTestId("atmosphere-layer");
-    assert(
-      atmosphere.getAttribute("data-atmosphere") === "sunbeams",
-      `expected sunbeams atmosphere, got ${atmosphere.getAttribute("data-atmosphere")}`,
-    );
-    const miloBefore = await waitFor(
-      () => container.querySelector('[data-puppet="milo"]') as HTMLButtonElement | null,
-      "milo actor element",
-    );
-    const miloImg = miloBefore.querySelector("img") as HTMLImageElement;
-    await waitFor(
-      () => (miloImg.complete && miloImg.naturalWidth > 0 ? true : null),
-      "milo WebP decode",
-    );
-
-    // Verify tappable prop button reacts with bounce state
-    const melonProp = await waitFor(
-      () => container.querySelector('[data-prop="prop_melon_basket"]') as HTMLButtonElement | null,
-      "melon basket prop button",
-    );
-    assert(melonProp.tagName === "BUTTON", `expected prop <button>, got <${melonProp.tagName}>`);
-    clickAndFlush(melonProp);
-    assert(melonProp.getAttribute("data-bounced") === "true", "expected tapped prop to bounce");
-
-    // Switch audio to instant completion for full playthrough verification
-    audio.autoComplete = true;
-
-    // Advance open -> s1_melon_watch: Milo stays mounted (exact same DOM node) and moves to 42%
-    clickAndFlush(screen.getByTestId("next-btn"));
-    const miloAfterBeat2 = container.querySelector('[data-puppet="milo"]') as HTMLButtonElement | null;
-    assert(miloBefore === miloAfterBeat2, "milo DOM node must persist across beats without remount");
-    assert(
-      miloAfterBeat2?.style.left === "42%",
-      `expected milo to move to 42%, got ${miloAfterBeat2?.style.left}`,
-    );
-    assert(
-      screen.getByTestId("word-pop").textContent?.includes("MELONS!"),
-      "expected MELONS! WordPop in s1_melon_watch",
-    );
-    const babuOnBeat2 = await waitFor(
-      () => container.querySelector('[data-puppet="babu"]') as HTMLButtonElement | null,
-      "babu on s1_melon_watch",
-    );
-
-    // Advance s1_melon_watch -> s1_bored_prank: departing Babu enters exiting lifecycle before unmount
-    clickAndFlush(screen.getByTestId("next-btn"));
-    const babuExiting = container.querySelector('[data-puppet="babu"]') as HTMLButtonElement | null;
-    assert(babuExiting === babuOnBeat2, "exiting babu must stay mounted while walking off-screen");
-    assert(
-      babuExiting?.getAttribute("data-lifecycle") === "exiting",
-      `expected babu data-lifecycle=exiting, got ${babuExiting?.getAttribute("data-lifecycle")}`,
-    );
-
-    // Advance s1_bored_prank -> s2_rain_prank: afternoon raindrops + RAIN! WordPop
-    clickAndFlush(screen.getByTestId("next-btn"));
-    await waitFor(
-      () => (screen.getByTestId("atmosphere-layer").getAttribute("data-atmosphere") === "raindrops" ? true : null),
-      "raindrops in s2_rain_prank",
-    );
-    assert(
-      screen.getByTestId("sky-layer").getAttribute("data-time-of-day") === "afternoon",
-      "expected afternoon sky in s2_rain_prank",
-    );
-    assert(
-      screen.getByTestId("word-pop").textContent?.includes("RAIN!"),
-      "expected RAIN! WordPop in s2_rain_prank",
-    );
-
-    // Advance s2_rain_prank -> p1_predict: compact caption-free ChoiceDock with zero overflow
-    clickAndFlush(screen.getByTestId("next-btn"));
-    const choiceTray = await waitFor(() => screen.queryByTestId("choice-tray"), "pause 1 choice dock");
-    assert(choiceTray.textContent?.trim() === "", "choice dock must stay caption-free");
-    const trayRect = choiceTray.getBoundingClientRect();
-    assert(
-      trayRect.left >= 0 && trayRect.right <= window.innerWidth && trayRect.bottom <= window.innerHeight,
-      `choice dock overflows viewport: ${JSON.stringify(trayRect)}`,
-    );
-    assert(trayRect.height <= 145, `expected compact choice dock, got height ${trayRect.height}`);
-    const firstChoice = screen.getByTestId("choice-bouncy_cub") as HTMLButtonElement;
-    assert(
-      firstChoice.offsetWidth >= 92 && firstChoice.offsetHeight >= 74,
-      `choice button below compact toddler target: ${firstChoice.offsetWidth}x${firstChoice.offsetHeight}`,
-    );
-
-    // Pick bouncy_cub -> reply auto-advances to s3_branch_cub (sunset + fireflies + Stripes enters to 76%)
-    clickAndFlush(firstChoice);
-    await waitFor(
-      () => (screen.getByTestId("atmosphere-layer").getAttribute("data-atmosphere") === "fireflies" ? true : null),
-      "fireflies in s3_branch_cub",
-    );
-    assert(
-      screen.getByTestId("sky-layer").getAttribute("data-time-of-day") === "sunset",
-      "expected sunset sky in s3_branch_cub",
-    );
-    const stripesBeforeMove = await waitFor(
-      () => container.querySelector('[data-puppet="stripes"]') as HTMLButtonElement | null,
-      "stripes on s3_branch_cub",
-    );
-    await waitFor(
-      () => (stripesBeforeMove.style.left === "76%" ? true : null),
-      "stripes enter arrival at 76%",
-    );
-
-    // Advance s3_branch_cub -> s3_real_alarm: Stripes moves smoothly to 82% (same DOM node) + TIGER! WordPop
-    clickAndFlush(await waitFor(() => screen.queryByTestId("next-btn"), "s3_branch_cub next"));
-    const stripesAfterMove = container.querySelector('[data-puppet="stripes"]') as HTMLButtonElement | null;
-    assert(stripesBeforeMove === stripesAfterMove, "stripes DOM node must persist when moving across beats");
-    assert(
-      stripesAfterMove?.style.left === "82%",
-      `expected stripes to move smoothly to 82%, got ${stripesAfterMove?.style.left}`,
-    );
-    assert(
-      screen.getByTestId("word-pop").textContent?.includes("TIGER!"),
-      "expected TIGER! WordPop in s3_real_alarm",
-    );
-
-    // Advance s3_real_alarm -> s4_nobody_believes (twilight sky, Stripes exits) -> s4_lantern_check -> p2_decide
-    clickAndFlush(await waitFor(() => screen.queryByTestId("next-btn"), "s3_real_alarm next"));
-    assert(
-      screen.getByTestId("sky-layer").getAttribute("data-time-of-day") === "twilight",
-      "expected twilight sky in s4_nobody_believes",
-    );
-    assert(
-      container.querySelector('[data-puppet="stripes"]')?.getAttribute("data-lifecycle") === "exiting",
-      "expected departing stripes to enter exiting lifecycle",
-    );
-    clickAndFlush(await waitFor(() => screen.queryByTestId("next-btn"), "s4_nobody_believes next"));
-    await waitFor(
-      () => container.querySelector('[data-prop="prop_lantern"]'),
-      "lantern prop in s4_lantern_check",
-    );
-    clickAndFlush(await waitFor(() => screen.queryByTestId("next-btn"), "s4_lantern_check next"));
-
-    // Pick purple_hippo_fib -> tricky 2-beat uh-oh auto-advances to RewindCrank -> spin back to p2_decide
-    clickAndFlush(
-      await waitFor(() => screen.queryByTestId("choice-purple_hippo_fib"), "p2_decide purple_hippo_fib"),
-    );
-    const crank = await waitFor(() => screen.queryByTestId("rewind-crank"), "rewind crank");
-    clickAndFlush(crank);
-    const tellTruth = await waitFor(() => screen.queryByTestId("choice-tell_truth"), "restored p2_decide");
-
-    // Pick wise -> s5_brave_truth (TRUTH!) -> s5_trust_hug -> s6_sunrise_feast (sunrise + petals) -> Curtain Call
-    clickAndFlush(tellTruth);
-    await waitFor(
-      () => (screen.queryByTestId("word-pop")?.textContent?.includes("TRUTH!") ? true : null),
-      "TRUTH! WordPop in s5_brave_truth",
-    );
-    clickAndFlush(await waitFor(() => screen.queryByTestId("next-btn"), "s5_brave_truth next"));
-    clickAndFlush(await waitFor(() => screen.queryByTestId("next-btn"), "s5_trust_hug next"));
-    await waitFor(
-      () => (screen.getByTestId("atmosphere-layer").getAttribute("data-atmosphere") === "petals" ? true : null),
-      "petals in s6_sunrise_feast",
-    );
-    assert(
-      screen.getByTestId("sky-layer").getAttribute("data-time-of-day") === "sunrise",
-      "expected sunrise sky in s6_sunrise_feast",
-    );
-    clickAndFlush(await waitFor(() => screen.queryByTestId("next-btn"), "s6_sunrise_feast next"));
-    await waitFor(() => screen.queryByTestId("curtain-call"), "curtain call celebration");
-  } finally {
-    cleanup();
+async function waitForDecodedImages(root: ParentNode, minWidth = 1280): Promise<void> {
+  const images = Array.from(root.querySelectorAll("img"));
+  await Promise.all(
+    images.map(
+      (img) =>
+        new Promise<void>((resolve) => {
+          if (img.complete) {
+            resolve();
+            return;
+          }
+          img.addEventListener("load", () => resolve(), { once: true });
+          img.addEventListener("error", () => resolve(), { once: true });
+        }),
+    ),
+  );
+  for (const img of images) {
+    if (!img.getAttribute("src")?.includes("barnaby")) {
+      assert(
+        img.naturalWidth >= minWidth,
+        `expected ${img.getAttribute("src")} naturalWidth >= ${minWidth}, got ${img.naturalWidth}`,
+      );
+    }
   }
 }
 
-await run();
+function assertVisibleButtonTargets(root: HTMLElement, width: number, height: number, label: string): void {
+  const rootRect = root.getBoundingClientRect();
+  const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>("button"));
+  for (const btn of buttons) {
+    const style = window.getComputedStyle(btn);
+    if (style.display === "none" || style.visibility === "hidden") continue;
+    const rect = btn.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) continue;
+    assert(
+      rect.width >= 44 && rect.height >= 44,
+      `${label}: button ${btn.dataset.testid ?? btn.getAttribute("aria-label")} too small (${Math.round(rect.width)}x${Math.round(rect.height)})`,
+    );
+    const left = rect.left - rootRect.left;
+    const right = rect.right - rootRect.left;
+    const top = rect.top - rootRect.top;
+    const bottom = rect.bottom - rootRect.top;
+    assert(
+      left >= -1 && right <= width + 1 && top >= -1 && bottom <= height + 1,
+      `${label}: button ${btn.dataset.testid ?? btn.getAttribute("aria-label")} clipped (${left},${top},${right},${bottom})`,
+    );
+  }
+}
+
+function assertLayoutAtSize(root: HTMLElement, width: number, height: number): void {
+  const prevPos = root.style.position;
+  const prevW = root.style.width;
+  const prevH = root.style.height;
+  root.style.position = "relative";
+  root.style.width = `${width}px`;
+  root.style.height = `${height}px`;
+  try {
+    const rootRect = root.getBoundingClientRect();
+    assert(
+      root.scrollWidth <= width + 1 && root.scrollHeight <= height + 1,
+      `overflow at ${width}x${height}: ${root.scrollWidth}x${root.scrollHeight}`,
+    );
+    const topHud = screen.getByTestId("top-chrome").getBoundingClientRect();
+    const ribbon = screen.getByTestId("story-ribbon").getBoundingClientRect();
+    const dock = screen.getByTestId("bottom-dock").getBoundingClientRect();
+    assert(
+      dock.height <= 195,
+      `bottom dock too tall at ${width}x${height}: ${Math.round(dock.height)}px > 195px`,
+    );
+    assert(
+      ribbon.top > topHud.bottom + 40,
+      `ribbon overlaps topHud at ${width}x${height}: ribbon.top=${ribbon.top}, topHud.bottom=${topHud.bottom}`,
+    );
+    const hotspots = Array.from(root.querySelectorAll<HTMLButtonElement>('button[data-testid^="hotspot-"]'));
+    for (const hs of hotspots) {
+      const rect = hs.getBoundingClientRect();
+      assert(
+        rect.bottom <= ribbon.top + 4,
+        `hotspot ${hs.dataset.testid} overlaps ribbon at ${width}x${height}: ${rect.bottom - rootRect.top} > ${ribbon.top - rootRect.top}`,
+      );
+    }
+    assertVisibleButtonTargets(root, width, height, `${width}x${height}`);
+  } finally {
+    root.style.position = prevPos;
+    root.style.width = prevW;
+    root.style.height = prevH;
+  }
+}
+
+const errors: string[] = [];
+const failedFetches: string[] = [];
+const origFetch = window.fetch.bind(window);
+const origConsoleError = console.error.bind(console);
+addEventListener("error", (event) => errors.push(String(event.error ?? event.message)));
+addEventListener("unhandledrejection", (event) => errors.push(String(event.reason)));
+console.error = (...args: unknown[]) => {
+  errors.push(args.map(String).join(" "));
+  origConsoleError(...args);
+};
+window.fetch = async (input, init) => {
+  const resp = await origFetch(input, init);
+  if (!resp.ok) failedFetches.push(`${resp.status} ${String(input)}`);
+  return resp;
+};
+
+const host = document.createElement("div");
+host.style.width = "100vw";
+host.style.height = "100vh";
+document.body.appendChild(host);
+
+try {
+  localStorage.clear();
+  // 1. Verify HTTP 200 for catalog, manifest, all 4 covers, all 24 scenes, and all 4 music tracks
+  const catalogResp = await fetch("./stories/catalog.json");
+  assert(catalogResp.ok, "catalog.json failed");
+  const catalog = (await catalogResp.json()) as StoryCatalog;
+  assert(catalog.stories.length === 4, `expected 4 flagship stories, got ${catalog.stories.length}`);
+  const manifestResp = await fetch("./audio/manifest.json");
+  assert(manifestResp.ok, "audio/manifest.json failed");
+  for (const item of catalog.stories) {
+    assert((await fetch(`./${item.cover_image}`)).ok, `missing cover ${item.cover_image}`);
+    const story = (await (await fetch(`./stories/${item.id}.json`)).json()) as StoryDef;
+    assert((await fetch(`./${story.music_track}`)).ok, `missing music ${story.music_track}`);
+    for (const scene of story.scenes) {
+      assert((await fetch(`./${scene.image}`)).ok, `missing scene ${scene.image}`);
+    }
+  }
+
+  // 2. Render shelf, verify all 4 covers decode >= 1280px wide
+  const audio = new ControlledBrowserAudio();
+  render(
+    () => <TheaterApp audio={audio} assetBase="." timing={{ autoAdvanceMs: 60 }} />,
+    { container: host },
+  );
+  const taraCard = await waitFor(() => screen.queryByTestId("story-card-tara_monsoon"), "tara card");
+  await waitForDecodedImages(host, 1280);
+  assert(host.querySelectorAll('[data-testid^="story-card-"]').length === 4, "expected 4 shelf cards");
+
+  // 3. Open Tara story, verify stage decode, non-blocking hotspot tap, play/pause, scene dot, and collisions
+  fireEvent.click(taraCard);
+  flush();
+  await waitFor(() => screen.queryByTestId("cinema-stage"), "cinema stage");
+  await waitForDecodedImages(host.querySelector('[data-testid="cinema-stage"]')!, 1280);
+  assert(audio.musicTrack === "audio/music/tara_monsoon.mp3", "expected tara music started");
+  const stopsBefore = audio.stopSpeechCalls;
+  fireEvent.click(screen.getByTestId("hotspot-mango_leaf"));
+  flush();
+  assert(audio.stopSpeechCalls === stopsBefore, "hotspot tap stopped narration");
+  assert(audio.foley.includes("waterRipple"), "expected waterRipple foley");
+
+  // 4. Programmatic layout check at desktop and tablet dimensions (with root temporarily sized)
+  const playRoot = screen.getByTestId("theater-play");
+  for (const [w, h] of [[1280, 800], [1024, 768]] as const) {
+    await new Promise((r) => setTimeout(r, 30));
+    assertLayoutAtSize(playRoot, w, h);
+  }
+
+  // 5. Exercise Play/Pause, Scene Dots seek, auto-advance to Finale, and Next Story transition
+  fireEvent.click(screen.getByTestId("play-pause-btn"));
+  flush();
+  assert(screen.getByTestId("cinema-stage").getAttribute("data-paused") === "true", "expected paused");
+  fireEvent.click(screen.getByTestId("play-pause-btn"));
+  flush();
+  fireEvent.click(screen.getAllByTestId("scene-dot-5")[0]);
+  flush();
+  await waitFor(
+    () => (screen.getByTestId("cinema-stage").getAttribute("data-scene-id") === "s6" ? true : null),
+    "scene s6",
+  );
+  audio.finishSpeaking();
+  await waitFor(() => screen.queryByTestId("story-finale"), "story finale via auto-advance");
+  assert(screen.getByTestId("finale-wonders").textContent?.includes("1 / 18"), "expected 1 / 18 wonders");
+  fireEvent.click(screen.getByTestId("finale-next-story-btn"));
+  flush();
+  await waitFor(
+    () => (audio.musicTrack === "audio/music/bram_kite.mp3" ? true : null),
+    "transition to bram_kite music",
+  );
+
+  assert(failedFetches.length === 0, `unexpected HTTP errors:\n${failedFetches.join("\n")}`);
+  assert(errors.length === 0, `unexpected console errors:\n${errors.join("\n")}`);
+} finally {
+  window.fetch = origFetch;
+  console.error = origConsoleError;
+  cleanup();
+  host.remove();
+}

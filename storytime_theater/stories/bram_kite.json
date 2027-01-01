@@ -2,10 +2,8 @@
   "schema_version": 3,
   "id": "bram_kite",
   "title": "Bram and the Cloud-Catcher's Kite",
-  "subtitle": "A soaring cut-paper sky rescue",
   "art_style": "cut_paper",
   "art_style_label": "Cut-Paper Diorama",
-  "age_range": "Ages 3–7",
   "duration_label": "2 min",
   "theme_accent": "#e06d44",
   "ribbon_tint": "#1b2230",
@@ -33,7 +31,6 @@
         "durationMs": 16368
       },
       "atmosphere": "paper_breeze",
-      "ribbon_tint": "#1b2230",
       "phrases": [
         {
           "id": "p1",
@@ -106,7 +103,6 @@
         "durationMs": 11230
       },
       "atmosphere": "paper_breeze",
-      "ribbon_tint": "#1b2230",
       "phrases": [
         {
           "id": "p1",
@@ -174,7 +170,7 @@
       "audio_key": "bram_kite/s3",
       "duration_ms": 14216,
       "camera": {
-        "startScale": 1.03,
+        "startScale": 1.04,
         "endScale": 1.07,
         "startX": 0,
         "startY": 1.5,
@@ -185,7 +181,6 @@
         "durationMs": 16416
       },
       "atmosphere": "paper_breeze",
-      "ribbon_tint": "#1b2230",
       "phrases": [
         {
           "id": "p1",
@@ -247,7 +242,7 @@
       "audio_key": "bram_kite/s4",
       "duration_ms": 10751,
       "camera": {
-        "startScale": 1.02,
+        "startScale": 1.03,
         "endScale": 1.07,
         "startX": -1.5,
         "startY": 0,
@@ -258,7 +253,6 @@
         "durationMs": 12951
       },
       "atmosphere": "paper_breeze",
-      "ribbon_tint": "#1b2230",
       "phrases": [
         {
           "id": "p1",
@@ -338,7 +332,6 @@
         "durationMs": 17207
       },
       "atmosphere": "sunset_petals",
-      "ribbon_tint": "#1b2230",
       "phrases": [
         {
           "id": "p1",
@@ -411,7 +404,6 @@
         "durationMs": 17181
       },
       "atmosphere": "stardust_swirl",
-      "ribbon_tint": "#1b2230",
       "phrases": [
         {
           "id": "p1",

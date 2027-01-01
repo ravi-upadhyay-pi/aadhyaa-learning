@@ -1,8 +1,25 @@
-import type { StoryCatalog, StoryDef, StoryScene, TheaterState } from "./types";
+import type { StoryCatalog, StoryDef, StoryScene, TheaterState, WordLang } from "./types";
 
 export const DEFAULT_STORY_ASSET_BASE = "./stories";
+export const PLATE_RATIO = 16 / 9;
+export const WORD_LANG_ORDER: readonly WordLang[] = ["en", "both", "kn"];
+export const WORD_LANG_LABEL: Record<WordLang, string> = {
+  en: "EN",
+  both: "EN + ಕ",
+  kn: "ಕನ್ನಡ",
+};
 const EXPECTED_SCENE_COUNT = 6;
 const MIN_HOTSPOT_SEPARATION = 11;
+const HOTSPOT_EDGE_MARGIN_PX = 24;
+const CAMERA_EDGE_EPSILON = 0.01;
+
+export interface ProjectedHotspot {
+  left: number;
+  top: number;
+  leftPct: number;
+  topPct: number;
+  visible: boolean;
+}
 
 export interface SessionOptions {
   autoAdvance?: boolean;
@@ -18,6 +35,37 @@ export function storyAsset(rel: string, base = DEFAULT_STORY_ASSET_BASE): string
 /** Resolves the clean-matted Barnaby host portrait used on Home and Shelf. */
 export function hostAvatarPath(base = DEFAULT_STORY_ASSET_BASE): string {
   return storyAsset("img/host/barnaby.webp", base);
+}
+
+/** Projects an image-space hotspot (%) through `object-fit: cover` into stage coordinates. */
+export function projectHotspot(
+  x: number,
+  y: number,
+  stageW: number,
+  stageH: number,
+  focalX: number,
+  focalY: number,
+): ProjectedHotspot {
+  if (stageW <= 0 || stageH <= 0) {
+    return { left: 0, top: 0, leftPct: x, topPct: y, visible: true };
+  }
+  const fillWidth = stageW / stageH >= PLATE_RATIO;
+  const renderedW = fillWidth ? stageW : stageH * PLATE_RATIO;
+  const renderedH = fillWidth ? stageW / PLATE_RATIO : stageH;
+  const left = (stageW - renderedW) * (focalX / 100) + (x / 100) * renderedW;
+  const top = (stageH - renderedH) * (focalY / 100) + (y / 100) * renderedH;
+  const visible =
+    left >= HOTSPOT_EDGE_MARGIN_PX &&
+    left <= stageW - HOTSPOT_EDGE_MARGIN_PX &&
+    top >= HOTSPOT_EDGE_MARGIN_PX &&
+    top <= stageH - HOTSPOT_EDGE_MARGIN_PX;
+  return {
+    left,
+    top,
+    leftPct: (left / stageW) * 100,
+    topPct: (top / stageH) * 100,
+    visible,
+  };
 }
 
 /** Creates a fresh Cinema Storybook playback session starting at Scene 1. */
@@ -147,7 +195,8 @@ export function validateStory(story: StoryDef): string[] {
 }
 
 function validateCamera(scene: StoryScene, prefix: string, errors: string[]): void {
-  const { startScale, endScale, focalX, focalY, durationMs } = scene.camera;
+  const { startScale, endScale, startX, startY, endX, endY, focalX, focalY, durationMs } =
+    scene.camera;
   if (startScale < 0.95 || startScale > 1.25 || endScale < 0.95 || endScale > 1.25) {
     errors.push(`${prefix}: camera scale out of bounds [0.95, 1.25]`);
   }
@@ -155,6 +204,26 @@ function validateCamera(scene: StoryScene, prefix: string, errors: string[]): vo
     errors.push(`${prefix}: camera focal point out of bounds [0, 100]`);
   }
   if (!(durationMs > 0)) errors.push(`${prefix}: camera durationMs must be positive`);
+  validateCameraEdgeBleed(startScale, startX, startY, focalX, focalY, "start", prefix, errors);
+  validateCameraEdgeBleed(endScale, endX, endY, focalX, focalY, "end", prefix, errors);
+}
+
+function validateCameraEdgeBleed(
+  scale: number,
+  tx: number,
+  ty: number,
+  focalX: number,
+  focalY: number,
+  label: string,
+  prefix: string,
+  errors: string[],
+): void {
+  if (tx > focalX * (scale - 1) + CAMERA_EDGE_EPSILON || -tx > (100 - focalX) * (scale - 1) + CAMERA_EDGE_EPSILON) {
+    errors.push(`${prefix}: ${label} camera X (${tx}%) bleeds edge at scale ${scale}, focalX ${focalX}`);
+  }
+  if (ty > focalY * (scale - 1) + CAMERA_EDGE_EPSILON || -ty > (100 - focalY) * (scale - 1) + CAMERA_EDGE_EPSILON) {
+    errors.push(`${prefix}: ${label} camera Y (${ty}%) bleeds edge at scale ${scale}, focalY ${focalY}`);
+  }
 }
 
 function validatePhrases(scene: StoryScene, prefix: string, errors: string[]): void {

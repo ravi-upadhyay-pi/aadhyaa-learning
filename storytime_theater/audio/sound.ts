@@ -43,6 +43,29 @@ interface MusicPlayback {
   gain: GainNode;
 }
 
+type NarrationState =
+  | { kind: "idle"; lastOffsetMs: number }
+  | { kind: "loading"; token: number; abort: AbortController }
+  | {
+      kind: "clip";
+      token: number;
+      buffer: AudioBuffer;
+      offsetSec: number;
+      startedAtCtxTime: number;
+      paused: boolean;
+      source: AudioBufferSourceNode | null;
+      gain: GainNode | null;
+      safetyTimer: ReturnType<typeof setTimeout> | null;
+      onDone?: () => void;
+    }
+  | {
+      kind: "fallback";
+      token: number;
+      abort: AbortController;
+      offsetMs: number;
+      startedAtMs: number;
+    };
+
 /** Multi-track Storytime audio engine with looping scores, pausable narration, drift-free clock, and parallel foley. */
 export class TheaterAudio {
   readonly mixer: Mixer;
@@ -51,20 +74,11 @@ export class TheaterAudio {
   private readonly tts: MesmTtsClient;
   private readonly baseUrl: string;
   private readonly musicCache = new Map<string, AudioBuffer>();
+  private readonly musicInFlight = new Map<string, { abort: AbortController; job: Promise<AudioBuffer | null> }>();
   private token = 0;
-  private activeAbort: AbortController | null = null;
-  private activeSource: AudioBufferSourceNode | null = null;
-  private activeClipGain: GainNode | null = null;
-  private clipBuffer: AudioBuffer | null = null;
-  private clipOffsetSec = 0;
-  private clipStartedAtCtxTime = 0;
-  private clipPaused = false;
-  private clipOnDone: (() => void) | undefined;
-  private fallbackStartMs = 0;
-  private fallbackOffsetMs = 0;
-  private fallbackActive = false;
-  private safetyTimer: ReturnType<typeof setTimeout> | null = null;
+  private narration: NarrationState = { kind: "idle", lastOffsetMs: 0 };
   private musicToken = 0;
+  private musicAbort: AbortController | null = null;
   private activeMusic: MusicPlayback | null = null;
 
   constructor(options: TheaterAudioOptions = {}) {
@@ -115,12 +129,16 @@ export class TheaterAudio {
     if (!trackRelPath.trim() || this.activeMusic?.track === trackRelPath) return;
     if (this.mixer.switches.muted || !this.mixer.switches.music) return;
     const myToken = ++this.musicToken;
-    this.fadeOutMusic(this.activeMusic);
+    this.abortMusicLoad();
+    fadeOutAndStop(this.mixer.context, this.activeMusic?.source ?? null, this.activeMusic?.gain ?? null, MUSIC_FADE_OUT_SEC);
     this.activeMusic = null;
     const ctx = this.unlock();
     if (!ctx || typeof ctx.decodeAudioData !== "function" || typeof ctx.createGain !== "function") return;
-    const buffer = await this.loadMusicBuffer(ctx, trackRelPath);
-    if (!buffer || this.musicToken !== myToken) return;
+    const controller = new AbortController();
+    this.musicAbort = controller;
+    const buffer = await this.loadMusicBuffer(ctx, trackRelPath, controller);
+    if (this.musicAbort === controller) this.musicAbort = null;
+    if (!buffer || this.musicToken !== myToken || controller.signal.aborted) return;
     if (this.mixer.switches.muted || !this.mixer.switches.music) return;
     const source = ctx.createBufferSource();
     source.buffer = buffer;
@@ -134,52 +152,57 @@ export class TheaterAudio {
     this.activeMusic = { track: trackRelPath, source, gain };
   }
 
-  /** Smoothly fades out and stops the active music bed. */
+  /** Smoothly fades out and stops the active music bed and aborts any pending music fetch. */
   stopMusic(): void {
     this.musicToken++;
+    this.abortMusicLoad();
     const current = this.activeMusic;
     this.activeMusic = null;
-    this.fadeOutMusic(current);
+    fadeOutAndStop(this.mixer.context, current?.source ?? null, current?.gain ?? null, MUSIC_FADE_OUT_SEC);
   }
 
-  /** Stops narration, clears paused buffer state, and releases music ducking. */
+  /** Stops narration, aborts any in-flight load, clears paused offset, and releases music ducking. */
   stopSpeech(): void {
     this.token++;
-    this.clearSafetyTimer();
-    this.stopActiveSource();
-    this.clipBuffer = null;
-    this.clipOffsetSec = 0;
-    this.clipPaused = false;
-    this.clipOnDone = undefined;
-    this.fallbackActive = false;
-    this.fallbackOffsetMs = 0;
-    if (this.activeAbort) {
-      this.activeAbort.abort();
-      this.activeAbort = null;
+    const state = this.narration;
+    this.narration = { kind: "idle", lastOffsetMs: 0 };
+    if (state.kind === "loading" || state.kind === "fallback") {
+      state.abort.abort();
+    } else if (state.kind === "clip") {
+      clearTimer(state.safetyTimer);
+      fadeOutAndStop(this.mixer.context, state.source, state.gain, CLIP_FADE_OUT_SEC);
     }
     this.mixer.setTalking(false);
     cancelWebSpeech();
   }
 
-  /** Pauses active clip playback, preserving exact offset for seamless resume. */
+  /** Pauses active clip, aborts pending clip loads, or snapshots fallback elapsed offset. */
   pauseSpeech(): boolean {
-    if (this.clipBuffer && !this.clipPaused && this.mixer.context) {
-      const elapsed = Math.max(0, this.mixer.context.currentTime - this.clipStartedAtCtxTime);
-      this.clipOffsetSec = Math.min(this.clipBuffer.duration, this.clipOffsetSec + elapsed);
-      this.clipPaused = true;
-      this.clearSafetyTimer();
-      this.stopActiveSource();
+    const state = this.narration;
+    if (state.kind === "loading") {
+      this.token++;
+      state.abort.abort();
+      this.narration = { kind: "idle", lastOffsetMs: 0 };
       this.mixer.setTalking(false);
       return true;
     }
-    if (this.fallbackActive) {
-      this.fallbackOffsetMs += Math.max(0, performance.now() - this.fallbackStartMs);
-      this.fallbackActive = false;
+    if (state.kind === "clip" && !state.paused && this.mixer.context) {
+      const elapsed = Math.max(0, this.mixer.context.currentTime - state.startedAtCtxTime);
+      state.offsetSec = Math.min(state.buffer.duration, state.offsetSec + elapsed);
+      state.paused = true;
+      clearTimer(state.safetyTimer);
+      state.safetyTimer = null;
+      fadeOutAndStop(this.mixer.context, state.source, state.gain, CLIP_FADE_OUT_SEC);
+      state.source = null;
+      state.gain = null;
+      this.mixer.setTalking(false);
+      return true;
+    }
+    if (state.kind === "fallback") {
+      const offsetMs = state.offsetMs + Math.max(0, performance.now() - state.startedAtMs);
       this.token++;
-      if (this.activeAbort) {
-        this.activeAbort.abort();
-        this.activeAbort = null;
-      }
+      state.abort.abort();
+      this.narration = { kind: "idle", lastOffsetMs: offsetMs };
       cancelWebSpeech();
       this.mixer.setTalking(false);
       return true;
@@ -189,22 +212,25 @@ export class TheaterAudio {
 
   /** Resumes clip playback from the exact paused offset. */
   resumeSpeech(): boolean {
-    if (!this.clipBuffer || !this.clipPaused || !this.mixer.context) return false;
+    const state = this.narration;
+    if (state.kind !== "clip" || !state.paused || !this.mixer.context) return false;
     if (this.mixer.switches.muted || !this.mixer.switches.voice) return false;
-    this.clipPaused = false;
-    this.startClipSource(this.mixer.context, this.clipBuffer, this.clipOffsetSec, this.token);
+    state.paused = false;
+    this.startClipSource(this.mixer.context, state);
     return true;
   }
 
   /** Returns drift-free elapsed narration time in milliseconds for phrase highlighting. */
   getPlaybackTimeMs(): number {
-    if (this.clipBuffer) {
-      if (this.clipPaused || !this.mixer.context) return Math.round(this.clipOffsetSec * 1000);
-      const elapsed = Math.max(0, this.mixer.context.currentTime - this.clipStartedAtCtxTime);
-      return Math.round(Math.min(this.clipBuffer.duration, this.clipOffsetSec + elapsed) * 1000);
+    const state = this.narration;
+    if (state.kind === "idle") return Math.round(state.lastOffsetMs);
+    if (state.kind === "loading") return 0;
+    if (state.kind === "fallback") {
+      return Math.round(state.offsetMs + Math.max(0, performance.now() - state.startedAtMs));
     }
-    if (this.fallbackActive) return Math.round(this.fallbackOffsetMs + Math.max(0, performance.now() - this.fallbackStartMs));
-    return Math.round(this.fallbackOffsetMs);
+    if (state.paused || !this.mixer.context) return Math.round(state.offsetSec * 1000);
+    const elapsed = Math.max(0, this.mixer.context.currentTime - state.startedAtCtxTime);
+    return Math.round(Math.min(state.buffer.duration, state.offsetSec + elapsed) * 1000);
   }
 
   speak(req: SpeechRequest): void {
@@ -215,8 +241,17 @@ export class TheaterAudio {
       return;
     }
     const controller = new AbortController();
-    this.activeAbort = controller;
+    this.narration = { kind: "loading", token: myToken, abort: controller };
     void this.runSpeak(req, myToken, controller);
+  }
+
+  /** Plays a short one-shot word clip or speech cue without disturbing paused narration state. */
+  playOneShotClip(req: SpeechRequest): void {
+    if (this.mixer.switches.muted || !this.mixer.switches.voice || !req.text.trim()) {
+      req.onDone?.();
+      return;
+    }
+    void this.runOneShot(req);
   }
 
   /** Plays procedural foley on `mixer.sfx` in parallel without interrupting narration. */
@@ -227,6 +262,8 @@ export class TheaterAudio {
     else if (kind === "bubblePop") this.effects.bubblePop(pitchStep);
     else if (kind === "starBell") this.effects.starBell(pitchStep);
     else if (kind === "harp") this.effects.harp(pitchStep + 3, 4);
+    else if (kind === "windWhoosh") this.effects.windWhoosh(pitchStep);
+    else if (kind === "doughBoing") this.effects.doughBoing(pitchStep);
     else this.effects[kind]();
   }
 
@@ -236,19 +273,25 @@ export class TheaterAudio {
       const buffer = await this.clips.get(ctx, req);
       if (this.token !== myToken || controller.signal.aborted) return;
       if (buffer) {
-        this.activeAbort = null;
-        this.clipBuffer = buffer;
-        this.clipOffsetSec = 0;
-        this.clipPaused = false;
-        this.clipOnDone = req.onDone;
-        this.startClipSource(ctx, buffer, 0, myToken);
+        const clipState: Extract<NarrationState, { kind: "clip" }> = {
+          kind: "clip",
+          token: myToken,
+          buffer,
+          offsetSec: 0,
+          startedAtCtxTime: 0,
+          paused: false,
+          source: null,
+          gain: null,
+          safetyTimer: null,
+          onDone: req.onDone,
+        };
+        this.narration = clipState;
+        this.startClipSource(ctx, clipState);
         return;
       }
     }
     if (this.token !== myToken || controller.signal.aborted) return;
-    this.fallbackOffsetMs = 0;
-    this.fallbackStartMs = performance.now();
-    this.fallbackActive = true;
+    this.narration = { kind: "fallback", token: myToken, abort: controller, offsetMs: 0, startedAtMs: performance.now() };
     this.mixer.setTalking(true);
     try {
       await speakWithFallback(req.text, {
@@ -261,116 +304,139 @@ export class TheaterAudio {
         signal: controller.signal,
       });
     } finally {
-      if (this.activeAbort === controller) this.activeAbort = null;
       if (this.token === myToken) {
-        this.fallbackActive = false;
+        this.narration = { kind: "idle", lastOffsetMs: 0 };
         this.mixer.setTalking(false);
         req.onDone?.();
       }
     }
   }
 
-  private startClipSource(ctx: AudioContext, buffer: AudioBuffer, offsetSec: number, myToken: number): void {
-    const remaining = Math.max(0, buffer.duration - offsetSec);
+  private async runOneShot(req: SpeechRequest): Promise<void> {
+    const ctx = this.unlock();
+    if (ctx && typeof ctx.decodeAudioData === "function" && typeof ctx.createGain === "function") {
+      const buffer = await this.clips.get(ctx, req);
+      if (buffer) {
+        if (this.mixer.switches.muted || !this.mixer.switches.voice) return;
+        const source = ctx.createBufferSource();
+        source.buffer = buffer;
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(1, ctx.currentTime);
+        source.connect(gain).connect(this.mixer.voice);
+        source.onended = () => req.onDone?.();
+        source.start(ctx.currentTime);
+        return;
+      }
+    }
+    if (this.mixer.switches.muted || !this.mixer.switches.voice) return;
+    await speakWithFallback(req.text, {
+      context: ctx,
+      output: this.mixer.voice,
+      tts: this.tts,
+      lang: req.lang ?? "en-US",
+      rate: 0.96,
+      pitch: 1.02,
+    });
+    req.onDone?.();
+  }
+
+  private startClipSource(ctx: AudioContext, state: Extract<NarrationState, { kind: "clip" }>): void {
+    const remaining = Math.max(0, state.buffer.duration - state.offsetSec);
     if (remaining <= 0.01) {
-      this.finishClip(myToken);
+      this.finishClip(state.token);
       return;
     }
     this.mixer.resume();
     this.mixer.setTalking(true);
     const source = ctx.createBufferSource();
-    source.buffer = buffer;
+    source.buffer = state.buffer;
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(1, ctx.currentTime);
     source.connect(gain).connect(this.mixer.voice);
-    this.activeSource = source;
-    this.activeClipGain = gain;
-    this.clipStartedAtCtxTime = ctx.currentTime;
+    state.source = source;
+    state.gain = gain;
+    state.startedAtCtxTime = ctx.currentTime;
+    const isActive = (): boolean =>
+      this.token === state.token && this.narration === state && !state.paused && state.source === source;
     source.onended = () => {
-      if (this.token === myToken && !this.clipPaused && this.activeSource === source) {
-        this.finishClip(myToken);
-      }
+      if (isActive()) this.finishClip(state.token);
     };
-    this.clearSafetyTimer();
-    this.safetyTimer = setTimeout(() => {
-      if (this.token === myToken && !this.clipPaused && this.activeSource === source) {
-        this.finishClip(myToken);
-      }
+    clearTimer(state.safetyTimer);
+    state.safetyTimer = setTimeout(() => {
+      if (isActive()) this.finishClip(state.token);
     }, Math.ceil(remaining * 1000) + 320);
-    source.start(ctx.currentTime, offsetSec);
+    source.start(ctx.currentTime, state.offsetSec);
   }
 
   private finishClip(myToken: number): void {
-    this.clearSafetyTimer();
-    this.stopActiveSource();
-    const done = this.clipOnDone;
-    this.clipBuffer = null;
-    this.clipOffsetSec = 0;
-    this.clipPaused = false;
-    this.clipOnDone = undefined;
+    const state = this.narration;
+    if (state.kind !== "clip" || state.token !== myToken) return;
+    clearTimer(state.safetyTimer);
+    fadeOutAndStop(this.mixer.context, state.source, state.gain, CLIP_FADE_OUT_SEC);
+    const done = state.onDone;
+    this.narration = { kind: "idle", lastOffsetMs: 0 };
     this.mixer.setTalking(false);
-    if (this.token === myToken) done?.();
+    done?.();
   }
 
-  private stopActiveSource(): void {
-    const source = this.activeSource;
-    const gain = this.activeClipGain;
-    this.activeSource = null;
-    this.activeClipGain = null;
-    if (!source) return;
-    source.onended = null;
-    try {
-      const ctx = this.mixer.context;
-      if (ctx && gain) {
-        const now = ctx.currentTime;
-        gain.gain.cancelScheduledValues(now);
-        gain.gain.setValueAtTime(gain.gain.value, now);
-        gain.gain.linearRampToValueAtTime(0, now + CLIP_FADE_OUT_SEC);
-        source.stop(now + CLIP_FADE_OUT_SEC + 0.005);
-      } else {
-        source.stop();
-      }
-    } catch {
-      // Source already stopped or context closed.
-    }
+  private abortMusicLoad(): void {
+    if (!this.musicAbort) return;
+    this.musicAbort.abort();
+    this.musicAbort = null;
   }
 
-  private clearSafetyTimer(): void {
-    if (this.safetyTimer !== null) {
-      clearTimeout(this.safetyTimer);
-      this.safetyTimer = null;
-    }
-  }
-
-  private async loadMusicBuffer(ctx: AudioContext, trackRelPath: string): Promise<AudioBuffer | null> {
+  private loadMusicBuffer(
+    ctx: AudioContext,
+    trackRelPath: string,
+    abort: AbortController,
+  ): Promise<AudioBuffer | null> {
     const cached = this.musicCache.get(trackRelPath);
-    if (cached) return cached;
-    try {
-      const resp = await fetch(`${this.baseUrl}${trackRelPath.replace(/^\/+/, "")}`);
-      if (!resp.ok) return null;
-      const decoded = await ctx.decodeAudioData(await resp.arrayBuffer());
-      this.musicCache.set(trackRelPath, decoded);
-      return decoded;
-    } catch {
-      return null;
-    }
+    if (cached) return Promise.resolve(cached);
+    const existing = this.musicInFlight.get(trackRelPath);
+    if (existing && !existing.abort.signal.aborted) return existing.job;
+    const job = fetch(`${this.baseUrl}${trackRelPath.replace(/^\/+/, "")}`, { signal: abort.signal })
+      .then((resp) => (resp.ok ? resp.arrayBuffer() : null))
+      .then((data) => (data ? ctx.decodeAudioData(data) : null))
+      .then((decoded) => {
+        if (decoded) this.musicCache.set(trackRelPath, decoded);
+        return decoded;
+      })
+      .catch(() => null)
+      .finally(() => {
+        if (this.musicInFlight.get(trackRelPath)?.abort === abort) {
+          this.musicInFlight.delete(trackRelPath);
+        }
+      });
+    this.musicInFlight.set(trackRelPath, { abort, job });
+    return job;
   }
+}
 
-  private fadeOutMusic(playback: MusicPlayback | null): void {
-    if (!playback) return;
-    const ctx = this.mixer.context;
-    try {
-      if (ctx && typeof playback.gain.gain.linearRampToValueAtTime === "function") {
-        const now = ctx.currentTime;
-        playback.gain.gain.cancelScheduledValues(now);
-        playback.gain.gain.setValueAtTime(playback.gain.gain.value, now);
-        playback.gain.gain.linearRampToValueAtTime(0, now + MUSIC_FADE_OUT_SEC);
-        playback.source.stop(now + MUSIC_FADE_OUT_SEC + 0.02);
-      } else {
-        playback.source.stop();
-      }
-    } catch {
-      // Source already stopped or context closed.
+function clearTimer(timer: ReturnType<typeof setTimeout> | null): void {
+  if (timer !== null) clearTimeout(timer);
+}
+
+function fadeOutAndStop(
+  ctx: AudioContext | null,
+  source: AudioBufferSourceNode | null,
+  gain: GainNode | null,
+  seconds: number,
+): void {
+  if (!source) return;
+  source.onended = null;
+  try {
+    if (ctx && gain && typeof gain.gain.linearRampToValueAtTime === "function") {
+      const now = ctx.currentTime;
+      // Read current gain before cancelling scheduled automation to avoid Safari 15.6 clicks.
+      const current = gain.gain.value;
+      gain.gain.cancelScheduledValues(now);
+      gain.gain.setValueAtTime(current, now);
+      gain.gain.linearRampToValueAtTime(0, now + seconds);
+      source.stop(now + seconds + 0.005);
+    } else {
+      source.stop();
     }
+  } catch {
+    // Source already stopped or context closed.
   }
 }

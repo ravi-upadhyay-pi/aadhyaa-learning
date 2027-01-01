@@ -162,10 +162,11 @@ export class Effects {
     this.noise({ frequency: 1600, toFrequency: 900, focus: 1.6, level: 0.055, dur: 0.22, attack: 0.012 });
   }
 
-  windWhoosh(): void {
-    this.noise({ frequency: 340, toFrequency: 1250, focus: 1.1, level: 0.12, dur: 0.42, attack: 0.05 });
-    this.noise({ frequency: 1100, toFrequency: 520, focus: 1.3, level: 0.07, dur: 0.36, at: 0.14, attack: 0.04 });
-    this.tone(440, { at: 0.06, dur: 0.28, level: 0.045, type: "triangle", slide: 1.25, wet: 0.6 });
+  windWhoosh(step = 0): void {
+    const scale = 2 ** ((step % 5) / 8);
+    this.noise({ frequency: 340 * scale, toFrequency: 1250 * scale, focus: 1.1, level: 0.12, dur: 0.42, attack: 0.05 });
+    this.noise({ frequency: 1100 * scale, toFrequency: 520 * scale, focus: 1.3, level: 0.07, dur: 0.36, at: 0.14, attack: 0.04 });
+    this.tone(440 * scale, { at: 0.06, dur: 0.28, level: 0.045, type: "triangle", slide: 1.25, wet: 0.6 });
   }
 
   starBell(step = 0): void {
@@ -175,9 +176,10 @@ export class Effects {
     this.tone(frequency * 3.0, { dur: 0.18, level: 0.02, attack: 0.002, wet: 0.5 });
   }
 
-  doughBoing(): void {
-    this.tone(175, { dur: 0.26, level: 0.15, type: "triangle", slide: 1.55, attack: 0.01, lowpass: 720, wet: 0.35 });
-    this.tone(255, { at: 0.1, dur: 0.22, level: 0.1, type: "sine", slide: 0.78, attack: 0.012, wet: 0.3 });
+  doughBoing(step = 0): void {
+    const scale = 2 ** ((step % 5) / 6);
+    this.tone(175 * scale, { dur: 0.26, level: 0.15, type: "triangle", slide: 1.55, attack: 0.01, lowpass: 720, wet: 0.35 });
+    this.tone(255 * scale, { at: 0.1, dur: 0.22, level: 0.1, type: "sine", slide: 0.78, attack: 0.012, wet: 0.3 });
   }
 
   paperRustle(): void {

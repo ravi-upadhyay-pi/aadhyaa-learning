@@ -49,6 +49,9 @@ class ControlledBrowserAudio implements TheaterAudioPort {
     }
     this.pending = req;
   }
+  playOneShotClip(req: SpeechRequest): void {
+    req.onDone?.();
+  }
   playFoley(kind: FoleyKind): void {
     this.foley.push(kind);
   }
@@ -226,12 +229,13 @@ try {
   }
 
   // 5. Exercise Play/Pause, Scene Dots seek, auto-advance to Finale, and Next Story transition
+  assert(screen.getAllByTestId("scene-dot-0").length === 1, "expected exactly one scene-dot-0 node");
   fireEvent.click(screen.getByTestId("play-pause-btn"));
   flush();
   assert(screen.getByTestId("cinema-stage").getAttribute("data-paused") === "true", "expected paused");
   fireEvent.click(screen.getByTestId("play-pause-btn"));
   flush();
-  fireEvent.click(screen.getAllByTestId("scene-dot-5")[0]);
+  fireEvent.click(screen.getByTestId("scene-dot-5"));
   flush();
   await waitFor(
     () => (screen.getByTestId("cinema-stage").getAttribute("data-scene-id") === "s6" ? true : null),

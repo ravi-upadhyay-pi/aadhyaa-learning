@@ -203,6 +203,25 @@
 }
 
 @media (max-width: 520px) {
+  .topBar {
+    gap: 8px 8px;
+    padding-left: calc(12px + env(safe-area-inset-left, 0px));
+    padding-right: calc(12px + env(safe-area-inset-right, 0px));
+  }
+
+  .brandGroup {
+    gap: 8px;
+  }
+
+  .title {
+    font-size: 19px;
+    white-space: nowrap;
+  }
+
+  .actions {
+    gap: 6px;
+  }
+
   .storyGrid {
     grid-template-columns: 1fr;
   }

@@ -1,6 +1,6 @@
 .ribbon {
   width: 100%;
-  max-width: 860px;
+  max-width: 920px;
   margin: 0 auto;
   padding: 9px 18px 10px;
   border-radius: 18px;
@@ -36,13 +36,15 @@
 
 .wordChip {
   flex: none;
-  padding: 2px 11px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 14px;
   border-radius: 999px;
   border: 1px solid rgba(255, 226, 138, 0.56);
   background: rgba(255, 226, 138, 0.16);
   color: #ffe8a3;
   font-family: var(--ui-font-kannada);
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 800;
   line-height: 1.4;
   transition: transform 0.14s ease, background-color 0.14s ease;
@@ -56,7 +58,7 @@
 .phrases {
   font-size: clamp(14.5px, 1.38vw, 17px);
   line-height: 1.4;
-  color: rgba(255, 250, 240, 0.72);
+  color: rgba(255, 252, 244, 0.78);
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
 }
 
@@ -100,12 +102,12 @@
 
 @media (max-width: 1024px) {
   .ribbon {
-    max-width: 740px;
+    max-width: 780px;
     font-size: clamp(15px, 1.8vw, 18px);
   }
 }
 
-@media (max-width: 560px) and (max-aspect-ratio: 3/4) {
+@media (max-width: 640px) and (max-aspect-ratio: 3/4) {
   .ribbon {
     max-width: none;
     flex: 1 1 auto;
@@ -121,13 +123,11 @@
   }
 
   .phrases {
-    font-size: 16px;
-    line-height: 1.46;
+    font-size: 17px;
+    line-height: 1.5;
   }
 
   .wordChip {
-    min-height: 32px;
-    padding: 3px 12px;
     font-size: 14px;
   }
 }

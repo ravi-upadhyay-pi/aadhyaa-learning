@@ -1,63 +1,50 @@
 {
   "schema_version": 3,
-  "host": "barnaby",
   "host_welcome_key": "host/welcome",
   "stories": [
     {
       "id": "tara_monsoon",
       "title": "Tara and the Paper Boat Monsoon",
-      "subtitle": "A rainy-day voyage with a tiny frog captain",
       "art_style": "gouache",
       "art_style_label": "Gouache Watercolor",
       "duration_label": "2 min",
       "scene_count": 6,
       "cover_image": "img/tara_monsoon/cover.webp",
       "theme_accent": "#2e8b7a",
-      "ribbon_tint": "#0f2029",
-      "spoken_title": "Tara and the Paper Boat Monsoon.",
-      "title_audio_key": "tara_monsoon/title"
+      "ribbon_tint": "#0f2029"
     },
     {
       "id": "bram_kite",
       "title": "Bram and the Cloud-Catcher's Kite",
-      "subtitle": "A soaring cut-paper sky rescue",
       "art_style": "cut_paper",
       "art_style_label": "Cut-Paper Diorama",
       "duration_label": "2 min",
       "scene_count": 6,
       "cover_image": "img/bram_kite/cover.webp",
       "theme_accent": "#e06d44",
-      "ribbon_tint": "#1b2230",
-      "spoken_title": "Bram and the Cloud-Catcher's Kite.",
-      "title_audio_key": "bram_kite/title"
+      "ribbon_tint": "#1b2230"
     },
     {
       "id": "nila_moon",
       "title": "Nila and the Moon's Lost Lullaby",
-      "subtitle": "A soothing midnight search for three golden bell-stars",
       "art_style": "woodblock_gold",
       "art_style_label": "Midnight Gold-Leaf",
       "duration_label": "2 min",
       "scene_count": 6,
       "cover_image": "img/nila_moon/cover.webp",
       "theme_accent": "#d4a44a",
-      "ribbon_tint": "#0b1229",
-      "spoken_title": "Nila and the Moon's Lost Lullaby.",
-      "title_audio_key": "nila_moon/title"
+      "ribbon_tint": "#0b1229"
     },
     {
       "id": "mochi_bakery",
       "title": "Mochi's Midnight Bakery",
-      "subtitle": "A cozy wool-felt feast of starberry buns",
       "art_style": "wool_felt",
       "art_style_label": "Wool-Felt World",
       "duration_label": "2 min",
       "scene_count": 6,
       "cover_image": "img/mochi_bakery/cover.webp",
       "theme_accent": "#c97a46",
-      "ribbon_tint": "#281911",
-      "spoken_title": "Mochi's Midnight Bakery.",
-      "title_audio_key": "mochi_bakery/title"
+      "ribbon_tint": "#281911"
     }
   ]
 }

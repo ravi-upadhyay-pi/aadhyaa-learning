@@ -39,14 +39,15 @@
 }
 
 .found .ring {
-  border-color: rgba(255, 226, 138, 0.45);
-  background: radial-gradient(circle, rgba(255, 226, 138, 0.16) 0%, transparent 74%);
+  border-color: rgba(255, 226, 138, 0.9);
+  background: radial-gradient(circle, rgba(255, 226, 138, 0.2) 0%, transparent 74%);
+  box-shadow: 0 0 0 1.5px rgba(12, 18, 32, 0.4), 0 0 12px rgba(255, 226, 138, 0.6);
   animation: none;
 }
 
 .star {
   position: absolute;
-  font-size: 13px;
+  font-size: 16px;
   color: #ffe28a;
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.72);
   pointer-events: none;

@@ -99,8 +99,10 @@ export async function playBuffer(
     const onAbort = (): void => {
       try {
         const now = context.currentTime;
+        // Read current gain before cancelling scheduled automation to avoid Safari 15.6 clicks.
+        const current = gainNode.gain.value;
         gainNode.gain.cancelScheduledValues(now);
-        gainNode.gain.setValueAtTime(gainNode.gain.value, now);
+        gainNode.gain.setValueAtTime(current, now);
         gainNode.gain.linearRampToValueAtTime(0, now + fadeOutSeconds);
         source.stop(now + fadeOutSeconds + 0.005);
       } catch {

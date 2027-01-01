@@ -2,10 +2,8 @@
   "schema_version": 3,
   "id": "tara_monsoon",
   "title": "Tara and the Paper Boat Monsoon",
-  "subtitle": "A rainy-day voyage with a tiny frog captain",
   "art_style": "gouache",
   "art_style_label": "Gouache Watercolor",
-  "age_range": "Ages 3–7",
   "duration_label": "2 min",
   "theme_accent": "#2e8b7a",
   "ribbon_tint": "#0f2029",
@@ -33,7 +31,6 @@
         "durationMs": 14173
       },
       "atmosphere": "rain_ripples",
-      "ribbon_tint": "#0f2029",
       "phrases": [
         {
           "id": "p1",
@@ -90,7 +87,7 @@
       "camera": {
         "startScale": 1.04,
         "endScale": 1.08,
-        "startX": -2,
+        "startX": -1.5,
         "startY": 0,
         "endX": 2.5,
         "endY": 0,
@@ -99,7 +96,6 @@
         "durationMs": 12191
       },
       "atmosphere": "rain_ripples",
-      "ribbon_tint": "#0f2029",
       "phrases": [
         {
           "id": "p1",
@@ -164,7 +160,7 @@
       "camera": {
         "startScale": 1.02,
         "endScale": 1.08,
-        "startX": 1.5,
+        "startX": 1,
         "startY": 0,
         "endX": -1,
         "endY": -1,
@@ -173,7 +169,6 @@
         "durationMs": 14202
       },
       "atmosphere": "rain_ripples",
-      "ribbon_tint": "#0f2029",
       "phrases": [
         {
           "id": "p1",
@@ -242,12 +237,11 @@
         "startY": 0,
         "endX": 0,
         "endY": -1,
-        "focalX": 52,
+        "focalX": 46,
         "focalY": 50,
         "durationMs": 13957
       },
       "atmosphere": "rain_ripples",
-      "ribbon_tint": "#0f2029",
       "phrases": [
         {
           "id": "p1",
@@ -321,18 +315,17 @@
       "audio_key": "tara_monsoon/s5",
       "duration_ms": 14535,
       "camera": {
-        "startScale": 1.08,
+        "startScale": 1.06,
         "endScale": 1,
         "startX": 0,
         "startY": -1,
         "endX": 0,
         "endY": 0,
         "focalX": 50,
-        "focalY": 46,
+        "focalY": 66,
         "durationMs": 16735
       },
       "atmosphere": "sunbreak_motes",
-      "ribbon_tint": "#0f2029",
       "phrases": [
         {
           "id": "p1",
@@ -398,7 +391,6 @@
         "durationMs": 18373
       },
       "atmosphere": "gold_fireflies",
-      "ribbon_tint": "#0f2029",
       "phrases": [
         {
           "id": "p1",

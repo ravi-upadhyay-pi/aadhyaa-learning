@@ -36,6 +36,9 @@ class ControlledUnifiedAudio implements TheaterAudioPort {
     }
     this.pending = req;
   }
+  playOneShotClip(req: SpeechRequest): void {
+    req.onDone?.();
+  }
   playFoley(): void {}
   finish(): void {
     const active = this.pending;

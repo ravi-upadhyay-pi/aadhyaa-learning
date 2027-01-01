@@ -35,6 +35,7 @@ export function StoryCard(props: StoryCardProps): JSX.Element {
           draggable={false}
         />
         <div class={styles.scrim} aria-hidden="true" />
+        <span class={styles.styleBadge}>{props.story.art_style_label}</span>
         <div
           class={[styles.star, { [styles.starEarned]: props.earned }]}
           data-earned={props.earned ? "true" : "false"}
@@ -42,7 +43,6 @@ export function StoryCard(props: StoryCardProps): JSX.Element {
           <StarIcon filled={props.earned} />
         </div>
         <div class={styles.meta}>
-          <span class={styles.styleBadge}>{props.story.art_style_label}</span>
           <h3 class={styles.title}>{props.story.title}</h3>
           <span class={styles.details}>
             {props.story.scene_count} scenes · {props.story.duration_label}

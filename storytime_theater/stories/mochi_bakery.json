@@ -2,10 +2,8 @@
   "schema_version": 3,
   "id": "mochi_bakery",
   "title": "Mochi's Midnight Bakery",
-  "subtitle": "A cozy wool-felt feast of starberry buns",
   "art_style": "wool_felt",
   "art_style_label": "Wool-Felt World",
-  "age_range": "Ages 3–7",
   "duration_label": "2 min",
   "theme_accent": "#c97a46",
   "ribbon_tint": "#281911",
@@ -33,7 +31,6 @@
         "durationMs": 16103
       },
       "atmosphere": "fairy_bokeh",
-      "ribbon_tint": "#281911",
       "phrases": [
         {
           "id": "p1",
@@ -70,8 +67,8 @@
         {
           "id": "fairy_lights",
           "label": "Warm fairy lights",
-          "x": 69,
-          "y": 14,
+          "x": 60,
+          "y": 12,
           "r": 8,
           "reaction": "star_chime",
           "foley": "chimeWarm"
@@ -95,7 +92,7 @@
       "audio_key": "mochi_bakery/s2",
       "duration_ms": 11828,
       "camera": {
-        "startScale": 1.02,
+        "startScale": 1.03,
         "endScale": 1.07,
         "startX": -1.5,
         "startY": 0,
@@ -106,7 +103,6 @@
         "durationMs": 14028
       },
       "atmosphere": "flour_motes",
-      "ribbon_tint": "#281911",
       "phrases": [
         {
           "id": "p1",
@@ -185,7 +181,6 @@
         "durationMs": 15672
       },
       "atmosphere": "flour_motes",
-      "ribbon_tint": "#281911",
       "phrases": [
         {
           "id": "p1",
@@ -243,7 +238,7 @@
       "id": "s4",
       "title": "Six Little Starberry Buns",
       "image": "img/mochi_bakery/s4.webp",
-      "alt": "Three golden starberry buns shimmering on a copper baking tray as Mochi and the mice dust them with sugar",
+      "alt": "Six pale unbaked starberry dough swirls resting on a copper baking tray as Mochi and the mice prepare to bake",
       "audio_key": "mochi_bakery/s4",
       "duration_ms": 12897,
       "camera": {
@@ -258,7 +253,6 @@
         "durationMs": 15097
       },
       "atmosphere": "flour_motes",
-      "ribbon_tint": "#281911",
       "phrases": [
         {
           "id": "p1",
@@ -287,8 +281,8 @@
         {
           "id": "bun_1",
           "label": "First starberry bun",
-          "x": 34,
-          "y": 68,
+          "x": 36,
+          "y": 70,
           "r": 8,
           "reaction": "dough_bounce",
           "foley": "doughBoing",
@@ -299,7 +293,7 @@
           "id": "bun_2",
           "label": "Second starberry bun",
           "x": 50,
-          "y": 68,
+          "y": 61,
           "r": 8,
           "reaction": "dough_bounce",
           "foley": "doughBoing",
@@ -309,8 +303,8 @@
         {
           "id": "bun_3",
           "label": "Third starberry bun",
-          "x": 67,
-          "y": 68,
+          "x": 64,
+          "y": 70,
           "r": 8,
           "reaction": "dough_bounce",
           "foley": "doughBoing",
@@ -338,7 +332,6 @@
         "durationMs": 16157
       },
       "atmosphere": "fairy_bokeh",
-      "ribbon_tint": "#281911",
       "phrases": [
         {
           "id": "p1",
@@ -359,7 +352,7 @@
         {
           "id": "bakery_bell",
           "label": "Brass bakery bell",
-          "x": 10,
+          "x": 9,
           "y": 21,
           "r": 7,
           "reaction": "star_chime",
@@ -404,7 +397,6 @@
         "durationMs": 19586
       },
       "atmosphere": "fairy_bokeh",
-      "ribbon_tint": "#281911",
       "phrases": [
         {
           "id": "p1",
@@ -450,8 +442,8 @@
         {
           "id": "fairy_lights",
           "label": "Twinkling fairy lights",
-          "x": 50,
-          "y": 14,
+          "x": 48,
+          "y": 19,
           "r": 8,
           "reaction": "star_chime",
           "foley": "starBell"

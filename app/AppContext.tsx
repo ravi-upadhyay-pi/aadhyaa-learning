@@ -18,6 +18,7 @@ import {
 import {
   DEFAULT_STORY_ASSET_BASE,
   TheaterAudio,
+  WORD_LANG_ORDER,
   storyAsset,
   type StoryCatalog,
   type StoryDef,
@@ -28,7 +29,6 @@ import {
 import { parseUrlState, pushRoute, type AppRoute } from "./router";
 import { loadAppState, resetAppProgress, saveAppState, type UnifiedAppState } from "./storage";
 
-const LANG_ORDER: readonly WordLang[] = ["en", "both", "kn"];
 const WELCOME_HOME_LINE =
   "Welcome to Aadhyaa's World! Tap a story or pick a fun reading or math game!";
 
@@ -40,6 +40,7 @@ export interface AppProviderProps {
   initialState?: UnifiedAppState;
   coveAssetBase?: string;
   storyAssetBase?: string;
+  mixer?: Mixer;
   theaterAudio?: TheaterAudioPort;
   coveSound?: Sound;
   timing?: TheaterTiming;
@@ -66,6 +67,8 @@ export interface AppContextValue {
   goHome: () => void;
   toggleMasterSound: () => void;
   toggleChannel: (name: SwitchName) => void;
+  toggleTheaterVoice: () => void;
+  toggleTheaterMusic: () => void;
   setWordLang: (lang: WordLang) => void;
   cycleWordLang: () => void;
   earnStoryStar: (storyId: string) => void;
@@ -95,7 +98,7 @@ export function AppProvider(props: AppProviderProps): JSX.Element {
   const loaded = props.initialState ?? loadAppState();
   const initialState: UnifiedAppState = urlState.lang ? { ...loaded, wordLang: urlState.lang } : loaded;
   // Share a single Mixer and Effects instance so audio switches apply across both worlds.
-  const mixer = new Mixer({ initialSwitches: initialState.switches });
+  const mixer = props.mixer ?? new Mixer({ initialSwitches: initialState.switches });
   const effects = new Effects(mixer);
   const coveSound = props.coveSound ?? new Sound({ mixer, effects, assetBase: coveAssetBase });
   const theaterAudio: TheaterAudioPort =
@@ -145,10 +148,10 @@ export function AppProvider(props: AppProviderProps): JSX.Element {
     unlockSharedAudio();
     const nextMuted = !state().switches.muted;
     coveSound.setSwitch("muted", nextMuted);
-    if (nextMuted) {
+    if (nextMuted && route().view !== "story") {
       theaterAudio.stopSpeech();
       theaterAudio.stopMusic();
-    } else {
+    } else if (!nextMuted) {
       coveSound.effects.tapPop();
     }
     updateState((prev) => ({ ...prev, switches: { ...coveSound.switches } }));
@@ -157,16 +160,34 @@ export function AppProvider(props: AppProviderProps): JSX.Element {
     unlockSharedAudio();
     const nextVal = !state().switches[name];
     coveSound.setSwitch(name, nextVal);
-    if (coveSound.switches.muted || !coveSound.switches.voice) theaterAudio.stopSpeech();
-    if (coveSound.switches.muted || !coveSound.switches.music) theaterAudio.stopMusic();
+    if (route().view !== "story") {
+      if (coveSound.switches.muted || !coveSound.switches.voice) theaterAudio.stopSpeech();
+      if (coveSound.switches.muted || !coveSound.switches.music) theaterAudio.stopMusic();
+    }
     updateState((prev) => ({ ...prev, switches: { ...coveSound.switches } }));
+  };
+  const toggleTheaterVoice = (): void => {
+    if (state().switches.muted) {
+      toggleMasterSound();
+      if (!state().switches.voice) toggleChannel("voice");
+      return;
+    }
+    toggleChannel("voice");
+  };
+  const toggleTheaterMusic = (): void => {
+    if (state().switches.muted) {
+      toggleMasterSound();
+      if (!state().switches.music) toggleChannel("music");
+      return;
+    }
+    toggleChannel("music");
   };
   const setWordLang = (lang: WordLang): void => {
     updateState((prev) => ({ ...prev, wordLang: lang }));
   };
   const cycleWordLang = (): void => {
-    const idx = LANG_ORDER.indexOf(state().wordLang);
-    setWordLang(LANG_ORDER[(idx + 1) % LANG_ORDER.length]);
+    const idx = WORD_LANG_ORDER.indexOf(state().wordLang);
+    setWordLang(WORD_LANG_ORDER[(idx + 1) % WORD_LANG_ORDER.length]);
   };
   const earnStoryStar = (storyId: string): void => {
     if (state().storyStars[storyId]) return;
@@ -255,6 +276,8 @@ export function AppProvider(props: AppProviderProps): JSX.Element {
     goHome,
     toggleMasterSound,
     toggleChannel,
+    toggleTheaterVoice,
+    toggleTheaterMusic,
     setWordLang,
     cycleWordLang,
     earnStoryStar,

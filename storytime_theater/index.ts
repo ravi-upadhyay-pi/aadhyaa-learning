@@ -7,7 +7,16 @@ export {
 } from "./App";
 export { StoryCard, type StoryCardProps } from "./components/StoryCard";
 export { TheaterAudio, type AudioManifest, type TheaterAudioOptions } from "./audio/sound";
-export { DEFAULT_STORY_ASSET_BASE, hostAvatarPath, storyAsset } from "./model/engine";
+export {
+  DEFAULT_STORY_ASSET_BASE,
+  PLATE_RATIO,
+  WORD_LANG_LABEL,
+  WORD_LANG_ORDER,
+  hostAvatarPath,
+  projectHotspot,
+  storyAsset,
+  type ProjectedHotspot,
+} from "./model/engine";
 export type {
   ArtStyleId,
   AtmosphereId,

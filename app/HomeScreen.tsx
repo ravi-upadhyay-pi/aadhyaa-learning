@@ -8,7 +8,7 @@ import {
   coveAsset,
   type ActivityMeta,
 } from "@aadhyaa/letter_cove_ui";
-import { StoryCard, hostAvatarPath, type WordLang } from "@aadhyaa/storytime_ui";
+import { StoryCard, WORD_LANG_LABEL, hostAvatarPath } from "@aadhyaa/storytime_ui";
 import { useApp } from "./AppContext";
 import styles from "./HomeScreen.module.css";
 
@@ -16,12 +16,6 @@ type SectionFilter = "all" | "stories" | "reading" | "math";
 
 const READING_ACTIVITIES = ACTIVITIES.filter((item) => item.category === "reading");
 const MATH_ACTIVITIES = ACTIVITIES.filter((item) => item.category === "math");
-
-const LANG_LABEL: Record<WordLang, string> = {
-  en: "EN",
-  both: "EN + ಕ",
-  kn: "ಕನ್ನಡ",
-};
 
 const FILTER_TABS: readonly { id: SectionFilter; label: string }[] = [
   { id: "all", label: "All" },
@@ -128,7 +122,7 @@ export function HomeScreen(): JSX.Element {
                 aria-label="Switch word pop language"
                 onClick={ctx.cycleWordLang}
               >
-                {LANG_LABEL[ctx.wordLang()]}
+                {WORD_LANG_LABEL[ctx.wordLang()]}
               </button>
             </div>
             <div class={styles.storyGrid}>

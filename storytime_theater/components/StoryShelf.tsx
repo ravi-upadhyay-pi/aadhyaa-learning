@@ -1,7 +1,7 @@
 import { For } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { HelperAvatar, HomeIcon, IconButton, SpeakerIcon } from "@aadhyaa/ui";
-import { hostAvatarPath } from "../model/engine";
+import { WORD_LANG_LABEL, hostAvatarPath } from "../model/engine";
 import type { CatalogStory, WordLang } from "../model/types";
 import { useStoryAssetBase } from "./AssetBaseContext";
 import { StoryCard } from "./StoryCard";
@@ -17,12 +17,6 @@ export interface StoryShelfProps {
   onCycleWordLang: () => void;
   onTapBarnaby: () => void;
 }
-
-const LANG_LABEL: Record<WordLang, string> = {
-  en: "EN",
-  kn: "ಕನ್ನಡ",
-  both: "EN + ಕ",
-};
 
 /** Standalone gallery shelf showcasing the four flagship Cinema Storybook titles. */
 export function StoryShelf(props: StoryShelfProps): JSX.Element {
@@ -51,7 +45,7 @@ export function StoryShelf(props: StoryShelfProps): JSX.Element {
             aria-label="Switch word sparkle language"
             onClick={() => props.onCycleWordLang()}
           >
-            {LANG_LABEL[props.wordLang]}
+            {WORD_LANG_LABEL[props.wordLang]}
           </button>
           <IconButton
             testId="sound-toggle"

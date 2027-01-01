@@ -66,7 +66,7 @@ export function StoryRibbon(props: StoryRibbonProps): JSX.Element {
                 <Show when={phrase.isRefrain}>
                   <span class={styles.note} aria-hidden="true">♪ </span>
                 </Show>
-                {phrase.text}{" "}
+                {showSpeakerChip(phrase.speaker, phrase.isRefrain) ? `“${phrase.text}”` : phrase.text}{" "}
               </span>
             );
           }}

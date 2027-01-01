@@ -56,8 +56,8 @@ function AppShell(): JSX.Element {
             wordLang={ctx.wordLang}
             stars={ctx.storyStars}
             onEarnStar={ctx.earnStoryStar}
-            onToggleSound={ctx.toggleMasterSound}
-            onToggleMusic={() => ctx.toggleChannel("music")}
+            onToggleSound={ctx.toggleTheaterVoice}
+            onToggleMusic={ctx.toggleTheaterMusic}
             onCycleWordLang={ctx.cycleWordLang}
             onSelectStory={ctx.openStory}
             onExitStory={ctx.goHome}

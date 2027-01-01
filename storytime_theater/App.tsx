@@ -1,4 +1,4 @@
-import { Show, untrack } from "solid-js";
+import { Show, createSignal, onSettled, untrack } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { AmbientCanvas } from "./components/AmbientCanvas";
 import { StoryAssetBaseContext } from "./components/AssetBaseContext";
@@ -20,10 +20,13 @@ import styles from "./App.module.css";
 
 export type { SpeechRequest, TheaterAppProps, TheaterAudioPort, TheaterTiming };
 
+const COMPACT_DOTS_QUERY = "(max-width: 640px)";
+
 /** Full-bleed Cinema Storybook v3 player showing either the flagship shelf or an active picture book. */
 export function TheaterApp(props: TheaterAppProps): JSX.Element {
   const assetBase = untrack(() => props.assetBase) ?? DEFAULT_STORY_ASSET_BASE;
   const ctrl = useTheaterController(props);
+  const compactDots = useMediaQuery(COMPACT_DOTS_QUERY);
   return (
     <StoryAssetBaseContext value={assetBase}>
       <div class={styles.root}>
@@ -52,28 +55,36 @@ export function TheaterApp(props: TheaterAppProps): JSX.Element {
               style={{ "--ribbon-tint": cur().story.ribbon_tint }}
               data-testid="theater-play"
             >
-              <TopChrome
-                sceneCount={cur().story.scenes.length}
-                sceneIndex={cur().sceneIndex}
-                musicEnabled={ctrl.prefs().music}
-                soundEnabled={ctrl.prefs().sound}
-                showCaptions={cur().showCaptions}
-                onExit={ctrl.goToShelf}
-                onSeek={ctrl.seekScene}
-                onToggleMusic={ctrl.toggleMusic}
-                onToggleSound={ctrl.toggleSound}
-                onToggleCaptions={ctrl.toggleCaptionVisibility}
-              />
+              <Show when={cur().phase !== "finale"}>
+                <TopChrome
+                  sceneCount={cur().story.scenes.length}
+                  sceneIndex={cur().sceneIndex}
+                  showDots={!compactDots()}
+                  musicEnabled={ctrl.prefs().music}
+                  soundEnabled={ctrl.prefs().sound}
+                  showCaptions={cur().showCaptions}
+                  onExit={ctrl.goToShelf}
+                  onSeek={ctrl.seekScene}
+                  onToggleMusic={ctrl.toggleMusic}
+                  onToggleSound={ctrl.toggleSound}
+                  onToggleCaptions={ctrl.toggleCaptionVisibility}
+                />
+              </Show>
               <Show when={ctrl.currentScene()}>
                 {(scene) => (
                   <>
-                    <div class={styles.stageArea} data-testid="stage-area">
+                    <div
+                      class={[styles.stageArea, { [styles.stageAreaFinale]: cur().phase === "finale" }]}
+                      data-testid="stage-area"
+                    >
                       <CinemaStage
                         storyId={cur().story.id}
                         scene={scene()}
                         paused={cur().phase === "paused"}
+                        replaySeq={ctrl.replaySeq()}
                       />
                       <AmbientCanvas
+                        sceneId={scene().id}
                         atmosphere={scene().atmosphere}
                         paused={cur().phase === "paused"}
                         onBindBurst={ctrl.bindBurst}
@@ -83,18 +94,25 @@ export function TheaterApp(props: TheaterAppProps): JSX.Element {
                           sceneId={scene().id}
                           hotspots={scene().hotspots}
                           discoveredIds={cur().discoveredHotspots[scene().id] ?? []}
+                          focalX={scene().camera.focalX}
+                          focalY={scene().camera.focalY}
                           onTapHotspot={ctrl.tapHotspot}
                         />
                       </Show>
                     </div>
                     <Show when={cur().phase !== "finale"}>
-                      <div class={styles.bottomDock} data-testid="bottom-dock">
-                        <SceneDots
-                          sceneCount={cur().story.scenes.length}
-                          sceneIndex={cur().sceneIndex}
-                          onSeek={ctrl.seekScene}
-                          class={styles.mobileDots}
-                        />
+                      <div
+                        class={[styles.bottomDock, { [styles.bottomDockCompact]: !cur().showCaptions }]}
+                        data-testid="bottom-dock"
+                      >
+                        <Show when={compactDots()}>
+                          <SceneDots
+                            sceneCount={cur().story.scenes.length}
+                            sceneIndex={cur().sceneIndex}
+                            onSeek={ctrl.seekScene}
+                            class={styles.mobileDots}
+                          />
+                        </Show>
                         <Show when={cur().showCaptions}>
                           <StoryRibbon
                             scene={scene()}
@@ -109,6 +127,7 @@ export function TheaterApp(props: TheaterAppProps): JSX.Element {
                           canPrev={cur().sceneIndex > 0}
                           isLastScene={cur().sceneIndex >= cur().story.scenes.length - 1}
                           countdownActive={ctrl.countdownActive()}
+                          countdownMs={ctrl.countdownMs()}
                           onPrev={ctrl.prev}
                           onReplay={ctrl.replayScene}
                           onTogglePlay={ctrl.togglePlay}
@@ -138,4 +157,27 @@ export function TheaterApp(props: TheaterAppProps): JSX.Element {
       </div>
     </StoryAssetBaseContext>
   );
+}
+
+function useMediaQuery(query: string): () => boolean {
+  const initial = (): boolean =>
+    typeof window !== "undefined" && typeof window.matchMedia === "function"
+      ? window.matchMedia(query).matches
+      : false;
+  const [matches, setMatches] = createSignal(initial());
+  onSettled(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+    const mql = window.matchMedia(query);
+    setMatches(mql.matches);
+    const onChange = (event: MediaQueryListEvent): void => {
+      setMatches(event.matches);
+    };
+    if (typeof mql.addEventListener === "function") {
+      mql.addEventListener("change", onChange);
+      return () => mql.removeEventListener("change", onChange);
+    }
+    mql.addListener(onChange);
+    return () => mql.removeListener(onChange);
+  });
+  return matches;
 }

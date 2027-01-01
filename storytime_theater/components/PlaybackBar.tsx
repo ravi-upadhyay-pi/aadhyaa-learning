@@ -1,10 +1,11 @@
-import { For, Show, createSignal, onSettled } from "solid-js";
+import { For, Show, createEffect, createSignal, onSettled } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import styles from "./PlaybackBar.module.css";
 
 export interface TopChromeProps {
   sceneCount: number;
   sceneIndex: number;
+  showDots: boolean;
   musicEnabled: boolean;
   soundEnabled: boolean;
   showCaptions: boolean;
@@ -28,6 +29,7 @@ export interface ControlStripProps {
   canPrev: boolean;
   isLastScene: boolean;
   countdownActive: boolean;
+  countdownMs: number;
   onPrev: () => void;
   onReplay: () => void;
   onTogglePlay: () => void;
@@ -61,26 +63,40 @@ export function SceneDots(props: SceneDotsProps): JSX.Element {
   );
 }
 
-/** Top cinema chrome with toddler-safe 2-tap exit, scene dots, and Music/Voice/Captions toggles. */
+/** Top cinema chrome with toddler-safe 2-tap exit, optional scene dots, and Music/Voice/Captions toggles. */
 export function TopChrome(props: TopChromeProps): JSX.Element {
   const [confirmExit, setConfirmExit] = createSignal(false);
   let exitTimer: ReturnType<typeof setTimeout> | null = null;
-  onSettled(() => () => {
-    if (exitTimer) globalThis.clearTimeout(exitTimer);
-  });
+  const clearExitTimer = (): void => {
+    if (exitTimer !== null) {
+      globalThis.clearTimeout(exitTimer);
+      exitTimer = null;
+    }
+  };
+  createEffect(
+    () => props.sceneIndex,
+    () => {
+      clearExitTimer();
+      setConfirmExit(false);
+    },
+  );
+  onSettled(() => clearExitTimer);
   const handleExitClick = (): void => {
     if (confirmExit()) {
-      if (exitTimer) globalThis.clearTimeout(exitTimer);
+      clearExitTimer();
       setConfirmExit(false);
       props.onExit();
       return;
     }
     setConfirmExit(true);
-    if (exitTimer) globalThis.clearTimeout(exitTimer);
+    clearExitTimer();
     exitTimer = globalThis.setTimeout(() => setConfirmExit(false), 2500);
   };
   return (
-    <header class={styles.topBar} data-testid="top-chrome">
+    <header
+      class={[styles.topBar, { [styles.topBarCompact]: !props.showDots }]}
+      data-testid="top-chrome"
+    >
       <button
         type="button"
         class={[styles.exitBtn, { [styles.exitConfirm]: confirmExit() }]}
@@ -92,38 +108,40 @@ export function TopChrome(props: TopChromeProps): JSX.Element {
           <span class={styles.exitLabel}>Tap again to leave</span>
         </Show>
       </button>
-      <SceneDots
-        sceneCount={props.sceneCount}
-        sceneIndex={props.sceneIndex}
-        onSeek={props.onSeek}
-        class={styles.topDots}
-      />
+      <Show when={props.showDots}>
+        <SceneDots
+          sceneCount={props.sceneCount}
+          sceneIndex={props.sceneIndex}
+          onSeek={props.onSeek}
+          class={styles.topDots}
+        />
+      </Show>
       <div class={styles.toggles}>
         <button
           type="button"
           class={[styles.toggleBtn, { [styles.toggleOff]: !props.musicEnabled }]}
           data-testid="music-toggle"
-          aria-label={props.musicEnabled ? "Mute music" : "Enable music"}
+          aria-label="Music"
           aria-pressed={props.musicEnabled ? "true" : "false"}
           onClick={props.onToggleMusic}
         >
-          ♪
+          <MusicGlyph off={!props.musicEnabled} />
         </button>
         <button
           type="button"
           class={[styles.toggleBtn, { [styles.toggleOff]: !props.soundEnabled }]}
           data-testid="voice-toggle"
-          aria-label={props.soundEnabled ? "Mute voice" : "Enable voice"}
+          aria-label="Voice"
           aria-pressed={props.soundEnabled ? "true" : "false"}
           onClick={props.onToggleSound}
         >
-          {props.soundEnabled ? "🔊" : "🔇"}
+          <SpeakerGlyph muted={!props.soundEnabled} />
         </button>
         <button
           type="button"
           class={[styles.toggleBtn, { [styles.toggleOff]: !props.showCaptions }]}
           data-testid="captions-toggle"
-          aria-label={props.showCaptions ? "Hide captions" : "Show captions"}
+          aria-label="Captions"
           aria-pressed={props.showCaptions ? "true" : "false"}
           onClick={props.onToggleCaptions}
         >
@@ -162,16 +180,17 @@ export function ControlStrip(props: ControlStripProps): JSX.Element {
         class={styles.playBtn}
         data-testid="play-pause-btn"
         aria-label={props.playing ? "Pause story" : "Play story"}
-        aria-pressed={props.playing ? "false" : "true"}
         onClick={props.onTogglePlay}
       >
-        {props.playing ? "❚❚" : "▶"}
+        <Show when={props.playing} fallback={<PlayGlyph />}>
+          <PauseGlyph />
+        </Show>
       </button>
       <button
         type="button"
         class={[styles.autoPill, { [styles.autoOn]: props.autoAdvance }]}
         data-testid="auto-toggle"
-        aria-label={props.autoAdvance ? "Turn auto-advance off" : "Turn auto-advance on"}
+        aria-label="Auto-advance"
         aria-pressed={props.autoAdvance ? "true" : "false"}
         onClick={props.onToggleAuto}
       >
@@ -185,7 +204,12 @@ export function ControlStrip(props: ControlStripProps): JSX.Element {
         onClick={props.onNext}
       >
         <Show when={props.countdownActive}>
-          <svg class={styles.arcSvg} viewBox="0 0 48 48" aria-hidden="true">
+          <svg
+            class={styles.arcSvg}
+            viewBox="0 0 48 48"
+            style={{ "--countdown-ms": `${props.countdownMs}ms` }}
+            aria-hidden="true"
+          >
             <circle cx="24" cy="24" r="21" class={styles.arcTrack} />
             <circle cx="24" cy="24" r="21" class={styles.arcFill} />
           </svg>
@@ -193,5 +217,55 @@ export function ControlStrip(props: ControlStripProps): JSX.Element {
         <span>›</span>
       </button>
     </div>
+  );
+}
+
+function MusicGlyph(props: { off: boolean }): JSX.Element {
+  return (
+    <svg class={styles.glyph} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M10 17.5a2.5 2.5 0 1 1-2-2.45V6l9-2v10.5a2.5 2.5 0 1 1-2-2.45V6.6l-5 1.1z" fill="currentColor" />
+      <Show when={props.off}>
+        <path d="M4 4l16 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+      </Show>
+    </svg>
+  );
+}
+
+function SpeakerGlyph(props: { muted: boolean }): JSX.Element {
+  return (
+    <svg class={styles.glyph} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 9.5h3.8L13 5v14l-5.2-4.5H4z" fill="currentColor" />
+      <Show
+        when={props.muted}
+        fallback={
+          <path
+            d="M16.2 8.8a4.6 4.6 0 0 1 0 6.4M18.9 6.2a8.2 8.2 0 0 1 0 11.6"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+        }
+      >
+        <path d="M16.5 9.2l5 5.6m0-5.6l-5 5.6" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" />
+      </Show>
+    </svg>
+  );
+}
+
+function PlayGlyph(): JSX.Element {
+  return (
+    <svg class={styles.transportGlyph} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M8 5.5l11 6.5-11 6.5z" fill="currentColor" />
+    </svg>
+  );
+}
+
+function PauseGlyph(): JSX.Element {
+  return (
+    <svg class={styles.transportGlyph} viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="6.5" y="5" width="4" height="14" rx="1.2" fill="currentColor" />
+      <rect x="13.5" y="5" width="4" height="14" rx="1.2" fill="currentColor" />
+    </svg>
   );
 }

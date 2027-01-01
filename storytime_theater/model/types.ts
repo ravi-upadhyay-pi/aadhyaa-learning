@@ -41,8 +41,7 @@ export type FoleyKind =
   | "marimba"
   | "starCollect"
   | "pageTurn"
-  | "applauseClap"
-  | "curtainSwoosh";
+  | "applauseClap";
 
 export type WordLang = "en" | "kn" | "both";
 export type TheaterPhase = "playing" | "paused" | "finale";
@@ -96,7 +95,6 @@ export interface StoryScene {
   duration_ms: number;
   camera: CameraCue;
   atmosphere: AtmosphereId;
-  ribbon_tint: string;
   phrases: StoryPhrase[];
   hotspots: SceneHotspot[];
   word_sparkle?: WordSparkle;
@@ -107,10 +105,8 @@ export interface StoryDef {
   schema_version: 3;
   id: string;
   title: string;
-  subtitle: string;
   art_style: ArtStyleId;
   art_style_label: string;
-  age_range: string;
   duration_label: string;
   theme_accent: string;
   ribbon_tint: string;
@@ -124,7 +120,6 @@ export interface StoryDef {
 export interface CatalogStory {
   id: string;
   title: string;
-  subtitle: string;
   art_style: ArtStyleId;
   art_style_label: string;
   duration_label: string;
@@ -132,13 +127,10 @@ export interface CatalogStory {
   cover_image: string;
   theme_accent: string;
   ribbon_tint: string;
-  spoken_title: string;
-  title_audio_key: string;
 }
 
 export interface StoryCatalog {
   schema_version: 3;
-  host: string;
   host_welcome_key: string;
   stories: CatalogStory[];
 }

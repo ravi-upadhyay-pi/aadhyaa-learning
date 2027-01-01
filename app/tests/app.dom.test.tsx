@@ -1,6 +1,6 @@
 import { flush } from "solid-js";
 import { cleanup, fireEvent, render, screen } from "@solidjs/testing-library";
-import { assert, runTest as runCoreTest } from "@aadhyaa/core";
+import { Mixer, assert, runTest as runCoreTest } from "@aadhyaa/core";
 import { App } from "@aadhyaa/app";
 import { parseUrlState, routeToRelativeUrl } from "@aadhyaa/app/router";
 import { APP_STORAGE_KEY, createDefaultAppState, loadAppState } from "@aadhyaa/app/storage";
@@ -14,16 +14,22 @@ import {
 
 class RecordingTheaterAudio extends TheaterAudio {
   readonly spoken: SpeechRequest[] = [];
+  readonly startedTracks: string[] = [];
   stopMusicCalls = 0;
 
-  constructor() {
-    super();
-    this.setEnabled(false);
+  constructor(mixer?: Mixer) {
+    super(mixer ? { mixer } : undefined);
+    if (!mixer) this.setEnabled(false);
   }
 
   override speak(req: SpeechRequest): void {
     this.spoken.push(req);
     req.onDone?.();
+  }
+
+  override startMusic(trackRelPath: string): Promise<void> {
+    this.startedTracks.push(trackRelPath);
+    return super.startMusic(trackRelPath);
   }
 
   override stopMusic(): void {
@@ -42,7 +48,6 @@ const FLAGSHIP_IDS = [
 const FIXTURE_STORIES: CatalogStory[] = FLAGSHIP_IDS.map((id, idx) => ({
   id,
   title: `Story ${idx + 1}`,
-  subtitle: `Subtitle ${idx + 1}`,
   art_style: idx === 0 ? "gouache" : idx === 1 ? "cut_paper" : idx === 2 ? "woodblock_gold" : "wool_felt",
   art_style_label: `Style ${idx + 1}`,
   duration_label: "2 min",
@@ -50,13 +55,10 @@ const FIXTURE_STORIES: CatalogStory[] = FLAGSHIP_IDS.map((id, idx) => ({
   cover_image: `img/${id}/cover.webp`,
   theme_accent: "#2e8b7a",
   ribbon_tint: "#0f2029",
-  spoken_title: `Story ${idx + 1}.`,
-  title_audio_key: `${id}/title`,
 }));
 
 const FIXTURE_CATALOG: StoryCatalog = {
   schema_version: 3,
-  host: "barnaby",
   host_welcome_key: "host/welcome",
   stories: FIXTURE_STORIES,
 };
@@ -65,10 +67,8 @@ const FIXTURE_TARA_STORY: StoryDef = {
   schema_version: 3,
   id: "tara_monsoon",
   title: "Tara and the Paper Boat Monsoon",
-  subtitle: "A rainy-day voyage",
   art_style: "gouache",
   art_style_label: "Gouache Watercolor",
-  age_range: "Ages 3–7",
   duration_label: "2 min",
   theme_accent: "#2e8b7a",
   ribbon_tint: "#0f2029",
@@ -96,7 +96,6 @@ const FIXTURE_TARA_STORY: StoryDef = {
         durationMs: 6000,
       },
       atmosphere: "rain_ripples",
-      ribbon_tint: "#0f2029",
       phrases: [{ id: "p1", speaker: "Narrator", text: "Plink!", startMs: 0, endMs: 4000 }],
       hotspots: [
         { id: "h1", label: "Leaf", x: 27, y: 29, r: 8, reaction: "water_ripple", foley: "waterRipple" },
@@ -115,8 +114,8 @@ const resetEnv = (): void => {
 const runTest = (name: string, body: () => void | Promise<void>): Promise<void> =>
   runCoreTest(name, body, resetEnv);
 
-await runTest("App_unifiedHome_rendersFourFlagshipStoriesSixReadingSixMathAndWelcomeAudio", () => {
-  // Arrange + Act: render unified App on Home screen
+await runTest("app_unifiedHome_rendersFourStoriesSixReadingSixMathAndWelcomeAudio", () => {
+  // Arrange: render unified App on Home screen
   const audio = new RecordingTheaterAudio();
   render(() => (
     <App
@@ -127,7 +126,11 @@ await runTest("App_unifiedHome_rendersFourFlagshipStoriesSixReadingSixMathAndWel
     />
   ));
 
-  // Assert: unified Home shows 4 flagship stories, 6 reading, 6 math, Barnaby, Sound, Settings
+  // Act: tap Barnaby on Home screen
+  fireEvent.click(screen.getByTestId("home-barnaby"));
+  flush();
+
+  // Assert: unified Home shows 4 stories, 6 reading, 6 math, no launcher button, and welcome audio key
   assert(screen.getByTestId("unified-home") !== null, "expected unified-home root");
   assert(document.querySelectorAll('[data-testid^="story-card-"]').length === 4, "expected 4 stories");
   assert(
@@ -139,19 +142,81 @@ await runTest("App_unifiedHome_rendersFourFlagshipStoriesSixReadingSixMathAndWel
     "expected 6 math cards",
   );
   assert(screen.queryByTestId("launcher-home-btn") === null, "unified root home must not show launcher link");
-
-  // Act: tap Barnaby on Home screen
-  fireEvent.click(screen.getByTestId("home-barnaby"));
-  flush();
-
-  // Assert: Barnaby plays host/welcome audio key
-  assert(
-    audio.spoken.some((req) => req.audioKey === "host/welcome"),
-    "expected Barnaby host/welcome audio key",
-  );
+  assert(audio.spoken.some((req) => req.audioKey === "host/welcome"), "expected Barnaby host/welcome audio key");
 });
 
-await runTest("App_storyAndGameLaunches_roundTripCleanlyAndStopMusicOnExit", () => {
+await runTest("app_sharedMixerMuteAndVoiceToggle_keepMusicStateConsistent", () => {
+  // Arrange: boot unified App inside tara_monsoon sharing a real Mixer with TheaterAudio
+  const mixer = new Mixer();
+  const audio = new RecordingTheaterAudio(mixer);
+  render(() => (
+    <App
+      initialCatalog={FIXTURE_CATALOG}
+      initialStories={{ tara_monsoon: FIXTURE_TARA_STORY }}
+      initialRoute={{ view: "story", storyId: "tara_monsoon" }}
+      initialState={createDefaultAppState()}
+      mixer={mixer}
+      theaterAudio={audio}
+      seed={2026}
+    />
+  ));
+
+  // Act: disable Voice inside Theater, confirm Music stays pressed, then mute and unmute via Home
+  fireEvent.click(screen.getByTestId("voice-toggle"));
+  flush();
+  const musicWhileVoiceOff = mixer.switches.music;
+  const voiceWhileOff = mixer.switches.voice;
+  fireEvent.click(screen.getByTestId("voice-toggle"));
+  flush();
+  const startsBeforeMute = audio.startedTracks.length;
+  fireEvent.click(screen.getByTestId("exit-btn"));
+  flush();
+  fireEvent.click(screen.getByTestId("exit-btn"));
+  flush();
+  fireEvent.click(screen.getByTestId("home-sound-btn"));
+  flush();
+  const mutedMusicSwitch = mixer.switches.music;
+  fireEvent.click(screen.getByTestId("home-sound-btn"));
+  flush();
+  fireEvent.click(screen.getByTestId("story-card-tara_monsoon"));
+  flush();
+
+  // Assert: disabling Voice kept music on and Mute->Unmute restored music cleanly
+  assert(musicWhileVoiceOff === true && voiceWhileOff === false, "disabling Voice must not disable Music");
+  assert(mutedMusicSwitch === true, "master mute must preserve music switch");
+  assert(audio.startedTracks.length > startsBeforeMute, "expected music restarted after unmute and re-entry");
+  assert(screen.getByTestId("music-toggle").getAttribute("aria-pressed") === "true", "expected Music pressed");
+});
+
+await runTest("app_theaterTogglesWhileMuted_unmutesAndRestoresMusicChannel", () => {
+  // Arrange: boot unified App inside tara_monsoon with muted=true and music=false
+  const mixer = new Mixer();
+  const audio = new RecordingTheaterAudio(mixer);
+  const state = createDefaultAppState();
+  state.switches = { voice: true, sfx: true, music: false, muted: true };
+  render(() => (
+    <App
+      initialCatalog={FIXTURE_CATALOG}
+      initialStories={{ tara_monsoon: FIXTURE_TARA_STORY }}
+      initialRoute={{ view: "story", storyId: "tara_monsoon" }}
+      initialState={state}
+      mixer={mixer}
+      theaterAudio={audio}
+      seed={2026}
+    />
+  ));
+
+  // Act: tap Music toggle inside Theater while muted
+  const startsBefore = audio.startedTracks.length;
+  fireEvent.click(screen.getByTestId("music-toggle"));
+  flush();
+
+  // Assert: master mute cleared, music switch enabled, and music started
+  assert(mixer.switches.muted === false && mixer.switches.music === true, "expected unmuted with music=true");
+  assert(audio.startedTracks.length > startsBefore, "expected music started on unmute");
+});
+
+await runTest("app_storyAndGameLaunches_roundTripCleanlyAndStopMusicOnExit", () => {
   // Arrange: render unified App with preloaded tara_monsoon story
   const audio = new RecordingTheaterAudio();
   render(() => (
@@ -164,37 +229,29 @@ await runTest("App_storyAndGameLaunches_roundTripCleanlyAndStopMusicOnExit", () 
     />
   ));
 
-  // Act: open story -> advance to finale -> earn star -> return to Home
+  // Act: open story, finish to finale, return Home, then round-trip a Letter Cove game
   fireEvent.click(screen.getByTestId("story-card-tara_monsoon"));
   flush();
-  assert(screen.getByTestId("theater-play") !== null, "expected cinema story player");
   fireEvent.click(screen.getByTestId("next-btn"));
   flush();
-  assert(screen.getByTestId("story-finale") !== null, "expected story finale");
+  const sawFinale = screen.getByTestId("story-finale") !== null;
   const stopsBeforeHome = audio.stopMusicCalls;
   fireEvent.click(screen.getByTestId("finale-home-btn"));
   flush();
-
-  // Assert: returned to Home with earned gold star and stopped music
-  assert(screen.getByTestId("unified-home") !== null, "expected return to unified Home");
-  assert(audio.stopMusicCalls > stopsBeforeHome, "expected stopMusic on exit");
-  assert(
-    screen.getByTestId("story-card-tara_monsoon").querySelector('[data-earned="true"]') !== null,
-    "expected earned gold star on tara_monsoon",
-  );
-
-  // Act: open a Letter Cove reading game and return Home
+  const earnedStar = screen.getByTestId("story-card-tara_monsoon").querySelector('[data-earned="true"]') !== null;
   fireEvent.click(screen.getByTestId("activity-safari"));
   flush();
-  assert(screen.getByTestId("cove-play") !== null, "expected Letter Cove gameplay stage");
+  const sawGame = screen.getByTestId("cove-play") !== null;
   fireEvent.click(screen.getByTestId("cove-home-btn"));
   flush();
 
-  // Assert: returned to Home cleanly
-  assert(screen.getByTestId("unified-home") !== null, "expected return to Home from game");
+  // Assert: earned star shown, music stopped, and both worlds return Home
+  assert(sawFinale && earnedStar, "expected finale and earned star on tara_monsoon");
+  assert(audio.stopMusicCalls > stopsBeforeHome, "expected stopMusic on exit");
+  assert(sawGame && screen.getByTestId("unified-home") !== null, "expected clean return from game");
 });
 
-await runTest("App_unifiedParentModal_showsBothCoveAndStoryStarsAndResetsBoth", () => {
+await runTest("app_unifiedParentModal_showsBothCoveAndStoryStarsAndResetsBoth", () => {
   // Arrange: state with both Letter Cove progress and Storytime stars
   const state = createDefaultAppState();
   state.coveProgress = {
@@ -214,15 +271,13 @@ await runTest("App_unifiedParentModal_showsBothCoveAndStoryStarsAndResetsBoth", 
     />
   ));
 
-  // Act: open Parent Settings
+  // Act: open Parent Settings, switch language to Kannada, and trigger two-tap reset
   fireEvent.click(screen.getByTestId("home-settings-btn"));
   flush();
-
-  // Assert: shows 5 game stars and 2/4 storybooks
-  assert(screen.getByTestId("stat-stars").textContent?.includes("5"), "expected 5 game stars");
-  assert(screen.getByTestId("stat-storytime-stars").textContent?.includes("2/4"), "expected 2/4 storybooks");
-
-  // Act: switch language to Kannada and trigger two-tap reset
+  const beforeReset = {
+    stars: screen.getByTestId("stat-stars").textContent,
+    stories: screen.getByTestId("stat-storytime-stars").textContent,
+  };
   fireEvent.click(screen.getByTestId("parent-lang-kn"));
   flush();
   fireEvent.click(screen.getByTestId("reset-progress-btn"));
@@ -230,13 +285,11 @@ await runTest("App_unifiedParentModal_showsBothCoveAndStoryStarsAndResetsBoth", 
   fireEvent.click(screen.getByTestId("reset-confirm-btn"));
   flush();
 
-  // Assert: both Cove stars and Storytime stars reset to 0 while language stays Kannada
+  // Assert: both counters reset while Kannada preference stayed selected
+  assert(beforeReset.stars?.includes("5") && beforeReset.stories?.includes("2/4"), "expected initial stats");
   assert(screen.getByTestId("stat-stars").textContent?.includes("0"), "expected game stars reset");
   assert(screen.getByTestId("stat-storytime-stars").textContent?.includes("0/4"), "expected 0/4 after reset");
-  assert(
-    screen.getByTestId("parent-lang-kn").getAttribute("aria-pressed") === "true",
-    "expected Kannada preserved",
-  );
+  assert(screen.getByTestId("parent-lang-kn").getAttribute("aria-pressed") === "true", "expected Kannada preserved");
 });
 
 await runTest("loadAppState_legacyStorageKeys_migratesCrittersStarsSwitchesAndLangOnce", () => {
@@ -266,16 +319,12 @@ await runTest("loadAppState_legacyStorageKeys_migratesCrittersStarsSwitchesAndLa
 });
 
 await runTest("router_urlQueryParams_deepLinksStoryActivityAndLangCleanly", () => {
-  // Arrange + Act + Assert: parse story, activity, fallback, and relative URLs
-  const storyParsed = parseUrlState("?story=tara_monsoon&lang=both");
-  assert(storyParsed.route.view === "story" && storyParsed.route.storyId === "tara_monsoon", "expected story deep link");
-  assert(storyParsed.lang === "both", "expected lang=both");
-  const actParsed = parseUrlState("?activity=dino&lang=kn");
-  assert(actParsed.route.view === "activity" && actParsed.route.activityId === "dino", "expected activity deep link");
-  assert(parseUrlState("?activity=not_a_game").route.view === "home", "unknown activity falls back to home");
-  assert(routeToRelativeUrl({ view: "story", storyId: "bram_kite" }, "/", "") === "/?story=bram_kite", "expected story URL");
-  assert(routeToRelativeUrl({ view: "home" }, "/", "?story=bram_kite&lang=kn") === "/", "expected clean home URL");
+  // Arrange: set counting activity URL
   window.history.replaceState(null, "", "/?activity=counting");
+
+  // Act: parse query params and render deep-linked activity
+  const storyParsed = parseUrlState("?story=tara_monsoon&lang=both");
+  const actParsed = parseUrlState("?activity=dino&lang=kn");
   render(() => (
     <App
       initialCatalog={FIXTURE_CATALOG}
@@ -284,10 +333,18 @@ await runTest("router_urlQueryParams_deepLinksStoryActivityAndLangCleanly", () =
       seed={99}
     />
   ));
+
+  // Assert: all route parses and deep-linked board match expectations
+  assert(storyParsed.route.view === "story" && storyParsed.route.storyId === "tara_monsoon", "expected story deep link");
+  assert(storyParsed.lang === "both", "expected lang=both");
+  assert(actParsed.route.view === "activity" && actParsed.route.activityId === "dino", "expected activity deep link");
+  assert(parseUrlState("?activity=not_a_game").route.view === "home", "unknown activity falls back to home");
+  assert(routeToRelativeUrl({ view: "story", storyId: "bram_kite" }, "/", "") === "/?story=bram_kite", "expected story URL");
+  assert(routeToRelativeUrl({ view: "home" }, "/", "?story=bram_kite&lang=kn") === "/", "expected clean home URL");
   assert(screen.getByTestId("board-counting") !== null, "expected counting board");
 });
 
-await runTest("App_popstateAfterManualLangSwitch_preservesUserWordLang", () => {
+await runTest("app_popstateAfterManualLangSwitch_preservesUserWordLang", () => {
   // Arrange: boot on ?story=tara_monsoon&lang=kn deep link
   window.history.replaceState(null, "", "/?story=tara_monsoon&lang=kn");
   render(() => (
@@ -300,13 +357,13 @@ await runTest("App_popstateAfterManualLangSwitch_preservesUserWordLang", () => {
     />
   ));
 
-  // Act: exit via 2-tap toddler guard, switch language to EN, simulate popstate back & exit again
+  // Act: exit via 2-tap guard, switch language to EN, simulate popstate back & exit again
   fireEvent.click(screen.getByTestId("exit-btn"));
   flush();
   fireEvent.click(screen.getByTestId("exit-btn"));
   flush();
-  assert(window.location.search === "", `expected startup lang stripped, got "${window.location.search}"`);
-  assert(screen.getByTestId("word-lang-toggle").textContent === "ಕನ್ನಡ", "expected kn initially");
+  const initialSearch = window.location.search;
+  const initialLabel = screen.getByTestId("word-lang-toggle").textContent;
   fireEvent.click(screen.getByTestId("word-lang-toggle"));
   flush();
   window.history.replaceState(null, "", "/?story=tara_monsoon&lang=kn");
@@ -317,11 +374,13 @@ await runTest("App_popstateAfterManualLangSwitch_preservesUserWordLang", () => {
   fireEvent.click(screen.getByTestId("exit-btn"));
   flush();
 
-  // Assert: manual EN selection survived popstate
+  // Assert: startup lang stripped and manual EN selection survived popstate
+  assert(initialSearch === "", `expected startup lang stripped, got "${initialSearch}"`);
+  assert(initialLabel === "ಕನ್ನಡ", "expected kn initially");
   assert(screen.getByTestId("word-lang-toggle").textContent === "EN", "expected EN preserved");
 });
 
-await runTest("HomeScreen_playedActivity_showsLevelBadgeWhileUnplayedStaysClean", () => {
+await runTest("homeScreen_playedActivity_showsLevelBadgeWhileUnplayedStaysClean", () => {
   // Arrange: mark dino as played at Tier 3
   const state = createDefaultAppState();
   state.coveProgress = {

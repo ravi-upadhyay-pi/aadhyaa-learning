@@ -80,6 +80,15 @@ rolldown_test(
     deps = ["//core:core"],
 )
 
+# Happy DOM unit suite verifying TheaterAudio abort, fade, offset, one-shot, and pitched foley behavior.
+rolldown_test(
+    name = "sound_test",
+    srcs = ["tests/sound.test.ts"],
+    associates = [":audio", ":model"],
+    env = "happy-dom",
+    deps = ["//core:core"],
+)
+
 # Fast Happy DOM suite verifying phrase highlight, non-blocking hotspots, exit guard, and finale flow.
 rolldown_test(
     name = "ui_dom_test",

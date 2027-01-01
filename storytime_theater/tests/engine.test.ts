@@ -13,6 +13,7 @@ import {
   nextScene,
   nextStoryId,
   prevScene,
+  projectHotspot,
   recordHotspotDiscovery,
   setPlaying,
   toggleAutoAdvance,
@@ -82,68 +83,48 @@ function readWebpSize(filePath: string): { width: number; height: number } {
   throw new Error(`${filePath}: unsupported WebP chunk ${chunk}`);
 }
 
+function cloneTaraStory(): StoryDef {
+  return structuredClone(readJson<StoryDef>("stories/tara_monsoon.json"));
+}
+
 test("catalog_allFourFlagshipStories_haveDistinctArtStylesValidMetadataAndExistingCovers", () => {
-  // Arrange: load v3 catalog and inspect uniqueness and cover media
+  // Arrange: load v3 catalog
   const catalog = readJson<StoryCatalog>("stories/catalog.json");
   const artStyles = new Set<string>();
 
-  // Act + Assert: verify 4 stories, 4 distinct art styles, metadata, host portrait, and cover WebPs
+  // Act: inspect every catalog story cover and metadata field
+  const dimsByStory = catalog.stories.map((item) => {
+    artStyles.add(item.art_style);
+    const coverPath = resolveAssetPath(item.cover_image);
+    return { item, bytes: fs.statSync(coverPath).size, dims: readWebpSize(coverPath) };
+  });
+
+  // Assert: 4 distinct art styles, host avatar present, covers sized >= 1280x720
   assert.equal(catalog.schema_version, 3);
   assert.equal(catalog.stories.length, 4);
   assert.ok(assetExists(hostAvatarPath(".")), "missing clean-matted Barnaby avatar");
-  for (const item of catalog.stories) {
+  for (const { item, bytes, dims } of dimsByStory) {
     assert.ok(item.title.trim().length > 0, `${item.id}: missing title`);
-    assert.ok(item.subtitle.trim().length > 0, `${item.id}: missing subtitle`);
     assert.ok(item.art_style_label.trim().length > 0, `${item.id}: missing art_style_label`);
     assert.ok(item.duration_label.trim().length > 0, `${item.id}: missing duration_label`);
     assert.equal(item.scene_count, 6, `${item.id}: expected 6 scenes`);
-    artStyles.add(item.art_style);
-    const coverPath = resolveAssetPath(item.cover_image);
-    const bytes = fs.statSync(coverPath).size;
     assert.ok(bytes <= MAX_COVER_BYTES, `${item.id}: cover ${bytes} bytes exceeds ${MAX_COVER_BYTES}`);
-    const dims = readWebpSize(coverPath);
     assert.ok(dims.width >= 1280 && dims.height >= 720, `${item.id}: cover ${dims.width}x${dims.height} too small`);
   }
   assert.equal(artStyles.size, 4, "expected 4 distinct art styles across flagship stories");
 });
 
-test("allStories_everyScene_passesSchemaCameraAndSafeHotspotBoundsValidation", () => {
+test("allStories_everyScene_passesSchemaCameraNoEdgeBleedAndHotspotBoundsValidation", () => {
   // Arrange: load catalog and all 4 flagship story definitions
   const catalog = readJson<StoryCatalog>("stories/catalog.json");
+  const stories = catalog.stories.map((item) => readJson<StoryDef>(`stories/${item.id}.json`));
 
-  // Act + Assert: strict validateStory passes cleanly for every story
-  for (const item of catalog.stories) {
-    const story = readJson<StoryDef>(`stories/${item.id}.json`);
-    assert.deepEqual(validateStory(story), [], `validation failed for ${item.id}`);
-    assert.equal(story.scenes.length, 6);
-    for (const scene of story.scenes) {
-      assert.ok(scene.hotspots.length >= 2 && scene.hotspots.length <= 4);
-      assert.ok(scene.camera.startScale >= 0.95 && scene.camera.startScale <= 1.25);
-      assert.ok(scene.camera.endScale >= 0.95 && scene.camera.endScale <= 1.25);
-      assert.ok(scene.camera.focalX >= 0 && scene.camera.focalX <= 100);
-      assert.ok(scene.camera.focalY >= 0 && scene.camera.focalY <= 100);
-    }
-  }
-});
+  // Act: run validateStory on every story
+  const results = stories.map((story) => ({ id: story.id, errors: validateStory(story) }));
 
-test("allStories_phraseTimings_areMonotonicWithinSceneDuration", () => {
-  // Arrange: load catalog
-  const catalog = readJson<StoryCatalog>("stories/catalog.json");
-
-  // Act + Assert: every scene phrase is non-empty, monotonic, non-overlapping, and within duration_ms
-  for (const item of catalog.stories) {
-    const story = readJson<StoryDef>(`stories/${item.id}.json`);
-    for (const scene of story.scenes) {
-      assert.ok(scene.phrases.length > 0, `${item.id}/${scene.id}: missing phrases`);
-      let prevEnd = 0;
-      for (const phrase of scene.phrases) {
-        assert.ok(phrase.text.trim().length > 0, `${item.id}/${scene.id}/${phrase.id}: empty text`);
-        assert.ok(phrase.startMs >= prevEnd, `${item.id}/${scene.id}/${phrase.id}: overlap or out-of-order`);
-        assert.ok(phrase.endMs > phrase.startMs, `${item.id}/${scene.id}/${phrase.id}: endMs <= startMs`);
-        assert.ok(phrase.endMs <= scene.duration_ms, `${item.id}/${scene.id}/${phrase.id}: exceeds duration_ms`);
-        prevEnd = phrase.endMs;
-      }
-    }
+  // Assert: zero validation errors across all 24 scenes
+  for (const result of results) {
+    assert.deepEqual(result.errors, [], `validation failed for ${result.id}`);
   }
 });
 
@@ -163,7 +144,6 @@ test("storyAssets_allImagesMusicAndNarrationClips_existWithoutOrphansAndMeetSize
     referencedAudio.add(rel);
   }
   for (const item of catalog.stories) {
-    assert.ok(manifest.clips?.[item.title_audio_key], `missing title clip ${item.title_audio_key}`);
     referencedImages.add(item.cover_image);
     const story = readJson<StoryDef>(`stories/${item.id}.json`);
     assert.ok(assetExists(story.cover_image), `${item.id}: missing cover_image`);
@@ -192,50 +172,133 @@ test("storyAssets_allImagesMusicAndNarrationClips_existWithoutOrphansAndMeetSize
   assert.ok(totalBytes <= MAX_MEDIA_BYTES, `media size ${totalBytes} exceeds ${MAX_MEDIA_BYTES}`);
 });
 
+test("validateStory_cameraEdgeBleed_returnsError", () => {
+  // Arrange: clone valid story and push camera translation past scaled edge margin
+  const story = cloneTaraStory();
+  story.scenes[0].camera = {
+    ...story.scenes[0].camera,
+    startScale: 1.02,
+    startX: -2,
+    focalX: 50,
+  };
+
+  // Act: validate story
+  const errors = validateStory(story);
+
+  // Assert: camera edge bleed flagged
+  assert.ok(errors.some((err) => err.includes("bleeds edge")), `expected edge bleed error, got ${errors}`);
+});
+
+test("validateStory_overlappingHotspots_returnsError", () => {
+  // Arrange: place two hotspots closer than minimum separation
+  const story = cloneTaraStory();
+  story.scenes[0].hotspots[1] = {
+    ...story.scenes[0].hotspots[1],
+    x: story.scenes[0].hotspots[0].x + 3,
+    y: story.scenes[0].hotspots[0].y + 2,
+  };
+
+  // Act: validate story
+  const errors = validateStory(story);
+
+  // Assert: proximity error reported
+  assert.ok(errors.some((err) => err.includes("too close")), `expected too close error, got ${errors}`);
+});
+
+test("validateStory_outOfBoundsHotspot_returnsError", () => {
+  // Arrange: move hotspot above safe upper margin
+  const story = cloneTaraStory();
+  story.scenes[0].hotspots[0] = { ...story.scenes[0].hotspots[0], y: 5 };
+
+  // Act: validate story
+  const errors = validateStory(story);
+
+  // Assert: safe bounds violation reported
+  assert.ok(errors.some((err) => err.includes("out of safe bounds")), `expected bounds error, got ${errors}`);
+});
+
+test("validateStory_nonMonotonicPhraseTimings_returnsError", () => {
+  // Arrange: overlap phrase 2 start before phrase 1 end
+  const story = cloneTaraStory();
+  story.scenes[0].phrases[1] = {
+    ...story.scenes[0].phrases[1],
+    startMs: story.scenes[0].phrases[0].endMs - 250,
+  };
+
+  // Act: validate story
+  const errors = validateStory(story);
+
+  // Assert: overlap timing error reported
+  assert.ok(errors.some((err) => err.includes("overlaps prior phrase")), `expected overlap error, got ${errors}`);
+});
+
+test("projectHotspot_desktopTabletMobileViewports_mapsCoordsAndClipsOffscreen", () => {
+  // Arrange: pick image-space point at right edge (99%, 50%) and center (50%, 50%)
+  const desktop = projectHotspot(50, 50, 1280, 800, 50, 50);
+  const tablet = projectHotspot(50, 50, 1024, 768, 54, 50);
+  const mobile = projectHotspot(50, 50, 390, Math.round((390 * 9) / 16), 50, 50);
+
+  // Act: project clipped edge point on tablet 4:3 and zero-size fallback
+  const clipped = projectHotspot(99, 50, 1024, 768, 0, 50);
+  const fallback = projectHotspot(33, 66, 0, 0, 50, 50);
+
+  // Assert: exact cover projection and edge clipping match viewport geometry
+  assert.ok(Math.abs(desktop.left - 640) < 0.5 && Math.abs(desktop.top - 400) < 0.5);
+  assert.ok(tablet.visible && Math.abs(tablet.top - 384) < 0.5);
+  assert.ok(tablet.left < 512, `expected focalX=54 to shift center left on 4:3, got ${tablet.left}`);
+  assert.ok(mobile.visible && Math.abs(mobile.leftPct - 50) < 0.5 && Math.abs(mobile.topPct - 50) < 0.5);
+  assert.equal(clipped.visible, false);
+  assert.equal(fallback.visible, true);
+  assert.equal(fallback.leftPct, 33);
+  assert.equal(fallback.topPct, 66);
+});
+
 test("activePhraseIndex_acrossPlaybackTimeline_highlightsExactPhrase", () => {
   // Arrange: load tara_monsoon scene 2 with 3 phrases
-  const story = readJson<StoryDef>("stories/tara_monsoon.json");
-  const scene = story.scenes[1];
+  const scene = cloneTaraStory().scenes[1];
 
-  // Act + Assert: verify start, mid-phrase, inter-phrase gap, and end timestamps
-  assert.equal(activePhraseIndex(scene, 0), 0);
-  assert.equal(activePhraseIndex(scene, 2000), 0);
-  assert.equal(activePhraseIndex(scene, scene.phrases[0].endMs + 100), 0);
-  assert.equal(activePhraseIndex(scene, scene.phrases[1].startMs), 1);
-  assert.equal(activePhraseIndex(scene, scene.phrases[1].endMs - 1), 1);
-  assert.equal(activePhraseIndex(scene, scene.phrases[2].startMs + 50), 2);
-  assert.equal(activePhraseIndex(scene, scene.duration_ms + 500), 2);
+  // Act: sample start, mid, gap, transitions, and end timestamps
+  const samples = [
+    activePhraseIndex(scene, 0),
+    activePhraseIndex(scene, 2000),
+    activePhraseIndex(scene, scene.phrases[0].endMs + 100),
+    activePhraseIndex(scene, scene.phrases[1].startMs),
+    activePhraseIndex(scene, scene.phrases[1].endMs - 1),
+    activePhraseIndex(scene, scene.phrases[2].startMs + 50),
+    activePhraseIndex(scene, scene.duration_ms + 500),
+  ];
+
+  // Assert: each timestamp maps cleanly to its expected phrase index
+  assert.deepEqual(samples, [0, 0, 0, 1, 1, 2, 2]);
 });
 
 test("theaterSession_navigationPauseAutoAdvanceAndHotspots_transitionDeterministically", () => {
   // Arrange: create session on tara_monsoon and load catalog
   const catalog = readJson<StoryCatalog>("stories/catalog.json");
-  const story = readJson<StoryDef>("stories/tara_monsoon.json");
+  const story = cloneTaraStory();
   let state = createSession(story);
 
-  // Act: test navigation clamping, pause/play, toggles, hotspot deduplication, count group, and finale
+  // Act: exercise nav clamping, hotspot dedupe, count group, toggles, and finale transition
   state = prevScene(state);
-  assert.equal(state.sceneIndex, 0);
+  const clampedStart = state.sceneIndex;
   state = goToScene(state, 3);
-  assert.equal(state.sceneIndex, 3);
   const rapids = story.scenes[3];
   state = recordHotspotDiscovery(state, rapids.id, "stone_1");
   state = recordHotspotDiscovery(state, rapids.id, "stone_1");
-  assert.equal(discoveredHotspotCount(state), 1);
-  assert.equal(isCountGroupComplete(state, rapids, "stones"), false);
+  const afterOne = { count: discoveredHotspotCount(state), done: isCountGroupComplete(state, rapids, "stones") };
   state = recordHotspotDiscovery(state, rapids.id, "stone_2");
   state = recordHotspotDiscovery(state, rapids.id, "stone_3");
-  assert.equal(isCountGroupComplete(state, rapids, "stones"), true);
-  assert.equal(totalHotspotCount(story), 18);
-  state = setPlaying(state, false);
-  assert.equal(state.phase, "paused");
-  state = toggleAutoAdvance(toggleCaptions(state));
-  assert.equal(state.autoAdvance, false);
-  assert.equal(state.showCaptions, false);
-  state = goToScene(state, 5);
-  state = nextScene(state);
+  const afterAll = isCountGroupComplete(state, rapids, "stones");
+  state = toggleAutoAdvance(toggleCaptions(setPlaying(state, false)));
+  const pausedToggles = { phase: state.phase, auto: state.autoAdvance, captions: state.showCaptions };
+  state = nextScene(goToScene(state, 5));
 
-  // Assert: finale reached, setPlaying stays on finale, and nextStoryId cycles cleanly
+  // Assert: deterministic state transitions and cyclic nextStoryId
+  assert.equal(clampedStart, 0);
+  assert.deepEqual(afterOne, { count: 1, done: false });
+  assert.equal(afterAll, true);
+  assert.equal(totalHotspotCount(story), 18);
+  assert.deepEqual(pausedToggles, { phase: "paused", auto: false, captions: false });
   assert.equal(state.phase, "finale");
   assert.equal(setPlaying(state, true).phase, "finale");
   assert.equal(nextStoryId(catalog, "tara_monsoon"), "bram_kite");

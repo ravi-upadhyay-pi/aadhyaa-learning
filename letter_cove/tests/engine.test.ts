@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ACTIVITIES } from "../engine/curriculum.ts";
+import { activeTier, type Tier } from "../engine/adaptive.ts";
 import { describeStorySpotPrompt, helpForRound, promptForRound, voiceForFeedback } from "../engine/narrator.ts";
 import { answerRound, createProgress, nextRound, normalizeProgress, startActivity, updateSettings } from "../engine/session.ts";
 import type { ActivityId } from "../engine/types.ts";
@@ -191,4 +192,94 @@ test("normalizeProgress_legacyV1Payload_preservesValidFieldsAndUpgradesSchema", 
   assert.equal(Object.keys(normalized.activities).length, 12);
   assert.deepEqual(normalized.hatchedCritters, ["cat"]);
   assert.deepEqual(normalized.completedStories, []);
+});
+
+test("generateRound_twelveByFiveTierMatrix_producesValidChoicesAndTierInvariants", () => {
+  // Arrange: iterate all 12 activities across Tiers 1 through 5
+  const tiers: Tier[] = [1, 2, 3, 4, 5];
+
+  // Act & Assert: every generated round stays solvable, non-empty, and matches its tier rules
+  for (const meta of ACTIVITIES) {
+    for (const tier of tiers) {
+      const progress = updateSettings(createProgress(), {
+        activityTierOverride: { activity: meta.id, tier },
+      });
+      let session = startActivity(meta.id, progress, 1000 + tier * 37);
+      for (let step = 0; step < 12; step++) {
+        const round = session.round;
+        assert.equal(round.tier, tier, `expected tier ${tier} for ${meta.id}`);
+        if (round.kind === "safari") {
+          assert.equal(round.choices.length, tier + 1);
+          assert.ok(round.choices.includes(round.targetChoice));
+          assert.equal(round.anchorCued, tier <= 3);
+        } else if (round.kind === "spell") {
+          assert.ok(round.tiles.length >= 4);
+          assert.equal(round.cueFirstSound, tier <= 2);
+        } else if (round.kind === "missing") {
+          assert.ok(round.choices.includes(round.targetSound));
+          assert.equal(round.cueTargetSound, tier <= 2);
+        } else if (round.kind === "decode") {
+          assert.ok(round.choices.includes(round.word));
+          assert.equal(round.compactPrint, tier >= 5);
+        } else if (round.kind === "heart") {
+          assert.ok(round.choices.includes(round.word));
+          assert.equal(round.bannerMode, tier <= 2 ? "show" : tier === 3 ? "peek" : "cloze");
+        } else if (round.kind === "story") {
+          assert.ok(round.targetPositions.length >= 1);
+        } else if (round.kind === "counting") {
+          assert.equal(round.starPositions.length, round.targetCount);
+          assert.ok(round.choices.includes(round.targetCount));
+          assert.equal(round.frameSize, tier === 1 ? 5 : tier <= 3 ? 10 : 20);
+        } else if (round.kind === "rocket") {
+          assert.ok(round.choices.includes(round.missingPart));
+          assert.equal(round.partA + round.missingPart, round.whole);
+          if (tier === 5) assert.ok(round.missingPart >= 1 && round.missingPart <= 10);
+        } else if (round.kind === "dino") {
+          const gap = Math.abs(round.leftCount - round.rightCount);
+          assert.ok(gap >= 1);
+          if (tier === 1) assert.equal(round.askMore, true);
+          if (tier === 5) assert.equal(gap, 1);
+          assert.equal(round.levelStart, tier >= 3);
+        } else if (round.kind === "patterns") {
+          assert.ok(round.choices.some((c) => c.kind === round.answer.kind && c.value === round.answer.value));
+        } else if (round.kind === "subtraction") {
+          assert.equal(round.remaining, round.startCount - round.takeAway);
+          assert.ok(round.choices.includes(round.remaining));
+          if (tier === 1) assert.ok(round.remaining >= 1);
+          if (tier === 5) assert.ok(round.startCount >= 10 && round.takeAway >= 2 && round.takeAway <= 7);
+        } else if (round.kind === "story_math") {
+          assert.ok(round.choices.includes(round.answer));
+          if (tier === 1) assert.ok(!round.isSub && round.a + round.b <= 5);
+        }
+        assert.ok(promptForRound(round).parts.length > 0);
+        assert.ok(helpForRound(round).parts.length > 0);
+        session = nextRound(session, progress);
+      }
+    }
+  }
+});
+
+test("answerRound_promotingDino_neverChangesCountingTier", () => {
+  // Arrange: fresh progress starting at Tier 1 across all activities
+  let progress = createProgress(1);
+  let session = startActivity("dino", progress, 555);
+
+  // Act: solve three consecutive Dino rounds cleanly to trigger promotion
+  let promoted = false;
+  for (let i = 0; i < 3; i++) {
+    assert.equal(session.round.kind, "dino");
+    const winSide =
+      (session.round.askMore ? session.round.leftCount > session.round.rightCount : session.round.leftCount < session.round.rightCount)
+        ? "left"
+        : "right";
+    const result = answerRound(session, progress, winSide);
+    progress = result.progress;
+    promoted = promoted || result.tierTransition === "up";
+    session = nextRound(result.session, progress);
+  }
+
+  // Assert: Dino promoted to Tier 2 while Counting stayed strictly at Tier 1
+  assert.equal(promoted, true);
+  assert.equal(activeTier(progress, "dino"), 2);
+  assert.equal(activeTier(progress, "counting"), 1);
 });

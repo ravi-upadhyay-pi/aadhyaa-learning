@@ -190,3 +190,81 @@ export function wordsToSpot(story: Story, mask: number): string[] {
   const picked = story.lines.flat().filter((_, i) => mask & (1 << i));
   return [...new Set(picked.map(lettersOnly))];
 }
+
+export interface ParametricStoryAnimal {
+  noun: string;
+  nounPlural: string;
+  place: string;
+}
+
+export const PARAMETRIC_STORY_ANIMALS: readonly ParametricStoryAnimal[] = [
+  { noun: 'cat', nounPlural: 'cats', place: 'on a mat' },
+  { noun: 'pig', nounPlural: 'pigs', place: 'in a pen' },
+  { noun: 'bug', nounPlural: 'bugs', place: 'on a log' },
+  { noun: 'hen', nounPlural: 'hens', place: 'in the sun' },
+  { noun: 'frog', nounPlural: 'frogs', place: 'at the pond' },
+  { noun: 'duck', nounPlural: 'ducks', place: 'in the pond' },
+  { noun: 'dog', nounPlural: 'dogs', place: 'on a rug' },
+  { noun: 'fox', nounPlural: 'foxes', place: 'by the den' },
+];
+
+/** Builds an addition, subtraction, or missing-addend story problem for upper math tiers. */
+export function buildParametricStoryProblem(opts: {
+  animal: ParametricStoryAnimal;
+  isSub: boolean;
+  missingAddend: boolean;
+  a: number;
+  b: number;
+}): StoryProblem & { answer: number } {
+  const { animal, isSub, missingAddend, a, b } = opts;
+  const wordA = a === 1 ? animal.noun : animal.nounPlural;
+  if (missingAddend) {
+    const total = a + b;
+    const totalWord = total === 1 ? animal.noun : animal.nounPlural;
+    return {
+      isSub: false,
+      a,
+      b: total,
+      answer: b,
+      noun: animal.noun,
+      nounPlural: animal.nounPlural,
+      lines: [
+        [String(a), wordA, `${animal.place}.`],
+        ['We', 'want', String(total), `${totalWord}.`],
+      ],
+      spoken: `${a} ${wordA} are ${animal.place}. We want ${total} ${totalWord}. How many more ${animal.nounPlural}?`,
+      question: `How many more ${animal.nounPlural}?`,
+    };
+  }
+  const wordB = b === 1 ? animal.noun : animal.nounPlural;
+  if (isSub) {
+    return {
+      isSub: true,
+      a,
+      b,
+      answer: a - b,
+      noun: animal.noun,
+      nounPlural: animal.nounPlural,
+      lines: [
+        [String(a), wordA, `${animal.place}.`],
+        [String(b), wordB, 'hop', 'off.'],
+      ],
+      spoken: `${a} ${wordA} sit ${animal.place}. ${b} ${wordB} hop off. How many ${animal.nounPlural} now?`,
+      question: `How many ${animal.nounPlural} now?`,
+    };
+  }
+  return {
+    isSub: false,
+    a,
+    b,
+    answer: a + b,
+    noun: animal.noun,
+    nounPlural: animal.nounPlural,
+    lines: [
+      [String(a), wordA, `${animal.place}.`],
+      [String(b), wordB, 'join', 'in.'],
+    ],
+    spoken: `${a} ${wordA} sit ${animal.place}. ${b} more ${wordB} join in. How many ${animal.nounPlural} in all?`,
+    question: `How many ${animal.nounPlural} in all?`,
+  };
+}

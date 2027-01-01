@@ -1,10 +1,10 @@
 import { For } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { HelperAvatar, HomeIcon, IconButton, SpeakerIcon } from "@aadhyaa/ui";
-import { puppetImageByName } from "../model/engine";
+import { hostAvatarPath } from "../model/engine";
 import type { CatalogStory, WordLang } from "../model/types";
+import { useStoryAssetBase } from "./AssetBaseContext";
 import { StoryCard } from "./StoryCard";
-import { useStoryAssetBase } from "./stage/AssetBaseContext";
 import styles from "./StoryShelf.module.css";
 
 export interface StoryShelfProps {
@@ -24,7 +24,7 @@ const LANG_LABEL: Record<WordLang, string> = {
   both: "EN + ಕ",
 };
 
-/** Standalone Storytime shelf listing available storybooks with sound and EN/ಕನ್ನಡ word-pop toggles. */
+/** Standalone gallery shelf showcasing the four flagship Cinema Storybook titles. */
 export function StoryShelf(props: StoryShelfProps): JSX.Element {
   const assetBase = useStoryAssetBase();
   return (
@@ -33,19 +33,22 @@ export function StoryShelf(props: StoryShelfProps): JSX.Element {
         <IconButton href="../" aria-label="Back to Aadhyaa Learning">
           <HomeIcon />
         </IconButton>
-        <HelperAvatar
-          placement="header"
-          src={puppetImageByName("barnaby", assetBase)}
-          label="Hear Barnaby welcome"
-          testId="shelf-barnaby"
-          onTap={() => props.onTapBarnaby()}
-        />
+        <div class={styles.hostGroup}>
+          <HelperAvatar
+            placement="header"
+            src={hostAvatarPath(assetBase)}
+            label="Hear Barnaby welcome"
+            testId="shelf-barnaby"
+            onTap={() => props.onTapBarnaby()}
+          />
+          <h1 class={styles.heading}>Storytime Theater</h1>
+        </div>
         <div class={styles.controls}>
           <button
             type="button"
             class={styles.langBtn}
             data-testid="word-lang-toggle"
-            aria-label="Switch word pop language"
+            aria-label="Switch word sparkle language"
             onClick={() => props.onCycleWordLang()}
           >
             {LANG_LABEL[props.wordLang]}
@@ -65,7 +68,6 @@ export function StoryShelf(props: StoryShelfProps): JSX.Element {
             <StoryCard
               story={story}
               earned={Boolean(props.stars[story.id])}
-              class={styles.shelfCard}
               onPick={(picked) => props.onPickStory(picked)}
             />
           )}

@@ -7,12 +7,14 @@ export {
 } from "./App";
 export { StoryCard, type StoryCardProps } from "./components/StoryCard";
 export { TheaterAudio, type AudioManifest, type TheaterAudioOptions } from "./audio/sound";
-export {
-  DEFAULT_STORY_ASSET_BASE,
-  backdropAssetPath,
-  propAssetPath,
-  puppetAssetPath,
-  puppetImageByName,
-  storyAsset,
-} from "./model/engine";
-export type { CatalogStory, StoryCatalog, StoryDef, WordLang } from "./model/types";
+export { DEFAULT_STORY_ASSET_BASE, hostAvatarPath, storyAsset } from "./model/engine";
+export type {
+  ArtStyleId,
+  AtmosphereId,
+  CatalogStory,
+  FoleyKind,
+  StoryCatalog,
+  StoryDef,
+  StoryScene,
+  WordLang,
+} from "./model/types";

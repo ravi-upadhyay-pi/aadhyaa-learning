@@ -19,7 +19,7 @@ function AppShell(): JSX.Element {
     return cur.view === "activity" ? cur : null;
   };
   const earnedStoryStars = (): number => Object.values(ctx.storyStars()).filter(Boolean).length;
-  const totalStories = (): number => ctx.catalog()?.stories.length ?? 8;
+  const totalStories = (): number => ctx.catalog()?.stories.length ?? 4;
   return (
     <Switch
       fallback={
@@ -52,11 +52,14 @@ function AppShell(): JSX.Element {
             timing={ctx.timing}
             assetBase={ctx.storyAssetBase}
             soundEnabled={() => !ctx.switches().muted && ctx.switches().voice}
+            musicEnabled={() => !ctx.switches().muted && ctx.switches().music}
             wordLang={ctx.wordLang}
             stars={ctx.storyStars}
             onEarnStar={ctx.earnStoryStar}
             onToggleSound={ctx.toggleMasterSound}
+            onToggleMusic={() => ctx.toggleChannel("music")}
             onCycleWordLang={ctx.cycleWordLang}
+            onSelectStory={ctx.openStory}
             onExitStory={ctx.goHome}
           />
         )}

@@ -1,7 +1,7 @@
 load("@rules_rolldown//:defs.bzl", "rolldown_lib", "rolldown_test")
 load("//:site.bzl", "asset_dir")
 
-# Pure TypeScript story graph state machine, validator, and actor/prop transition diffing.
+# Pure TypeScript Cinema Storybook v3 state transitions, phrase lookup, and validator.
 rolldown_lib(
     name = "model",
     srcs = glob(["model/*.ts"]),
@@ -9,7 +9,7 @@ rolldown_lib(
     deps = ["//core:core"],
 )
 
-# Pre-baked clip playback, Web Speech voice profiles, and effects routed through @aadhyaa/core.
+# Multi-track looping music, pausable narration, drift-free clock, and parallel foley.
 rolldown_lib(
     name = "audio",
     srcs = glob(["audio/*.ts"]),
@@ -21,15 +21,13 @@ rolldown_lib(
     ],
 )
 
-# Modular Solid v2 living-storyboard UI, persistent stage layers, and controller.
+# Full-bleed Cinema Storybook v3 UI, ambient canvas, interactive hotspots, and controller.
 rolldown_lib(
     name = "ui",
     srcs = glob([
         "components/*.tsx",
+        "components/*.ts",
         "components/*.module.css",
-        "components/stage/*.tsx",
-        "components/stage/*.ts",
-        "components/stage/*.module.css",
         "controller/*.ts",
     ]) + [
         "App.tsx",
@@ -52,7 +50,7 @@ rolldown_lib(
     ],
 )
 
-# Pre-baked 10-voice MP3 cast, WebP stage/puppet/prop artwork, and Living Storyboard v2 JSON packs.
+# Bespoke multi-style WebP plates, looping stereo music scores, multi-voice scene MP3s, and v3 JSON packs.
 ASSET_SRCS = glob([
     "audio/*.json",
     "audio/**/*.mp3",
@@ -71,11 +69,10 @@ TEST_STATIC_FILES = {file: file for file in ASSET_SRCS} | {
     "tts": "//tts:assets",
 }
 
-# Node suite validating story graph integrity and state transitions across all story JSON packs.
+# Node suite validating v3 catalog, story schemas, phrase timings, hotspot bounds, and zero orphan media.
 rolldown_test(
     name = "engine_test",
     srcs = ["tests/engine.test.ts"],
-    # Associate :model so tests import internal engine helpers directly.
     associates = [":model"],
     env = "node",
     static_files = {file: file for file in ASSET_SRCS},
@@ -83,7 +80,7 @@ rolldown_test(
     deps = ["//core:core"],
 )
 
-# Fast Happy DOM component suite verifying stage transitions, Pause choices, and Rewind flow.
+# Fast Happy DOM suite verifying phrase highlight, non-blocking hotspots, exit guard, and finale flow.
 rolldown_test(
     name = "ui_dom_test",
     srcs = ["tests/theater.test.tsx"],
@@ -98,7 +95,7 @@ rolldown_test(
     ],
 )
 
-# Real Chrome integration test serving live story artwork, baked audio, and TTS assets.
+# Real Chrome integration test serving live v3 artwork, music scores, narration, and layout collision checks.
 rolldown_test(
     name = "browser_test",
     srcs = ["tests/theater.browser.test.tsx"],

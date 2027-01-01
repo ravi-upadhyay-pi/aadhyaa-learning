@@ -8,7 +8,7 @@ import {
   coveAsset,
   type ActivityMeta,
 } from "@aadhyaa/letter_cove_ui";
-import { StoryCard, puppetImageByName, type WordLang } from "@aadhyaa/storytime_ui";
+import { StoryCard, hostAvatarPath, type WordLang } from "@aadhyaa/storytime_ui";
 import { useApp } from "./AppContext";
 import styles from "./HomeScreen.module.css";
 
@@ -77,7 +77,7 @@ export function HomeScreen(): JSX.Element {
         <div class={styles.brandGroup}>
           <HelperAvatar
             placement="header"
-            src={puppetImageByName("barnaby", ctx.storyAssetBase)}
+            src={hostAvatarPath(ctx.storyAssetBase)}
             label="Tap Barnaby for welcome"
             testId="home-barnaby"
             onTap={ctx.tapHomeBarnaby}

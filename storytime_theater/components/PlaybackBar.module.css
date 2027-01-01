@@ -1,0 +1,262 @@
+.topBar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding:
+    calc(8px + env(safe-area-inset-top, 0px))
+    calc(12px + env(safe-area-inset-right, 0px))
+    6px
+    calc(12px + env(safe-area-inset-left, 0px));
+  pointer-events: none;
+}
+
+.exitBtn,
+.toggleBtn,
+.ctrlBtn,
+.playBtn,
+.autoPill,
+.dotBtn {
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid rgba(255, 250, 236, 0.3);
+  background: rgba(12, 16, 26, 0.62);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: #fffdf5;
+  transition: transform 0.14s ease, background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.exitBtn:active,
+.toggleBtn:active,
+.ctrlBtn:active,
+.playBtn:active,
+.autoPill:active {
+  transform: scale(0.93);
+}
+
+.exitBtn {
+  min-width: 44px;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.exitConfirm {
+  position: relative;
+  z-index: 60;
+  background: #d97706;
+  border-color: #fde68a;
+  color: #fffdf5;
+  font-size: 13px;
+  padding: 0 14px;
+  white-space: nowrap;
+}
+
+.exitLabel {
+  line-height: 1.2;
+}
+
+.dots {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+}
+
+.dotBtn {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.dotVisual {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: rgba(255, 250, 236, 0.42);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+  transition: width 220ms ease, background-color 220ms ease;
+}
+
+.dotVisited .dotVisual {
+  background: rgba(255, 226, 138, 0.72);
+}
+
+.dotCurrent .dotVisual {
+  width: 24px;
+  background: #ffe082;
+}
+
+.toggles {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.toggleBtn {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.toggleOff {
+  opacity: 0.56;
+  border-color: rgba(255, 250, 236, 0.16);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 6px;
+  pointer-events: auto;
+}
+
+.ctrlBtn {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.ctrlBtn:disabled {
+  opacity: 0.36;
+  cursor: default;
+}
+
+.playBtn {
+  width: 52px;
+  height: 52px;
+  border-radius: 999px;
+  border: 2px solid #fff3c4;
+  background: linear-gradient(180deg, #ffd466 0%, #ea9f26 100%);
+  color: #2b1806;
+  font-size: 18px;
+  font-weight: 900;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.38);
+}
+
+.autoPill {
+  min-width: 60px;
+  height: 44px;
+  padding: 0 13px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+
+.autoOn {
+  border-color: rgba(255, 226, 138, 0.65);
+  background: rgba(255, 226, 138, 0.22);
+  color: #ffe8a3;
+}
+
+.nextBtn {
+  position: relative;
+}
+
+.nextCountdown {
+  border-color: rgba(255, 226, 138, 0.38);
+}
+
+.arcSvg {
+  position: absolute;
+  inset: -2px;
+  width: calc(100% + 4px);
+  height: calc(100% + 4px);
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+.arcTrack {
+  fill: none;
+  stroke: rgba(255, 250, 236, 0.16);
+  stroke-width: 2.5;
+}
+
+.arcFill {
+  fill: none;
+  stroke: #ffe082;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 132;
+  stroke-dashoffset: 132;
+  animation: countdownArc 2200ms linear forwards;
+}
+
+@keyframes countdownArc {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (max-width: 1024px) {
+  .ctrlBtn,
+  .playBtn,
+  .exitBtn,
+  .autoPill {
+    min-width: 48px;
+    min-height: 48px;
+  }
+
+  .playBtn {
+    width: 54px;
+    height: 54px;
+  }
+}
+
+@media (max-width: 560px) and (max-aspect-ratio: 3/4) {
+  .topDots {
+    display: none;
+  }
+
+  .exitConfirm {
+    max-width: 196px;
+    font-size: 12px;
+  }
+
+  .ctrlBtn,
+  .autoPill {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .playBtn {
+    width: 52px;
+    height: 52px;
+  }
+
+  .controls {
+    gap: 10px;
+    margin-top: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arcFill {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}

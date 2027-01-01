@@ -2,42 +2,53 @@ import { createEffect, createMemo, createSignal, onSettled, untrack } from "soli
 import { TheaterAudio, type SpeechRequest } from "../audio/sound";
 import {
   DEFAULT_STORY_ASSET_BASE,
-  advanceSession,
-  backdropAssetPath,
-  collectStoryAssets,
-  completeRewind,
+  activePhraseIndex,
   createSession,
-  pickChoice,
-  propAssetPath,
-  puppetImageByName,
+  discoveredHotspotCount,
+  goToScene,
+  isCountGroupComplete,
+  nextScene,
+  nextStoryId,
+  prevScene,
+  recordHotspotDiscovery,
+  setPlaying,
   storyAsset,
-  storyProgress,
+  toggleAutoAdvance,
+  toggleCaptions,
+  totalHotspotCount,
 } from "../model/engine";
 import { loadPrefs, savePrefs } from "../model/storage";
 import type {
   CatalogStory,
-  ChoiceDef,
   FoleyKind,
-  PauseNode,
+  SceneHotspot,
   StoryCatalog,
   StoryDef,
+  StoryScene,
   TheaterPrefs,
-  TheaterSession,
+  TheaterState,
   WordLang,
-  WordPopDef,
+  WordSparkle,
 } from "../model/types";
+import type { BurstTrigger } from "../components/AmbientCanvas";
 
 export interface TheaterAudioPort {
   setEnabled(enabled: boolean): void;
+  setMusicEnabled(enabled: boolean): void;
   loadManifest(): Promise<void>;
   stopSpeech(): void;
+  pauseSpeech(): boolean;
+  resumeSpeech(): boolean;
+  getPlaybackTimeMs(): number;
+  startMusic(trackRelPath: string): Promise<void>;
+  stopMusic(): void;
   speak(req: SpeechRequest): void;
-  playFoley(kind: FoleyKind): void;
+  playFoley(kind: FoleyKind, pitchStep?: number): void;
 }
 
 export interface TheaterTiming {
-  mutedBeatDwellMs?: number;
   autoAdvanceMs?: number;
+  mutedBeatDwellMs?: number;
 }
 
 export interface TheaterAppProps {
@@ -49,12 +60,15 @@ export interface TheaterAppProps {
   timing?: TheaterTiming;
   assetBase?: string;
   soundEnabled?: () => boolean;
+  musicEnabled?: () => boolean;
   wordLang?: () => WordLang;
   stars?: () => Record<string, boolean>;
   onEarnStar?: (storyId: string) => void;
   onToggleSound?: () => void;
+  onToggleMusic?: () => void;
   onCycleWordLang?: () => void;
   onExitStory?: () => void;
+  onSelectStory?: (storyId: string) => void;
 }
 
 export type { SpeechRequest };
@@ -62,60 +76,54 @@ export type { SpeechRequest };
 export interface TheaterController {
   prefs: () => TheaterPrefs;
   catalog: () => StoryCatalog | null;
-  session: () => TheaterSession | null;
-  highlightedChoice: () => string | null;
-  currentPause: () => PauseNode | null;
-  showNextArrow: () => boolean;
-  progressPercent: () => number;
+  state: () => TheaterState | null;
+  currentScene: () => StoryScene | null;
+  activePhraseIdx: () => number;
+  countdownActive: () => boolean;
+  foundCount: () => number;
+  totalCount: () => number;
+  nextStoryTarget: () => string | null;
+  bindBurst: (trigger: BurstTrigger) => void;
   openStory: (item: CatalogStory) => Promise<void>;
   goToShelf: () => void;
+  seekScene: (index: number) => void;
   next: () => void;
-  pickChoice: (choice: ChoiceDef) => void;
-  hearChoice: (choice: ChoiceDef) => void;
-  spinStart: () => void;
-  completeRewind: () => void;
-  tapPuppet: (puppetId: string) => void;
-  tapProp: (propId: string) => void;
-  tapWordPop: (pop: WordPopDef) => void;
-  tapShelfBarnaby: () => void;
-  replayVoice: () => void;
+  prev: () => void;
+  replayScene: () => void;
   replayStory: () => void;
+  togglePlay: () => void;
+  toggleAuto: () => void;
+  toggleCaptionVisibility: () => void;
+  tapHotspot: (hotspot: SceneHotspot) => void;
+  tapWordSparkle: (sparkle: WordSparkle) => void;
+  tapShelfBarnaby: () => void;
+  openNextStory: () => void;
   toggleSound: () => void;
+  toggleMusic: () => void;
   cycleWordLang: () => void;
 }
 
 const LANG_ORDER: WordLang[] = ["en", "both", "kn"];
-const DEFAULT_MUTED_BEAT_DWELL_MS = 1200;
-const DEFAULT_MUTED_AUTO_ADVANCE_MS = 1800;
-const DEFAULT_SPOKEN_AUTO_ADVANCE_MS = 520;
-const CHOICE_CASCADE_GAP_MS = 220;
+const DEFAULT_AUTO_ADVANCE_MS = 2200;
 
-const PROP_FOLEY: Partial<Record<string, FoleyKind>> = {
-  prop_lantern: "starCollect",
-  prop_treasure_map: "cardboardFlip",
-  prop_cozy_towel: "splash",
-  prop_splashed_painting: "splat",
-  prop_rainbow_painting: "starCollect",
-  prop_red_ball: "puppetHop",
-  prop_teacup_cracked: "softBonk",
-  prop_blocks_tumbled: "softBonk",
-  prop_blocks_castle: "starCollect",
-};
-
-/** Orchestrates theater session state, audio playback, timers, URL deep-links, and keyboard shortcuts. */
+/** Orchestrates Cinema Storybook v3 playback, multi-track music, phrase timing, and non-blocking hotspots. */
 export function useTheaterController(props: TheaterAppProps): TheaterController {
   const assetBase = untrack(() => props.assetBase) ?? DEFAULT_STORY_ASSET_BASE;
   const audio: TheaterAudioPort = untrack(() => props.audio) ?? new TheaterAudio({ assetBase });
-  const mutedBeatDwellMs =
-    untrack(() => props.timing?.mutedBeatDwellMs) ?? DEFAULT_MUTED_BEAT_DWELL_MS;
-  const isControlledPrefs = untrack(() => Boolean(props.soundEnabled || props.wordLang || props.stars));
+  const isControlledPrefs = untrack(() =>
+    Boolean(props.soundEnabled || props.musicEnabled || props.wordLang || props.stars),
+  );
   const [localPrefs, setLocalPrefs] = createSignal(loadPrefs());
   const soundEnabled = (): boolean => (props.soundEnabled ? props.soundEnabled() : localPrefs().sound);
+  const musicEnabled = (): boolean => (props.musicEnabled ? props.musicEnabled() : localPrefs().music);
   const wordLang = (): WordLang => (props.wordLang ? props.wordLang() : localPrefs().wordLang);
   const stars = (): Record<string, boolean> => (props.stars ? props.stars() : localPrefs().stars);
   const prefs = (): TheaterPrefs => ({
     sound: soundEnabled(),
+    music: musicEnabled(),
     wordLang: wordLang(),
+    showCaptions: state()?.showCaptions ?? localPrefs().showCaptions,
+    autoAdvance: state()?.autoAdvance ?? localPrefs().autoAdvance,
     stars: stars(),
   });
   const hasExternalCatalog = untrack(() => Boolean(props.catalog));
@@ -124,23 +132,33 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
   );
   const catalog = (): StoryCatalog | null => (props.catalog ? props.catalog() : localCatalog());
   const initialStory = untrack(() => props.initialStory);
-  const [session, setSession] = createSignal<TheaterSession | null>(
-    initialStory ? createSession(initialStory) : null,
+  const [state, setState] = createSignal<TheaterState | null>(
+    initialStory
+      ? createSession(initialStory, {
+          autoAdvance: localPrefs().autoAdvance,
+          showCaptions: localPrefs().showCaptions,
+        })
+      : null,
   );
-  const [beatSpoken, setBeatSpoken] = createSignal(false);
-  const [highlightedChoice, setHighlightedChoice] = createSignal<string | null>(null);
+  const [phraseIdx, setPhraseIdx] = createSignal(0);
+  const [sceneFinished, setSceneFinished] = createSignal(false);
   const [loadingStoryId, setLoadingStoryId] = createSignal<string | null>(null);
-  // Monotonic token invalidates stale voice cascades and dwell timers across rapid navigation.
-  let cascadeToken = 0;
-  let autoTimer: number | null = null;
+  let burstFn: BurstTrigger | null = null;
+  let speechToken = 0;
+  let advanceTimer: ReturnType<typeof setTimeout> | null = null;
+  let mutedTimer: ReturnType<typeof setTimeout> | null = null;
+  let mutedStartedAt = 0;
   let storyLoadToken = 0;
   let storyLoadAbort: AbortController | null = null;
-  const clearTimers = (): void => {
-    cascadeToken++;
-    setHighlightedChoice(null);
-    if (autoTimer !== null) {
-      window.clearTimeout(autoTimer);
-      autoTimer = null;
+  const autoAdvanceDelay = (): number => props.timing?.autoAdvanceMs ?? DEFAULT_AUTO_ADVANCE_MS;
+  const clearAdvanceTimers = (): void => {
+    if (advanceTimer !== null) {
+      globalThis.clearTimeout(advanceTimer);
+      advanceTimer = null;
+    }
+    if (mutedTimer !== null) {
+      globalThis.clearTimeout(mutedTimer);
+      mutedTimer = null;
     }
   };
   const cancelStoryLoad = (): void => {
@@ -149,181 +167,65 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
     storyLoadAbort = null;
     setLoadingStoryId(null);
   };
-  const autoAdvanceDelay = (muted: boolean): number =>
-    props.timing?.autoAdvanceMs ??
-    (muted ? DEFAULT_MUTED_AUTO_ADVANCE_MS : DEFAULT_SPOKEN_AUTO_ADVANCE_MS);
-  const scheduleUhohAdvance = (myCascade: number, muted: boolean): void => {
-    autoTimer = window.setTimeout(() => {
-      if (cascadeToken !== myCascade) return;
-      const latest = session();
-      if (!latest || latest.phase !== "uhoh") return;
-      const nextSession = advanceSession(latest);
-      setSession(nextSession);
-      speakNode(nextSession);
-    }, autoAdvanceDelay(muted));
+  const scheduleAutoAdvance = (myToken: number): void => {
+    clearAdvanceTimers();
+    const cur = state();
+    if (!cur || !cur.autoAdvance || cur.phase !== "playing") return;
+    advanceTimer = globalThis.setTimeout(() => {
+      if (speechToken !== myToken) return;
+      const latest = state();
+      if (!latest || latest.phase !== "playing" || !latest.autoAdvance) return;
+      transitionTo(nextScene(latest));
+    }, autoAdvanceDelay());
   };
-  const scheduleReplyAdvance = (myCascade: number, muted: boolean): void => {
-    autoTimer = window.setTimeout(() => {
-      if (cascadeToken !== myCascade) return;
-      const latest = session();
-      if (latest && latest.phase === "reply") next();
-    }, autoAdvanceDelay(muted));
-  };
-  const finishInterruptedPhase = (cur: TheaterSession, myCascade: number, muted: boolean): void => {
-    if (cur.phase === "beat") setBeatSpoken(true);
-    else if (cur.phase === "uhoh") scheduleUhohAdvance(myCascade, muted);
-    else if (cur.phase === "reply") scheduleReplyAdvance(myCascade, muted);
-  };
-  const speakReaction = (req: Omit<SpeechRequest, "onDone">): void => {
-    const cur = session();
-    clearTimers();
-    const myCascade = ++cascadeToken;
-    const muted = !soundEnabled();
+  const startScenePlayback = (cur: TheaterState): void => {
+    clearAdvanceTimers();
+    const myToken = ++speechToken;
+    setSceneFinished(false);
+    setPhraseIdx(0);
+    if (cur.phase === "finale") {
+      audio.stopSpeech();
+      audio.playFoley("applauseClap");
+      if (!stars()[cur.story.id]) {
+        if (props.onEarnStar) props.onEarnStar(cur.story.id);
+        else setLocalPrefs((p) => ({ ...p, stars: { ...p.stars, [cur.story.id]: true } }));
+      }
+      if (!soundEnabled()) return;
+      audio.speak({
+        text: cur.story.finale_line,
+        speaker: "Narrator",
+        audioKey: cur.story.finale_audio_key,
+      });
+      return;
+    }
+    const scene = cur.story.scenes[cur.sceneIndex];
+    if (!scene || cur.phase === "paused") return;
+    if (!soundEnabled()) {
+      const dwell = props.timing?.mutedBeatDwellMs ?? scene.duration_ms;
+      mutedStartedAt = performance.now();
+      mutedTimer = globalThis.setTimeout(() => {
+        if (speechToken !== myToken) return;
+        setSceneFinished(true);
+        scheduleAutoAdvance(myToken);
+      }, dwell);
+      return;
+    }
+    const fullText = scene.phrases.map((phrase) => phrase.text).join(" ");
     audio.speak({
-      ...req,
+      text: fullText,
+      speaker: "Narrator",
+      audioKey: scene.audio_key,
       onDone: () => {
-        if (cascadeToken !== myCascade || !cur) return;
-        const latest = session();
-        if (!latest || latest.phase !== cur.phase || latest.nodeId !== cur.nodeId) return;
-        finishInterruptedPhase(latest, myCascade, muted);
+        if (speechToken !== myToken) return;
+        setSceneFinished(true);
+        scheduleAutoAdvance(myToken);
       },
     });
   };
-  /** Reads Pause choices sequentially while highlighting each active choice card. */
-  const readChoiceCascade = (choices: ChoiceDef[], index: number, myCascade: number): void => {
-    if (cascadeToken !== myCascade || !soundEnabled() || index >= choices.length) {
-      setHighlightedChoice(null);
-      return;
-    }
-    const choice = choices[index];
-    setHighlightedChoice(choice.id);
-    audio.speak({
-      text: choice.spoken,
-      speaker: "barnaby",
-      onDone: () => {
-        if (cascadeToken !== myCascade || !soundEnabled()) return;
-        autoTimer = window.setTimeout(
-          () => readChoiceCascade(choices, index + 1, myCascade),
-          CHOICE_CASCADE_GAP_MS,
-        );
-      },
-    });
+  const transitionTo = (nextState: TheaterState): void => {
+    setState(nextState);
+    startScenePlayback(nextState);
   };
-  const speakNode = (cur: TheaterSession): void => {
-    clearTimers();
-    setBeatSpoken(false);
-    const myCascade = ++cascadeToken;
-    const muted = !soundEnabled();
-    if (cur.phase === "beat") {
-      if (cur.node.transition === "curtain_open") audio.playFoley("curtainSwoosh");
-      else if (cur.node.sfx) audio.playFoley(cur.node.sfx);
-      if (muted) {
-        autoTimer = window.setTimeout(() => {
-          if (cascadeToken === myCascade) setBeatSpoken(true);
-        }, mutedBeatDwellMs);
-        return;
-      }
-      audio.speak({
-        text: cur.node.text,
-        speaker: cur.node.speaker,
-        audioKey: cur.node.audio_key,
-        onDone: () => {
-          if (cascadeToken === myCascade) setBeatSpoken(true);
-        },
-      });
-      return;
-    }
-    if (cur.phase === "uhoh") {
-      if (cur.node.sfx) audio.playFoley(cur.node.sfx);
-      if (muted) {
-        scheduleUhohAdvance(myCascade, true);
-        return;
-      }
-      audio.speak({
-        text: cur.node.text,
-        speaker: cur.node.speaker,
-        audioKey: cur.node.audio_key,
-        onDone: () => {
-          if (cascadeToken === myCascade) scheduleUhohAdvance(myCascade, false);
-        },
-      });
-      return;
-    }
-    if (cur.phase === "pause") {
-      if (muted) return;
-      audio.speak({
-        text: cur.node.prompt,
-        speaker: "barnaby",
-        audioKey: cur.node.audio_key,
-        onDone: () => {
-          if (cascadeToken !== myCascade || !soundEnabled()) return;
-          readChoiceCascade(cur.node.choices, 0, myCascade);
-        },
-      });
-      return;
-    }
-    if (cur.phase === "reply") {
-      audio.playFoley(cur.replyWasWise ? "chimeWarm" : "puppetHop");
-      if (muted) {
-        scheduleReplyAdvance(myCascade, true);
-        return;
-      }
-      audio.speak({
-        text: cur.replyText,
-        speaker: "barnaby",
-        audioKey: cur.replyAudioKey,
-        onDone: () => {
-          if (cascadeToken === myCascade) scheduleReplyAdvance(myCascade, false);
-        },
-      });
-      return;
-    }
-    if (cur.phase === "rewind") {
-      if (muted) return;
-      audio.speak({
-        text:
-          cur.pendingRewindPrompt ||
-          "Hmm, did that help? Spin our magic time wheel to go back and try another way!",
-        speaker: "barnaby",
-        audioKey: cur.pendingRewindPrompt ? undefined : "shared/crank_prompt",
-      });
-      return;
-    }
-    audio.playFoley(cur.node.sfx ?? "applauseClap");
-    if (!stars()[cur.story.id]) {
-      if (props.onEarnStar) props.onEarnStar(cur.story.id);
-      else setLocalPrefs((p) => ({ ...p, stars: { ...p.stars, [cur.story.id]: true } }));
-    }
-    if (muted) return;
-    audio.speak({
-      text: cur.node.takeaway_rhyme,
-      speaker: "barnaby",
-      audioKey: cur.node.audio_key,
-    });
-  };
-  createEffect(
-    () => localPrefs(),
-    (nextPrefs, prevPrefs) => {
-      if (isControlledPrefs) return;
-      if (prevPrefs !== undefined || !props.audio) audio.setEnabled(nextPrefs.sound);
-      if (prevPrefs !== undefined) savePrefs(nextPrefs);
-    },
-  );
-  createEffect(
-    () => soundEnabled(),
-    (nextSound, prevSound) => {
-      if (prevSound === undefined || nextSound === prevSound) return;
-      if (!nextSound) audio.stopSpeech();
-      // Re-narrate the active beat when sound is toggled back on mid-line.
-      untrack(() => {
-        const cur = session();
-        if (cur && ((cur.phase === "beat" && !beatSpoken()) || cur.phase === "uhoh" || cur.phase === "reply")) {
-          speakNode(cur);
-        }
-      });
-    },
-  );
-  /** Fetches and launches a story pack while aborting any superseded in-flight request. */
   const openStoryById = async (storyId: string): Promise<void> => {
     if (loadingStoryId() === storyId) return;
     cancelStoryLoad();
@@ -331,7 +233,7 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
     const controller = new AbortController();
     storyLoadAbort = controller;
     setLoadingStoryId(storyId);
-    clearTimers();
+    clearAdvanceTimers();
     audio.stopSpeech();
     try {
       const resp = await fetch(storyAsset(`stories/${storyId}.json`, assetBase), {
@@ -344,9 +246,12 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
       const story = (await resp.json()) as StoryDef;
       if (storyLoadToken !== myToken || controller.signal.aborted) return;
       preloadStoryImages(story, assetBase);
-      const nextSession = createSession(story);
-      setSession(nextSession);
-      speakNode(nextSession);
+      const nextSession = createSession(story, {
+        autoAdvance: state()?.autoAdvance ?? localPrefs().autoAdvance,
+        showCaptions: state()?.showCaptions ?? localPrefs().showCaptions,
+      });
+      if (soundEnabled() && musicEnabled()) void audio.startMusic(story.music_track);
+      transitionTo(nextSession);
     } catch {
       if (props.onExitStory && !controller.signal.aborted) props.onExitStory();
     } finally {
@@ -359,106 +264,134 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
   const openStory = (item: CatalogStory): Promise<void> => openStoryById(item.id);
   const goToShelf = (): void => {
     cancelStoryLoad();
-    clearTimers();
-    setBeatSpoken(false);
+    clearAdvanceTimers();
+    speechToken++;
     audio.stopSpeech();
-    audio.playFoley("curtainSwoosh");
-    setSession(null);
+    audio.stopMusic();
+    setState(null);
     props.onExitStory?.();
   };
+  const seekScene = (index: number): void => {
+    const cur = state();
+    if (!cur) return;
+    audio.playFoley("pageTurn");
+    transitionTo(goToScene(cur, index));
+  };
   const next = (): void => {
-    const cur = session();
+    const cur = state();
     if (!cur) return;
-    clearTimers();
-    audio.stopSpeech();
-    const nextSession = advanceSession(cur);
-    setSession(nextSession);
-    speakNode(nextSession);
+    audio.playFoley("pageTurn");
+    transitionTo(nextScene(cur));
   };
-  const handlePickChoice = (choice: ChoiceDef): void => {
-    const cur = session();
-    if (!cur || cur.phase !== "pause") return;
-    clearTimers();
-    audio.stopSpeech();
-    const result = pickChoice(cur, choice.id);
-    if (!result) return;
-    setSession(result.session);
-    if (result.choice.outcome === "hint_retry") {
-      audio.playFoley("softBonk");
-      if (!soundEnabled()) return;
-      audio.speak({
-        text: result.choice.reply ?? "",
-        speaker: "barnaby",
-        audioKey: result.choice.reply_audio_key,
-      });
-      return;
-    }
-    speakNode(result.session);
+  const prev = (): void => {
+    const cur = state();
+    if (!cur) return;
+    audio.playFoley("pageTurn");
+    transitionTo(prevScene(cur));
   };
-  const hearChoice = (choice: ChoiceDef): void => {
-    clearTimers();
-    setHighlightedChoice(choice.id);
-    audio.playFoley("puppetHop");
-    if (!soundEnabled()) {
-      autoTimer = window.setTimeout(
-        () => setHighlightedChoice((cur) => (cur === choice.id ? null : cur)),
-        600,
-      );
-      return;
-    }
-    audio.speak({
-      text: choice.spoken,
-      speaker: "barnaby",
-      onDone: () => setHighlightedChoice((cur) => (cur === choice.id ? null : cur)),
+  const replayScene = (): void => {
+    const cur = state();
+    if (!cur) return;
+    transitionTo(setPlaying(cur, true));
+  };
+  const replayStory = (): void => {
+    const cur = state();
+    if (!cur) return;
+    const fresh = createSession(cur.story, {
+      autoAdvance: cur.autoAdvance,
+      showCaptions: cur.showCaptions,
     });
+    if (soundEnabled() && musicEnabled()) void audio.startMusic(cur.story.music_track);
+    transitionTo(fresh);
   };
-  const spinStart = (): void => {
-    audio.playFoley("crankRewind");
+  const togglePlay = (): void => {
+    const cur = state();
+    if (!cur || cur.phase === "finale") return;
+    if (cur.phase === "playing") {
+      clearAdvanceTimers();
+      audio.pauseSpeech();
+      setState(setPlaying(cur, false));
+      return;
+    }
+    const resumedState = setPlaying(cur, true);
+    setState(resumedState);
+    if (sceneFinished()) {
+      scheduleAutoAdvance(speechToken);
+      return;
+    }
+    if (soundEnabled() && audio.resumeSpeech()) return;
+    startScenePlayback(resumedState);
   };
-  const handleCompleteRewind = (): void => {
-    const cur = session();
+  const toggleAuto = (): void => {
+    const cur = state();
     if (!cur) return;
-    const nextSession = completeRewind(cur);
-    setSession(nextSession);
-    speakNode(nextSession);
+    const updated = toggleAutoAdvance(cur);
+    setState(updated);
+    if (!isControlledPrefs) setLocalPrefs((p) => ({ ...p, autoAdvance: updated.autoAdvance }));
+    if (updated.autoAdvance && sceneFinished() && updated.phase === "playing") {
+      scheduleAutoAdvance(speechToken);
+    } else if (!updated.autoAdvance) {
+      if (advanceTimer !== null) {
+        globalThis.clearTimeout(advanceTimer);
+        advanceTimer = null;
+      }
+    }
   };
-  const tapPuppet = (puppetId: string): void => {
-    audio.playFoley("puppetHop");
-    const line = catalog()?.puppet_reactions[puppetId] ?? "Hi Aadhyaa!";
-    speakReaction({ text: line, speaker: puppetId });
+  const toggleCaptionVisibility = (): void => {
+    const cur = state();
+    if (!cur) return;
+    const updated = toggleCaptions(cur);
+    setState(updated);
+    if (!isControlledPrefs) setLocalPrefs((p) => ({ ...p, showCaptions: updated.showCaptions }));
   };
-  const tapProp = (propId: string): void => {
-    audio.playFoley(PROP_FOLEY[propId] ?? "chimeWarm");
-    const line = catalog()?.prop_reactions?.[propId] ?? "Ooh, look at that story prop!";
-    speakReaction({ text: line, speaker: "barnaby" });
+  const tapHotspot = (hotspot: SceneHotspot): void => {
+    const cur = state();
+    if (!cur || cur.phase === "finale") return;
+    const scene = cur.story.scenes[cur.sceneIndex];
+    if (!scene) return;
+    const wasComplete = hotspot.countGroup ? isCountGroupComplete(cur, scene, hotspot.countGroup) : false;
+    const updated = recordHotspotDiscovery(cur, scene.id, hotspot.id);
+    setState(updated);
+    burstFn?.(hotspot.x, hotspot.y, hotspot.reaction);
+    audio.playFoley(hotspot.foley, hotspot.pitchStep ?? 0);
+    if (hotspot.countGroup && !wasComplete && isCountGroupComplete(updated, scene, hotspot.countGroup)) {
+      audio.playFoley("starCollect");
+    }
   };
-  const tapWordPop = (pop: WordPopDef): void => {
-    audio.playFoley("starCollect");
-    const useKn = wordLang() === "kn" && Boolean(pop.kn);
-    speakReaction({
-      text: useKn ? pop.kn! : pop.text,
-      speaker: "barnaby",
-      audioKey: useKn ? pop.audio_kn : pop.audio_en,
+  const tapWordSparkle = (sparkle: WordSparkle): void => {
+    audio.playFoley("starBell");
+    const cur = state();
+    if (!cur || !soundEnabled()) return;
+    if (cur.phase !== "paused" && !sceneFinished()) return;
+    const useKn = wordLang() === "kn";
+    audio.speak({
+      text: useKn ? sparkle.kn : sparkle.en,
+      speaker: "Narrator",
+      audioKey: useKn ? sparkle.audio_kn : sparkle.audio_en,
       lang: useKn ? "kn-IN" : "en-US",
     });
   };
   const tapShelfBarnaby = (): void => {
     audio.playFoley("puppetHop");
     audio.speak({
-      text: "Welcome to Storytime, Aadhyaa! Tap any storybook adventure to jump right in!",
+      text: "Welcome to Storytime Theater! Pick a picture book to begin.",
       speaker: "barnaby",
+      audioKey: catalog()?.host_welcome_key ?? "host/welcome",
     });
   };
-  const replayVoice = (): void => {
-    const cur = session();
-    if (cur) speakNode(cur);
-  };
-  const replayStory = (): void => {
-    const cur = session();
+  const openNextStory = (): void => {
+    const cur = state();
     if (!cur) return;
-    const fresh = createSession(cur.story);
-    setSession(fresh);
-    speakNode(fresh);
+    const targetId = nextStoryId(catalog(), cur.story.id);
+    if (!targetId) {
+      goToShelf();
+      return;
+    }
+    if (props.onSelectStory) {
+      props.onSelectStory(targetId);
+      return;
+    }
+    void openStoryById(targetId);
   };
   const toggleSound = (): void => {
     if (props.onToggleSound) {
@@ -466,6 +399,13 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
       return;
     }
     setLocalPrefs((p) => ({ ...p, sound: !p.sound }));
+  };
+  const toggleMusic = (): void => {
+    if (props.onToggleMusic) {
+      props.onToggleMusic();
+      return;
+    }
+    setLocalPrefs((p) => ({ ...p, music: !p.music }));
   };
   const cycleWordLang = (): void => {
     if (props.onCycleWordLang) {
@@ -478,16 +418,76 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
     }));
   };
   createEffect(
+    () => localPrefs(),
+    (nextPrefs, prevPrefs) => {
+      if (isControlledPrefs) return;
+      if (prevPrefs !== undefined || !props.audio) {
+        audio.setEnabled(nextPrefs.sound);
+        audio.setMusicEnabled(nextPrefs.music);
+      }
+      if (prevPrefs !== undefined) savePrefs(nextPrefs);
+    },
+  );
+  createEffect(
+    () => musicEnabled(),
+    (enabled, prev) => {
+      if (prev === undefined || enabled === prev) return;
+      audio.setMusicEnabled(enabled);
+      const cur = untrack(state);
+      if (enabled && soundEnabled() && cur) void audio.startMusic(cur.story.music_track);
+      else if (!enabled) audio.stopMusic();
+    },
+  );
+  createEffect(
+    () => soundEnabled(),
+    (enabled, prev) => {
+      if (prev === undefined || enabled === prev) return;
+      if (!enabled) {
+        audio.stopSpeech();
+        audio.stopMusic();
+      } else {
+        const cur = untrack(state);
+        if (cur && musicEnabled()) void audio.startMusic(cur.story.music_track);
+        if (cur && cur.phase === "playing" && !sceneFinished()) startScenePlayback(cur);
+      }
+    },
+  );
+  createEffect(
     () => props.storyId,
     (nextId, prevId) => {
       if (prevId !== undefined && nextId && nextId !== prevId) void openStoryById(nextId);
     },
   );
+  createEffect(
+    () => {
+      const cur = state();
+      return cur && cur.phase === "playing" && !sceneFinished() ? `${cur.story.id}:${cur.sceneIndex}` : null;
+    },
+    (activeKey) => {
+      if (!activeKey || typeof requestAnimationFrame !== "function") return;
+      let rafId = 0;
+      const tick = (): void => {
+        const cur = state();
+        if (!cur || cur.phase !== "playing") return;
+        const scene = cur.story.scenes[cur.sceneIndex];
+        const ms = soundEnabled() ? audio.getPlaybackTimeMs() : Math.max(0, performance.now() - mutedStartedAt);
+        const nextIdx = activePhraseIndex(scene, ms);
+        if (nextIdx >= 0 && nextIdx !== phraseIdx()) setPhraseIdx(nextIdx);
+        rafId = requestAnimationFrame(tick);
+      };
+      rafId = requestAnimationFrame(tick);
+      return () => cancelAnimationFrame(rafId);
+    },
+  );
   onSettled(() => {
     if (!props.audio) void audio.loadManifest();
-    const initial = session();
-    if (initial) speakNode(initial);
-    else if (props.storyId) void openStoryById(props.storyId);
+    const initial = state();
+    if (initial) {
+      if (soundEnabled() && musicEnabled()) void audio.startMusic(initial.story.music_track);
+      startScenePlayback(initial);
+    } else if (props.storyId) {
+      void openStoryById(props.storyId);
+    }
     const catalogAbort = new AbortController();
     if (!hasExternalCatalog && !localCatalog()) {
       fetch(storyAsset("stories/catalog.json", assetBase), { signal: catalogAbort.signal })
@@ -510,82 +510,85 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
         .catch(() => {});
     }
     const onKey = (event: KeyboardEvent): void => {
-      const cur = session();
+      const cur = state();
       if (!cur) return;
-      if (event.key === "Escape") {
-        goToShelf();
-      } else if (event.key === "r" || event.key === "R") {
-        replayVoice();
-      } else if (event.key === " " || event.key === "Enter" || event.key === "ArrowRight") {
-        if (cur.phase === "beat" && beatSpoken()) {
-          event.preventDefault();
-          next();
-        }
-      } else if (cur.phase === "pause" && ["1", "2", "3"].includes(event.key)) {
-        const choice = cur.node.choices[Number(event.key) - 1];
-        if (choice) handlePickChoice(choice);
+      if (event.key === "Escape") goToShelf();
+      else if (event.key === "r" || event.key === "R") replayScene();
+      else if (event.key === "c" || event.key === "C") toggleCaptionVisibility();
+      else if (event.key === "ArrowRight") next();
+      else if (event.key === "ArrowLeft") prev();
+      else if (event.key === " ") {
+        event.preventDefault();
+        togglePlay();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => {
       catalogAbort.abort();
       cancelStoryLoad();
-      clearTimers();
+      clearAdvanceTimers();
       audio.stopSpeech();
+      audio.stopMusic();
       window.removeEventListener("keydown", onKey);
     };
   });
-  const currentPause = createMemo((): PauseNode | null => {
-    const cur = session();
-    return cur?.phase === "pause" ? cur.node : null;
+  const currentScene = createMemo((): StoryScene | null => {
+    const cur = state();
+    return cur ? (cur.story.scenes[cur.sceneIndex] ?? null) : null;
   });
-  const showNextArrow = createMemo((): boolean => {
-    const cur = session();
-    return Boolean(cur && cur.phase === "beat" && beatSpoken());
+  const countdownActive = createMemo((): boolean => {
+    const cur = state();
+    return Boolean(cur && cur.phase === "playing" && cur.autoAdvance && sceneFinished());
   });
-  const progressPercent = createMemo((): number => {
-    const cur = session();
-    if (!cur) return 0;
-    const progress = storyProgress(cur);
-    return Math.round((progress.current / progress.total) * 100);
+  const foundCount = createMemo((): number => {
+    const cur = state();
+    return cur ? discoveredHotspotCount(cur) : 0;
+  });
+  const totalCount = createMemo((): number => {
+    const cur = state();
+    return cur ? totalHotspotCount(cur.story) : 0;
+  });
+  const nextStoryTarget = createMemo((): string | null => {
+    const cur = state();
+    return cur ? nextStoryId(catalog(), cur.story.id) : null;
   });
   return {
     prefs,
     catalog,
-    session,
-    highlightedChoice,
-    currentPause,
-    showNextArrow,
-    progressPercent,
+    state,
+    currentScene,
+    activePhraseIdx: phraseIdx,
+    countdownActive,
+    foundCount,
+    totalCount,
+    nextStoryTarget,
+    bindBurst: (trigger) => {
+      burstFn = trigger;
+    },
     openStory,
     goToShelf,
+    seekScene,
     next,
-    pickChoice: handlePickChoice,
-    hearChoice,
-    spinStart,
-    completeRewind: handleCompleteRewind,
-    tapPuppet,
-    tapProp,
-    tapWordPop,
-    tapShelfBarnaby,
-    replayVoice,
+    prev,
+    replayScene,
     replayStory,
+    togglePlay,
+    toggleAuto,
+    toggleCaptionVisibility,
+    tapHotspot,
+    tapWordSparkle,
+    tapShelfBarnaby,
+    openNextStory,
     toggleSound,
+    toggleMusic,
     cycleWordLang,
   };
 }
 
-/** Preloads all backdrops, puppet sprites, and props referenced across `story`. */
 function preloadStoryImages(story: StoryDef, assetBase: string): void {
   if (typeof Image === "undefined") return;
-  const assets = collectStoryAssets(story);
-  const urls = [
-    ...assets.backdrops.map((id) => backdropAssetPath(id, assetBase)),
-    ...assets.puppets.map((name) => puppetImageByName(name, assetBase)),
-    ...assets.props.map((id) => propAssetPath(id, assetBase)),
-  ];
-  for (const url of urls) {
+  for (const url of [story.cover_image, ...story.scenes.map((scene) => scene.image)]) {
     const img = new Image();
-    img.src = url;
+    img.src = storyAsset(url, assetBase);
   }
 }

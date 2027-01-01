@@ -125,6 +125,7 @@ export function AppProvider(props: AppProviderProps): JSX.Element {
   const openActivity = (activityId: ActivityId): void => {
     setShowSettings(false);
     theaterAudio.stopSpeech();
+    theaterAudio.stopMusic();
     unlockSharedAudio();
     coveSound.effects.tapPop();
     const nextRoute: AppRoute = { view: "activity", activityId };
@@ -133,6 +134,7 @@ export function AppProvider(props: AppProviderProps): JSX.Element {
   };
   const goHome = (): void => {
     theaterAudio.stopSpeech();
+    theaterAudio.stopMusic();
     coveSound.voice.stop();
     coveSound.ambience.stop();
     const nextRoute: AppRoute = { view: "home" };
@@ -143,15 +145,20 @@ export function AppProvider(props: AppProviderProps): JSX.Element {
     unlockSharedAudio();
     const nextMuted = !state().switches.muted;
     coveSound.setSwitch("muted", nextMuted);
-    if (nextMuted) theaterAudio.stopSpeech();
-    else coveSound.effects.tapPop();
+    if (nextMuted) {
+      theaterAudio.stopSpeech();
+      theaterAudio.stopMusic();
+    } else {
+      coveSound.effects.tapPop();
+    }
     updateState((prev) => ({ ...prev, switches: { ...coveSound.switches } }));
   };
   const toggleChannel = (name: SwitchName): void => {
     unlockSharedAudio();
     const nextVal = !state().switches[name];
     coveSound.setSwitch(name, nextVal);
-    if (!coveSound.mixer.isOn("voice")) theaterAudio.stopSpeech();
+    if (coveSound.switches.muted || !coveSound.switches.voice) theaterAudio.stopSpeech();
+    if (coveSound.switches.muted || !coveSound.switches.music) theaterAudio.stopMusic();
     updateState((prev) => ({ ...prev, switches: { ...coveSound.switches } }));
   };
   const setWordLang = (lang: WordLang): void => {
@@ -185,7 +192,11 @@ export function AppProvider(props: AppProviderProps): JSX.Element {
   const tapHomeBarnaby = (): void => {
     unlockSharedAudio();
     theaterAudio.playFoley("puppetHop");
-    theaterAudio.speak({ text: WELCOME_HOME_LINE, speaker: "barnaby" });
+    theaterAudio.speak({
+      text: WELCOME_HOME_LINE,
+      speaker: "barnaby",
+      audioKey: catalog()?.host_welcome_key ?? "host/welcome",
+    });
   };
   onSettled(() => {
     if (!props.theaterAudio) void theaterAudio.loadManifest();
@@ -203,6 +214,7 @@ export function AppProvider(props: AppProviderProps): JSX.Element {
       const parsed = parseUrlState(window.location.search);
       setShowSettings(false);
       theaterAudio.stopSpeech();
+      theaterAudio.stopMusic();
       coveSound.voice.stop();
       coveSound.ambience.stop();
       setRoute(parsed.route);
@@ -219,6 +231,7 @@ export function AppProvider(props: AppProviderProps): JSX.Element {
       window.removeEventListener("popstate", onPopState);
       window.removeEventListener("keydown", onKeyDown);
       theaterAudio.stopSpeech();
+      theaterAudio.stopMusic();
       if (!props.coveSound) coveSound.dispose();
     };
   });

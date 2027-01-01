@@ -1,12 +1,13 @@
 import { Show, untrack } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { IconButton, NextIcon, StageHud } from "@aadhyaa/ui";
-import { ChoiceDock } from "./components/ChoiceDock";
-import { CurtainCall } from "./components/CurtainCall";
-import { RewindCrank } from "./components/RewindCrank";
-import { Stage } from "./components/Stage";
+import { AmbientCanvas } from "./components/AmbientCanvas";
+import { StoryAssetBaseContext } from "./components/AssetBaseContext";
+import { CinemaStage } from "./components/CinemaStage";
+import { HotspotLayer } from "./components/HotspotLayer";
+import { ControlStrip, SceneDots, TopChrome } from "./components/PlaybackBar";
+import { StoryFinale } from "./components/StoryFinale";
+import { StoryRibbon } from "./components/StoryRibbon";
 import { StoryShelf } from "./components/StoryShelf";
-import { StoryAssetBaseContext } from "./components/stage/AssetBaseContext";
 import {
   useTheaterController,
   type SpeechRequest,
@@ -19,16 +20,15 @@ import styles from "./App.module.css";
 
 export type { SpeechRequest, TheaterAppProps, TheaterAudioPort, TheaterTiming };
 
-/** Interactive Living Storyboard v2 player showing either the Story Shelf or the full-screen stage. */
+/** Full-bleed Cinema Storybook v3 player showing either the flagship shelf or an active picture book. */
 export function TheaterApp(props: TheaterAppProps): JSX.Element {
-  // Resolved once on mount since asset URLs stay fixed per deployment.
   const assetBase = untrack(() => props.assetBase) ?? DEFAULT_STORY_ASSET_BASE;
   const ctrl = useTheaterController(props);
   return (
     <StoryAssetBaseContext value={assetBase}>
       <div class={styles.root}>
         <Show
-          when={ctrl.session()}
+          when={ctrl.state()}
           fallback={
             props.onExitStory ? (
               <div class={styles.playPage} data-testid="theater-loading" />
@@ -47,74 +47,91 @@ export function TheaterApp(props: TheaterAppProps): JSX.Element {
           }
         >
           {(cur) => (
-            <div class={styles.playPage} data-testid="theater-play">
-              <StageHud
-                overlay
-                homeLabel={props.onExitStory ? "Back to Home" : "Back to Story Shelf"}
-                homeTestId="home-btn"
-                replayTestId="replay-voice-btn"
-                onHome={ctrl.goToShelf}
-                onReplay={ctrl.replayVoice}
-                center={
-                  <div class={styles.progressTrack} aria-hidden="true">
-                    <div
-                      class={styles.progressFill}
-                      style={{ width: `${ctrl.progressPercent()}%` }}
-                    />
-                  </div>
-                }
+            <div
+              class={styles.playPage}
+              style={{ "--ribbon-tint": cur().story.ribbon_tint }}
+              data-testid="theater-play"
+            >
+              <TopChrome
+                sceneCount={cur().story.scenes.length}
+                sceneIndex={cur().sceneIndex}
+                musicEnabled={ctrl.prefs().music}
+                soundEnabled={ctrl.prefs().sound}
+                showCaptions={cur().showCaptions}
+                onExit={ctrl.goToShelf}
+                onSeek={ctrl.seekScene}
+                onToggleMusic={ctrl.toggleMusic}
+                onToggleSound={ctrl.toggleSound}
+                onToggleCaptions={ctrl.toggleCaptionVisibility}
               />
-              <div class={styles.stageWrap}>
-                <Stage
-                  backdrop={cur().backdrop}
-                  atmosphere={cur().atmosphere}
-                  timeOfDay={cur().timeOfDay}
-                  clouds={cur().clouds}
-                  puppets={cur().puppets}
-                  propsList={cur().props}
-                  activeSpeaker={cur().activeSpeaker}
-                  phase={cur().phase}
-                  wordPop={cur().wordPop}
-                  wordLang={ctrl.prefs().wordLang}
-                  onTapPuppet={ctrl.tapPuppet}
-                  onTapProp={ctrl.tapProp}
-                  onTapBarnaby={ctrl.replayVoice}
-                  onTapWordPop={ctrl.tapWordPop}
+              <Show when={ctrl.currentScene()}>
+                {(scene) => (
+                  <>
+                    <div class={styles.stageArea} data-testid="stage-area">
+                      <CinemaStage
+                        storyId={cur().story.id}
+                        scene={scene()}
+                        paused={cur().phase === "paused"}
+                      />
+                      <AmbientCanvas
+                        atmosphere={scene().atmosphere}
+                        paused={cur().phase === "paused"}
+                        onBindBurst={ctrl.bindBurst}
+                      />
+                      <Show when={cur().phase !== "finale"}>
+                        <HotspotLayer
+                          sceneId={scene().id}
+                          hotspots={scene().hotspots}
+                          discoveredIds={cur().discoveredHotspots[scene().id] ?? []}
+                          onTapHotspot={ctrl.tapHotspot}
+                        />
+                      </Show>
+                    </div>
+                    <Show when={cur().phase !== "finale"}>
+                      <div class={styles.bottomDock} data-testid="bottom-dock">
+                        <SceneDots
+                          sceneCount={cur().story.scenes.length}
+                          sceneIndex={cur().sceneIndex}
+                          onSeek={ctrl.seekScene}
+                          class={styles.mobileDots}
+                        />
+                        <Show when={cur().showCaptions}>
+                          <StoryRibbon
+                            scene={scene()}
+                            activePhraseIdx={ctrl.activePhraseIdx()}
+                            wordLang={ctrl.prefs().wordLang}
+                            onTapWordSparkle={ctrl.tapWordSparkle}
+                          />
+                        </Show>
+                        <ControlStrip
+                          playing={cur().phase === "playing"}
+                          autoAdvance={cur().autoAdvance}
+                          canPrev={cur().sceneIndex > 0}
+                          isLastScene={cur().sceneIndex >= cur().story.scenes.length - 1}
+                          countdownActive={ctrl.countdownActive()}
+                          onPrev={ctrl.prev}
+                          onReplay={ctrl.replayScene}
+                          onTogglePlay={ctrl.togglePlay}
+                          onToggleAuto={ctrl.toggleAuto}
+                          onNext={ctrl.next}
+                        />
+                      </div>
+                    </Show>
+                  </>
+                )}
+              </Show>
+              <Show when={cur().phase === "finale"}>
+                <StoryFinale
+                  title={cur().story.title}
+                  finaleLine={cur().story.finale_line}
+                  foundCount={ctrl.foundCount()}
+                  totalCount={ctrl.totalCount()}
+                  hasNextStory={ctrl.nextStoryTarget() !== null}
+                  onReplay={ctrl.replayStory}
+                  onNextStory={ctrl.openNextStory}
+                  onHome={ctrl.goToShelf}
                 />
-                <Show when={ctrl.currentPause()}>
-                  {(pause) => (
-                    <ChoiceDock
-                      choices={pause().choices}
-                      triedIds={cur().triedByPause[cur().nodeId] ?? []}
-                      highlightedId={ctrl.highlightedChoice()}
-                      onPick={ctrl.pickChoice}
-                      onHearChoice={ctrl.hearChoice}
-                    />
-                  )}
-                </Show>
-                <Show when={cur().phase === "rewind"}>
-                  <RewindCrank
-                    onSpinStart={ctrl.spinStart}
-                    onSpinDone={ctrl.completeRewind}
-                  />
-                </Show>
-                <Show when={cur().phase === "curtain_call"}>
-                  <CurtainCall onReplay={ctrl.replayStory} onShelf={ctrl.goToShelf} />
-                </Show>
-                <Show when={ctrl.showNextArrow()}>
-                  <IconButton
-                    class={styles.nextBtn}
-                    size="lg"
-                    tone="gold"
-                    pulse
-                    testId="next-btn"
-                    aria-label="Next part of story"
-                    onClick={ctrl.next}
-                  >
-                    <NextIcon />
-                  </IconButton>
-                </Show>
-              </div>
+              </Show>
             </div>
           )}
         </Show>

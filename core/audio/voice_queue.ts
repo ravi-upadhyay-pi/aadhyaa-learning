@@ -38,6 +38,7 @@ export class VoiceQueue<P> {
   private waiting: QueuedLine<P>[] = [];
   private correctionEnds = 0;
   private busy = false;
+  private idleWaiters: (() => void)[] = [];
   private last = { key: "", at: -Infinity };
 
   /** `speak(parts, signal)` says one line and stops early when `signal` aborts. */
@@ -49,6 +50,14 @@ export class VoiceQueue<P> {
 
   get isBusy(): boolean {
     return this.busy;
+  }
+
+  /** Resolves once the active line and any queued lines finish or are stopped. */
+  whenIdle(): Promise<void> {
+    if (!this.busy && this.current === null && this.waiting.length === 0) return Promise.resolve();
+    return new Promise<void>((resolve) => {
+      this.idleWaiters.push(resolve);
+    });
   }
 
   /** Lines with the same `key` are not said twice in a row. */
@@ -94,6 +103,10 @@ export class VoiceQueue<P> {
     if (next === this.busy) return;
     this.busy = next;
     this.onBusyChange?.(next);
+    if (next) return;
+    const waiters = this.idleWaiters;
+    this.idleWaiters = [];
+    for (const resolve of waiters) resolve();
   }
 
   private async start(line: QueuedLine<P>): Promise<void> {

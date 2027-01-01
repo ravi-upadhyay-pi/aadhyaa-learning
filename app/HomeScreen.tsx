@@ -3,6 +3,7 @@ import type { JSX } from "@solidjs/web";
 import { GearIcon, HelperAvatar, IconButton, PictureCard, SpeakerIcon } from "@aadhyaa/ui";
 import {
   ACTIVITIES,
+  activeTier,
   activityPreviewImage,
   coveAsset,
   type ActivityMeta,
@@ -49,20 +50,31 @@ export function HomeScreen(): JSX.Element {
         </div>
         <div class={styles.activityGrid}>
           <For each={items}>
-            {(item) => (
-              <PictureCard
-                src={activityPreviewImage(item, ctx.coveAssetBase)}
-                // Story Spotter previews a full-bleed meadow scene, whereas other activities use cutouts.
-                fit={item.id === "story" ? "cover" : "contain"}
-                aspect="landscape"
-                accent={item.accent}
-                caption={item.title}
-                aria-label={item.title}
-                testId={`activity-${item.id}`}
-                class={styles.activityCard}
-                onClick={() => ctx.openActivity(item.id)}
-              />
-            )}
+            {(item) => {
+              const played = () => ctx.coveProgress().activities[item.id].roundsPlayed > 0;
+              const tier = () => activeTier(ctx.coveProgress(), item.id);
+              return (
+                <PictureCard
+                  src={activityPreviewImage(item, ctx.coveAssetBase)}
+                  // Story Spotter previews a full-bleed meadow scene, whereas other activities use cutouts.
+                  fit={item.id === "story" ? "cover" : "contain"}
+                  aspect="landscape"
+                  accent={item.accent}
+                  caption={item.title}
+                  aria-label={item.title}
+                  testId={`activity-${item.id}`}
+                  class={styles.activityCard}
+                  overlay={
+                    <Show when={played()}>
+                      <span class={styles.levelBadge} data-testid={`level-badge-${item.id}`}>
+                        Lv {tier()}
+                      </span>
+                    </Show>
+                  }
+                  onClick={() => ctx.openActivity(item.id)}
+                />
+              );
+            }}
           </For>
         </div>
       </section>

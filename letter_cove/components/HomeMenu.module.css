@@ -114,6 +114,21 @@
   min-height: 60px;
 }
 
+.levelBadge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 2px 8px;
+  border-radius: var(--ui-radius-pill);
+  border: 2px solid var(--ui-cream);
+  background: rgba(18, 34, 58, 0.82);
+  color: #fde047;
+  font-size: 11px;
+  font-weight: 900;
+  line-height: 1.2;
+  box-shadow: 0 2px 6px rgba(10, 20, 40, 0.3);
+}
+
 @media (max-width: 860px), (orientation: portrait) {
   .sections {
     justify-content: flex-start;

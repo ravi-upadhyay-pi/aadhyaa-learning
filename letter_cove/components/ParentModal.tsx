@@ -2,8 +2,9 @@ import { For, Show, createSignal } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { SoundSwitches, SwitchName } from "@aadhyaa/core";
 import { CloseIcon, IconButton } from "@aadhyaa/ui";
-import type { SettingsPatch } from "../controller/useCoveController";
-import { TIER_LABELS } from "../engine/curriculum";
+import type { SettingsPatch } from "../engine/session";
+import { activeTier, activityAccuracy, clampTier, weakItemsForActivity } from "../engine/adaptive";
+import { ACTIVITIES, TIER_LABELS } from "../engine/curriculum";
 import type { AgePreset, ProgressState, Tier } from "../engine/types";
 import { STORIES } from "../shared/stories";
 import { CRITTER_WORDS } from "../shared/words";
@@ -43,12 +44,17 @@ const AGE_PRESETS: readonly { value: AgePreset; label: string }[] = [
   { value: 3, label: "6–7" },
 ];
 
-/** Unified parent settings dialog for audio channels, Storytime language, level presets, and progress reset. */
+/** Unified parent settings dialog for audio, Storytime language, adaptive locks, and 12-game mastery overview. */
 export function ParentModal(props: ParentModalProps): JSX.Element {
   const [confirmingReset, setConfirmingReset] = createSignal(false);
   const handleConfirmReset = (): void => {
     setConfirmingReset(false);
     props.onResetProgress();
+  };
+  const stepActivityTier = (activity: (typeof ACTIVITIES)[number]["id"], delta: -1 | 1): void => {
+    const current = activeTier(props.progress, activity);
+    const next = clampTier(current + delta);
+    props.onUpdateSettings({ activityTierOverride: { activity, tier: next } });
   };
   return (
     <div
@@ -127,7 +133,7 @@ export function ParentModal(props: ParentModalProps): JSX.Element {
             </div>
           </Show>
           <div class={styles.group}>
-            <h3 class={styles.groupTitle}>Age Preset</h3>
+            <h3 class={styles.groupTitle}>Starting Age Preset</h3>
             <div class={styles.chipRow}>
               <For each={AGE_PRESETS}>
                 {(preset) => (
@@ -145,7 +151,7 @@ export function ParentModal(props: ParentModalProps): JSX.Element {
             </div>
           </div>
           <div class={styles.group}>
-            <h3 class={styles.groupTitle}>Adaptive Level</h3>
+            <h3 class={styles.groupTitle}>Global Level Mode</h3>
             <div class={styles.chipRow}>
               <button
                 type="button"
@@ -169,6 +175,72 @@ export function ParentModal(props: ParentModalProps): JSX.Element {
                     >
                       {label}
                     </button>
+                  );
+                }}
+              </For>
+            </div>
+          </div>
+          <div class={styles.group}>
+            <h3 class={styles.groupTitle}>Game Mastery (12 Activities)</h3>
+            <div class={styles.masteryGrid} data-testid="mastery-grid">
+              <For each={ACTIVITIES}>
+                {(item) => {
+                  const mastery = () => props.progress.activities[item.id];
+                  const tier = () => activeTier(props.progress, item.id);
+                  const accuracy = () => activityAccuracy(mastery());
+                  const weak = () => weakItemsForActivity(mastery(), 3);
+                  const isActivityLocked = () => mastery().tierOverride !== null;
+                  return (
+                    <div class={styles.masteryRow} data-testid={`mastery-row-${item.id}`}>
+                      <div class={styles.masteryMeta}>
+                        <span class={styles.masteryName}>{item.title}</span>
+                        <span class={styles.masteryStats}>
+                          Lv {tier()} · {accuracy() === null ? "—" : `${accuracy()}%`}
+                          {isActivityLocked() ? " · Locked" : ""}
+                        </span>
+                        <Show when={weak().length > 0}>
+                          <span class={styles.masteryWeak} data-testid={`mastery-weak-${item.id}`}>
+                            Practicing: {weak().join(", ")}
+                          </span>
+                        </Show>
+                      </div>
+                      <div class={styles.masteryControls}>
+                        <button
+                          type="button"
+                          class={styles.stepBtn}
+                          data-testid={`mastery-dec-${item.id}`}
+                          aria-label={`Lower ${item.title} level`}
+                          disabled={tier() <= 1}
+                          onClick={() => stepActivityTier(item.id, -1)}
+                        >
+                          −
+                        </button>
+                        <button
+                          type="button"
+                          class={styles.stepBtn}
+                          data-testid={`mastery-inc-${item.id}`}
+                          aria-label={`Raise ${item.title} level`}
+                          disabled={tier() >= 5}
+                          onClick={() => stepActivityTier(item.id, 1)}
+                        >
+                          +
+                        </button>
+                        <button
+                          type="button"
+                          class={styles.autoBtn}
+                          aria-pressed={pressedAttr(!isActivityLocked())}
+                          data-testid={`mastery-auto-${item.id}`}
+                          aria-label={`Auto level for ${item.title}`}
+                          onClick={() =>
+                            props.onUpdateSettings({
+                              activityTierOverride: { activity: item.id, tier: null },
+                            })
+                          }
+                        >
+                          Auto
+                        </button>
+                      </div>
+                    </div>
                   );
                 }}
               </For>

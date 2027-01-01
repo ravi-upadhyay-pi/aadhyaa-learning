@@ -113,3 +113,33 @@ test("voice_speechAndClips_ducksMusicAndUsesEnUsFallback", async () => {
     g.SpeechSynthesisUtterance = prevUtt;
   }
 });
+
+test("voice_whenIdle_waitsForActiveSpeechAndResolvesOnStop", async () => {
+  // Arrange: mock mixer with slow gap speech line
+  const lineGain = {
+    gain: { value: 1, setValueAtTime() {}, linearRampToValueAtTime() {} },
+    connect() { return this; },
+    disconnect() {},
+  };
+  const fakeMixer = {
+    context: { currentTime: 0, createGain: () => lineGain },
+    voice: lineGain,
+    isOn: () => true,
+    setTalking() {},
+  } as unknown as Mixer;
+  const voice = new Voice(fakeMixer);
+
+  // Act: start a speech line, wait for idle via whenIdle(), then test stop() unblocking
+  voice.say({ kind: "prompt", parts: [{ gap: 25 }] });
+  assert.equal(voice.isBusy, true);
+  await voice.whenIdle();
+  const idleAfterFinish = voice.isBusy;
+  voice.say({ kind: "prompt", parts: [{ gap: 250 }] });
+  const pendingStop = voice.whenIdle();
+  voice.stop();
+  await pendingStop;
+
+  // Assert: whenIdle waits until speech finishes and resolves immediately on stop
+  assert.equal(idleAfterFinish, false);
+  assert.equal(voice.isBusy, false);
+});

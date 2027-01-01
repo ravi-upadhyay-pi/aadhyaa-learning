@@ -1,6 +1,7 @@
 import { createEffect, createMemo, createSignal, onSettled, untrack } from "solid-js";
 import type { SoundSwitches, SwitchName } from "@aadhyaa/core";
 import type { MathBoardCallbacks, ReadingBoardCallbacks } from "../boards/types";
+import { activeTier } from "../engine/adaptive";
 import { ACTIVITY_BY_ID } from "../engine/curriculum";
 import { helpForRound, promptForRound, voiceForFeedback } from "../engine/narrator";
 import {
@@ -26,12 +27,20 @@ import type {
 import { DEFAULT_COVE_ASSET_BASE, coveAsset } from "../shared/assets";
 import { Sound } from "../sound/sound";
 
+export interface CelebrationTiming {
+  minMs?: number;
+  maxWaitMs?: number;
+  levelUpMinMs?: number;
+  levelUpMaxWaitMs?: number;
+}
+
 export interface LetterCoveAppProps {
   initialActivity?: ActivityId;
   initialProgress?: ProgressState;
   sound?: Sound;
   seed?: number;
   assetBase?: string;
+  celebrationTiming?: CelebrationTiming;
   progress?: () => ProgressState;
   onProgressChange?: (next: ProgressState) => void;
   onExitActivity?: () => void;
@@ -77,7 +86,17 @@ export function worldAssetsFor(world: WorldId, base = DEFAULT_COVE_ASSET_BASE): 
   return { bg: coveAsset(rel.bg, base), hero: coveAsset(rel.hero, base) };
 }
 
-const CELEBRATION_MS = 900;
+const CELEBRATION_MIN_MS = 900;
+const CELEBRATION_MAX_WAIT_MS = 4200;
+const LEVEL_UP_MIN_MS = 1500;
+const LEVEL_UP_MAX_WAIT_MS = 5200;
+
+function delayMs(ms: number): Promise<void> {
+  if (ms <= 0) return Promise.resolve();
+  return new Promise((resolve) => {
+    window.setTimeout(resolve, ms);
+  });
+}
 
 /** Owns Letter Cove session state, audio orchestration, keyboard shortcuts, and URL deep-linking. */
 export function useCoveController(props: LetterCoveAppProps) {
@@ -102,8 +121,9 @@ export function useCoveController(props: LetterCoveAppProps) {
   const [showSettings, setShowSettings] = createSignal(false);
   const [switches, setSwitches] = createSignal<SoundSwitches>({ ...sound.switches });
   const [celebrating, setCelebrating] = createSignal(false);
+  const [leveledUpTier, setLeveledUpTier] = createSignal<number | null>(null);
   const [hopSeq, setHopSeq] = createSignal(0);
-  let nextTimer: number | undefined;
+  let advanceEpoch = 0;
   const activeMeta = createMemo<ActivityMeta | null>(() => {
     const current = session();
     return current ? ACTIVITY_BY_ID[current.activity] ?? null : null;
@@ -112,10 +132,8 @@ export function useCoveController(props: LetterCoveAppProps) {
     const meta = activeMeta();
     return meta ? worldAssetsFor(meta.world, assetBase) : null;
   });
-  const clearNextTimer = (): void => {
-    if (nextTimer === undefined) return;
-    window.clearTimeout(nextTimer);
-    nextTimer = undefined;
+  const cancelPendingAdvance = (): void => {
+    advanceEpoch++;
   };
   const ensureAudio = (world: WorldId): void => {
     sound.unlock();
@@ -123,8 +141,9 @@ export function useCoveController(props: LetterCoveAppProps) {
   };
   const currentWorld = (): WorldId => activeMeta()?.world ?? "sanctuary";
   const openActivity = (id: ActivityId): void => {
-    clearNextTimer();
+    cancelPendingAdvance();
     setCelebrating(false);
+    setLeveledUpTier(null);
     setShowSettings(false);
     ensureAudio(ACTIVITY_BY_ID[id].world);
     sound.effects.tapPop();
@@ -133,8 +152,9 @@ export function useCoveController(props: LetterCoveAppProps) {
     sound.voice.say(promptForRound(started.round));
   };
   const goHome = (): void => {
-    clearNextTimer();
+    cancelPendingAdvance();
     setCelebrating(false);
+    setLeveledUpTier(null);
     sound.voice.stop();
     if (props.onExitActivity) {
       sound.effects.tapPop();
@@ -158,19 +178,33 @@ export function useCoveController(props: LetterCoveAppProps) {
     const line = voiceForFeedback(result.feedback);
     if (line) sound.voice.say(line);
     if (!result.completedRound) return;
+    const isLevelUp = result.tierTransition === "up";
+    if (isLevelUp) {
+      sound.effects.levelUp();
+      setLeveledUpTier(activeTier(result.progress, current.activity));
+    } else {
+      setLeveledUpTier(null);
+    }
     setCelebrating(true);
     setHopSeq((count) => count + 1);
-    clearNextTimer();
-    // Hold briefly so confetti and fanfare finish before dealing the next round.
-    nextTimer = window.setTimeout(() => {
-      nextTimer = undefined;
+    cancelPendingAdvance();
+    const epoch = advanceEpoch;
+    const timing = props.celebrationTiming;
+    const minMs = isLevelUp ? (timing?.levelUpMinMs ?? LEVEL_UP_MIN_MS) : (timing?.minMs ?? CELEBRATION_MIN_MS);
+    const maxWaitMs = isLevelUp
+      ? (timing?.levelUpMaxWaitMs ?? LEVEL_UP_MAX_WAIT_MS)
+      : (timing?.maxWaitMs ?? CELEBRATION_MAX_WAIT_MS);
+    // Hold briefly and let celebration speech finish (bounded by maxWaitMs) before dealing the next round.
+    void Promise.all([delayMs(minMs), Promise.race([sound.voice.whenIdle(), delayMs(maxWaitMs)])]).then(() => {
+      if (epoch !== advanceEpoch) return;
       setCelebrating(false);
+      setLeveledUpTier(null);
       const latest = session();
       if (!latest) return;
       const advanced = nextRound(latest, progress());
       setSession(advanced);
       sound.voice.say(promptForRound(advanced.round));
-    }, CELEBRATION_MS);
+    });
   };
   const replay = (): void => {
     const current = session();
@@ -296,7 +330,7 @@ export function useCoveController(props: LetterCoveAppProps) {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => {
-      clearNextTimer();
+      cancelPendingAdvance();
       if (props.sound) {
         sound.voice.stop();
         sound.ambience.stop();
@@ -312,6 +346,7 @@ export function useCoveController(props: LetterCoveAppProps) {
     showSettings,
     switches,
     celebrating,
+    leveledUpTier,
     hopSeq,
     activeMeta,
     worldAssets,

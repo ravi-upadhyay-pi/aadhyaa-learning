@@ -45,6 +45,14 @@ export class Effects {
     for (const step of [5, 7, 9]) this.tone(note(step), { at: 0.5, dur: 1.8, level: 0.07, type: "triangle" });
   }
 
+  /** Bright ascending chime celebrating an adaptive tier promotion. */
+  levelUp(): void {
+    [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach((freq, i) => {
+      this.tone(freq, { at: i * 0.075, dur: 0.34, level: 0.13, attack: 0.008, type: "triangle", wet: 0.55 });
+    });
+    this.harp(7, 6, 0.045);
+  }
+
   chimeWarm(): void {
     this.tone(523.25, { dur: 0.24, level: 0.11, attack: 0.015 });
     this.tone(659.25, { at: 0.1, dur: 0.28, level: 0.11, attack: 0.015 });

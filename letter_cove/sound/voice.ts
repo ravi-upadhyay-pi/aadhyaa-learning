@@ -75,6 +75,11 @@ export class Voice {
     return this.queue.isBusy;
   }
 
+  /** Resolves once the currently spoken and queued lines finish or stop. */
+  whenIdle(): Promise<void> {
+    return this.queue.whenIdle();
+  }
+
   /** Queues a line according to `VoiceQueue` priority rules. */
   say(line: VoiceLine): void {
     if (this.mixer.isOn("voice")) this.queue.say(line);

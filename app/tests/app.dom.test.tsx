@@ -329,3 +329,29 @@ await runTest("App_popstateAfterManualLangSwitch_preservesUserWordLang", () => {
     `expected EN preserved after popstate, got "${screen.getByTestId("word-lang-toggle").textContent}"`,
   );
 });
+
+await runTest("HomeScreen_playedActivity_showsLevelBadgeWhileUnplayedStaysClean", () => {
+  // Arrange: mark dino as played at Tier 3 while counting stays unplayed
+  const state = createDefaultAppState();
+  state.coveProgress = {
+    ...state.coveProgress,
+    activities: {
+      ...state.coveProgress.activities,
+      dino: { ...state.coveProgress.activities.dino, tier: 3, roundsPlayed: 4, cleanSolves: 3 },
+    },
+  };
+
+  // Act: render unified Home screen
+  render(() => (
+    <App
+      initialCatalog={FIXTURE_CATALOG}
+      initialState={state}
+      theaterAudio={new RecordingTheaterAudio()}
+      seed={2026}
+    />
+  ));
+
+  // Assert: played card shows Lv 3 badge while unplayed card omits badge
+  assert(screen.getByTestId("level-badge-dino").textContent === "Lv 3", "expected Lv 3 badge on dino");
+  assert(screen.queryByTestId("level-badge-counting") === null, "expected no badge on unplayed counting");
+});

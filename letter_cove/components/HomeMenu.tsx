@@ -1,14 +1,16 @@
-import { For } from "solid-js";
+import { For, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { GearIcon, HelperAvatar, HomeIcon, IconButton, PictureCard, SpeakerIcon } from "@aadhyaa/ui";
+import { activeTier } from "../engine/adaptive";
 import { ACTIVITIES, activityPreviewImage } from "../engine/curriculum";
-import type { ActivityId, ActivityMeta } from "../engine/types";
+import type { ActivityId, ActivityMeta, ProgressState } from "../engine/types";
 import { coveAsset } from "../shared/assets";
 import { useCoveAssetBase } from "./AssetBaseContext";
 import styles from "./HomeMenu.module.css";
 
 export interface HomeMenuProps {
   soundEnabled: boolean;
+  progress?: ProgressState;
   onSelectActivity: (id: ActivityId) => void;
   onToggleSound: () => void;
   onOpenSettings: () => void;
@@ -26,19 +28,30 @@ export function HomeMenu(props: HomeMenuProps): JSX.Element {
       <h2 class={styles.sectionTitle}>{title}</h2>
       <div class={styles.grid}>
         <For each={items}>
-          {(item) => (
-            <PictureCard
-              src={activityPreviewImage(item, assetBase)}
-              fit={item.id === "story" ? "cover" : "contain"}
-              aspect="landscape"
-              accent={item.accent}
-              caption={item.title}
-              aria-label={item.title}
-              testId={`activity-${item.id}`}
-              class={styles.activityCard}
-              onClick={() => props.onSelectActivity(item.id)}
-            />
-          )}
+          {(item) => {
+            const played = () => Boolean(props.progress && props.progress.activities[item.id].roundsPlayed > 0);
+            const tier = () => (props.progress ? activeTier(props.progress, item.id) : 1);
+            return (
+              <PictureCard
+                src={activityPreviewImage(item, assetBase)}
+                fit={item.id === "story" ? "cover" : "contain"}
+                aspect="landscape"
+                accent={item.accent}
+                caption={item.title}
+                aria-label={item.title}
+                testId={`activity-${item.id}`}
+                class={styles.activityCard}
+                overlay={
+                  <Show when={played()}>
+                    <span class={styles.levelBadge} data-testid={`level-badge-${item.id}`}>
+                      Lv {tier()}
+                    </span>
+                  </Show>
+                }
+                onClick={() => props.onSelectActivity(item.id)}
+              />
+            );
+          }}
         </For>
       </div>
     </section>

@@ -66,6 +66,7 @@ await runTest("LetterCoveApp_gameplayHud_showsOnlyHomeAndReplayWithoutClutter", 
   assert(header !== null, "expected gameplay StageHud header");
   const hudButtons = header.querySelectorAll("button, a");
   assert(hudButtons.length === 2, `expected exactly 2 HUD controls, got ${hudButtons.length}`);
+  assert(screen.getByTestId("hud-level-pill").textContent?.includes("Lv 1"), "missing non-interactive level pill");
   assert(screen.getByTestId("cove-home-btn") !== null, "missing gameplay Home button");
   assert(screen.getByTestId("cove-replay-btn") !== null, "missing gameplay Replay button");
   assert(screen.getByTestId("barnaby-helper") !== null, "missing Barnaby helper");
@@ -186,4 +187,138 @@ await runTest("LetterCoveApp_injectedSound_stopsWithoutDisposingSharedSoundOnUnm
   assert(disposed === 0, `expected 0 dispose calls on shared sound, got ${disposed}`);
   assert(voiceStops >= 1, "expected voice.stop() on unmount");
   assert(ambienceStops >= 1, "expected ambience.stop() on unmount");
+});
+
+await runTest("LetterCoveApp_levelUpAndStepDown_celebratesPromotionAndSilencesDemotion", async () => {
+  // Arrange: start Dino Compare with instant celebration pacing
+  render(() => (
+    <LetterCoveApp
+      initialActivity="dino"
+      initialProgress={createProgress(1)}
+      celebrationTiming={{ minMs: 0, maxWaitMs: 0, levelUpMinMs: 0, levelUpMaxWaitMs: 0 }}
+      seed={777}
+    />
+  ));
+  const waitTick = async (): Promise<void> => {
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    flush();
+  };
+
+  // Act: win three clean rounds to promote to Level 2
+  for (let i = 0; i < 3; i++) {
+    const win = document.querySelector<HTMLButtonElement>('[data-testid^="dino-tray-"][data-correct="true"]')!;
+    fireEvent.click(win);
+    flush();
+    if (i === 2) {
+      assert(screen.getByTestId("level-up-toast").textContent?.includes("Level 2"), "expected level-up toast");
+      assert(
+        screen.getByTestId("confetti-burst").getAttribute("data-shape") === "stars",
+        "expected star confetti on level-up",
+      );
+    }
+    await waitTick();
+  }
+
+  // Assert: HUD updated to Lv 2, then two struggle rounds drop silently back to Lv 1
+  assert(screen.getByTestId("hud-level-pill").getAttribute("data-level") === "2", "expected HUD level 2");
+  for (let i = 0; i < 2; i++) {
+    const wrong = document.querySelector<HTMLButtonElement>('[data-testid^="dino-tray-"]:not([data-correct="true"])')!;
+    fireEvent.click(wrong);
+    flush();
+    fireEvent.click(wrong);
+    flush();
+    const win = document.querySelector<HTMLButtonElement>('[data-testid^="dino-tray-"][data-correct="true"]')!;
+    fireEvent.click(win);
+    flush();
+    assert(screen.queryByTestId("level-up-toast") === null, "step-down must remain silent without toast");
+    await waitTick();
+  }
+  assert(screen.getByTestId("hud-level-pill").getAttribute("data-level") === "1", "expected silent step-down to Lv 1");
+});
+
+await runTest("ParentModal_masteryGrid_rendersTwelveActivitiesAndStepsOverrides", () => {
+  // Arrange: seed progress with weak item and accuracy data on safari
+  const base = createProgress(1);
+  const seeded = {
+    ...base,
+    activities: {
+      ...base.activities,
+      safari: {
+        ...base.activities.safari,
+        roundsPlayed: 2,
+        cleanSolves: 1,
+        totalMisses: 1,
+        items: {
+          b: { seen: 1, cleanSolves: 0, misses: 1, cleanStreak: 0, reviewAfterRound: 4, lastSeenRound: 1 },
+        },
+      },
+    },
+  };
+  render(() => <LetterCoveApp initialProgress={seeded} seed={2026} />);
+
+  // Act: open Parent Settings, inspect weak item, step Safari up, then return it to Auto
+  fireEvent.click(screen.getByLabelText("Parent settings"));
+  flush();
+  assert(document.querySelectorAll('[data-testid^="mastery-row-"]').length === 12, "expected 12 mastery rows");
+  assert(screen.getByTestId("mastery-weak-safari").textContent?.includes("b"), "expected weak item b");
+  fireEvent.click(screen.getByTestId("mastery-inc-safari"));
+  flush();
+  assert(screen.getByTestId("mastery-row-safari").textContent?.includes("Lv 2"), "expected Safari bumped to Lv 2");
+  assert(screen.getByTestId("mastery-row-safari").textContent?.includes("Locked"), "expected Locked indicator");
+  fireEvent.click(screen.getByTestId("mastery-auto-safari"));
+  flush();
+
+  // Assert: Auto clears per-activity lock
+  assert(!screen.getByTestId("mastery-row-safari").textContent?.includes("Locked"), "expected Auto unlock");
+});
+
+await runTest("AdaptiveBoards_scaffoldingModes_renderWithoutSpoilers", () => {
+  // Heart T4 cloze hides answer until banner tap
+  const heartT4 = updateSettings(createProgress(), { activityTierOverride: { activity: "heart", tier: 4 } });
+  render(() => <LetterCoveApp initialActivity="heart" initialProgress={heartT4} seed={11} />);
+  assert(screen.getByTestId("heart-banner").getAttribute("data-banner-mode") === "cloze", "expected cloze banner");
+  fireEvent.click(screen.getByTestId("heart-banner"));
+  flush();
+  assert(screen.getByTestId("heart-banner").getAttribute("data-banner-mode") === "revealed", "expected tap reveal");
+  cleanup();
+
+  // Decode T5 starts compact and expands on Miss 1
+  const decodeT5 = updateSettings(createProgress(), { activityTierOverride: { activity: "decode", tier: 5 } });
+  render(() => <LetterCoveApp initialActivity="decode" initialProgress={decodeT5} seed={13} />);
+  assert(screen.getByTestId("decode-compact-word") !== null, "expected compact-print chip at T5");
+  const wrongPic = document.querySelector<HTMLButtonElement>('[data-testid^="decode-choice-"]:not([data-correct="true"])')!;
+  fireEvent.click(wrongPic);
+  flush();
+  assert(screen.queryByTestId("decode-compact-word") === null, "expected compact chip expanded on Miss 1");
+  cleanup();
+
+  // Dino T3 starts level (0 deg) until Miss 1
+  const dinoT3 = updateSettings(createProgress(), { activityTierOverride: { activity: "dino", tier: 3 } });
+  render(() => <LetterCoveApp initialActivity="dino" initialProgress={dinoT3} seed={17} />);
+  assert(screen.getByTestId("dino-seesaw").getAttribute("data-tilt") === "0", "expected level seesaw at T3");
+  const wrongTray = document.querySelector<HTMLButtonElement>('[data-testid^="dino-tray-"]:not([data-correct="true"])')!;
+  fireEvent.click(wrongTray);
+  flush();
+  assert(screen.getByTestId("dino-seesaw").getAttribute("data-tilt") !== "0", "expected tilt after Miss 1");
+  cleanup();
+
+  // Subtraction T2 zero case shows "Empty raft!" instead of "0 left!"
+  const subT2 = updateSettings(createProgress(), { activityTierOverride: { activity: "subtraction", tier: 2 } });
+  for (let seed = 1; seed < 40; seed++) {
+    render(() => <LetterCoveApp initialActivity="subtraction" initialProgress={subT2} seed={seed} />);
+    const empty = screen.queryByTestId("raft-empty");
+    if (empty) {
+      assert(empty.textContent?.includes("Empty raft!"), `expected 'Empty raft!', got '${empty.textContent}'`);
+      cleanup();
+      break;
+    }
+    cleanup();
+  }
+
+  // Story golden hint pulses unspotted targets after tapping Barnaby Help
+  render(() => <LetterCoveApp initialActivity="story" initialProgress={createProgress(1)} seed={23} />);
+  assert(document.querySelector('[data-hint="true"]') === null, "unexpected hint before help");
+  fireEvent.click(screen.getByTestId("barnaby-helper"));
+  flush();
+  assert(document.querySelector('[data-hint="true"]') !== null, "expected golden hint pulse after help");
 });

@@ -114,6 +114,86 @@
   transform: scale(0.96);
 }
 
+.masteryGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.masteryRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--ui-radius-sm);
+  border: 2px solid rgba(148, 96, 44, 0.24);
+  background: #fffdf5;
+}
+
+.masteryMeta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.masteryName {
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--ui-ink-warm);
+}
+
+.masteryStats {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ui-wood-dark);
+}
+
+.masteryWeak {
+  font-size: 11px;
+  font-weight: 700;
+  color: #be185d;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.masteryControls {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.stepBtn,
+.autoBtn {
+  height: 28px;
+  padding: 0 8px;
+  border-radius: var(--ui-radius-pill);
+  border: 2px solid rgba(148, 96, 44, 0.35);
+  background: #fffdf5;
+  color: var(--ui-ink-warm);
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.stepBtn:disabled {
+  opacity: 0.4;
+}
+
+.autoBtn[aria-pressed="true"] {
+  background: var(--ui-teal);
+  border-color: var(--ui-teal-deep);
+  color: var(--ui-cream);
+}
+
+@media (max-width: 640px) {
+  .masteryGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .resetArea {
   padding-top: 8px;
   border-top: 2px solid rgba(148, 96, 44, 0.2);

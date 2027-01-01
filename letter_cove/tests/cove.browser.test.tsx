@@ -1,7 +1,7 @@
 import { flush } from "solid-js";
 import { cleanup, fireEvent, render, screen } from "@solidjs/testing-library";
 import { assert } from "@aadhyaa/core";
-import { ACTIVITIES, LetterCoveApp } from "@aadhyaa/letter_cove_ui";
+import { LetterCoveApp, ACTIVITIES, createProgress, updateSettings } from "@aadhyaa/letter_cove_ui";
 
 async function waitForImages(root: ParentNode): Promise<void> {
   const images = Array.from(root.querySelectorAll("img"));
@@ -120,6 +120,36 @@ try {
   fireEvent.click(winningTray);
   flush();
   assert(winningTray.getAttribute("data-state") === "solved", "dino tray did not enter solved state");
+
+  // Act + Assert: Tier 5 boards fit cleanly without horizontal overflow across target viewports
+  const tier5Activities = ["safari", "decode", "dino", "rocket", "subtraction"] as const;
+  for (const activityId of tier5Activities) {
+    cleanup();
+    const tierHost = createViewportHost();
+    try {
+      const progress = updateSettings(createProgress(), {
+        activityTierOverride: { activity: activityId, tier: 5 },
+      });
+      render(() => <LetterCoveApp initialActivity={activityId} initialProgress={progress} seed={4242} assetBase="." />, {
+        container: tierHost,
+      });
+      flush();
+      await waitForImages(tierHost);
+      assert(screen.getByTestId("hud-level-pill").getAttribute("data-level") === "5", `expected T5 pill on ${activityId}`);
+      for (const [w, h] of [[1024, 768], [768, 1024], [1280, 800]] as const) {
+        tierHost.style.width = `${w}px`;
+        tierHost.style.height = `${h}px`;
+        const stage = screen.getByTestId("cove-play");
+        assert(
+          stage.scrollWidth <= stage.clientWidth + 1,
+          `horizontal overflow on T5 ${activityId} at ${w}x${h}: ${stage.scrollWidth} > ${stage.clientWidth}`,
+        );
+      }
+    } finally {
+      cleanup();
+      tierHost.remove();
+    }
+  }
 } finally {
   cleanup();
   host.remove();

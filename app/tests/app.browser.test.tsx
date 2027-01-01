@@ -154,12 +154,14 @@ try {
   flush();
   await waitFor(() => screen.queryByTestId("unified-home"), "return to unified Home from game");
 
-  // 4. Open unified Parent Settings -> verify Cove + Storytime stats -> close
+  // 4. Open unified Parent Settings -> verify Cove + Storytime stats & mastery grid -> close
+  assert(screen.getByTestId("level-badge-dino").textContent?.includes("Lv"), "expected Lv badge on played dino card");
   fireEvent.click(screen.getByTestId("home-settings-btn"));
   flush();
   assert(screen.getByRole("dialog", { name: "Parent Settings" }) !== null, "missing Parent Settings dialog");
   assert(screen.getByTestId("stat-stars").textContent?.includes("1"), "expected 1 earned game star");
   assert(screen.getByTestId("stat-storytime-stars").textContent?.includes("0/8"), "expected 0/8 storybooks");
+  assert(host.querySelectorAll('[data-testid^="mastery-row-"]').length === 12, "expected 12 mastery rows");
   fireEvent.click(screen.getByTestId("parent-close-btn"));
   flush();
   assert(screen.queryByRole("dialog", { name: "Parent Settings" }) === null, "Parent Settings failed to close");

@@ -437,13 +437,15 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
         const elapsedMs = audio.getPlaybackTimeMs();
         clearAdvanceTimers();
         const myToken = ++speechToken;
-        audio.stopSpeech();
+        if (!isControlledSound) audio.setEnabled(false);
+        else audio.stopSpeech();
         const scene = cur?.story.scenes[cur.sceneIndex];
         if (cur && cur.phase === "playing" && !finished && scene) {
           startMutedDwell(scene, myToken, elapsedMs);
         }
         return;
       }
+      if (!isControlledSound) audio.setEnabled(true);
       if (!isControlledSound && cur && musicEnabled()) void audio.startMusic(cur.story.music_track);
       if (cur && cur.phase === "playing" && !finished) startScenePlayback(cur);
     },
@@ -452,7 +454,7 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
     () => localPrefs(),
     (nextPrefs, prevPrefs) => {
       if (isControlledPrefs) return;
-      if (prevPrefs !== undefined || !props.audio) {
+      if (prevPrefs === undefined && !props.audio) {
         if (!isControlledSound) audio.setEnabled(nextPrefs.sound);
         if (!isControlledMusic) audio.setMusicEnabled(nextPrefs.music);
       }

@@ -1,0 +1,462 @@
+{
+  "schema_version": 3,
+  "id": "mochi_bakery",
+  "title": "Mochi's Midnight Bakery",
+  "subtitle": "A cozy wool-felt feast of starberry buns",
+  "art_style": "wool_felt",
+  "art_style_label": "Wool-Felt World",
+  "age_range": "Ages 3–7",
+  "duration_label": "2 min",
+  "theme_accent": "#c97a46",
+  "ribbon_tint": "#281911",
+  "cover_image": "img/mochi_bakery/cover.webp",
+  "music_track": "audio/music/mochi_bakery.mp3",
+  "finale_line": "Mix-a-swirl, pat-a-pat — every warm starberry bun tastes twice as sweet when shared!",
+  "finale_audio_key": "mochi_bakery/finale",
+  "scenes": [
+    {
+      "id": "s1",
+      "title": "The Acorn-Shell Kitchen",
+      "image": "img/mochi_bakery/s1.webp",
+      "alt": "Wool-felt hedgehog baker Mochi tying his sage apron inside an oak-hollow kitchen glowing with fairy lights",
+      "audio_key": "mochi_bakery/s1",
+      "duration_ms": 13903,
+      "camera": {
+        "startScale": 1,
+        "endScale": 1.06,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": -0.8,
+        "focalX": 50,
+        "focalY": 46,
+        "durationMs": 16103
+      },
+      "atmosphere": "fairy_bokeh",
+      "ribbon_tint": "#281911",
+      "phrases": [
+        {
+          "id": "p1",
+          "speaker": "Narrator",
+          "text": "Inside a cozy oak-hollow bakery, tiny string bulbs clicked on one by one.",
+          "startMs": 0,
+          "endMs": 4441
+        },
+        {
+          "id": "p2",
+          "speaker": "Mochi",
+          "text": "Apron tied, chef hat crooked — just right! Tonight we're baking Meadow Breakfast Starberry Buns!",
+          "startMs": 4721,
+          "endMs": 10025
+        },
+        {
+          "id": "p3",
+          "speaker": "Pip & Bean",
+          "text": "We brought plump blueberries and shiny honey! Let's bake, Chef Mochi!",
+          "startMs": 10305,
+          "endMs": 13903
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "copper_pans",
+          "label": "Hanging copper pans",
+          "x": 24,
+          "y": 25,
+          "r": 8,
+          "reaction": "glow_pulse",
+          "foley": "teacupClink"
+        },
+        {
+          "id": "fairy_lights",
+          "label": "Warm fairy lights",
+          "x": 69,
+          "y": 14,
+          "r": 8,
+          "reaction": "star_chime",
+          "foley": "chimeWarm"
+        },
+        {
+          "id": "berry_basket",
+          "label": "Starberry basket",
+          "x": 72,
+          "y": 65,
+          "r": 8,
+          "reaction": "dough_bounce",
+          "foley": "tapPop"
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "title": "The Great Mixing Bowl",
+      "image": "img/mochi_bakery/s2.webp",
+      "alt": "Mochi stirring a speckled clay mixing bowl in a cloud of flour while mice Pip and Bean add honey and cinnamon",
+      "audio_key": "mochi_bakery/s2",
+      "duration_ms": 11828,
+      "camera": {
+        "startScale": 1.02,
+        "endScale": 1.07,
+        "startX": -1.5,
+        "startY": 0,
+        "endX": 1.5,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 46,
+        "durationMs": 14028
+      },
+      "atmosphere": "flour_motes",
+      "ribbon_tint": "#281911",
+      "phrases": [
+        {
+          "id": "p1",
+          "speaker": "Narrator",
+          "text": "Up on his wooden step-stool, Mochi stirred a speckled clay bowl bigger than his tummy!",
+          "startMs": 0,
+          "endMs": 4497
+        },
+        {
+          "id": "p2",
+          "speaker": "Mochi",
+          "text": "One spoon of cinnamon, two drops of honey — whoosh goes the flour cloud!",
+          "startMs": 4777,
+          "endMs": 8614
+        },
+        {
+          "id": "p3",
+          "speaker": "Refrain",
+          "text": "Mix-a-swirl, pat-a-pat — something yummy's in the pot!",
+          "isRefrain": true,
+          "startMs": 8894,
+          "endMs": 11828
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "honey_pitcher",
+          "label": "Acorn honey pitcher",
+          "x": 37,
+          "y": 56,
+          "r": 8,
+          "reaction": "glow_pulse",
+          "foley": "bubblePop"
+        },
+        {
+          "id": "mixing_bowl",
+          "label": "Speckled mixing bowl",
+          "x": 47,
+          "y": 70,
+          "r": 9,
+          "reaction": "dough_bounce",
+          "foley": "doughBoing"
+        },
+        {
+          "id": "chef_hat",
+          "label": "Mochi's crooked chef hat",
+          "x": 50,
+          "y": 17,
+          "r": 8,
+          "reaction": "dough_bounce",
+          "foley": "puppetHop"
+        }
+      ],
+      "word_sparkle": {
+        "en": "Honey",
+        "kn": "ಜೇನು",
+        "audio_en": "word/honey_en"
+      }
+    },
+    {
+      "id": "s3",
+      "title": "The Runaway Dough Bubble",
+      "image": "img/mochi_bakery/s3.webp",
+      "alt": "An enormous pillowy dough mound ballooning out of the bowl while Mochi gasps and Pip and Bean giggle",
+      "audio_key": "mochi_bakery/s3",
+      "duration_ms": 13472,
+      "camera": {
+        "startScale": 1.08,
+        "endScale": 1.01,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 46,
+        "durationMs": 15672
+      },
+      "atmosphere": "flour_motes",
+      "ribbon_tint": "#281911",
+      "phrases": [
+        {
+          "id": "p1",
+          "speaker": "Narrator",
+          "text": "Uh-oh! Maybe that last pinch of giggly yeast was a teensy bit too bouncy...",
+          "startMs": 0,
+          "endMs": 4987
+        },
+        {
+          "id": "p2",
+          "speaker": "Mochi",
+          "text": "Whoa — wibble, wobble, puff! The dough is growing bigger than my chef hat!",
+          "startMs": 5267,
+          "endMs": 9093
+        },
+        {
+          "id": "p3",
+          "speaker": "Pip & Bean",
+          "text": "Squeak-hee-hee! It's a giant marshmallow pillow bouncing across the counter!",
+          "startMs": 9373,
+          "endMs": 13472
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "giant_dough",
+          "label": "Giant bouncy dough",
+          "x": 45,
+          "y": 42,
+          "r": 10,
+          "reaction": "dough_bounce",
+          "foley": "doughBoing"
+        },
+        {
+          "id": "mixing_bowl",
+          "label": "Speckled ceramic bowl",
+          "x": 51,
+          "y": 69,
+          "r": 8,
+          "reaction": "dough_bounce",
+          "foley": "woodTap"
+        },
+        {
+          "id": "giggling_mice",
+          "label": "Giggling Pip and Bean",
+          "x": 77,
+          "y": 58,
+          "r": 8,
+          "reaction": "petal_burst",
+          "foley": "tapPop"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "title": "Six Little Starberry Buns",
+      "image": "img/mochi_bakery/s4.webp",
+      "alt": "Three golden starberry buns shimmering on a copper baking tray as Mochi and the mice dust them with sugar",
+      "audio_key": "mochi_bakery/s4",
+      "duration_ms": 12897,
+      "camera": {
+        "startScale": 1,
+        "endScale": 1.06,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": -0.8,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 15097
+      },
+      "atmosphere": "flour_motes",
+      "ribbon_tint": "#281911",
+      "phrases": [
+        {
+          "id": "p1",
+          "speaker": "Narrator",
+          "text": "Mochi blinked at the giant bouncy dough — then grinned his widest baker grin!",
+          "startMs": 0,
+          "endMs": 4315
+        },
+        {
+          "id": "p2",
+          "speaker": "Mochi",
+          "text": "Wait! One giant bun can become six cozy little buns — enough for all our neighbors!",
+          "startMs": 4595,
+          "endMs": 9685
+        },
+        {
+          "id": "p3",
+          "speaker": "Refrain",
+          "text": "Mix-a-swirl, pat-a-pat — something yummy's in the pot!",
+          "isRefrain": true,
+          "startMs": 9965,
+          "endMs": 12897
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "bun_1",
+          "label": "First starberry bun",
+          "x": 34,
+          "y": 68,
+          "r": 8,
+          "reaction": "dough_bounce",
+          "foley": "doughBoing",
+          "pitchStep": 0,
+          "countGroup": "buns"
+        },
+        {
+          "id": "bun_2",
+          "label": "Second starberry bun",
+          "x": 50,
+          "y": 68,
+          "r": 8,
+          "reaction": "dough_bounce",
+          "foley": "doughBoing",
+          "pitchStep": 1,
+          "countGroup": "buns"
+        },
+        {
+          "id": "bun_3",
+          "label": "Third starberry bun",
+          "x": 67,
+          "y": 68,
+          "r": 8,
+          "reaction": "dough_bounce",
+          "foley": "doughBoing",
+          "pitchStep": 2,
+          "countGroup": "buns"
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "title": "The Golden Oven Glow",
+      "image": "img/mochi_bakery/s5.webp",
+      "alt": "Warm amber light glowing from the copper oven while cozy Bumble Bear sniffs cinnamon aroma through the open window",
+      "audio_key": "mochi_bakery/s5",
+      "duration_ms": 13957,
+      "camera": {
+        "startScale": 1.03,
+        "endScale": 1.07,
+        "startX": 1.5,
+        "startY": 0,
+        "endX": -1.5,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 44,
+        "durationMs": 16157
+      },
+      "atmosphere": "fairy_bokeh",
+      "ribbon_tint": "#281911",
+      "phrases": [
+        {
+          "id": "p1",
+          "speaker": "Narrator",
+          "text": "Inside the little round copper oven, warm amber light began to hum and glow. Curly ribbons of cinnamon and toasted-berry scent drifted right out the round window...",
+          "startMs": 0,
+          "endMs": 9164
+        },
+        {
+          "id": "p2",
+          "speaker": "Bumble Bear",
+          "text": "Sniff, sniff... oh my striped nightcap! Is Mochi baking Starberry Buns?!",
+          "startMs": 9444,
+          "endMs": 13957
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "bakery_bell",
+          "label": "Brass bakery bell",
+          "x": 10,
+          "y": 21,
+          "r": 7,
+          "reaction": "star_chime",
+          "foley": "starBell"
+        },
+        {
+          "id": "copper_oven",
+          "label": "Glowing copper oven",
+          "x": 27,
+          "y": 53,
+          "r": 9,
+          "reaction": "steam_curl",
+          "foley": "kettleSteam"
+        },
+        {
+          "id": "bumble_bear",
+          "label": "Bumble Bear at window",
+          "x": 82,
+          "y": 37,
+          "r": 9,
+          "reaction": "glow_pulse",
+          "foley": "chimeWarm"
+        }
+      ]
+    },
+    {
+      "id": "s6",
+      "title": "Warm Buns by Fairy-Light",
+      "image": "img/mochi_bakery/s6.webp",
+      "alt": "Mochi, Pip, Bean, and Bumble Bear clinking tiny acorn mugs around warm starberry buns under glowing string bulbs",
+      "audio_key": "mochi_bakery/s6",
+      "duration_ms": 17386,
+      "camera": {
+        "startScale": 1.06,
+        "endScale": 1,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 46,
+        "durationMs": 19586
+      },
+      "atmosphere": "fairy_bokeh",
+      "ribbon_tint": "#281911",
+      "phrases": [
+        {
+          "id": "p1",
+          "speaker": "Narrator",
+          "text": "Under twinkling fairy bulbs, Mochi set the warm tray right in the middle of the patchwork cloth.",
+          "startMs": 0,
+          "endMs": 5508
+        },
+        {
+          "id": "p2",
+          "speaker": "Bumble Bear",
+          "text": "Mmm! Warm cinnamon, sweet berries, and the very best midnight bakers in the woods!",
+          "startMs": 5788,
+          "endMs": 11133
+        },
+        {
+          "id": "p3",
+          "speaker": "Narrator",
+          "text": "Clink went the tiny acorn teacups — because every cozy treat tastes twice as sweet when shared.",
+          "startMs": 11413,
+          "endMs": 17386
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "acorn_mugs",
+          "label": "Clinking acorn cocoa mugs",
+          "x": 50,
+          "y": 55,
+          "r": 8,
+          "reaction": "star_chime",
+          "foley": "teacupClink"
+        },
+        {
+          "id": "bun_tray",
+          "label": "Warm starberry buns",
+          "x": 58,
+          "y": 70,
+          "r": 8,
+          "reaction": "steam_curl",
+          "foley": "chimeWarm"
+        },
+        {
+          "id": "fairy_lights",
+          "label": "Twinkling fairy lights",
+          "x": 50,
+          "y": 14,
+          "r": 8,
+          "reaction": "star_chime",
+          "foley": "starBell"
+        }
+      ]
+    }
+  ]
+}

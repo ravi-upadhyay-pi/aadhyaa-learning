@@ -1,386 +1,204 @@
-import { inferClouds, inferTimeOfDay } from "./stageDiff";
-import type {
-  Atmosphere,
-  BeatNode,
-  ChoiceDef,
-  PuppetCue,
-  StoryAssets,
-  StoryDef,
-  StoryNode,
-  TheaterSession,
-} from "./types";
+import type { StoryCatalog, StoryDef, StoryScene, TheaterState } from "./types";
 
 export const DEFAULT_STORY_ASSET_BASE = "./stories";
+const EXPECTED_SCENE_COUNT = 6;
+const MIN_HOTSPOT_SEPARATION = 11;
 
-const WORRIED_VARIANTS = new Set(["milo", "kiki", "piku", "toto"]);
-const DEFAULT_ATMOSPHERE: Atmosphere = "sunbeams";
+export interface SessionOptions {
+  autoAdvance?: boolean;
+  showCaptions?: boolean;
+}
 
+/** Resolves a story-relative asset path against `base`. */
 export function storyAsset(rel: string, base = DEFAULT_STORY_ASSET_BASE): string {
   const cleanBase = base.replace(/\/+$/, "") || ".";
   return `${cleanBase}/${rel.replace(/^\/+/, "")}`;
 }
 
-export function puppetAssetName(puppet: Pick<PuppetCue, "id" | "expr">): string {
-  return puppet.expr === "worried" && WORRIED_VARIANTS.has(puppet.id)
-    ? `${puppet.id}_worried`
-    : puppet.id;
+/** Resolves the clean-matted Barnaby host portrait used on Home and Shelf. */
+export function hostAvatarPath(base = DEFAULT_STORY_ASSET_BASE): string {
+  return storyAsset("img/host/barnaby.webp", base);
 }
 
-export function puppetAssetPath(
-  puppet: Pick<PuppetCue, "id" | "expr">,
-  base = DEFAULT_STORY_ASSET_BASE,
-): string {
-  return puppetImageByName(puppetAssetName(puppet), base);
+/** Creates a fresh Cinema Storybook playback session starting at Scene 1. */
+export function createSession(story: StoryDef, options: SessionOptions = {}): TheaterState {
+  if (story.scenes.length === 0) throw new Error(`Story ${story.id} must have at least one scene`);
+  return {
+    story,
+    sceneIndex: 0,
+    phase: "playing",
+    autoAdvance: options.autoAdvance ?? true,
+    showCaptions: options.showCaptions ?? true,
+    discoveredHotspots: {},
+  };
 }
 
-export function puppetImageByName(name: string, base = DEFAULT_STORY_ASSET_BASE): string {
-  return storyAsset(`img/puppets/${name}.webp`, base);
+/** Jumps directly to a clamped scene index and resumes playback. */
+export function goToScene(state: TheaterState, index: number): TheaterState {
+  const maxIndex = Math.max(0, state.story.scenes.length - 1);
+  return { ...state, sceneIndex: Math.max(0, Math.min(maxIndex, index)), phase: "playing" };
 }
 
-export function propAssetPath(id: string, base = DEFAULT_STORY_ASSET_BASE): string {
-  return storyAsset(`img/props/${id}.webp`, base);
+/** Advances to the next scene, or transitions to `finale` after the final scene. */
+export function nextScene(state: TheaterState): TheaterState {
+  if (state.sceneIndex >= state.story.scenes.length - 1) return { ...state, phase: "finale" };
+  return { ...state, sceneIndex: state.sceneIndex + 1, phase: "playing" };
 }
 
-export function backdropAssetPath(id: string, base = DEFAULT_STORY_ASSET_BASE): string {
-  return storyAsset(`img/bg/${id}.webp`, base);
+/** Moves back one scene, clamping safely at Scene 1. */
+export function prevScene(state: TheaterState): TheaterState {
+  return { ...state, sceneIndex: Math.max(0, state.sceneIndex - 1), phase: "playing" };
 }
 
-/** Collects all unique backdrops, puppets, and props referenced by a story's nodes and optional preload list. */
-export function collectStoryAssets(story: StoryDef): StoryAssets {
-  const backdrops = new Set<string>(story.preload?.backdrops ?? []);
-  const puppets = new Set<string>(story.preload?.puppets ?? []);
-  const props = new Set<string>(story.preload?.props ?? []);
-  for (const node of Object.values(story.nodes)) {
-    if (node.kind === "beat") {
-      if (node.backdrop) backdrops.add(node.backdrop);
-      for (const puppet of node.stage.puppets) puppets.add(puppetAssetName(puppet));
-      for (const prop of node.stage.props ?? []) props.add(prop.id);
-    } else if (node.kind === "pause") {
-      for (const choice of node.choices) {
-        if (choice.art.puppet) puppets.add(choice.art.puppet);
-        if (choice.art.prop) props.add(choice.art.prop);
-      }
-    }
+/** Switches between playing and paused without leaving the finale card. */
+export function setPlaying(state: TheaterState, playing: boolean): TheaterState {
+  if (state.phase === "finale") return state;
+  return { ...state, phase: playing ? "playing" : "paused" };
+}
+
+export function toggleAutoAdvance(state: TheaterState): TheaterState {
+  return { ...state, autoAdvance: !state.autoAdvance };
+}
+
+export function toggleCaptions(state: TheaterState): TheaterState {
+  return { ...state, showCaptions: !state.showCaptions };
+}
+
+/** Records a discovered hotspot once per scene. */
+export function recordHotspotDiscovery(
+  state: TheaterState,
+  sceneId: string,
+  hotspotId: string,
+): TheaterState {
+  const existing = state.discoveredHotspots[sceneId] ?? [];
+  if (existing.includes(hotspotId)) return state;
+  return {
+    ...state,
+    discoveredHotspots: { ...state.discoveredHotspots, [sceneId]: [...existing, hotspotId] },
+  };
+}
+
+/** Returns true when every hotspot sharing `group` on `scene` has been discovered. */
+export function isCountGroupComplete(
+  state: TheaterState,
+  scene: StoryScene,
+  group: string,
+): boolean {
+  const targets = scene.hotspots.filter((item) => item.countGroup === group);
+  if (targets.length === 0) return false;
+  const found = new Set(state.discoveredHotspots[scene.id] ?? []);
+  return targets.every((item) => found.has(item.id));
+}
+
+export function totalHotspotCount(story: StoryDef): number {
+  return story.scenes.reduce((sum, scene) => sum + scene.hotspots.length, 0);
+}
+
+export function discoveredHotspotCount(state: TheaterState): number {
+  return Object.values(state.discoveredHotspots).reduce((sum, ids) => sum + ids.length, 0);
+}
+
+/** Returns the active phrase index for `playbackMs`, holding smoothly across inter-phrase gaps. */
+export function activePhraseIndex(scene: StoryScene, playbackMs: number): number {
+  if (scene.phrases.length === 0) return -1;
+  if (playbackMs <= scene.phrases[0].startMs) return 0;
+  let latest = 0;
+  for (let i = 0; i < scene.phrases.length; i++) {
+    const phrase = scene.phrases[i];
+    if (playbackMs >= phrase.startMs && playbackMs < phrase.endMs) return i;
+    if (playbackMs >= phrase.startMs) latest = i;
   }
-  return { backdrops: [...backdrops], puppets: [...puppets], props: [...props] };
+  return latest;
 }
 
-/** Validates story graph structure, duplicate actor/prop IDs, choice targets, and curtain-call reachability. */
+/** Returns the next story ID cyclically from `catalog`, or `null` when unavailable. */
+export function nextStoryId(catalog: StoryCatalog | null, currentId: string): string | null {
+  if (!catalog || catalog.stories.length <= 1) return null;
+  const idx = catalog.stories.findIndex((item) => item.id === currentId);
+  if (idx < 0) return catalog.stories[0].id;
+  return catalog.stories[(idx + 1) % catalog.stories.length].id;
+}
+
+/** Validates v3 schema invariants, monotonic phrase timings, camera bounds, and safe hotspot geometry. */
 export function validateStory(story: StoryDef): string[] {
   const errors: string[] = [];
-  if (!story.nodes[story.entry]) {
-    errors.push(`${story.id}: missing entry node ${story.entry}`);
-    return errors;
+  if (story.schema_version !== 3) errors.push(`${story.id}: expected schema_version 3`);
+  if (!story.cover_image.trim()) errors.push(`${story.id}: missing cover_image`);
+  if (!story.music_track.trim()) errors.push(`${story.id}: missing music_track`);
+  if (!story.finale_line.trim()) errors.push(`${story.id}: missing finale_line`);
+  if (!story.finale_audio_key.trim()) errors.push(`${story.id}: missing finale_audio_key`);
+  if (story.scenes.length !== EXPECTED_SCENE_COUNT) {
+    errors.push(`${story.id}: expected ${EXPECTED_SCENE_COUNT} scenes, got ${story.scenes.length}`);
   }
-  const reachable = new Set<string>();
-  const queue = [story.entry];
-  let reachedCurtain = false;
-  while (queue.length > 0) {
-    const id = queue.shift()!;
-    if (reachable.has(id)) continue;
-    reachable.add(id);
-    const node = story.nodes[id];
-    if (!node) {
-      errors.push(`${story.id}: missing referenced node ${id}`);
-      continue;
+  const seenSceneIds = new Set<string>();
+  for (const scene of story.scenes) {
+    const prefix = `${story.id}/${scene.id}`;
+    if (seenSceneIds.has(scene.id)) errors.push(`${prefix}: duplicate scene id`);
+    seenSceneIds.add(scene.id);
+    if (!scene.image.trim() || !scene.audio_key.trim() || !scene.title.trim() || !scene.alt.trim()) {
+      errors.push(`${prefix}: missing required image, audio_key, title, or alt`);
     }
-    if (node.kind === "curtain_call") {
-      reachedCurtain = true;
-    } else if (node.kind === "beat") {
-      const seenPuppets = new Set<string>();
-      for (const puppet of node.stage.puppets) {
-        if (seenPuppets.has(puppet.id)) {
-          errors.push(`${story.id}/${id}: duplicate puppet id ${puppet.id}`);
-        }
-        seenPuppets.add(puppet.id);
-      }
-      const seenProps = new Set<string>();
-      for (const prop of node.stage.props ?? []) {
-        if (seenProps.has(prop.id)) {
-          errors.push(`${story.id}/${id}: duplicate prop id ${prop.id}`);
-        }
-        seenProps.add(prop.id);
-      }
-      if (node.next) queue.push(node.next);
-      if (node.rewind_to) queue.push(node.rewind_to);
-      if (!node.next && !node.rewind_to) {
-        errors.push(`${story.id}/${id}: beat has neither next nor rewind_to`);
-      }
-    } else if (node.kind === "pause") {
-      let hasAdvance = false;
-      for (const choice of node.choices) {
-        if (choice.outcome === "tricky_rewind") {
-          if (!choice.uhoh_node || !story.nodes[choice.uhoh_node]) {
-            errors.push(`${story.id}/${id}/${choice.id}: invalid uhoh_node`);
-          } else {
-            queue.push(choice.uhoh_node);
-          }
-        } else if (choice.outcome === "hint_retry") {
-          if (!choice.reply) errors.push(`${story.id}/${id}/${choice.id}: hint_retry needs reply`);
-        } else if (!choice.next || !story.nodes[choice.next]) {
-          errors.push(`${story.id}/${id}/${choice.id}: invalid next node`);
-        } else {
-          hasAdvance = true;
-          queue.push(choice.next);
-        }
-      }
-      if (!hasAdvance) errors.push(`${story.id}/${id}: pause has no advancing choice`);
-    }
+    if (!(scene.duration_ms > 0)) errors.push(`${prefix}: duration_ms must be positive`);
+    validateCamera(scene, prefix, errors);
+    validatePhrases(scene, prefix, errors);
+    validateHotspots(scene, prefix, errors);
   }
-  if (!reachedCurtain) errors.push(`${story.id}: cannot reach any curtain_call node`);
   return errors;
 }
 
-/** Creates a fresh session at `story.entry` with inferred initial sky lighting and cloud mood. */
-export function createSession(story: StoryDef): TheaterSession {
-  const entry = story.nodes[story.entry];
-  if (!entry || entry.kind !== "beat") {
-    throw new Error(`Story ${story.id} must start with a beat node`);
+function validateCamera(scene: StoryScene, prefix: string, errors: string[]): void {
+  const { startScale, endScale, focalX, focalY, durationMs } = scene.camera;
+  if (startScale < 0.95 || startScale > 1.25 || endScale < 0.95 || endScale > 1.25) {
+    errors.push(`${prefix}: camera scale out of bounds [0.95, 1.25]`);
   }
-  const backdrop = entry.backdrop ?? story.preload?.backdrops[0] ?? "bg_hillside";
-  const atmosphere = entry.atmosphere ?? DEFAULT_ATMOSPHERE;
-  const timeOfDay = inferTimeOfDay(backdrop, atmosphere, entry.time_of_day);
-  const clouds = inferClouds(backdrop, atmosphere, timeOfDay, entry.clouds);
-  return {
-    story,
-    phase: "beat",
-    nodeId: story.entry,
-    node: entry,
-    backdrop,
-    atmosphere,
-    timeOfDay,
-    clouds,
-    puppets: entry.stage.puppets,
-    props: entry.stage.props ?? [],
-    activeSpeaker: entry.speaker,
-    wordPop: entry.word_pop ?? null,
-    triedByPause: {},
-    prePauseSnapshot: null,
-    pendingNextNodeId: entry.next ?? null,
-  };
+  if (focalX < 0 || focalX > 100 || focalY < 0 || focalY > 100) {
+    errors.push(`${prefix}: camera focal point out of bounds [0, 100]`);
+  }
+  if (!(durationMs > 0)) errors.push(`${prefix}: camera durationMs must be positive`);
 }
 
-export function enterNode(session: TheaterSession, nodeId: string): TheaterSession {
-  const node = session.story.nodes[nodeId];
-  if (!node) return session;
-  if (node.kind === "beat") {
-    const isUhOh =
-      node.branch === "uhoh" || Boolean(node.rewind_to) || session.phase === "uhoh";
-    return enterBeat(session, nodeId, node, isUhOh);
+function validatePhrases(scene: StoryScene, prefix: string, errors: string[]): void {
+  if (scene.phrases.length === 0) {
+    errors.push(`${prefix}: must have at least one phrase`);
+    return;
   }
-  if (node.kind === "pause") {
-    return {
-      ...baseFields(session),
-      phase: "pause",
-      nodeId,
-      node,
-      activeSpeaker: "barnaby",
-      wordPop: null,
-      prePauseSnapshot: {
-        backdrop: session.backdrop,
-        atmosphere: session.atmosphere,
-        timeOfDay: session.timeOfDay,
-        clouds: session.clouds,
-        puppets: session.puppets,
-        props: session.props,
-      },
-    };
+  let prevEnd = 0;
+  for (const phrase of scene.phrases) {
+    if (!phrase.text.trim()) errors.push(`${prefix}/${phrase.id}: empty phrase text`);
+    if (phrase.startMs < 0 || phrase.endMs <= phrase.startMs || phrase.endMs > scene.duration_ms) {
+      errors.push(`${prefix}/${phrase.id}: invalid timing [${phrase.startMs}, ${phrase.endMs}] for ${scene.duration_ms}ms`);
+    }
+    if (phrase.startMs < prevEnd) {
+      errors.push(`${prefix}/${phrase.id}: overlaps prior phrase ending at ${prevEnd}ms`);
+    }
+    prevEnd = phrase.endMs;
   }
-  return {
-    ...baseFields(session),
-    phase: "curtain_call",
-    nodeId,
-    node,
-    activeSpeaker: "barnaby",
-    wordPop: null,
-    puppets: session.puppets.map((puppet) => ({
-      ...puppet,
-      expr: "happy",
-      motion: "hop_happy",
-    })),
-  };
 }
 
-/** Advances playback to the next node, or transitions to Rewind after an uh-oh branch finishes. */
-export function advanceSession(session: TheaterSession): TheaterSession {
-  if (
-    (session.phase === "beat" || session.phase === "reply" || session.phase === "uhoh") &&
-    session.pendingNextNodeId
-  ) {
-    return enterNode(session, session.pendingNextNodeId);
+function validateHotspots(scene: StoryScene, prefix: string, errors: string[]): void {
+  if (scene.hotspots.length < 2 || scene.hotspots.length > 4) {
+    errors.push(`${prefix}: expected 2..4 hotspots, got ${scene.hotspots.length}`);
   }
-  if (session.phase === "uhoh" && session.pendingRewindPauseId) {
-    return {
-      ...baseFields(session),
-      phase: "rewind",
-      activeSpeaker: "barnaby",
-      pendingRewindPauseId: session.pendingRewindPauseId,
-      pendingRewindPrompt: session.pendingRewindPrompt,
-    };
-  }
-  return session;
-}
-
-/** Handles a Pause choice tap: routes tricky picks to uh-oh detours, hints to retries, or replies forward. */
-export function pickChoice(
-  session: TheaterSession,
-  choiceId: string,
-): { session: TheaterSession; choice: ChoiceDef } | null {
-  if (session.phase !== "pause") return null;
-  const choice = session.node.choices.find((candidate) => candidate.id === choiceId);
-  if (!choice) return null;
-  const prevTried = session.triedByPause[session.nodeId] ?? [];
-  const nextTried = prevTried.includes(choiceId) ? prevTried : [...prevTried, choiceId];
-  const triedByPause = { ...session.triedByPause, [session.nodeId]: nextTried };
-  if (choice.outcome === "tricky_rewind" && choice.uhoh_node) {
-    const uhoh = session.story.nodes[choice.uhoh_node];
-    if (uhoh && uhoh.kind === "beat") {
-      return {
-        choice,
-        session: enterBeat({ ...session, triedByPause }, choice.uhoh_node, uhoh, true),
-      };
+  const seenIds = new Set<string>();
+  for (const hotspot of scene.hotspots) {
+    if (seenIds.has(hotspot.id)) errors.push(`${prefix}/${hotspot.id}: duplicate hotspot id`);
+    seenIds.add(hotspot.id);
+    if (
+      hotspot.x < 8 || hotspot.x > 92 ||
+      hotspot.y < 12 || hotspot.y > 74 ||
+      hotspot.r < 4 || hotspot.r > 18
+    ) {
+      errors.push(`${prefix}/${hotspot.id}: hotspot out of safe bounds (${hotspot.x}, ${hotspot.y}, r=${hotspot.r})`);
     }
   }
-  if (choice.outcome === "hint_retry") {
-    return { choice, session: { ...session, triedByPause } };
-  }
-  return {
-    choice,
-    session: {
-      ...baseFields(session),
-      phase: "reply",
-      node: session.node,
-      triedByPause,
-      activeSpeaker: "barnaby",
-      replyText: choice.reply ?? "",
-      replyAudioKey: choice.reply_audio_key,
-      replyWasWise: choice.outcome === "wise",
-      pendingNextNodeId: choice.next ?? null,
-    },
-  };
-}
-
-/** Restores the pre-pause stage snapshot after the child spins the Rewind Crank. */
-export function completeRewind(session: TheaterSession): TheaterSession {
-  if (session.phase !== "rewind") return session;
-  const pauseId = session.pendingRewindPauseId;
-  const pauseNode = session.story.nodes[pauseId];
-  if (!pauseNode || pauseNode.kind !== "pause") return session;
-  const snap = session.prePauseSnapshot;
-  return {
-    ...baseFields(session),
-    phase: "pause",
-    nodeId: pauseId,
-    node: pauseNode,
-    backdrop: snap?.backdrop ?? session.backdrop,
-    atmosphere: snap?.atmosphere ?? session.atmosphere,
-    timeOfDay: snap?.timeOfDay ?? session.timeOfDay,
-    clouds: snap?.clouds ?? session.clouds,
-    puppets: snap?.puppets ?? session.puppets,
-    props: snap?.props ?? session.props,
-    activeSpeaker: "barnaby",
-    wordPop: null,
-  };
-}
-
-/** Computes main-path story progress structurally by walking non-uh-oh graph edges. */
-export function storyProgress(session: TheaterSession): { current: number; total: number } {
-  const keys = mainPathNodeIds(session.story);
-  const idx = keys.indexOf(mainNodeIdForProgress(session));
-  return { current: idx < 0 ? keys.length : idx + 1, total: keys.length };
-}
-
-function baseFields(session: TheaterSession) {
-  return {
-    story: session.story,
-    nodeId: session.nodeId,
-    backdrop: session.backdrop,
-    atmosphere: session.atmosphere,
-    timeOfDay: session.timeOfDay,
-    clouds: session.clouds,
-    puppets: session.puppets,
-    props: session.props,
-    activeSpeaker: session.activeSpeaker,
-    wordPop: session.wordPop,
-    triedByPause: session.triedByPause,
-    prePauseSnapshot: session.prePauseSnapshot,
-  };
-}
-
-function enterBeat(
-  session: TheaterSession,
-  nodeId: string,
-  node: BeatNode,
-  isUhOh: boolean,
-): TheaterSession {
-  const backdrop = node.backdrop ?? session.backdrop;
-  const atmosphere = node.atmosphere ?? session.atmosphere;
-  const sceneChanged =
-    node.backdrop !== undefined || node.atmosphere !== undefined || node.time_of_day !== undefined;
-  const timeOfDay =
-    node.time_of_day ?? (sceneChanged ? inferTimeOfDay(backdrop, atmosphere) : session.timeOfDay);
-  const clouds =
-    node.clouds ?? (sceneChanged ? inferClouds(backdrop, atmosphere, timeOfDay) : session.clouds);
-  const shared = {
-    ...baseFields(session),
-    nodeId,
-    node,
-    backdrop,
-    atmosphere,
-    timeOfDay,
-    clouds,
-    puppets: node.stage.puppets,
-    props: node.stage.props ?? session.props,
-    activeSpeaker: node.speaker,
-    wordPop: node.word_pop ?? null,
-    pendingNextNodeId: node.next ?? null,
-  };
-  if (isUhOh) {
-    return {
-      ...shared,
-      phase: "uhoh",
-      pendingRewindPauseId: node.rewind_to ?? null,
-      pendingRewindPrompt: node.rewind_prompt ?? "",
-    };
-  }
-  return { ...shared, phase: "beat" };
-}
-
-function mainPathNodeIds(story: StoryDef): string[] {
-  const ordered: string[] = [];
-  const visited = new Set<string>();
-  const queue = [story.entry];
-  while (queue.length > 0) {
-    const id = queue.shift()!;
-    if (visited.has(id)) continue;
-    const node = story.nodes[id];
-    if (!node) continue;
-    if (node.kind === "beat" && (node.branch === "uhoh" || node.rewind_to)) continue;
-    visited.add(id);
-    ordered.push(id);
-    if (node.kind === "beat" && node.next) {
-      queue.push(node.next);
-    } else if (node.kind === "pause") {
-      for (const choice of node.choices) {
-        if (choice.outcome !== "tricky_rewind" && choice.next) queue.push(choice.next);
+  for (let i = 0; i < scene.hotspots.length; i++) {
+    for (let j = i + 1; j < scene.hotspots.length; j++) {
+      const a = scene.hotspots[i];
+      const b = scene.hotspots[j];
+      const dist = Math.hypot(a.x - b.x, a.y - b.y);
+      if (dist < MIN_HOTSPOT_SEPARATION) {
+        errors.push(`${prefix}: hotspots ${a.id} and ${b.id} too close (${dist.toFixed(1)}%)`);
       }
     }
   }
-  return ordered;
-}
-
-function mainNodeIdForProgress(session: TheaterSession): string {
-  if (session.phase === "rewind") return session.pendingRewindPauseId;
-  if (session.phase !== "uhoh") return session.nodeId;
-  if (session.pendingRewindPauseId) return session.pendingRewindPauseId;
-  const visited = new Set<string>();
-  let cursor: string | undefined = session.nodeId;
-  while (cursor && !visited.has(cursor)) {
-    visited.add(cursor);
-    const node: StoryNode | undefined = session.story.nodes[cursor];
-    if (!node || node.kind !== "beat") return cursor;
-    if (node.rewind_to) return node.rewind_to;
-    cursor = node.next;
-  }
-  return session.nodeId;
 }

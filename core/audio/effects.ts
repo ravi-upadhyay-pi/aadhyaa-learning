@@ -156,6 +156,55 @@ export class Effects {
     this.harp(5, 3, 0.04);
   }
 
+  waterRipple(): void {
+    this.tone(520, { dur: 0.14, level: 0.1, slide: 1.35, attack: 0.006, wet: 0.65 });
+    this.tone(780, { at: 0.08, dur: 0.22, level: 0.075, slide: 1.18, attack: 0.01, wet: 0.8 });
+    this.noise({ frequency: 1600, toFrequency: 900, focus: 1.6, level: 0.055, dur: 0.22, attack: 0.012 });
+  }
+
+  windWhoosh(): void {
+    this.noise({ frequency: 340, toFrequency: 1250, focus: 1.1, level: 0.12, dur: 0.42, attack: 0.05 });
+    this.noise({ frequency: 1100, toFrequency: 520, focus: 1.3, level: 0.07, dur: 0.36, at: 0.14, attack: 0.04 });
+    this.tone(440, { at: 0.06, dur: 0.28, level: 0.045, type: "triangle", slide: 1.25, wet: 0.6 });
+  }
+
+  starBell(step = 0): void {
+    const frequency = note(step + 5);
+    this.tone(frequency, { dur: 0.68, level: 0.11, attack: 0.004, wet: 0.85 });
+    this.tone(frequency * 2.0, { dur: 0.34, level: 0.045, attack: 0.003, wet: 0.7 });
+    this.tone(frequency * 3.0, { dur: 0.18, level: 0.02, attack: 0.002, wet: 0.5 });
+  }
+
+  doughBoing(): void {
+    this.tone(175, { dur: 0.26, level: 0.15, type: "triangle", slide: 1.55, attack: 0.01, lowpass: 720, wet: 0.35 });
+    this.tone(255, { at: 0.1, dur: 0.22, level: 0.1, type: "sine", slide: 0.78, attack: 0.012, wet: 0.3 });
+  }
+
+  paperRustle(): void {
+    this.noise({ frequency: 2100, toFrequency: 3100, focus: 1.4, level: 0.08, dur: 0.11, attack: 0.01 });
+    this.noise({ frequency: 1500, toFrequency: 2600, focus: 1.6, level: 0.065, dur: 0.1, at: 0.08, attack: 0.01 });
+  }
+
+  kettleSteam(): void {
+    this.noise({ frequency: 2800, toFrequency: 3600, focus: 0.9, level: 0.06, dur: 0.45, attack: 0.08 });
+    this.tone(620, { at: 0.05, dur: 0.32, level: 0.03, type: "sine", slide: 1.08, wet: 0.5 });
+  }
+
+  frogRibbit(): void {
+    this.tone(220, { dur: 0.09, level: 0.12, type: "triangle", slide: 1.45, attack: 0.008, lowpass: 900, wet: 0.3 });
+    this.tone(260, { at: 0.11, dur: 0.12, level: 0.11, type: "triangle", slide: 1.32, attack: 0.008, lowpass: 950, wet: 0.35 });
+  }
+
+  owlHoot(): void {
+    this.tone(392, { dur: 0.26, level: 0.095, type: "sine", slide: 1.04, attack: 0.035, wet: 0.75 });
+    this.tone(349.23, { at: 0.28, dur: 0.42, level: 0.09, type: "sine", slide: 0.94, attack: 0.04, wet: 0.85 });
+  }
+
+  teacupClink(): void {
+    this.tone(2093, { dur: 0.18, level: 0.065, attack: 0.002, wet: 0.7 });
+    this.tone(2960, { at: 0.015, dur: 0.14, level: 0.045, attack: 0.002, wet: 0.65 });
+  }
+
   /** A spring that wobbles as it settles. */
   boing(): void {
     const { context, sfx, room } = this.mixer;

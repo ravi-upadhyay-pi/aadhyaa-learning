@@ -99,6 +99,17 @@ rolldown_test(
 )
 
 rolldown_test(
+    name = "adaptive_test",
+    srcs = ["tests/adaptive.test.ts"],
+    associates = [
+        ":engine",
+        ":shared",
+    ],
+    env = "node",
+    types = ["@third_party_npm//npm/scopes/types/node/24.19.5:node"],
+)
+
+rolldown_test(
     name = "engine_test",
     srcs = ["tests/engine.test.ts"],
     associates = [

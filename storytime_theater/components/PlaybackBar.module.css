@@ -25,8 +25,7 @@
 .toggleBtn,
 .ctrlBtn,
 .playBtn,
-.autoPill,
-.dotBtn {
+.autoPill {
   pointer-events: auto;
   display: grid;
   place-items: center;
@@ -86,20 +85,21 @@
   padding: 0 6px;
   border-radius: 999px;
   border: 1.5px solid rgba(255, 250, 236, 0.24);
-  background: rgba(12, 16, 26, 0.62);
+  background: rgba(12, 16, 26, 0.74);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
 }
 
 .dotBtn {
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
   width: 44px;
   height: 44px;
   padding: 0;
   border: 0;
   border-radius: 999px;
   background: transparent;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
 }
 
 .dotVisual {
@@ -258,14 +258,16 @@
   }
 }
 
-@media (max-width: 640px) and (max-aspect-ratio: 3/4) {
+@media (max-aspect-ratio: 3/4) {
   .topBar {
     position: relative;
     flex: none;
     background: var(--ribbon-tint, #0f172a);
     padding-bottom: 8px;
   }
+}
 
+@media (max-width: 640px) {
   .exitConfirm {
     max-width: 196px;
     font-size: 12px;

@@ -74,7 +74,6 @@ export class TheaterAudio {
   private readonly tts: MesmTtsClient;
   private readonly baseUrl: string;
   private readonly musicCache = new Map<string, AudioBuffer>();
-  private readonly musicInFlight = new Map<string, { abort: AbortController; job: Promise<AudioBuffer | null> }>();
   private token = 0;
   private narration: NarrationState = { kind: "idle", lastOffsetMs: 0 };
   private musicToken = 0;
@@ -392,23 +391,14 @@ export class TheaterAudio {
   ): Promise<AudioBuffer | null> {
     const cached = this.musicCache.get(trackRelPath);
     if (cached) return Promise.resolve(cached);
-    const existing = this.musicInFlight.get(trackRelPath);
-    if (existing && !existing.abort.signal.aborted) return existing.job;
-    const job = fetch(`${this.baseUrl}${trackRelPath.replace(/^\/+/, "")}`, { signal: abort.signal })
+    return fetch(`${this.baseUrl}${trackRelPath.replace(/^\/+/, "")}`, { signal: abort.signal })
       .then((resp) => (resp.ok ? resp.arrayBuffer() : null))
       .then((data) => (data ? ctx.decodeAudioData(data) : null))
       .then((decoded) => {
         if (decoded) this.musicCache.set(trackRelPath, decoded);
         return decoded;
       })
-      .catch(() => null)
-      .finally(() => {
-        if (this.musicInFlight.get(trackRelPath)?.abort === abort) {
-          this.musicInFlight.delete(trackRelPath);
-        }
-      });
-    this.musicInFlight.set(trackRelPath, { abort, job });
-    return job;
+      .catch(() => null);
   }
 }
 

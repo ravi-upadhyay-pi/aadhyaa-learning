@@ -7,6 +7,15 @@ import { HomeScreen } from "./HomeScreen";
 
 export type AppProps = Omit<AppProviderProps, "children">;
 
+/** Unified root Aadhyaa's World application hosting Stories, Reading, and Math on one Home screen. */
+export function App(props: AppProps = {}): JSX.Element {
+  return (
+    <AppProvider {...props}>
+      <AppShell />
+    </AppProvider>
+  );
+}
+
 /** Switches between the unified Home grid, Storytime Theater player, and Letter Cove activities. */
 function AppShell(): JSX.Element {
   const ctx = useApp();
@@ -78,14 +87,5 @@ function AppShell(): JSX.Element {
         )}
       </Match>
     </Switch>
-  );
-}
-
-/** Unified root Aadhyaa's World application hosting Stories, Reading, and Math on one Home screen. */
-export function App(props: AppProps = {}): JSX.Element {
-  return (
-    <AppProvider {...props}>
-      <AppShell />
-    </AppProvider>
   );
 }

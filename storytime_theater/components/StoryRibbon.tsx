@@ -10,16 +10,6 @@ export interface StoryRibbonProps {
   onTapWordSparkle: (sparkle: WordSparkle) => void;
 }
 
-function sparkleLabel(sparkle: WordSparkle, lang: WordLang): string {
-  if (lang === "kn") return sparkle.kn;
-  if (lang === "both") return `${sparkle.en} · ${sparkle.kn}`;
-  return sparkle.en;
-}
-
-function showSpeakerChip(speaker: string, isRefrain?: boolean): boolean {
-  return !isRefrain && speaker !== "Narrator" && speaker !== "Refrain";
-}
-
 /** Bottom frosted story ribbon displaying synchronized karaoke phrases and optional bilingual sparkle. */
 export function StoryRibbon(props: StoryRibbonProps): JSX.Element {
   return (
@@ -74,4 +64,14 @@ export function StoryRibbon(props: StoryRibbonProps): JSX.Element {
       </div>
     </section>
   );
+}
+
+function sparkleLabel(sparkle: WordSparkle, lang: WordLang): string {
+  if (lang === "kn") return sparkle.kn;
+  if (lang === "both") return `${sparkle.en} · ${sparkle.kn}`;
+  return sparkle.en;
+}
+
+function showSpeakerChip(speaker: string, isRefrain?: boolean): boolean {
+  return !isRefrain && speaker !== "Narrator" && speaker !== "Refrain";
 }

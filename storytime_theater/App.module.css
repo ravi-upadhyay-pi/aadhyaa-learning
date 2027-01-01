@@ -55,7 +55,7 @@
   flex: none;
 }
 
-@media (max-width: 640px) and (max-aspect-ratio: 3/4) {
+@media (max-aspect-ratio: 3/4) {
   .playPage {
     display: flex;
     flex-direction: column;

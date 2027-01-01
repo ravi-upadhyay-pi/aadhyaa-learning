@@ -253,6 +253,8 @@ export function AmbientCanvas(props: AmbientCanvasProps): JSX.Element {
     syncLoopState = syncLoop;
     props.onBindBurst?.(triggerBurst);
     resize();
+    const ro = typeof ResizeObserver === "function" ? new ResizeObserver(resize) : null;
+    ro?.observe(canvas);
     window.addEventListener("resize", resize);
     document.addEventListener("visibilitychange", syncLoop);
     syncLoop();
@@ -260,6 +262,7 @@ export function AmbientCanvas(props: AmbientCanvasProps): JSX.Element {
       resetForScene = null;
       syncLoopState = null;
       props.onBindBurst?.(null);
+      ro?.disconnect();
       window.removeEventListener("resize", resize);
       document.removeEventListener("visibilitychange", syncLoop);
       stopLoop();

@@ -428,27 +428,6 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
     }));
   };
   createEffect(
-    () => localPrefs(),
-    (nextPrefs, prevPrefs) => {
-      if (isControlledPrefs) return;
-      if (prevPrefs !== undefined || !props.audio) {
-        if (!isControlledSound) audio.setEnabled(nextPrefs.sound);
-        if (!isControlledMusic) audio.setMusicEnabled(nextPrefs.music);
-      }
-      if (prevPrefs !== undefined) savePrefs(nextPrefs);
-    },
-  );
-  createEffect(
-    () => musicEnabled(),
-    (enabled, prev) => {
-      if (prev === undefined || enabled === prev) return;
-      if (!isControlledMusic) audio.setMusicEnabled(enabled);
-      const cur = untrack(state);
-      if (enabled && cur) void audio.startMusic(cur.story.music_track);
-      else if (!enabled) audio.stopMusic();
-    },
-  );
-  createEffect(
     () => soundEnabled(),
     (enabled, prev) => {
       if (prev === undefined || enabled === prev) return;
@@ -467,6 +446,27 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
       }
       if (!isControlledSound && cur && musicEnabled()) void audio.startMusic(cur.story.music_track);
       if (cur && cur.phase === "playing" && !finished) startScenePlayback(cur);
+    },
+  );
+  createEffect(
+    () => localPrefs(),
+    (nextPrefs, prevPrefs) => {
+      if (isControlledPrefs) return;
+      if (prevPrefs !== undefined || !props.audio) {
+        if (!isControlledSound) audio.setEnabled(nextPrefs.sound);
+        if (!isControlledMusic) audio.setMusicEnabled(nextPrefs.music);
+      }
+      if (prevPrefs !== undefined) savePrefs(nextPrefs);
+    },
+  );
+  createEffect(
+    () => musicEnabled(),
+    (enabled, prev) => {
+      if (prev === undefined || enabled === prev) return;
+      if (!isControlledMusic) audio.setMusicEnabled(enabled);
+      const cur = untrack(state);
+      if (enabled && cur) void audio.startMusic(cur.story.music_track);
+      else if (!enabled) audio.stopMusic();
     },
   );
   createEffect(

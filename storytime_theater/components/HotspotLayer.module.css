@@ -75,6 +75,13 @@
   pointer-events: none;
 }
 
+@media (max-aspect-ratio: 3/4) {
+  .countPill {
+    top: 8px;
+    right: 10px;
+  }
+}
+
 @keyframes invitePulse {
   0%, 100% {
     opacity: 0.34;

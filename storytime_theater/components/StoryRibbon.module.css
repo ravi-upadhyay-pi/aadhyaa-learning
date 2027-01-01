@@ -103,11 +103,10 @@
 @media (max-width: 1024px) {
   .ribbon {
     max-width: 780px;
-    font-size: clamp(15px, 1.8vw, 18px);
   }
 }
 
-@media (max-width: 640px) and (max-aspect-ratio: 3/4) {
+@media (max-aspect-ratio: 3/4) {
   .ribbon {
     max-width: none;
     flex: 1 1 auto;

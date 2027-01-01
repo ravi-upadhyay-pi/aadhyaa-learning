@@ -1,6 +1,7 @@
 import type { WorldId } from "../shared/worlds.ts";
+import type { ActivityMastery, ItemStat, ProgressState, Tier, TierTransition } from "./adaptive.ts";
 
-export type { WorldId };
+export type { ActivityMastery, ItemStat, ProgressState, Tier, TierTransition, WorldId };
 
 export type ActivityId =
   | "safari"
@@ -18,7 +19,6 @@ export type ActivityId =
 
 export type ActivityCategory = "reading" | "math";
 
-export type Difficulty = 0 | 1 | 2;
 export type AgePreset = 0 | 1 | 2 | 3;
 
 export interface ActivityMeta {
@@ -31,29 +31,13 @@ export interface ActivityMeta {
   helpCharacter: string;
 }
 
-/** Persistent child mastery counters, curriculum overrides, and collectible progress. */
-export interface ProgressState {
-  agePreset: AgePreset;
-  difficulty: Difficulty;
-  readingStage: number;
-  readingStageOverride: number | null;
-  mathSkill: number;
-  mathSkillOverride: number | null;
-  readingAudio: number[];
-  readingEncode: number[];
-  readingDecode: number[];
-  mathMastery: number[];
-  hatchedCritters: string[];
-  completedStories: number[];
-  stars: number;
-  scaffoldStreak: number;
-  roundCounter: number;
-}
-
 export interface SafariRound {
   kind: "safari";
+  tier: Tier;
   targetLetter: string;
+  targetChoice: string;
   anchorWord: string;
+  anchorCued: boolean;
   choices: string[];
   wrongPicked: string[];
   solved: boolean;
@@ -66,8 +50,10 @@ export interface SpellTile {
 
 export interface SpellRound {
   kind: "spell";
+  tier: Tier;
   word: string;
   sounds: string[];
+  cueFirstSound: boolean;
   filledCount: number;
   tiles: SpellTile[];
   placedSlots: Record<string, number>;
@@ -77,10 +63,12 @@ export interface SpellRound {
 
 export interface MissingRound {
   kind: "missing";
+  tier: Tier;
   word: string;
   sounds: string[];
   blankSlot: number;
   targetSound: string;
+  cueTargetSound: boolean;
   choices: string[];
   wrongPicked: string[];
   solved: boolean;
@@ -88,19 +76,25 @@ export interface MissingRound {
 
 export interface DecodeRound {
   kind: "decode";
+  tier: Tier;
   word: string;
   sounds: string[];
+  compactPrint: boolean;
   choices: string[];
   wrongPicked: string[];
   solved: boolean;
 }
 
+export type HeartBannerMode = "show" | "peek" | "cloze";
+
 export interface HeartRound {
   kind: "heart";
+  tier: Tier;
   word: string;
   sounds: string[];
   heartMask: number;
   sentence: string;
+  bannerMode: HeartBannerMode;
   choices: string[];
   wrongPicked: string[];
   solved: boolean;
@@ -108,12 +102,14 @@ export interface HeartRound {
 
 export interface StoryRound {
   kind: "story";
+  tier: Tier;
   storyIndex: number;
   title: string;
   lines: string[][];
   targetWords: string[];
   targetPositions: number[];
   spottedPositions: number[];
+  nonTargetTaps: number;
   step: "spot" | "scene";
   correctScene: number;
   scenes: { picture: string; label: string }[];
@@ -123,8 +119,10 @@ export interface StoryRound {
 
 export interface CountingRound {
   kind: "counting";
+  tier: Tier;
   targetCount: number;
   frameSize: 5 | 10 | 20;
+  starPositions: number[];
   choices: number[];
   wrongPicked: number[];
   tappedStars: number[];
@@ -133,9 +131,11 @@ export interface CountingRound {
 
 export interface RocketRound {
   kind: "rocket";
+  tier: Tier;
   whole: number;
   partA: number;
   missingPart: number;
+  fadeDots: boolean;
   choices: number[];
   wrongPicked: number[];
   solved: boolean;
@@ -143,9 +143,11 @@ export interface RocketRound {
 
 export interface DinoRound {
   kind: "dino";
+  tier: Tier;
   askMore: boolean;
   leftCount: number;
   rightCount: number;
+  levelStart: boolean;
   itemTheme: "dino" | "egg";
   wrongSide: "left" | "right" | null;
   solved: boolean;
@@ -159,18 +161,22 @@ export interface PatternItem {
 
 export interface PatternRound {
   kind: "patterns";
+  tier: Tier;
   sequence: PatternItem[];
   answer: PatternItem;
   choices: PatternItem[];
   wrongPicked: number[];
+  ruleLabel: string;
   solved: boolean;
 }
 
 export interface SubtractionRound {
   kind: "subtraction";
+  tier: Tier;
   startCount: number;
   takeAway: number;
   remaining: number;
+  showEquation: boolean;
   choices: number[];
   wrongPicked: number[];
   solved: boolean;
@@ -178,8 +184,11 @@ export interface SubtractionRound {
 
 export interface StoryMathRound {
   kind: "story_math";
+  tier: Tier;
   problemIndex: number;
   isSub: boolean;
+  missingAddend: boolean;
+  showEquation: boolean;
   a: number;
   b: number;
   answer: number;
@@ -247,11 +256,12 @@ export type FeedbackEvent =
   | { kind: "story_math_good"; effect: "correct"; answer: number; noun: string }
   | { kind: "math_wrong"; effect: "wrong"; picked: number };
 
-/** Active activity play session holding RNG state, consecutive misses, and de-duplication key. */
+/** Active activity play session holding RNG state, consecutive misses, help flag, and de-duplication key. */
 export interface GameSession {
   activity: ActivityId;
   round: GameRound;
   misses: number;
+  usedHelp: boolean;
   seed: number;
   lastKey: string;
 }
@@ -261,4 +271,5 @@ export interface AnswerResult {
   progress: ProgressState;
   feedback: FeedbackEvent;
   completedRound: boolean;
+  tierTransition: TierTransition;
 }

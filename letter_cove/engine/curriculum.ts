@@ -1,30 +1,16 @@
 import { DEFAULT_COVE_ASSET_BASE, coveAsset } from "../shared/assets.ts";
 import { CRITTER_WORDS, HEART_WORDS, WORD_BANK, splitSounds } from "../shared/words.ts";
-import type { ActivityMeta, AgePreset, Difficulty, ProgressState } from "./types.ts";
+import type { ActivityMeta } from "./types.ts";
 
-export const READING_STAGE_LABELS: readonly string[] = [
-  "0 · Oral Lagoon",
-  "1 · s a t p i n",
-  "2 · m d g o c k",
-  "3 · e u r h b f l",
-  "4 · j v w x y z qu",
-  "5 · Digraphs",
-  "6 · Blends",
-  "7 · Fluency",
+export const TIER_LABELS: readonly string[] = [
+  "Lv 1 · Starter",
+  "Lv 2 · Explorer",
+  "Lv 3 · Builder",
+  "Lv 4 · Reader",
+  "Lv 5 · Master",
 ];
 
-export const MATH_SKILL_LABELS: readonly string[] = [
-  "0 · Subitize 1-5",
-  "1 · 10-Frames",
-  "2 · Compare Qty",
-  "3 · Bonds to 5",
-  "4 · Bonds to 10",
-  "5 · Subtract & 0",
-  "6 · Patterns",
-  "7 · Skip 2/5/10",
-  "8 · Teens 11-20",
-  "9 · Story Math",
-];
+export const DIGRAPH_SOUNDS: readonly string[] = ["sh", "ch", "th", "ng", "qu"];
 
 export const ACTIVITIES: readonly ActivityMeta[] = [
   {
@@ -180,43 +166,15 @@ export const DECODABLE_WORDS: readonly string[] = [
 export const CRITTER_SET = new Set<string>(CRITTER_WORDS);
 
 export function letterStage(letter: string): number {
-  return LETTER_STAGE_MAP[letter] ?? 4;
+  return LETTER_STAGE_MAP[letter.toLowerCase()] ?? 4;
 }
 
 export function wordStage(word: string): number {
   if (STAGE5_DIGRAPH_WORDS.includes(word)) return 5;
   if (STAGE6_BLEND_WORDS.includes(word)) return 6;
   let maxStage = 1;
-  for (const ch of word) {
-    maxStage = Math.max(maxStage, letterStage(ch));
-  }
+  for (const ch of word) maxStage = Math.max(maxStage, letterStage(ch));
   return maxStage;
-}
-
-/** Maps each age preset (3-4 through 6-7) to its min/max automatic reading stage bounds. */
-export function presetStageBounds(preset: AgePreset): [number, number] {
-  if (preset === 0) return [0, 2];
-  if (preset === 1) return [1, 4];
-  if (preset === 2) return [3, 6];
-  return [5, 7];
-}
-
-export function activeReadingStage(progress: ProgressState): number {
-  if (progress.readingStageOverride !== null) return progress.readingStageOverride;
-  const [lo, hi] = presetStageBounds(progress.agePreset);
-  return Math.max(lo, Math.min(hi, progress.readingStage));
-}
-
-export function activeMathSkill(progress: ProgressState): number {
-  return progress.mathSkillOverride !== null ? progress.mathSkillOverride : progress.mathSkill;
-}
-
-/** Softens difficulty by one step after two consecutive adaptive-scaffold triggers. */
-export function effectiveDifficulty(progress: ProgressState): Difficulty {
-  if (progress.scaffoldStreak >= 2 && progress.difficulty > 0) {
-    return (progress.difficulty - 1) as Difficulty;
-  }
-  return progress.difficulty;
 }
 
 /** Returns cumulative synthetic-phonics letters unlocked up through `stage`. */
@@ -226,14 +184,13 @@ export function lettersForStage(stage: number): string[] {
 }
 
 export function decodableWordsForStage(stage: number): string[] {
-  const cap = Math.max(2, Math.min(6, stage === 0 ? 2 : stage));
+  const cap = Math.max(2, Math.min(6, stage));
   const eligible = DECODABLE_WORDS.filter((word) => wordStage(word) <= cap);
   return eligible.length >= 4 ? eligible : DECODABLE_WORDS.slice(0, 12);
 }
 
-export function heartWordsForStage(stage: number): typeof HEART_WORDS {
-  const count = Math.max(5, Math.min(HEART_WORDS.length, 4 + stage * 2));
-  return HEART_WORDS.slice(0, count);
+export function heartWordsForCount(count: number): typeof HEART_WORDS {
+  return HEART_WORDS.slice(0, Math.max(5, Math.min(HEART_WORDS.length, count)));
 }
 
 export function wordSounds(word: string): string[] {

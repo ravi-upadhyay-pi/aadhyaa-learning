@@ -31,9 +31,10 @@ export function soundInk(sound: string): string {
   return 'aeiou'.includes(sound) ? VOWEL_INK : CONSONANT_INK;
 }
 
-/** The color of a number block, by its length from 1 to 10. */
+/** The color of a number block, wrapping smoothly across 1 to 20. */
 const BLOCK_COLORS = [
   '#E84A38', '#F48C25', '#FFC636', '#3CB049', '#20A8A0',
   '#8B5CF6', '#EC4899', '#3B66D4', '#64748B', '#FFF6E3',
 ];
-export const blockColor = (length: number): string => BLOCK_COLORS[length - 1];
+export const blockColor = (length: number): string =>
+  BLOCK_COLORS[(((length - 1) % BLOCK_COLORS.length) + BLOCK_COLORS.length) % BLOCK_COLORS.length];

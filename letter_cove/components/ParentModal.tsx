@@ -3,8 +3,8 @@ import type { JSX } from "@solidjs/web";
 import type { SoundSwitches, SwitchName } from "@aadhyaa/core";
 import { CloseIcon, IconButton } from "@aadhyaa/ui";
 import type { SettingsPatch } from "../controller/useCoveController";
-import { MATH_SKILL_LABELS, READING_STAGE_LABELS } from "../engine/curriculum";
-import type { AgePreset, Difficulty, ProgressState } from "../engine/types";
+import { TIER_LABELS } from "../engine/curriculum";
+import type { AgePreset, ProgressState, Tier } from "../engine/types";
 import { STORIES } from "../shared/stories";
 import { CRITTER_WORDS } from "../shared/words";
 import styles from "./ParentModal.module.css";
@@ -41,12 +41,6 @@ const AGE_PRESETS: readonly { value: AgePreset; label: string }[] = [
   { value: 1, label: "4–5" },
   { value: 2, label: "5–6" },
   { value: 3, label: "6–7" },
-];
-
-const DIFFICULTIES: readonly { value: Difficulty; label: string }[] = [
-  { value: 0, label: "Easy" },
-  { value: 1, label: "Medium" },
-  { value: 2, label: "Hard" },
 ];
 
 /** Unified parent settings dialog for audio channels, Storytime language, level presets, and progress reset. */
@@ -151,74 +145,32 @@ export function ParentModal(props: ParentModalProps): JSX.Element {
             </div>
           </div>
           <div class={styles.group}>
-            <h3 class={styles.groupTitle}>Difficulty</h3>
-            <div class={styles.chipRow}>
-              <For each={DIFFICULTIES}>
-                {(item) => (
-                  <button
-                    type="button"
-                    class={styles.chip}
-                    aria-pressed={pressedAttr(props.progress.difficulty === item.value)}
-                    data-testid={`diff-${item.value}`}
-                    onClick={() => props.onUpdateSettings({ difficulty: item.value })}
-                  >
-                    {item.label}
-                  </button>
-                )}
-              </For>
-            </div>
-          </div>
-          <div class={styles.group}>
-            <h3 class={styles.groupTitle}>Reading Stage</h3>
+            <h3 class={styles.groupTitle}>Adaptive Level</h3>
             <div class={styles.chipRow}>
               <button
                 type="button"
                 class={styles.chip}
-                aria-pressed={pressedAttr(props.progress.readingStageOverride === null)}
-                data-testid="reading-stage-auto"
-                onClick={() => props.onUpdateSettings({ readingStageOverride: null })}
+                aria-pressed={pressedAttr(props.progress.tierOverride === null)}
+                data-testid="tier-lock-auto"
+                onClick={() => props.onUpdateSettings({ tierOverride: null })}
               >
-                Auto
+                Auto (Adaptive)
               </button>
-              <For each={READING_STAGE_LABELS}>
-                {(label, idx) => (
-                  <button
-                    type="button"
-                    class={styles.chip}
-                    aria-pressed={pressedAttr(props.progress.readingStageOverride === idx())}
-                    data-testid={`reading-stage-${idx()}`}
-                    onClick={() => props.onUpdateSettings({ readingStageOverride: idx() })}
-                  >
-                    {label}
-                  </button>
-                )}
-              </For>
-            </div>
-          </div>
-          <div class={styles.group}>
-            <h3 class={styles.groupTitle}>Math Skill</h3>
-            <div class={styles.chipRow}>
-              <button
-                type="button"
-                class={styles.chip}
-                aria-pressed={pressedAttr(props.progress.mathSkillOverride === null)}
-                data-testid="math-skill-auto"
-                onClick={() => props.onUpdateSettings({ mathSkillOverride: null })}
-              >
-                Auto
-              </button>
-              <For each={MATH_SKILL_LABELS}>
-                {(label, idx) => (
-                  <button
-                    type="button"
-                    class={styles.chip}
-                    aria-pressed={pressedAttr(props.progress.mathSkillOverride === idx())}
-                    data-testid={`math-skill-${idx()}`}
-                    onClick={() => props.onUpdateSettings({ mathSkillOverride: idx() })}
-                  >
-                    {label}
-                  </button>
-                )}
+              <For each={TIER_LABELS}>
+                {(label, idx) => {
+                  const tier = (): Tier => (idx() + 1) as Tier;
+                  return (
+                    <button
+                      type="button"
+                      class={styles.chip}
+                      aria-pressed={pressedAttr(props.progress.tierOverride === tier())}
+                      data-testid={`tier-lock-${tier()}`}
+                      onClick={() => props.onUpdateSettings({ tierOverride: tier() })}
+                    >
+                      {label}
+                    </button>
+                  );
+                }}
               </For>
             </div>
           </div>

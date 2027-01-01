@@ -72,7 +72,7 @@ test("spellTheWord_repeatedWrongTaps_neverDropUntappedTilesAndAlwaysCompletes", 
 
 test("storySpotter_multipleTargetWords_speaksAllTargetsAndAdvancesToScenePick", () => {
   // Arrange
-  let progress = updateSettings(createProgress(), { difficulty: 1, readingStageOverride: 2 });
+  let progress = updateSettings(createProgress(), { activityTierOverride: { activity: "story", tier: 3 } });
   let session = startActivity("story", progress, 99);
   assert.equal(session.round.kind, "story");
   const promptText = describeStorySpotPrompt(session.round.targetWords);
@@ -144,7 +144,7 @@ test("mathActivities_correctAnswers_completeCleanly", () => {
 
 test("patterns_thirtyRounds_alwaysProvideValidAnswerChoices", () => {
   // Arrange
-  const progress = updateSettings(createProgress(), { difficulty: 1 });
+  const progress = updateSettings(createProgress(), { activityTierOverride: { activity: "patterns", tier: 2 } });
   let patSession = startActivity("patterns", progress, 101);
 
   // Act & Assert
@@ -161,7 +161,7 @@ test("patterns_thirtyRounds_alwaysProvideValidAnswerChoices", () => {
 
 test("subtraction_thirtyRounds_alwaysProvideValidAnswerChoices", () => {
   // Arrange
-  const progress = updateSettings(createProgress(), { difficulty: 1 });
+  const progress = updateSettings(createProgress(), { activityTierOverride: { activity: "subtraction", tier: 2 } });
   let session = startActivity("subtraction", progress, 202);
 
   // Act & Assert
@@ -173,12 +173,11 @@ test("subtraction_thirtyRounds_alwaysProvideValidAnswerChoices", () => {
   }
 });
 
-test("normalizeProgress_partialAndCorruptArrays_preservesValidFieldsAndResetsBadLengths", () => {
-  // Arrange: mix valid mastery array, corrupt short array, and valid critters
-  const validAudio = [1, 2, 0, 0, 0, 0, 0, 0];
+test("normalizeProgress_legacyV1Payload_preservesValidFieldsAndUpgradesSchema", () => {
+  // Arrange: mix valid v1 fields with missing v2 activities map
   const raw = {
     stars: 7,
-    readingAudio: validAudio,
+    readingAudio: [1, 2, 0, 0, 0, 0, 0, 0],
     mathMastery: [1, 2],
     hatchedCritters: ["cat"],
   };
@@ -186,11 +185,10 @@ test("normalizeProgress_partialAndCorruptArrays_preservesValidFieldsAndResetsBad
   // Act: normalize untrusted storage payload
   const normalized = normalizeProgress(raw);
 
-  // Assert: valid arrays are cloned, invalid length arrays fall back to defaults
+  // Assert: valid rewards preserved and schema upgraded to v2
+  assert.equal(normalized.schemaVersion, 2);
   assert.equal(normalized.stars, 7);
-  assert.deepEqual(normalized.readingAudio, validAudio);
-  assert.notEqual(normalized.readingAudio, validAudio);
-  assert.equal(normalized.mathMastery.length, 10);
+  assert.equal(Object.keys(normalized.activities).length, 12);
   assert.deepEqual(normalized.hatchedCritters, ["cat"]);
   assert.deepEqual(normalized.completedStories, []);
 });

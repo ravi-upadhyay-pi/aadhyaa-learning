@@ -13,42 +13,30 @@ export function describeStorySpotPrompt(targetWords: readonly string[]): string 
   return `Tap every ${joinWordsSpoken(targetWords)}!`;
 }
 
-/** Composes the spoken opening instruction for `round`. */
+/** Composes the spoken opening instruction for `round`, fading spoilers at higher tiers. */
 export function promptForRound(round: GameRound): VoiceLine {
   switch (round.kind) {
-    case "safari":
-      return {
-        kind: "prompt",
-        parts: [
-          { say: "Find the letter that says" },
-          { gap: 100 },
-          { sound: round.targetLetter },
-          { gap: 160 },
-          { say: "like" },
-          { word: round.anchorWord },
-        ],
-      };
-    case "spell":
-      return {
-        kind: "prompt",
-        parts: [
-          { say: "Let's spell" },
-          { word: round.word },
-          { gap: 160 },
-          { say: "Tap the first sound:" },
-          { sound: round.sounds[round.filledCount] ?? round.sounds[0] },
-        ],
-      };
-    case "missing":
-      return {
-        kind: "prompt",
-        parts: [
-          { say: "Which sound is missing in" },
-          { word: round.word },
-          { gap: 140 },
-          { sound: round.targetSound },
-        ],
-      };
+    case "safari": {
+      const parts: VoicePart[] = [
+        { say: "Find the letter that says" },
+        { gap: 100 },
+        { sound: round.targetLetter.toLowerCase() },
+      ];
+      if (round.anchorCued) parts.push({ gap: 160 }, { say: "like" }, { word: round.anchorWord });
+      return { kind: "prompt", parts };
+    }
+    case "spell": {
+      const parts: VoicePart[] = [{ say: "Let's spell" }, { word: round.word }];
+      if (round.cueFirstSound) {
+        parts.push({ gap: 160 }, { say: "Tap the first sound:" }, { sound: round.sounds[round.filledCount] ?? round.sounds[0] });
+      }
+      return { kind: "prompt", parts };
+    }
+    case "missing": {
+      const parts: VoicePart[] = [{ say: "Which sound is missing in" }, { word: round.word }];
+      if (round.cueTargetSound) parts.push({ gap: 140 }, { sound: round.targetSound });
+      return { kind: "prompt", parts };
+    }
     case "decode":
       return {
         kind: "prompt",
@@ -58,7 +46,7 @@ export function promptForRound(round: GameRound): VoiceLine {
       return {
         kind: "prompt",
         parts: [
-          { say: "Remember this heart word:" },
+          { say: round.bannerMode === "cloze" ? "Find the heart word:" : "Remember this heart word:" },
           { gap: 100 },
           { say: round.word },
           { gap: 180 },
@@ -68,16 +56,9 @@ export function promptForRound(round: GameRound): VoiceLine {
         ],
       };
     case "story":
-      if (round.step === "scene") {
-        return {
-          kind: "prompt",
-          parts: [{ say: "Great spotting! Which picture matches the story?" }],
-        };
-      }
-      return {
-        kind: "prompt",
-        parts: [{ say: describeStorySpotPrompt(round.targetWords) }],
-      };
+      return round.step === "scene"
+        ? { kind: "prompt", parts: [{ say: "Great spotting! Which picture matches the story?" }] }
+        : { kind: "prompt", parts: [{ say: describeStorySpotPrompt(round.targetWords) }] };
     case "counting":
       return {
         kind: "prompt",
@@ -86,11 +67,7 @@ export function promptForRound(round: GameRound): VoiceLine {
     case "rocket":
       return {
         kind: "prompt",
-        parts: [
-          { number: round.partA },
-          { say: "and what number make" },
-          { number: round.whole },
-        ],
+        parts: [{ number: round.partA }, { say: "and what number make" }, { number: round.whole }],
       };
     case "dino": {
       const noun = round.itemTheme === "egg" ? "dino eggs" : "baby dinos";
@@ -115,10 +92,7 @@ export function promptForRound(round: GameRound): VoiceLine {
         ],
       };
     case "story_math":
-      return {
-        kind: "prompt",
-        parts: [{ say: round.spoken }],
-      };
+      return { kind: "prompt", parts: [{ say: round.spoken }] };
   }
 }
 
@@ -130,7 +104,7 @@ export function helpForRound(round: GameRound): VoiceLine {
         kind: "prompt",
         parts: [
           { say: "Listen closely! Tap the letter that makes the sound" },
-          { sound: round.targetLetter },
+          { sound: round.targetLetter.toLowerCase() },
           { say: "like" },
           { word: round.anchorWord },
         ],
@@ -139,37 +113,21 @@ export function helpForRound(round: GameRound): VoiceLine {
       const nextSound = round.sounds[round.filledCount] ?? round.sounds[0];
       return {
         kind: "prompt",
-        parts: [
-          { say: "We are spelling" },
-          { word: round.word },
-          { say: "Next, tap the tile that says" },
-          { sound: nextSound },
-        ],
+        parts: [{ say: "We are spelling" }, { word: round.word }, { say: "Next, tap the tile that says" }, { sound: nextSound }],
       };
     }
     case "missing":
       return {
         kind: "prompt",
-        parts: [
-          { say: "Say" },
-          { word: round.word },
-          { say: "slowly! Tap the missing sound:" },
-          { sound: round.targetSound },
-        ],
+        parts: [{ say: "Say" }, { word: round.word }, { say: "slowly! Tap the missing sound:" }, { sound: round.targetSound }],
       };
     case "decode":
       return {
         kind: "prompt",
-        parts: [
-          { say: "Tap each letter to hear its sound:" },
-          { blend: round.sounds },
-        ],
+        parts: [{ say: "Tap each letter to hear its sound:" }, { blend: round.sounds }],
       };
     case "heart":
-      return {
-        kind: "prompt",
-        parts: [{ say: `Find the card that says ${round.word}!` }],
-      };
+      return { kind: "prompt", parts: [{ say: `Find the card that says ${round.word}!` }] };
     case "story":
       return round.step === "spot"
         ? { kind: "prompt", parts: [{ say: describeStorySpotPrompt(round.targetWords) }] }
@@ -182,10 +140,7 @@ export function helpForRound(round: GameRound): VoiceLine {
     case "rocket":
       return {
         kind: "prompt",
-        parts: [
-          { say: "Count the empty rocket spots to make" },
-          { number: round.whole },
-        ],
+        parts: [{ say: "Count the empty rocket spots to make" }, { number: round.whole }],
       };
     case "dino": {
       const noun = round.itemTheme === "egg" ? "eggs" : "dinos";
@@ -200,15 +155,9 @@ export function helpForRound(round: GameRound): VoiceLine {
         parts: [{ say: "Say the train cars out loud in order to hear what comes next!" }],
       };
     case "subtraction":
-      return {
-        kind: "prompt",
-        parts: [{ say: "Count the fish still sitting on the raft!" }],
-      };
+      return { kind: "prompt", parts: [{ say: "Count the fish still sitting on the raft!" }] };
     case "story_math":
-      return {
-        kind: "prompt",
-        parts: [{ say: round.spoken }],
-      };
+      return { kind: "prompt", parts: [{ say: round.spoken }] };
   }
 }
 
@@ -220,12 +169,18 @@ export function voiceForFeedback(feedback: FeedbackEvent): VoiceLine | null {
     case "safari_good":
       return {
         kind: "celebration",
-        parts: [{ sound: feedback.letter }, { gap: 100 }, { word: feedback.anchor }, { say: "Yay!" }],
+        parts: [{ sound: feedback.letter.toLowerCase() }, { gap: 100 }, { word: feedback.anchor }, { say: "Yay!" }],
       };
     case "safari_wrong":
       return {
         kind: "correction",
-        parts: [{ say: "That says" }, { sound: feedback.picked }, { gap: 100 }, { say: "Try finding" }, { sound: feedback.target }],
+        parts: [
+          { say: "That says" },
+          { sound: feedback.picked.toLowerCase() },
+          { gap: 100 },
+          { say: "Try finding" },
+          { sound: feedback.target.toLowerCase() },
+        ],
       };
     case "spell_dock":
       return { kind: "answer", parts: [{ sound: feedback.sound }] };

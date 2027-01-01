@@ -6,18 +6,18 @@ import { helpForRound, promptForRound, voiceForFeedback } from "../engine/narrat
 import {
   answerRound,
   loadProgress,
+  markHelpUsed,
   nextRound,
   resetProgress,
   saveProgress,
   startActivity,
   tapCountingStar,
   updateSettings,
+  type SettingsPatch,
 } from "../engine/session";
 import type {
   ActivityId,
   ActivityMeta,
-  AgePreset,
-  Difficulty,
   GameSession,
   ProgressState,
   RoundEffect,
@@ -37,17 +37,12 @@ export interface LetterCoveAppProps {
   onExitActivity?: () => void;
 }
 
+export type { SettingsPatch };
+
 export interface WorldAssets {
   bg: string;
   hero: string;
 }
-
-export type SettingsPatch = Partial<{
-  agePreset: AgePreset;
-  difficulty: Difficulty;
-  readingStageOverride: number | null;
-  mathSkillOverride: number | null;
-}>;
 
 const WORLD_ASSET_PATHS: Record<WorldId, WorldAssets> = {
   reef: {
@@ -188,6 +183,7 @@ export function useCoveController(props: LetterCoveAppProps) {
     const current = session();
     if (!current) return;
     ensureAudio(ACTIVITY_BY_ID[current.activity].world);
+    setSession(markHelpUsed(current));
     setHopSeq((count) => count + 1);
     sound.effects.boing();
     sound.voice.say(helpForRound(current.round));

@@ -36,10 +36,10 @@ await runTest("LetterCoveApp_parentModal_opensUpdatesAndCloses", () => {
   assert(screen.getByTestId("stat-critters").textContent?.includes("2/18"), "expected 2/18 critters");
   assert(screen.getByTestId("stat-stories").textContent?.includes("1/8"), "expected 1/8 stories");
 
-  // Act: update difficulty and trigger two-tap reset
-  fireEvent.click(screen.getByTestId("diff-2"));
+  // Act: update adaptive tier lock and trigger two-tap reset
+  fireEvent.click(screen.getByTestId("tier-lock-3"));
   flush();
-  assert(screen.getByTestId("diff-2").getAttribute("aria-pressed") === "true", "difficulty did not update");
+  assert(screen.getByTestId("tier-lock-3").getAttribute("aria-pressed") === "true", "tier lock did not update");
 
   fireEvent.click(screen.getByTestId("reset-progress-btn"));
   flush();
@@ -113,8 +113,8 @@ await runTest("SpellBoard_wrongTileTap_keepsAllTilesEnabledAndCompletesWord", ()
 });
 
 await runTest("StoryBoard_spotStep_rendersParchmentAndTargetChipsAndAdvancesToScene", () => {
-  // Arrange: start Story Spotter at difficulty 1 so target words populate clearly
-  const progress = updateSettings(createProgress(), { difficulty: 1, readingStageOverride: 2 });
+  // Arrange: start Story Spotter at Tier 3 so multiple target words populate clearly
+  const progress = updateSettings(createProgress(), { activityTierOverride: { activity: "story", tier: 3 } });
   render(() => <LetterCoveApp initialActivity="story" initialProgress={progress} seed={99} />);
 
   // Assert: warm parchment and golden target word chips render

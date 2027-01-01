@@ -1,4 +1,5 @@
 import { DEFAULT_COVE_ASSET_BASE, coveAsset } from "../shared/assets.ts";
+import { TWO_LETTER_SOUNDS } from "../shared/tiles.ts";
 import { CRITTER_WORDS, HEART_WORDS, WORD_BANK, splitSounds } from "../shared/words.ts";
 import type { ActivityMeta } from "./types.ts";
 
@@ -10,7 +11,9 @@ export const TIER_LABELS: readonly string[] = [
   "Lv 5 · Master",
 ];
 
-export const DIGRAPH_SOUNDS: readonly string[] = ["sh", "ch", "th", "ng", "qu"];
+const CONSONANT_DIGRAPHS: readonly string[] = [...TWO_LETTER_SOUNDS].filter((sound) => sound !== "ai");
+export const DIGRAPH_SOUNDS: readonly string[] = [...CONSONANT_DIGRAPHS.filter((sound) => sound !== "ck"), "qu"];
+export const MISSING_DIGRAPH_POOL: readonly string[] = [...CONSONANT_DIGRAPHS, "qu"];
 
 export const ACTIVITIES: readonly ActivityMeta[] = [
   {
@@ -199,5 +202,5 @@ export function wordSounds(word: string): string[] {
 
 export const ALL_SOUNDS_FOR_DISTRACTORS: readonly string[] = [
   ...TEACH_ORDER,
-  "sh", "ch", "th", "ck", "ng",
+  ...CONSONANT_DIGRAPHS,
 ];

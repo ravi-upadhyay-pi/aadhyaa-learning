@@ -2,7 +2,6 @@ import { splitSounds } from "../shared/words.ts";
 import type { Tier } from "./adaptive.ts";
 
 export interface DistractorRng {
-  next(): number;
   shuffle<T>(items: readonly T[]): T[];
 }
 
@@ -113,8 +112,8 @@ export function selectWordDistractors(
   const scored = others.map((word) => ({ word, score: wordSimilarity(targetSounds, splitSounds(word)) }));
   if (tier <= 2) {
     const distant = scored.filter((item) => item.score === 0).map((item) => item.word);
-    const sorted = [...scored].sort((a, b) => a.score - b.score).map((item) => item.word);
-    return takeWithFallback(distant, sorted, count, rng);
+    const sorted = rng.shuffle(scored).sort((a, b) => a.score - b.score).map((item) => item.word);
+    return takeWithFallback(distant, sorted, count, rng, false);
   }
   if (tier === 3) {
     const near = rng.shuffle(scored.filter((item) => item.score >= 1).map((item) => item.word));
@@ -144,11 +143,12 @@ function takeWithFallback(
   fallback: readonly string[],
   count: number,
   rng: DistractorRng,
+  shuffleFallback = true,
 ): string[] {
   const chosen = rng.shuffle(preferred).slice(0, count);
   if (chosen.length >= count) return chosen;
   const seen = new Set(chosen);
-  for (const item of rng.shuffle(fallback)) {
+  for (const item of shuffleFallback ? rng.shuffle(fallback) : fallback) {
     if (chosen.length >= count) break;
     if (seen.has(item)) continue;
     chosen.push(item);

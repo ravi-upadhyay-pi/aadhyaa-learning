@@ -33,8 +33,11 @@
   align-items: center;
   justify-content: center;
   padding: 6px;
-  cursor: pointer;
   transition: transform 0.14s ease;
+}
+
+button.trainCar {
+  cursor: pointer;
 }
 
 button.trainCar:active {

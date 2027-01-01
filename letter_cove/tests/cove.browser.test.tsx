@@ -121,16 +121,17 @@ try {
   flush();
   assert(winningTray.getAttribute("data-state") === "solved", "dino tray did not enter solved state");
 
-  // Act + Assert: Tier 5 boards fit cleanly without horizontal overflow across target viewports
-  const tier5Activities = ["safari", "decode", "dino", "rocket", "subtraction"] as const;
-  for (const activityId of tier5Activities) {
+  // Act + Assert: Tier 5 boards fit cleanly in viewport without horizontal or vertical overflow
+  for (const activityMeta of ACTIVITIES) {
+    const activityId = activityMeta.id;
     cleanup();
     const tierHost = createViewportHost();
     try {
       const progress = updateSettings(createProgress(), {
         activityTierOverride: { activity: activityId, tier: 5 },
       });
-      render(() => <LetterCoveApp initialActivity={activityId} initialProgress={progress} seed={4242} assetBase="." />, {
+      const seed = activityId === "story_math" ? 3633418778 : 4242;
+      render(() => <LetterCoveApp initialActivity={activityId} initialProgress={progress} seed={seed} assetBase="." />, {
         container: tierHost,
       });
       flush();
@@ -144,6 +145,22 @@ try {
           stage.scrollWidth <= stage.clientWidth + 1,
           `horizontal overflow on T5 ${activityId} at ${w}x${h}: ${stage.scrollWidth} > ${stage.clientWidth}`,
         );
+        assert(
+          stage.scrollHeight <= stage.clientHeight + 1,
+          `vertical overflow on T5 ${activityId} at ${w}x${h}: ${stage.scrollHeight} > ${stage.clientHeight}`,
+        );
+        const choices = Array.from(
+          tierHost.querySelectorAll<HTMLElement>(
+            '[data-testid*="choice-"], [data-testid^="dino-tray-"], [data-testid^="spell-tile-"], [data-testid^="story-word-"]',
+          ),
+        );
+        for (const choice of choices) {
+          const rect = choice.getBoundingClientRect();
+          assert(
+            rect.left >= -1 && rect.right <= w + 1 && rect.top >= -1 && rect.bottom <= h + 1,
+            `choice ${choice.dataset.testid} clipped on T5 ${activityId} at ${w}x${h}: (${rect.left.toFixed(0)},${rect.top.toFixed(0)},${rect.right.toFixed(0)},${rect.bottom.toFixed(0)})`,
+          );
+        }
       }
     } finally {
       cleanup();

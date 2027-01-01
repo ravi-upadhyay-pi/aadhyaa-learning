@@ -2,9 +2,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ACTIVITIES } from "../engine/curriculum.ts";
 import { activeTier, type Tier } from "../engine/adaptive.ts";
+import { roundKey } from "../engine/generators.ts";
 import { describeStorySpotPrompt, helpForRound, promptForRound, voiceForFeedback } from "../engine/narrator.ts";
 import { answerRound, createProgress, nextRound, normalizeProgress, startActivity, updateSettings } from "../engine/session.ts";
 import type { ActivityId } from "../engine/types.ts";
+import { PARAMETRIC_STORY_ANIMALS, buildParametricStoryProblem } from "../shared/stories.ts";
 
 test("activities_finalCurriculum_registersAllTwelveActivities", () => {
   assert.equal(ACTIVITIES.length, 12);
@@ -282,4 +284,87 @@ test("answerRound_promotingDino_neverChangesCountingTier", () => {
   assert.equal(promoted, true);
   assert.equal(activeTier(progress, "dino"), 2);
   assert.equal(activeTier(progress, "counting"), 1);
+});
+
+test("patterns_tierFiveNumberRound_matchesAdaptiveKeyAndPreventsImmediateRepeat", () => {
+  // Arrange: Tier 5 number patterns starting with an overdue rule key
+  const progress = updateSettings(createProgress(), { activityTierOverride: { activity: "patterns", tier: 5 } });
+  const withOverdue = {
+    ...progress,
+    activities: {
+      ...progress.activities,
+      patterns: {
+        ...progress.activities.patterns,
+        roundsPlayed: 5,
+        items: {
+          "+5-number": { seen: 1, cleanSolves: 0, misses: 1, cleanStreak: 0, reviewAfterRound: 2, lastSeenRound: 1 },
+        },
+      },
+    },
+  };
+
+  // Act: start round and record outcome under roundKey(round)
+  const session = startActivity("patterns", withOverdue, 99);
+  assert.equal(session.round.kind, "patterns");
+  assert.equal(session.round.answer.kind, "number");
+  const key = roundKey(session.round);
+
+  // Assert: roundKey returns rule-number key matching overdue review item
+  assert.equal(key, "+5-number");
+});
+
+test("safari_tierFiveQAndQu_neverShowPhoneticTwinAsDistractor", () => {
+  // Arrange: Tier 5 Safari session iterating many rounds
+  const progress = updateSettings(createProgress(), { activityTierOverride: { activity: "safari", tier: 5 } });
+  let session = startActivity("safari", progress, 7);
+
+  // Act & Assert: whenever target is q or qu, its twin never appears among choices
+  for (let i = 0; i < 80; i++) {
+    assert.equal(session.round.kind, "safari");
+    const lowerChoices = session.round.choices.map((c) => c.toLowerCase());
+    if (session.round.targetLetter === "qu") assert.ok(!lowerChoices.includes("q"));
+    if (session.round.targetLetter === "q") assert.ok(!lowerChoices.includes("qu"));
+    session = nextRound(session, progress);
+  }
+});
+
+test("spell_velarWords_neverOfferHomophonicVelarDistractors", () => {
+  // Arrange: Tier 5 Spell session iterating many rounds covering c, k, and ck words
+  const progress = updateSettings(createProgress(), { activityTierOverride: { activity: "spell", tier: 5 } });
+  let session = startActivity("spell", progress, 19);
+  const velars = new Set(["c", "k", "ck"]);
+
+  // Act & Assert: distractor tiles never introduce a competing velar grapheme
+  for (let i = 0; i < 80; i++) {
+    assert.equal(session.round.kind, "spell");
+    const targetVelars = new Set(session.round.sounds.filter((s) => velars.has(s)));
+    if (targetVelars.size > 0) {
+      const tileSounds = session.round.tiles.map((tile) => tile.sound);
+      for (const sound of tileSounds) {
+        if (velars.has(sound)) assert.ok(targetVelars.has(sound), `unexpected velar ${sound} in ${session.round.word}`);
+      }
+    }
+    session = nextRound(session, progress);
+  }
+});
+
+test("buildParametricStoryProblem_singularOperand_conjugatesVerbsAndBoundsKeys", () => {
+  // Arrange: singular add/sub parametric problems and Tier 5 Story Math session
+  const animal = PARAMETRIC_STORY_ANIMALS[0];
+  const progress = updateSettings(createProgress(), { activityTierOverride: { activity: "story_math", tier: 5 } });
+
+  // Act: build singular problems and play 12 Tier 5 rounds
+  const addOne = buildParametricStoryProblem({ animal, isSub: false, missingAddend: false, a: 3, b: 1 });
+  const subOne = buildParametricStoryProblem({ animal, isSub: true, missingAddend: false, a: 3, b: 1 });
+  let session = startActivity("story_math", progress, 44);
+  const keys = new Set<string>();
+  for (let i = 0; i < 12; i++) {
+    keys.add(roundKey(session.round));
+    session = nextRound(session, progress);
+  }
+
+  // Assert: singular verbs conjugate cleanly and round keys match bounded template pattern
+  assert.ok(addOne.spoken.includes("1 more cat joins in."), addOne.spoken);
+  assert.ok(subOne.spoken.includes("1 cat hops off."), subOne.spoken);
+  assert.ok([...keys].every((key) => /^[asm]-10\d$/.test(key)), `unexpected keys: ${[...keys].join(", ")}`);
 });

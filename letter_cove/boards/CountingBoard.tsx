@@ -12,6 +12,7 @@ export function CountingBoard(props: BoardProps<CountingRound, MathBoardCallback
   const rowCount = () => (props.round.frameSize === 20 ? 2 : 1);
   const cellsPerRow = () => (props.round.frameSize === 20 ? 10 : props.round.frameSize);
   const tapOrder = (cellIndex: number): number => props.round.tappedStars.indexOf(cellIndex) + 1;
+  const starOrdinal = (cellIndex: number): number => props.round.starPositions.indexOf(cellIndex) + 1;
   return (
     <div class={layout.board} data-testid="board-counting">
       <div class={styles.frameStack} role="group" aria-label="Star counting frame">
@@ -37,7 +38,7 @@ export function CountingBoard(props: BoardProps<CountingRound, MathBoardCallback
                         class={styles.starCell}
                         data-tapped={countBadge() > 0 ? "true" : undefined}
                         data-testid={`count-star-${cellIndex}`}
-                        aria-label={`Star ${cellIndex + 1}`}
+                        aria-label={`Star ${starOrdinal(cellIndex)}`}
                         onClick={() => props.cb.onTapStar(cellIndex)}
                       >
                         <StarIcon filled class={styles.starSvg} />

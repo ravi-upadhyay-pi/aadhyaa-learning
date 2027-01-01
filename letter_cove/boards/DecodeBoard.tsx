@@ -1,4 +1,4 @@
-import { For, Show } from "solid-js";
+import { For, Show, createEffect, createSignal } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { ChoiceTile, PictureCard, resolveChoiceState } from "@aadhyaa/ui";
 import { useCoveAssetBase } from "../components/AssetBaseContext";
@@ -12,7 +12,14 @@ import type { BoardProps, ReadingBoardCallbacks } from "./types";
 /** Decode board with tappable phoneme chips, compact print mode at T5, and 2-4 picture choices. */
 export function DecodeBoard(props: BoardProps<DecodeRound, ReadingBoardCallbacks>): JSX.Element {
   const assetBase = useCoveAssetBase();
-  const isCompact = (): boolean => props.round.compactPrint && props.misses < 1 && !props.round.solved;
+  const [expanded, setExpanded] = createSignal(false);
+  createEffect(
+    () => `${props.round.word}-${props.round.tier}`,
+    () => {
+      setExpanded(false);
+    },
+  );
+  const isCompact = (): boolean => props.round.compactPrint && !expanded() && props.misses < 1 && !props.round.solved;
   return (
     <div class={layout.board} data-testid="board-decode">
       <div
@@ -46,8 +53,8 @@ export function DecodeBoard(props: BoardProps<DecodeRound, ReadingBoardCallbacks
             type="button"
             class={styles.compactChip}
             data-testid="decode-compact-word"
-            aria-label={`Hear word ${props.round.word}`}
-            onClick={() => props.cb.onSpeakWord(props.round.word)}
+            aria-label="Break word into sounds"
+            onClick={() => setExpanded(true)}
           >
             {props.round.word}
           </button>

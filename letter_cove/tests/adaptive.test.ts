@@ -10,7 +10,6 @@ import {
   recordRoundOutcome,
   selectAdaptiveItem,
   weakItemsForActivity,
-  type AdaptiveRng,
   type Tier,
 } from "../engine/adaptive.ts";
 import {
@@ -19,24 +18,7 @@ import {
   selectNumberChoices,
   selectWordDistractors,
 } from "../engine/distractors.ts";
-
-function makeTestRng(seed = 1337): AdaptiveRng & { shuffle<T>(items: readonly T[]): T[] } {
-  let state = seed >>> 0;
-  const next = (): number => {
-    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
-    return state / 0x100000000;
-  };
-  const pick = <T>(items: readonly T[]): T => items[Math.floor(next() * items.length)];
-  const shuffle = <T>(items: readonly T[]): T[] => {
-    const out = [...items];
-    for (let i = out.length - 1; i > 0; i--) {
-      const j = Math.floor(next() * (i + 1));
-      [out[i], out[j]] = [out[j], out[i]];
-    }
-    return out;
-  };
-  return { next, pick, shuffle };
-}
+import { createRng } from "../engine/generators.ts";
 
 test("recordRoundOutcome_threeCleanAtTierOne_promotesToTierTwoAndResetsWindow", () => {
   // Arrange: start at Tier 1 with zero history
@@ -118,6 +100,28 @@ test("recordRoundOutcome_lowRecentAccuracy_stepsDownWithoutBackToBackStruggles",
   assert.equal(result.mastery.tier, 2);
 });
 
+test("recordRoundOutcome_sixLowAccuracySingleMissRounds_stepsDownSilently", () => {
+  // Arrange: Tier 3 mastery with 3 single-miss rounds and 2 clean rounds
+  let mastery = createInitialActivityMastery(3);
+  const pattern = [
+    { misses: 1, usedHelp: false },
+    { misses: 0, usedHelp: false },
+    { misses: 1, usedHelp: false },
+    { misses: 0, usedHelp: false },
+    { misses: 1, usedHelp: false },
+  ];
+  for (const [idx, step] of pattern.entries()) {
+    mastery = recordRoundOutcome(mastery, { itemKey: `k${idx}`, ...step, locked: false }).mastery;
+  }
+
+  // Act: sixth round finishes with one miss (2/6 clean accuracy, zero 2-miss streak)
+  const result = recordRoundOutcome(mastery, { itemKey: "k5", misses: 1, usedHelp: false, locked: false });
+
+  // Assert: gentle demotion triggers on rolling low accuracy without needing 2 misses
+  assert.equal(result.transition, "down");
+  assert.equal(result.mastery.tier, 2);
+});
+
 test("recordRoundOutcome_cleanReviews_expandIntervalThenGraduate", () => {
   // Arrange: miss item "cat" so it schedules a review after round 3
   let mastery = createInitialActivityMastery(1);
@@ -133,15 +137,35 @@ test("recordRoundOutcome_cleanReviews_expandIntervalThenGraduate", () => {
     { itemKey: "cat", misses: 0, usedHelp: false, locked: false },
   ).mastery;
 
-  // Assert: first clean review expands by +5 rounds and second graduates to 0
+  // Assert: first clean review expands by +5 rounds, second graduates and leaves weakItemsForActivity
   assert.equal(initialDue, 4);
   assert.equal(expandedDue, firstReview.roundsPlayed + 5);
   assert.equal(secondReview.items.cat.reviewAfterRound, 0);
+  assert.deepEqual(weakItemsForActivity(secondReview), []);
+});
+
+test("recordRoundOutcome_overdueCheckBeforeIncrement_doesNotCountFutureDueAsReview", () => {
+  // Arrange: item "cat" is due on round 4 while roundsPlayed is currently 3
+  const mastery = {
+    ...createInitialActivityMastery(1),
+    roundsPlayed: 3,
+    consecutiveReviews: 1,
+    items: {
+      cat: { seen: 1, cleanSolves: 0, misses: 1, cleanStreak: 0, reviewAfterRound: 4, lastSeenRound: 1 },
+    },
+  };
+
+  // Act: record outcome before roundsPlayed reaches 4, then once roundsPlayed is 4
+  const early = recordRoundOutcome(mastery, { itemKey: "cat", misses: 0, usedHelp: false, locked: false }).mastery;
+  const onTime = recordRoundOutcome({ ...mastery, roundsPlayed: 4 }, { itemKey: "cat", misses: 0, usedHelp: false, locked: false }).mastery;
+
+  // Assert: early play resets consecutiveReviews whereas due play increments it
+  assert.equal(early.consecutiveReviews, 0);
+  assert.equal(onTime.consecutiveReviews, 2);
 });
 
 test("selectAdaptiveItem_overdueReviewAndThrottle_limitsConsecutiveReviews", () => {
   // Arrange: overdue item "a" with consecutiveReviews at throttle cap and non-review items
-  const rng = makeTestRng(7);
   const dueMastery = {
     ...createInitialActivityMastery(1),
     roundsPlayed: 5,
@@ -153,13 +177,15 @@ test("selectAdaptiveItem_overdueReviewAndThrottle_limitsConsecutiveReviews", () 
   };
   const throttledMastery = { ...dueMastery, consecutiveReviews: 2 };
 
-  // Act: select next item before and at the throttle cap
-  const pickedDue = selectAdaptiveItem(["a", "b", "c"], (x) => x, dueMastery, rng);
-  const pickedThrottled = selectAdaptiveItem(["a", "b", "c"], (x) => x, throttledMastery, rng);
+  // Act: select overdue item before cap and sample throttled picks across many seeds
+  const pickedDue = selectAdaptiveItem(["a", "b", "c"], (x) => x, dueMastery, createRng(7));
+  const throttledPicks = Array.from({ length: 20 }, (_, i) =>
+    selectAdaptiveItem(["a", "b", "c"], (x) => x, throttledMastery, createRng(i + 1)),
+  );
 
-  // Assert: overdue review runs first until throttle cap, then rotates out
+  // Assert: overdue review runs first until throttle cap, then never leaks past throttle
   assert.equal(pickedDue, "a");
-  assert.notEqual(pickedThrottled, "b");
+  assert.ok(throttledPicks.every((pick) => pick !== "a"));
   assert.deepEqual(weakItemsForActivity(dueMastery), ["a"]);
 });
 
@@ -205,10 +231,26 @@ test("normalizeProgress_legacyV1Payload_preservesRewardsAndCreatesAllTwelveActiv
   assert.ok(upgraded.activities.dino.tier >= 2 && upgraded.activities.dino.tier <= 5);
 });
 
+test("normalizeProgress_legacyReadingStageOne_mapsToTierOne", () => {
+  // Arrange: legacy v1 default readingStage values 0 and 1 at agePreset 0 (startTier 1)
+  const stageZero = { agePreset: 0, readingStage: 0 };
+  const stageOne = { agePreset: 0, readingStage: 1 };
+  const stageFour = { agePreset: 0, readingStage: 4 };
+  const stageSeven = { agePreset: 0, readingStage: 7 };
+
+  // Act: normalize each legacy payload
+  const tiers = [stageZero, stageOne, stageFour, stageSeven].map(
+    (payload) => normalizeProgress(payload).activities.safari.tier,
+  );
+
+  // Assert: stages 0..1 stay at Tier 1, stage 4 maps to 3, stage 7 maps to 5
+  assert.deepEqual(tiers, [1, 1, 3, 5]);
+});
+
 test("selectLetterDistractors_acrossTiers_excludesConfusablesEarlyAndInjectsLate", () => {
   // Arrange: pool containing b and confusables d, p plus non-confusable letters
   const pool = ["b", "d", "p", "s", "m", "t", "g"];
-  const rng = makeTestRng(11);
+  const rng = createRng(11);
   const confusableSet = new Set(CONFUSABLE_LETTERS.b);
 
   // Act: sample distractors at Tier 1 and Tier 5
@@ -224,7 +266,7 @@ test("selectLetterDistractors_acrossTiers_excludesConfusablesEarlyAndInjectsLate
 
 test("selectNumberChoices_acrossTiers_spacesEarlyAndTightensWithReversalsLate", () => {
   // Arrange: wide numeric range including reversal target 12 -> 20
-  const rng = makeTestRng(23);
+  const rng = createRng(23);
 
   // Act: generate Tier 1 choices for 5 and Tier 5 choices for 12
   const early = selectNumberChoices(5, 1, 10, 3, 1 as Tier, rng);
@@ -241,7 +283,7 @@ test("selectNumberChoices_acrossTiers_spacesEarlyAndTightensWithReversalsLate", 
 test("selectWordDistractors_minimalPairs_avoidsNearPairsEarlyAndPrefersLate", () => {
   // Arrange: word pool with minimal pairs (cat/hat/bat) and distant words (sun/pig/mop)
   const pool = ["cat", "hat", "bat", "sun", "pig", "mop"];
-  const rng = makeTestRng(37);
+  const rng = createRng(37);
 
   // Act: sample distractors at Tier 1 and Tier 5
   const early = selectWordDistractors("cat", pool, 2, 1, rng);
@@ -250,4 +292,15 @@ test("selectWordDistractors_minimalPairs_avoidsNearPairsEarlyAndPrefersLate", ()
   // Assert: Tier 1 avoids -at minimal pairs while Tier 5 picks them
   assert.ok(early.every((word) => word !== "hat" && word !== "bat"));
   assert.ok(late.every((word) => word === "hat" || word === "bat"));
+});
+
+test("selectWordDistractors_tierOneFallback_preservesLowestSimilarityFirst", () => {
+  // Arrange: pool with zero score-0 words (only "cap" shares onset+vowel=3, "hat" shares vowel+rime=6)
+  const pool = ["cat", "hat", "cap"];
+
+  // Act: request 1 distractor at Tier 1 across multiple seeds
+  const picks = Array.from({ length: 12 }, (_, idx) => selectWordDistractors("cat", pool, 1, 1, createRng(idx + 1))[0]);
+
+  // Assert: sorted fallback always picks lowest-similarity "cap" before minimal pair "hat"
+  assert.ok(picks.every((word) => word === "cap"));
 });

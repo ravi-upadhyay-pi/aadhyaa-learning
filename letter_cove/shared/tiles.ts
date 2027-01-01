@@ -28,13 +28,13 @@ const [VOWEL_INK, CONSONANT_INK, TWO_LETTER_INK] = ['#C92F46', '#1B568A', '#6334
 /** Vowels, consonants, and two-letter sounds each have their own color. */
 export function soundInk(sound: string): string {
   if (sound.length === 2) return TWO_LETTER_INK;
-  return 'aeiou'.includes(sound) ? VOWEL_INK : CONSONANT_INK;
+  return 'aeiou'.includes(sound.toLowerCase()) ? VOWEL_INK : CONSONANT_INK;
 }
 
 /** The color of a number block, wrapping smoothly across 1 to 20. */
 const BLOCK_COLORS = [
   '#E84A38', '#F48C25', '#FFC636', '#3CB049', '#20A8A0',
-  '#8B5CF6', '#EC4899', '#3B66D4', '#64748B', '#FFF6E3',
+  '#8B5CF6', '#EC4899', '#3B66D4', '#64748B', '#0F766E',
 ];
 export const blockColor = (length: number): string =>
   BLOCK_COLORS[(((length - 1) % BLOCK_COLORS.length) + BLOCK_COLORS.length) % BLOCK_COLORS.length];

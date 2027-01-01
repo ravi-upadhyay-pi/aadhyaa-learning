@@ -43,6 +43,7 @@ for (const name of [
   "curtainSwoosh",
   "eggCrack",
   "fanfare",
+  "levelUp",
   "pageTurn",
   "puppetHop",
   "softBonk",

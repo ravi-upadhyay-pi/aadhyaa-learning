@@ -1,3 +1,4 @@
+import { ACTIVITIES } from "./curriculum.ts";
 import type { ActivityId, AgePreset } from "./types.ts";
 
 export type Tier = 1 | 2 | 3 | 4 | 5;
@@ -64,29 +65,10 @@ interface LegacyProgressInput {
   roundCounter?: unknown;
 }
 
-export const ALL_ACTIVITY_IDS: readonly ActivityId[] = [
-  "safari",
-  "spell",
-  "missing",
-  "decode",
-  "heart",
-  "story",
-  "counting",
-  "rocket",
-  "dino",
-  "patterns",
-  "subtraction",
-  "story_math",
-];
-
-const READING_ACTIVITY_SET = new Set<ActivityId>([
-  "safari",
-  "spell",
-  "missing",
-  "decode",
-  "heart",
-  "story",
-]);
+export const ALL_ACTIVITY_IDS: readonly ActivityId[] = ACTIVITIES.map((item) => item.id);
+const READING_ACTIVITY_SET = new Set<ActivityId>(
+  ACTIVITIES.filter((item) => item.category === "reading").map((item) => item.id),
+);
 
 const RECENT_CLEAN_LIMIT = 6;
 const RECENT_KEYS_LIMIT = 4;
@@ -151,7 +133,7 @@ export function recordRoundOutcome(
   const roundsPlayed = mastery.roundsPlayed + 1;
   const misses = Math.max(0, Math.floor(outcome.misses));
   const prevStat = mastery.items[outcome.itemKey] ?? createItemStat();
-  const wasReview = prevStat.reviewAfterRound > 0 && roundsPlayed >= prevStat.reviewAfterRound;
+  const wasReview = isOverdueReview(prevStat, mastery.roundsPlayed);
   const isClean = misses === 0 && !outcome.usedHelp;
   const recentKeys = [...mastery.recentKeys, outcome.itemKey].slice(-RECENT_KEYS_LIMIT);
   const recentClean = [...mastery.recentClean, isClean].slice(-RECENT_CLEAN_LIMIT);
@@ -170,7 +152,7 @@ export function recordRoundOutcome(
     struggleStreak = 0;
     nextRecentClean = [];
     transition = "up";
-  } else if (misses >= 2 && shouldDemote(tier, struggleStreak, recentClean, outcome.locked)) {
+  } else if (!isClean && shouldDemote(tier, struggleStreak, recentClean, outcome.locked)) {
     tier = clampTier(tier - 1);
     cleanStreak = 0;
     struggleStreak = 0;
@@ -210,12 +192,14 @@ export function selectAdaptiveItem<T>(
   const overdue = candidates
     .filter((item) => isOverdueReview(mastery.items[keyOf(item)], mastery.roundsPlayed))
     .sort((a, b) => mastery.items[keyOf(a)].reviewAfterRound - mastery.items[keyOf(b)].reviewAfterRound);
-  if (overdue.length > 0 && (mastery.consecutiveReviews < MAX_CONSECUTIVE_REVIEWS || overdue.length === candidates.length)) {
+  const nonOverdue = candidates.filter((item) => !isOverdueReview(mastery.items[keyOf(item)], mastery.roundsPlayed));
+  if (overdue.length > 0 && (mastery.consecutiveReviews < MAX_CONSECUTIVE_REVIEWS || nonOverdue.length === 0)) {
     return overdue[0];
   }
+  const eligible = overdue.length > 0 ? nonOverdue : candidates;
   const recentSet = new Set(mastery.recentKeys);
-  const fresh = candidates.filter((item) => !recentSet.has(keyOf(item)));
-  const drawPool = fresh.length > 0 ? fresh : candidates;
+  const fresh = eligible.filter((item) => !recentSet.has(keyOf(item)));
+  const drawPool = fresh.length > 0 ? fresh : eligible;
   const weights = drawPool.map((item) => itemWeight(mastery.items[keyOf(item)]));
   const total = weights.reduce((sum, weight) => sum + weight, 0);
   let cursor = rng.next() * total;
@@ -229,7 +213,7 @@ export function selectAdaptiveItem<T>(
 /** Returns up to `maxCount` struggling or scheduled-review item keys for Parent Settings. */
 export function weakItemsForActivity(mastery: ActivityMastery, maxCount = 3): string[] {
   return Object.entries(mastery.items)
-    .filter(([, stat]) => stat.misses > 0 || stat.reviewAfterRound > 0)
+    .filter(([, stat]) => stat.reviewAfterRound > 0 || (stat.misses > 0 && stat.cleanStreak < 2))
     .sort(([keyA, statA], [keyB, statB]) => {
       const dueA = isOverdueReview(statA, mastery.roundsPlayed) ? 1 : 0;
       const dueB = isOverdueReview(statB, mastery.roundsPlayed) ? 1 : 0;
@@ -324,11 +308,16 @@ function updateItemStat(prev: ItemStat, roundsPlayed: number, misses: number, us
   };
 }
 
+/** Returns true when rolling recent accuracy meets the promotion gate (or before any rounds finish). */
+export function hasPromotionAccuracy(recentClean: readonly boolean[]): boolean {
+  if (recentClean.length === 0) return true;
+  return recentClean.filter(Boolean).length / recentClean.length >= 0.75;
+}
+
 function shouldPromote(tier: Tier, cleanStreak: number, recentClean: readonly boolean[], locked: boolean): boolean {
   if (locked || tier >= 5) return false;
   if (cleanStreak < promotionStreakTarget(tier)) return false;
-  const cleanCount = recentClean.filter(Boolean).length;
-  return recentClean.length > 0 && cleanCount / recentClean.length >= 0.75;
+  return recentClean.length > 0 && hasPromotionAccuracy(recentClean);
 }
 
 function shouldDemote(tier: Tier, struggleStreak: number, recentClean: readonly boolean[], locked: boolean): boolean {
@@ -406,7 +395,7 @@ function normalizeMastery(raw: unknown, startTier: Tier): ActivityMastery {
 function deriveLegacyActivities(data: LegacyProgressInput, startTier: Tier): Record<ActivityId, ActivityMastery> {
   const readingTier =
     typeof data.readingStage === "number" && Number.isFinite(data.readingStage)
-      ? clampTier(Math.max(startTier, Math.round((data.readingStage * 4) / 7) + 1))
+      ? clampTier(Math.max(startTier, Math.round((Math.max(0, data.readingStage - 1) * 4) / 6) + 1))
       : startTier;
   const mathTier =
     typeof data.mathSkill === "number" && Number.isFinite(data.mathSkill)

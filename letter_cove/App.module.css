@@ -114,6 +114,13 @@
   line-height: 1;
 }
 
+.lockIcon {
+  width: 14px;
+  height: 14px;
+  color: #fde047;
+  flex: none;
+}
+
 .levelToast {
   position: fixed;
   top: calc(74px + env(safe-area-inset-top, 0px));

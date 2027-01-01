@@ -5,8 +5,8 @@ import { CloseIcon, IconButton } from "@aadhyaa/ui";
 import type { SettingsPatch } from "../engine/session";
 import { activeTier, activityAccuracy, clampTier, weakItemsForActivity } from "../engine/adaptive";
 import { ACTIVITIES, TIER_LABELS } from "../engine/curriculum";
-import type { AgePreset, ProgressState, Tier } from "../engine/types";
-import { STORIES } from "../shared/stories";
+import type { ActivityId, AgePreset, ProgressState, Tier } from "../engine/types";
+import { PARAMETRIC_STORY_ANIMALS, STORIES, STORY_PROBLEMS } from "../shared/stories";
 import { CRITTER_WORDS } from "../shared/words";
 import styles from "./ParentModal.module.css";
 
@@ -188,8 +188,8 @@ export function ParentModal(props: ParentModalProps): JSX.Element {
                   const mastery = () => props.progress.activities[item.id];
                   const tier = () => activeTier(props.progress, item.id);
                   const accuracy = () => activityAccuracy(mastery());
-                  const weak = () => weakItemsForActivity(mastery(), 3);
-                  const isActivityLocked = () => mastery().tierOverride !== null;
+                  const weak = () => weakItemsForActivity(mastery(), 3).map((key) => formatWeakItemLabel(item.id, key));
+                  const isActivityLocked = () => mastery().tierOverride !== null || props.progress.tierOverride !== null;
                   return (
                     <div class={styles.masteryRow} data-testid={`mastery-row-${item.id}`}>
                       <div class={styles.masteryMeta}>
@@ -285,6 +285,34 @@ export function ParentModal(props: ParentModalProps): JSX.Element {
       </section>
     </div>
   );
+}
+
+function formatWeakItemLabel(activityId: ActivityId, key: string): string {
+  switch (activityId) {
+    case "story":
+      return STORIES[Number(key)]?.title ?? key;
+    case "rocket": {
+      const [whole, partA] = key.split("-");
+      return whole && partA ? `${partA}+?=${whole}` : key;
+    }
+    case "dino": {
+      const [left, right, askMore] = key.split("-");
+      return left && right ? `${left} vs ${right} (${askMore === "true" ? "more" : "fewer"})` : key;
+    }
+    case "patterns":
+      return key.replace(/-valley-\d+$/, "").replace(/-number$/, " #");
+    case "subtraction":
+      return key.replace("-", "−");
+    case "story_math": {
+      const [mode, idxText] = key.split("-");
+      const idx = Number(idxText);
+      const noun = STORY_PROBLEMS[idx]?.noun ?? PARAMETRIC_STORY_ANIMALS[idx - 100]?.noun;
+      const op = mode === "m" ? "+?" : mode === "s" ? "−" : "+";
+      return noun ? `${noun} (${op})` : key;
+    }
+    default:
+      return key;
+  }
 }
 
 /** Explicitly serializes boolean state because Solid omits false boolean attributes by default. */

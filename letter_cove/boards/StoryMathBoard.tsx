@@ -22,6 +22,7 @@ export function StoryMathBoard(props: BoardProps<StoryMathRound, MathBoardCallba
       <button
         type="button"
         class={styles.storyCard}
+        data-compact={props.round.a + (props.round.missingAddend ? 0 : props.round.b) > 10 ? "true" : undefined}
         data-testid="story-math-card"
         aria-label="Hear story math problem again"
         onClick={() => props.cb.onReplay()}

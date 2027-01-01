@@ -84,12 +84,12 @@
   gap: clamp(12px, 1.8vw, 20px);
 }
 
-.choiceGrid[data-count="4"] .picChoice {
-  height: clamp(138px, 23vh, 196px);
-}
-
 .picChoice {
   width: 100%;
   height: clamp(168px, 30vh, 248px);
   padding: 3px;
+}
+
+.choiceGrid[data-count="4"] .picChoice {
+  height: clamp(138px, 23vh, 196px);
 }

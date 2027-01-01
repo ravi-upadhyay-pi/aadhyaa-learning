@@ -1,4 +1,4 @@
-import { For, Repeat, Show, createEffect, createSignal } from "solid-js";
+import { For, Repeat, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { ChoiceTile, resolveChoiceState } from "@aadhyaa/ui";
 import { useCoveAssetBase } from "../components/AssetBaseContext";
@@ -9,16 +9,14 @@ import { blockColor } from "../shared/tiles";
 import layout from "./BoardLayout.module.css";
 import styles from "./RocketBoard.module.css";
 import type { BoardProps, MathBoardCallbacks } from "./types";
+import { useTapCounter } from "./useTapCounter";
 
 /** Number-bond rocket fuel board supporting 1-bar bonds, two 10-slot bars, tappable empty slots, and faded dots. */
 export function RocketBoard(props: BoardProps<RocketRound, MathBoardCallbacks>): JSX.Element {
   const assetBase = useCoveAssetBase();
-  const [tappedEmpty, setTappedEmpty] = createSignal<number[]>([]);
-  createEffect(
+  const counter = useTapCounter(
     () => `${props.round.whole}-${props.round.partA}`,
-    () => {
-      setTappedEmpty([]);
-    },
+    () => props.round.solved,
   );
   const partColor = () => blockColor(props.round.partA);
   const missingColor = () => blockColor(props.round.missingPart);
@@ -27,13 +25,6 @@ export function RocketBoard(props: BoardProps<RocketRound, MathBoardCallbacks>):
     const all = Array.from({ length: props.round.whole }, (_, idx) => idx);
     if (props.round.whole <= 10) return [all];
     return [all.slice(0, 10), all.slice(10)];
-  };
-  const handleTapEmpty = (slotIndex: number): void => {
-    if (props.round.solved) return;
-    const prev = tappedEmpty();
-    const next = prev.includes(slotIndex) ? prev : [...prev, slotIndex];
-    setTappedEmpty(next);
-    props.cb.onSpeakNumber?.(next.indexOf(slotIndex) + 1);
   };
   return (
     <div class={layout.board} data-testid="board-rocket">
@@ -56,13 +47,13 @@ export function RocketBoard(props: BoardProps<RocketRound, MathBoardCallbacks>):
           <div class={styles.fuelBars} role="group" aria-label={`Fuel bar ${props.round.partA} of ${props.round.whole} filled`}>
             <For each={barRows()}>
               {(indices) => (
-                <div class={styles.fuelBar}>
+                <div class={styles.fuelBar} data-multi-row={props.round.whole > 10 ? "true" : undefined}>
                   <For each={indices}>
                     {(idx) => {
                       const isPartA = () => idx < props.round.partA;
                       const isFilled = () => isPartA() || props.round.solved;
                       const cellBg = () => (isPartA() ? partColor() : props.round.solved ? missingColor() : undefined);
-                      const tapCount = () => tappedEmpty().indexOf(idx) + 1;
+                      const tapCount = () => counter.orderOf(idx);
                       return (
                         <Show
                           when={!isFilled()}
@@ -78,7 +69,7 @@ export function RocketBoard(props: BoardProps<RocketRound, MathBoardCallbacks>):
                             class={[styles.fuelUnit, styles.fuelEmpty, { [styles.fuelCounted]: tapCount() > 0 }]}
                             data-testid={`rocket-empty-${idx}`}
                             aria-label={`Empty fuel slot ${idx + 1}`}
-                            onClick={() => handleTapEmpty(idx)}
+                            onClick={() => counter.tap(idx, (count) => props.cb.onSpeakNumber?.(count))}
                           >
                             <Show when={tapCount() > 0}>
                               <span class={styles.fuelTapNum}>{tapCount()}</span>

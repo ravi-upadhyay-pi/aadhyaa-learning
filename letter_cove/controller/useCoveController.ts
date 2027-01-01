@@ -1,5 +1,5 @@
 import { createEffect, createMemo, createSignal, onSettled, untrack } from "solid-js";
-import type { SoundSwitches, SwitchName } from "@aadhyaa/core";
+import { waitAbortable, type SoundSwitches, type SwitchName } from "@aadhyaa/core";
 import type { MathBoardCallbacks, ReadingBoardCallbacks } from "../boards/types";
 import { activeTier } from "../engine/adaptive";
 import { ACTIVITY_BY_ID } from "../engine/curriculum";
@@ -91,11 +91,24 @@ const CELEBRATION_MAX_WAIT_MS = 4200;
 const LEVEL_UP_MIN_MS = 1500;
 const LEVEL_UP_MAX_WAIT_MS = 5200;
 
-function delayMs(ms: number): Promise<void> {
-  if (ms <= 0) return Promise.resolve();
-  return new Promise((resolve) => {
-    window.setTimeout(resolve, ms);
-  });
+function waitForCelebration(
+  voiceIdle: Promise<void>,
+  minMs: number,
+  maxWaitMs: number,
+  signal: AbortSignal,
+): Promise<void> {
+  const waitVoice = async (): Promise<void> => {
+    const capCtrl = new AbortController();
+    const onOuterAbort = (): void => capCtrl.abort();
+    signal.addEventListener("abort", onOuterAbort, { once: true });
+    try {
+      await Promise.race([voiceIdle, waitAbortable(maxWaitMs, capCtrl.signal)]);
+    } finally {
+      capCtrl.abort();
+      signal.removeEventListener("abort", onOuterAbort);
+    }
+  };
+  return Promise.all([waitAbortable(minMs, signal), waitVoice()]).then(() => undefined);
 }
 
 /** Owns Letter Cove session state, audio orchestration, keyboard shortcuts, and URL deep-linking. */
@@ -123,7 +136,7 @@ export function useCoveController(props: LetterCoveAppProps) {
   const [celebrating, setCelebrating] = createSignal(false);
   const [leveledUpTier, setLeveledUpTier] = createSignal<number | null>(null);
   const [hopSeq, setHopSeq] = createSignal(0);
-  let advanceEpoch = 0;
+  let advanceCtrl: AbortController | null = null;
   const activeMeta = createMemo<ActivityMeta | null>(() => {
     const current = session();
     return current ? ACTIVITY_BY_ID[current.activity] ?? null : null;
@@ -133,7 +146,8 @@ export function useCoveController(props: LetterCoveAppProps) {
     return meta ? worldAssetsFor(meta.world, assetBase) : null;
   });
   const cancelPendingAdvance = (): void => {
-    advanceEpoch++;
+    advanceCtrl?.abort();
+    advanceCtrl = null;
   };
   const ensureAudio = (world: WorldId): void => {
     sound.unlock();
@@ -172,31 +186,29 @@ export function useCoveController(props: LetterCoveAppProps) {
     if (!current || current.round.solved) return;
     ensureAudio(ACTIVITY_BY_ID[current.activity].world);
     const result = answerRound(current, progress(), input);
+    const isLevelUp = result.completedRound && result.tierTransition === "up";
     setSession(result.session);
     setProgress(result.progress);
-    playRoundEffect(sound, result.feedback.effect);
+    if (isLevelUp) sound.effects.levelUp();
+    else playRoundEffect(sound, result.feedback.effect);
     const line = voiceForFeedback(result.feedback);
     if (line) sound.voice.say(line);
     if (!result.completedRound) return;
-    const isLevelUp = result.tierTransition === "up";
-    if (isLevelUp) {
-      sound.effects.levelUp();
-      setLeveledUpTier(activeTier(result.progress, current.activity));
-    } else {
-      setLeveledUpTier(null);
-    }
+    setLeveledUpTier(isLevelUp ? activeTier(result.progress, current.activity) : null);
     setCelebrating(true);
     setHopSeq((count) => count + 1);
     cancelPendingAdvance();
-    const epoch = advanceEpoch;
+    const controller = new AbortController();
+    advanceCtrl = controller;
     const timing = props.celebrationTiming;
     const minMs = isLevelUp ? (timing?.levelUpMinMs ?? LEVEL_UP_MIN_MS) : (timing?.minMs ?? CELEBRATION_MIN_MS);
     const maxWaitMs = isLevelUp
       ? (timing?.levelUpMaxWaitMs ?? LEVEL_UP_MAX_WAIT_MS)
       : (timing?.maxWaitMs ?? CELEBRATION_MAX_WAIT_MS);
     // Hold briefly and let celebration speech finish (bounded by maxWaitMs) before dealing the next round.
-    void Promise.all([delayMs(minMs), Promise.race([sound.voice.whenIdle(), delayMs(maxWaitMs)])]).then(() => {
-      if (epoch !== advanceEpoch) return;
+    void waitForCelebration(sound.voice.whenIdle(), minMs, maxWaitMs, controller.signal).then(() => {
+      if (controller.signal.aborted) return;
+      advanceCtrl = null;
       setCelebrating(false);
       setLeveledUpTier(null);
       const latest = session();
@@ -208,14 +220,14 @@ export function useCoveController(props: LetterCoveAppProps) {
   };
   const replay = (): void => {
     const current = session();
-    if (!current) return;
+    if (!current || current.round.solved || celebrating()) return;
     ensureAudio(ACTIVITY_BY_ID[current.activity].world);
     sound.effects.tapPop();
     sound.voice.say(promptForRound(current.round));
   };
   const tapBarnabyHelp = (): void => {
     const current = session();
-    if (!current) return;
+    if (!current || current.round.solved || celebrating()) return;
     ensureAudio(ACTIVITY_BY_ID[current.activity].world);
     setSession(markHelpUsed(current));
     setHopSeq((count) => count + 1);

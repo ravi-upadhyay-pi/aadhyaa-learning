@@ -6,7 +6,7 @@ import { CoveAssetBaseContext } from "./components/AssetBaseContext";
 import { HomeMenu } from "./components/HomeMenu";
 import { ParentModal } from "./components/ParentModal";
 import { useCoveController, type LetterCoveAppProps } from "./controller/useCoveController";
-import { activeTier, promotionStreakTarget } from "./engine/adaptive";
+import { activeTier, hasPromotionAccuracy, promotionStreakTarget } from "./engine/adaptive";
 import { DEFAULT_COVE_ASSET_BASE, coveAsset } from "./shared/assets";
 import styles from "./App.module.css";
 
@@ -51,6 +51,12 @@ export function LetterCoveApp(props: LetterCoveAppProps): JSX.Element {
           {(current) => {
             const tier = () => activeTier(ctrl.progress(), current().activity);
             const mastery = () => ctrl.progress().activities[current().activity];
+            const isLocked = () => mastery().tierOverride !== null || ctrl.progress().tierOverride !== null;
+            const streakTarget = () => promotionStreakTarget(tier());
+            const filledDots = () => {
+              const cap = hasPromotionAccuracy(mastery().recentClean) ? streakTarget() : streakTarget() - 1;
+              return Math.min(mastery().cleanStreak, cap);
+            };
             return (
               <div class={styles.stage} data-world={ctrl.activeMeta()!.world} data-testid="cove-play">
                 <img class={styles.backdrop} src={ctrl.worldAssets()!.bg} alt="" draggable={false} />
@@ -80,26 +86,44 @@ export function LetterCoveApp(props: LetterCoveAppProps): JSX.Element {
                     <div
                       class={styles.levelPill}
                       data-level={tier()}
+                      data-locked={isLocked() ? "true" : undefined}
                       data-testid="hud-level-pill"
-                      aria-label={`Level ${tier()}`}
+                      aria-label={isLocked() ? `Level ${tier()}, locked` : `Level ${tier()}`}
                     >
                       <span class={styles.levelText}>Lv {tier()}</span>
                       <Show
-                        when={tier() < 5}
-                        fallback={<span class={styles.masterStar} aria-hidden="true">★</span>}
+                        when={!isLocked()}
+                        fallback={
+                          <svg
+                            class={styles.lockIcon}
+                            viewBox="0 0 16 16"
+                            aria-hidden="true"
+                            data-testid="hud-lock-indicator"
+                          >
+                            <path
+                              d="M5 7V5a3 3 0 0 1 6 0v2h1a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h1Zm2 0h2V5a1 1 0 0 0-2 0v2Z"
+                              fill="currentColor"
+                            />
+                          </svg>
+                        }
                       >
-                        <div class={styles.streakDots} aria-hidden="true">
-                          <Repeat count={promotionStreakTarget(tier())}>
-                            {(idx) => (
-                              <span
-                                class={[
-                                  styles.streakDot,
-                                  { [styles.streakFilled]: idx < mastery().cleanStreak },
-                                ]}
-                              />
-                            )}
-                          </Repeat>
-                        </div>
+                        <Show
+                          when={tier() < 5}
+                          fallback={<span class={styles.masterStar} aria-hidden="true">★</span>}
+                        >
+                          <div class={styles.streakDots} aria-hidden="true">
+                            <Repeat count={streakTarget()}>
+                              {(idx) => (
+                                <span
+                                  class={[
+                                    styles.streakDot,
+                                    { [styles.streakFilled]: idx < filledDots() },
+                                  ]}
+                                />
+                              )}
+                            </Repeat>
+                          </div>
+                        </Show>
                       </Show>
                     </div>
                   }

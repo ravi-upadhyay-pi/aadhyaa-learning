@@ -5,7 +5,8 @@ import { LetterCoveApp, Sound } from "@aadhyaa/letter_cove_ui";
 import { ACTIVITIES } from "../engine/curriculum";
 import { createProgress, updateSettings } from "../engine/session";
 
-const runTest = (name: string, body: () => void): Promise<void> => runCoreTest(name, body, cleanup);
+const runTest = (name: string, body: () => void | Promise<void>): Promise<void> =>
+  runCoreTest(name, body, cleanup);
 
 await runTest("LetterCoveApp_homeMenu_rendersShellAndControls", () => {
   // Arrange + Act: render Letter Cove home screen
@@ -272,53 +273,369 @@ await runTest("ParentModal_masteryGrid_rendersTwelveActivitiesAndStepsOverrides"
   assert(!screen.getByTestId("mastery-row-safari").textContent?.includes("Locked"), "expected Auto unlock");
 });
 
-await runTest("AdaptiveBoards_scaffoldingModes_renderWithoutSpoilers", () => {
-  // Heart T4 cloze hides answer until banner tap
+await runTest("HeartBoard_tierFourCloze_hidesWordUntilBannerTap", () => {
+  // Arrange: start Heart Words at Tier 4 cloze mode
   const heartT4 = updateSettings(createProgress(), { activityTierOverride: { activity: "heart", tier: 4 } });
   render(() => <LetterCoveApp initialActivity="heart" initialProgress={heartT4} seed={11} />);
   assert(screen.getByTestId("heart-banner").getAttribute("data-banner-mode") === "cloze", "expected cloze banner");
+
+  // Act: tap banner to reveal the target heart word
   fireEvent.click(screen.getByTestId("heart-banner"));
   flush();
-  assert(screen.getByTestId("heart-banner").getAttribute("data-banner-mode") === "revealed", "expected tap reveal");
-  cleanup();
 
-  // Decode T5 starts compact and expands on Miss 1
+  // Assert: banner transitions cleanly to revealed mode
+  assert(screen.getByTestId("heart-banner").getAttribute("data-banner-mode") === "revealed", "expected tap reveal");
+});
+
+await runTest("HeartBoard_multipleClozeMatches_blanksEveryOccurrence", () => {
+  // Arrange: seed 1457683801 selects heart word "a" ("See a bug on a cap.") at Tier 4
+  const heartT4 = updateSettings(createProgress(), { activityTierOverride: { activity: "heart", tier: 4 } });
+  render(() => <LetterCoveApp initialActivity="heart" initialProgress={heartT4} seed={1457683801} />);
+  assert(screen.getByTestId("heart-choice-a").getAttribute("data-correct") === "true", "expected heart word 'a'");
+
+  // Act: inspect cloze sentence blanks
+  const cloze = screen.getByTestId("heart-cloze");
+  const blanks = cloze.querySelectorAll('[aria-hidden="true"]');
+
+  // Assert: both occurrences of "a" are blanked with zero leftover standalone "a"
+  assert(blanks.length === 2, `expected 2 cloze blanks for 'a', got ${blanks.length}`);
+  assert(!/\ba\b/i.test(cloze.textContent ?? ""), `leaked 'a' in cloze: ${cloze.textContent}`);
+});
+
+await runTest("HeartBoard_tierThreePeek_hidesAfterTimerAndClearsOnUnmount", async () => {
+  // Arrange: start Heart Words at Tier 3 peek mode and spy on clearTimeout
+  const heartT3 = updateSettings(createProgress(), { activityTierOverride: { activity: "heart", tier: 3 } });
+  const origClear = window.clearTimeout;
+  let clearedCount = 0;
+  window.clearTimeout = ((id?: number) => {
+    clearedCount++;
+    origClear(id);
+  }) as typeof window.clearTimeout;
+  try {
+    render(() => <LetterCoveApp initialActivity="heart" initialProgress={heartT3} seed={11} />);
+    assert(screen.getByTestId("heart-banner").getAttribute("data-banner-mode") === "show", "expected initial show during peek");
+
+    // Act: unmount before peek timer fires to verify cleanup clears pending timer
+    cleanup();
+    const clearedOnUnmount = clearedCount;
+
+    // Assert: remount and wait past peek duration (2200ms) so banner auto-hides
+    assert(clearedOnUnmount >= 1, "expected peek timer cleared on unmount");
+    render(() => <LetterCoveApp initialActivity="heart" initialProgress={heartT3} seed={11} />);
+    await new Promise((resolve) => setTimeout(resolve, 2300));
+    flush();
+    assert(screen.getByTestId("heart-banner").getAttribute("data-banner-mode") === "hidden", "expected banner hidden after peek timer");
+  } finally {
+    window.clearTimeout = origClear;
+  }
+});
+
+await runTest("DecodeBoard_tierFiveCompactChipTap_expandsWithoutSpeakingWord", () => {
+  // Arrange: inject Sound spy and start Decode at Tier 5 compact print mode
+  const sound = new Sound({ assetBase: "." });
+  let spokenCount = 0;
+  sound.voice.say = () => {
+    spokenCount++;
+  };
+  const decodeT5 = updateSettings(createProgress(), { activityTierOverride: { activity: "decode", tier: 5 } });
+  render(() => <LetterCoveApp initialActivity="decode" initialProgress={decodeT5} sound={sound} seed={13} />);
+  spokenCount = 0;
+
+  // Act: tap compact word chip
+  fireEvent.click(screen.getByTestId("decode-compact-word"));
+  flush();
+
+  // Assert: expands into individual phoneme chips without speaking the full answer word
+  assert(spokenCount === 0, `expected 0 speech calls on compact chip tap, got ${spokenCount}`);
+  assert(screen.queryByTestId("decode-compact-word") === null, "expected compact chip replaced by phonemes");
+  assert(screen.getByTestId("decode-sound-0") !== null, "expected expanded phoneme chip");
+});
+
+await runTest("DecodeBoard_tierFiveCompact_expandsOnMiss", () => {
+  // Arrange: start Decode at Tier 5 compact print mode
   const decodeT5 = updateSettings(createProgress(), { activityTierOverride: { activity: "decode", tier: 5 } });
   render(() => <LetterCoveApp initialActivity="decode" initialProgress={decodeT5} seed={13} />);
   assert(screen.getByTestId("decode-compact-word") !== null, "expected compact-print chip at T5");
+
+  // Act: pick a wrong picture choice
   const wrongPic = document.querySelector<HTMLButtonElement>('[data-testid^="decode-choice-"]:not([data-correct="true"])')!;
   fireEvent.click(wrongPic);
   flush();
-  assert(screen.queryByTestId("decode-compact-word") === null, "expected compact chip expanded on Miss 1");
-  cleanup();
 
-  // Dino T3 starts level (0 deg) until Miss 1
+  // Assert: compact chip expands into individual phoneme chips
+  assert(screen.queryByTestId("decode-compact-word") === null, "expected compact chip expanded on Miss 1");
+});
+
+await runTest("DinoBoard_tierThree_startsLevelAndTiltsAfterMiss", () => {
+  // Arrange: start Dino Compare at Tier 3
   const dinoT3 = updateSettings(createProgress(), { activityTierOverride: { activity: "dino", tier: 3 } });
   render(() => <LetterCoveApp initialActivity="dino" initialProgress={dinoT3} seed={17} />);
   assert(screen.getByTestId("dino-seesaw").getAttribute("data-tilt") === "0", "expected level seesaw at T3");
+
+  // Act: pick wrong tray
   const wrongTray = document.querySelector<HTMLButtonElement>('[data-testid^="dino-tray-"]:not([data-correct="true"])')!;
   fireEvent.click(wrongTray);
   flush();
-  assert(screen.getByTestId("dino-seesaw").getAttribute("data-tilt") !== "0", "expected tilt after Miss 1");
-  cleanup();
 
-  // Subtraction T2 zero case shows "Empty raft!" instead of "0 left!"
+  // Assert: seesaw tilts to reveal visual clue after Miss 1
+  assert(screen.getByTestId("dino-seesaw").getAttribute("data-tilt") !== "0", "expected tilt after Miss 1");
+});
+
+await runTest("SubtractionBoard_tierTwoZeroCase_showsEmptyRaft", () => {
+  // Arrange: scan Tier 2 seeds until a zero-remaining round appears
   const subT2 = updateSettings(createProgress(), { activityTierOverride: { activity: "subtraction", tier: 2 } });
-  for (let seed = 1; seed < 40; seed++) {
+  let foundEmpty = false;
+
+  // Act: render each seed until raft-empty is present
+  for (let seed = 1; seed < 80; seed++) {
     render(() => <LetterCoveApp initialActivity="subtraction" initialProgress={subT2} seed={seed} />);
     const empty = screen.queryByTestId("raft-empty");
     if (empty) {
       assert(empty.textContent?.includes("Empty raft!"), `expected 'Empty raft!', got '${empty.textContent}'`);
-      cleanup();
+      foundEmpty = true;
       break;
     }
     cleanup();
   }
 
-  // Story golden hint pulses unspotted targets after tapping Barnaby Help
+  // Assert: guaranteed zero case was actually exercised
+  assert(foundEmpty, "expected a zero-remaining subtraction round within 80 seeds");
+});
+
+await runTest("StoryBoard_barnabyHelp_pulsesUnspottedTargets", () => {
+  // Arrange: start Story Spotter
   render(() => <LetterCoveApp initialActivity="story" initialProgress={createProgress(1)} seed={23} />);
   assert(document.querySelector('[data-hint="true"]') === null, "unexpected hint before help");
+
+  // Act: tap Barnaby helper
   fireEvent.click(screen.getByTestId("barnaby-helper"));
   flush();
+
+  // Assert: golden hint pulse highlights unspotted targets
   assert(document.querySelector('[data-hint="true"]') !== null, "expected golden hint pulse after help");
+});
+
+await runTest("useCoveController_whenIdleAndGoHome_cancelsPendingAdvanceAndIgnoresHelpWhileCelebrating", async () => {
+  // Arrange: inject Sound with manually controlled whenIdle promise
+  const sound = new Sound({ assetBase: "." });
+  let resolveIdle!: () => void;
+  let spokenCount = 0;
+  let boings = 0;
+  sound.voice.say = () => {
+    spokenCount++;
+  };
+  sound.voice.whenIdle = () =>
+    new Promise<void>((resolve) => {
+      resolveIdle = resolve;
+    });
+  sound.effects.boing = () => {
+    boings++;
+  };
+  render(() => (
+    <LetterCoveApp
+      initialActivity="dino"
+      initialProgress={createProgress(1)}
+      sound={sound}
+      celebrationTiming={{ minMs: 0, maxWaitMs: 5000 }}
+      seed={777}
+    />
+  ));
+  const win = document.querySelector<HTMLButtonElement>('[data-testid^="dino-tray-"][data-correct="true"]')!;
+
+  // Act: win round, attempt replay/help during celebration, return Home, then resolve voice idle
+  fireEvent.click(win);
+  flush();
+  const afterWinSpoken = spokenCount;
+  fireEvent.click(screen.getByTestId("cove-replay-btn"));
+  fireEvent.click(screen.getByTestId("barnaby-helper"));
+  flush();
+  fireEvent.click(screen.getByTestId("cove-home-btn"));
+  flush();
+  resolveIdle();
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  flush();
+
+  // Assert: replay/help were ignored during celebration and goHome cancelled next-round advance
+  assert(spokenCount === afterWinSpoken, `expected replay/help silenced during celebration, delta=${spokenCount - afterWinSpoken}`);
+  assert(boings === 0, `expected 0 boings during celebration, got ${boings}`);
+  assert(screen.getByTestId("cove-home") !== null, "expected Home view after cancelling celebration advance");
+});
+
+await runTest("useCoveController_levelUp_playsLevelUpInsteadOfFanfare", () => {
+  // Arrange: spy on fanfare and levelUp with 2 clean solves already banked at Tier 1
+  const sound = new Sound({ assetBase: "." });
+  let fanfareCalls = 0;
+  let levelUpCalls = 0;
+  sound.effects.fanfare = () => {
+    fanfareCalls++;
+  };
+  sound.effects.levelUp = () => {
+    levelUpCalls++;
+  };
+  const base = createProgress(1);
+  const ready = {
+    ...base,
+    activities: {
+      ...base.activities,
+      dino: { ...base.activities.dino, cleanStreak: 2, recentClean: [true, true], roundsPlayed: 2, cleanSolves: 2 },
+    },
+  };
+  render(() => <LetterCoveApp initialActivity="dino" initialProgress={ready} sound={sound} seed={777} />);
+
+  // Act: win the 3rd clean round to trigger promotion
+  fireEvent.click(document.querySelector<HTMLButtonElement>('[data-testid^="dino-tray-"][data-correct="true"]')!);
+  flush();
+
+  // Assert: levelUp plays without overlapping fanfare
+  assert(levelUpCalls === 1, `expected 1 levelUp call, got ${levelUpCalls}`);
+  assert(fanfareCalls === 0, `expected 0 fanfare calls on promotion, got ${fanfareCalls}`);
+});
+
+await runTest("RocketBoard_emptySlotTapAndFadeDots_countsSlotsAndRevealsOnMiss", () => {
+  // Arrange: start Rocket Bonds at Tier 4 where fadeDots is enabled
+  const sound = new Sound({ assetBase: "." });
+  const spoken: unknown[] = [];
+  sound.voice.say = (line) => {
+    spoken.push(line.parts[0]);
+  };
+  const rocketT4 = updateSettings(createProgress(), { activityTierOverride: { activity: "rocket", tier: 4 } });
+  render(() => <LetterCoveApp initialActivity="rocket" initialProgress={rocketT4} sound={sound} seed={5} />);
+  const tray = document.querySelector<HTMLElement>('[data-dots-visible]')!;
+  assert(tray.getAttribute("data-dots-visible") === "false", "expected dots hidden initially at T4");
+
+  // Act: tap first empty slot, then tap a wrong choice
+  const emptySlot = document.querySelector<HTMLButtonElement>('[data-testid^="rocket-empty-"]')!;
+  fireEvent.click(emptySlot);
+  flush();
+  const wrongChoice = document.querySelector<HTMLButtonElement>('[data-testid^="rocket-choice-"]:not([data-correct="true"])')!;
+  fireEvent.click(wrongChoice);
+  flush();
+
+  // Assert: empty slot numbered and spoken as 1, and dots revealed after Miss 1
+  assert(emptySlot.textContent?.trim() === "1", `expected empty slot count '1', got '${emptySlot.textContent}'`);
+  assert(spoken.some((part) => (part as { number?: number }).number === 1), "expected spoken count 1");
+  assert(tray.getAttribute("data-dots-visible") === "true", "expected dots revealed after Miss 1");
+});
+
+await runTest("PatternBoard_trainCarTap_speaksCarItem", () => {
+  // Arrange: start Pattern Train with Sound spy
+  const sound = new Sound({ assetBase: "." });
+  let spokenLines = 0;
+  sound.voice.say = () => {
+    spokenLines++;
+  };
+  render(() => <LetterCoveApp initialActivity="patterns" initialProgress={createProgress(1)} sound={sound} seed={3} />);
+  spokenLines = 0;
+
+  // Act: tap the first train car
+  fireEvent.click(screen.getByTestId("pattern-car-0"));
+  flush();
+
+  // Assert: tapping a car speaks its emblem/number
+  assert(spokenLines === 1, `expected 1 speech call on car tap, got ${spokenLines}`);
+});
+
+await runTest("SubtractionBoard_fishTap_countsRemainingFish", () => {
+  // Arrange: start Fish Splash at Tier 1 (guaranteed at least 1 fish remaining)
+  const sound = new Sound({ assetBase: "." });
+  const spoken: unknown[] = [];
+  sound.voice.say = (line) => {
+    spoken.push(line.parts[0]);
+  };
+  render(() => <LetterCoveApp initialActivity="subtraction" initialProgress={createProgress(1)} sound={sound} seed={12} />);
+
+  // Act: tap the first remaining fish on the raft
+  const fish = screen.getByTestId("raft-fish-0");
+  fireEvent.click(fish);
+  flush();
+
+  // Assert: fish displays tap badge 1 and speaks count 1
+  assert(fish.getAttribute("data-tapped") === "true", "expected fish marked tapped");
+  assert(fish.textContent?.trim() === "1", `expected badge '1', got '${fish.textContent}'`);
+  assert(spoken.some((part) => (part as { number?: number }).number === 1), "expected spoken count 1");
+});
+
+await runTest("StoryMathBoard_missingAddend_rendersEquationAndSolves", () => {
+  // Arrange: seed 1549107668 selects a Tier 5 missing-addend Story Math problem
+  const storyMathT5 = updateSettings(createProgress(), { activityTierOverride: { activity: "story_math", tier: 5 } });
+  render(() => <LetterCoveApp initialActivity="story_math" initialProgress={storyMathT5} seed={1549107668} />);
+  assert(screen.getByTestId("story-math-missing") !== null, "expected missing-addend mystery box");
+  assert(screen.getByTestId("story-math-equation").textContent?.includes("+ ? ="), "expected missing-addend equation");
+
+  // Act: select the correct answer choice
+  const rightChoice = document.querySelector<HTMLButtonElement>('[data-testid^="num-choice-"][data-correct="true"]')!;
+  fireEvent.click(rightChoice);
+  flush();
+
+  // Assert: mystery box fills in with solved value
+  assert(screen.getByTestId("story-math-missing").textContent?.trim() !== "?", "expected solved value in mystery box");
+});
+
+await runTest("LetterCoveApp_lockedAndLowAccuracy_showsLockAndCapsStreakDots", () => {
+  // Arrange: locked Tier 2 activity first, then unlocked low-accuracy Tier 1 activity with streak 3
+  const locked = updateSettings(createProgress(1), { activityTierOverride: { activity: "dino", tier: 2 } });
+  render(() => <LetterCoveApp initialActivity="dino" initialProgress={locked} seed={7} />);
+  assert(screen.getByTestId("hud-lock-indicator") !== null, "expected lock icon when locked");
+  assert(screen.getByTestId("hud-level-pill").getAttribute("aria-label")?.includes("locked"), "expected locked aria-label");
+  cleanup();
+
+  const base = createProgress(1);
+  const lowAcc = {
+    ...base,
+    activities: {
+      ...base.activities,
+      dino: {
+        ...base.activities.dino,
+        roundsPlayed: 5,
+        cleanSolves: 3,
+        cleanStreak: 3,
+        recentClean: [false, false, true, true, true],
+      },
+    },
+  };
+
+  // Act: render unlocked HUD with 60% recent accuracy
+  render(() => <LetterCoveApp initialActivity="dino" initialProgress={lowAcc} seed={7} />);
+  const pill = screen.getByTestId("hud-level-pill");
+
+  // Assert: caps filled dots below full target (2 of 3) until 75% accuracy gate is met
+  assert(screen.queryByTestId("hud-lock-indicator") === null, "unexpected lock icon when unlocked");
+  const allDots = Array.from(pill.querySelectorAll('[aria-hidden="true"] span'));
+  assert(allDots.length === 3, `expected 3 streak dots, got ${allDots.length}`);
+  const filledCount = allDots.filter((dot) => dot.className.includes("streakFilled")).length;
+  assert(filledCount === 2, `expected 2 filled dots when accuracy < 75%, got ${filledCount}`);
+});
+
+await runTest("ParentModal_globalLockAndFormattedWeakKeys_displaysLockedAndReadableLabels", () => {
+  // Arrange: globally locked progress with raw weak keys across rocket, patterns, and story_math
+  const base = updateSettings(createProgress(1), { tierOverride: 3 });
+  const seeded = {
+    ...base,
+    activities: {
+      ...base.activities,
+      rocket: {
+        ...base.activities.rocket,
+        items: { "10-4": { seen: 1, cleanSolves: 0, misses: 1, cleanStreak: 0, reviewAfterRound: 4, lastSeenRound: 1 } },
+      },
+      patterns: {
+        ...base.activities.patterns,
+        items: { "+5-number": { seen: 1, cleanSolves: 0, misses: 1, cleanStreak: 0, reviewAfterRound: 4, lastSeenRound: 1 } },
+      },
+      story_math: {
+        ...base.activities.story_math,
+        items: { "m-102": { seen: 1, cleanSolves: 0, misses: 1, cleanStreak: 0, reviewAfterRound: 4, lastSeenRound: 1 } },
+      },
+    },
+  };
+  render(() => <LetterCoveApp initialProgress={seeded} seed={2026} />);
+
+  // Act: open Parent Settings
+  fireEvent.click(screen.getByLabelText("Parent settings"));
+  flush();
+
+  // Assert: global lock shows Locked on rows and weak keys render as friendly human-readable labels
+  assert(screen.getByTestId("mastery-row-safari").textContent?.includes("Locked"), "expected global Locked indicator");
+  assert(screen.getByTestId("mastery-weak-rocket").textContent?.includes("4+?=10"), "expected formatted rocket label");
+  assert(screen.getByTestId("mastery-weak-patterns").textContent?.includes("+5 #"), "expected formatted pattern label");
+  assert(screen.getByTestId("mastery-weak-story_math").textContent?.includes("bug (+?)"), "expected formatted story_math label");
 });

@@ -1,4 +1,4 @@
-import { Repeat, Show, createEffect, createSignal } from "solid-js";
+import { Repeat, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { useCoveAssetBase } from "../components/AssetBaseContext";
 import { NumberChoiceRow } from "../components/NumberChoiceRow";
@@ -7,26 +7,17 @@ import { coveAsset } from "../shared/assets";
 import layout from "./BoardLayout.module.css";
 import styles from "./SubtractionBoard.module.css";
 import type { BoardProps, MathBoardCallbacks } from "./types";
+import { useTapCounter } from "./useTapCounter";
 
 /** Clownfish log-raft subtraction board with tappable count-aloud fish, compact overflow layout, and optional equation pill. */
 export function SubtractionBoard(props: BoardProps<SubtractionRound, MathBoardCallbacks>): JSX.Element {
   const assetBase = useCoveAssetBase();
   const clownfishSrc = coveAsset("img/stage_reef/prop_clownfish.webp", assetBase);
-  const [tappedFish, setTappedFish] = createSignal<number[]>([]);
-  createEffect(
+  const counter = useTapCounter(
     () => `${props.round.startCount}-${props.round.takeAway}`,
-    () => {
-      setTappedFish([]);
-    },
+    () => props.round.solved,
   );
   const isCompact = () => props.round.startCount > 8;
-  const handleTapFish = (idx: number): void => {
-    if (props.round.solved) return;
-    const prev = tappedFish();
-    const next = prev.includes(idx) ? prev : [...prev, idx];
-    setTappedFish(next);
-    props.cb.onSpeakNumber?.(next.indexOf(idx) + 1);
-  };
   return (
     <div class={layout.board} data-testid="board-subtraction">
       <Show when={props.round.showEquation}>
@@ -47,7 +38,7 @@ export function SubtractionBoard(props: BoardProps<SubtractionRound, MathBoardCa
             >
               <Repeat count={props.round.remaining}>
                 {(idx) => {
-                  const tapNum = () => tappedFish().indexOf(idx) + 1;
+                  const tapNum = () => counter.orderOf(idx);
                   return (
                     <button
                       type="button"
@@ -55,7 +46,7 @@ export function SubtractionBoard(props: BoardProps<SubtractionRound, MathBoardCa
                       data-tapped={tapNum() > 0 ? "true" : undefined}
                       data-testid={`raft-fish-${idx}`}
                       aria-label={`Fish ${idx + 1}`}
-                      onClick={() => handleTapFish(idx)}
+                      onClick={() => counter.tap(idx, (count) => props.cb.onSpeakNumber?.(count))}
                     >
                       <img class={styles.clownfish} src={clownfishSrc} alt="" draggable={false} />
                       <Show when={tapNum() > 0}>

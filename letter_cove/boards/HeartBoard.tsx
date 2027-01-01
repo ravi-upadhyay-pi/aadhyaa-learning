@@ -28,7 +28,7 @@ export function HeartBoard(props: BoardProps<HeartRound, ReadingBoardCallbacks>)
     if (props.round.bannerMode === "peek" && peekHidden()) return "hidden";
     return "show";
   };
-  const clozeParts = (): [string, string] => splitClozeSentence(props.round.sentence, props.round.word);
+  const clozeSegments = (): string[] => splitClozeSentence(props.round.sentence, props.round.word);
   const handleBannerTap = (): void => {
     if (bannerState() === "hidden" || bannerState() === "cloze") setRevealed(true);
     props.cb.onSpeakText(props.round.word);
@@ -47,9 +47,18 @@ export function HeartBoard(props: BoardProps<HeartRound, ReadingBoardCallbacks>)
           when={bannerState() !== "cloze"}
           fallback={
             <div class={styles.clozeRow} data-testid="heart-cloze">
-              <span>{clozeParts()[0]}</span>
-              <span class={styles.clozeBlank} aria-hidden="true">___</span>
-              <span>{clozeParts()[1]}</span>
+              <For each={clozeSegments()}>
+                {(segment, idx) => (
+                  <>
+                    <Show when={idx() > 0}>
+                      <span class={styles.clozeBlank} aria-hidden="true">___</span>
+                    </Show>
+                    <Show when={segment.length > 0}>
+                      <span>{segment}</span>
+                    </Show>
+                  </>
+                )}
+              </For>
             </div>
           }
         >
@@ -102,9 +111,7 @@ export function HeartBoard(props: BoardProps<HeartRound, ReadingBoardCallbacks>)
   );
 }
 
-function splitClozeSentence(sentence: string, word: string): [string, string] {
+function splitClozeSentence(sentence: string, word: string): string[] {
   const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const match = new RegExp(`\\b${escaped}\\b`, "i").exec(sentence);
-  if (!match) return [sentence, ""];
-  return [sentence.slice(0, match.index), sentence.slice(match.index + match[0].length)];
+  return sentence.split(new RegExp(`\\b${escaped}\\b`, "gi"));
 }

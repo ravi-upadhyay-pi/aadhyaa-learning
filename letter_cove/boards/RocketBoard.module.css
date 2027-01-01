@@ -101,6 +101,11 @@
   border: 2px solid rgba(255, 255, 255, 0.3);
 }
 
+.fuelBar[data-multi-row="true"] {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+}
+
 .fuelUnit {
   flex: 1;
   min-width: 0;

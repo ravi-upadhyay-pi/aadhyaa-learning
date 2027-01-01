@@ -238,6 +238,7 @@ export function buildParametricStoryProblem(opts: {
   }
   const wordB = b === 1 ? animal.noun : animal.nounPlural;
   if (isSub) {
+    const hopVerb = b === 1 ? 'hops' : 'hop';
     return {
       isSub: true,
       a,
@@ -247,12 +248,13 @@ export function buildParametricStoryProblem(opts: {
       nounPlural: animal.nounPlural,
       lines: [
         [String(a), wordA, `${animal.place}.`],
-        [String(b), wordB, 'hop', 'off.'],
+        [String(b), wordB, hopVerb, 'off.'],
       ],
-      spoken: `${a} ${wordA} sit ${animal.place}. ${b} ${wordB} hop off. How many ${animal.nounPlural} now?`,
+      spoken: `${a} ${wordA} sit ${animal.place}. ${b} ${wordB} ${hopVerb} off. How many ${animal.nounPlural} now?`,
       question: `How many ${animal.nounPlural} now?`,
     };
   }
+  const joinVerb = b === 1 ? 'joins' : 'join';
   return {
     isSub: false,
     a,
@@ -262,9 +264,9 @@ export function buildParametricStoryProblem(opts: {
     nounPlural: animal.nounPlural,
     lines: [
       [String(a), wordA, `${animal.place}.`],
-      [String(b), wordB, 'join', 'in.'],
+      [String(b), wordB, joinVerb, 'in.'],
     ],
-    spoken: `${a} ${wordA} sit ${animal.place}. ${b} more ${wordB} join in. How many ${animal.nounPlural} in all?`,
+    spoken: `${a} ${wordA} sit ${animal.place}. ${b} more ${wordB} ${joinVerb} in. How many ${animal.nounPlural} in all?`,
     question: `How many ${animal.nounPlural} in all?`,
   };
 }

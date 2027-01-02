@@ -21,7 +21,7 @@ git_dep(
 git_dep(
     name: "rolldown_plugin_solid",
     url: "https://github.com/ravi-upadhyay-pi/rolldown-plugin-solid.git",
-    rev: "465398e59dbe079db7e81ab893d585a566b687be",
+    rev: "8bcad4224e2755c6e928982c9c53cdb12e9b698c",
 )
 
 git_dep(

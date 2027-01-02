@@ -1,0 +1,54 @@
+{
+  "schema_version": 4,
+  "host_welcome_key": "host/welcome",
+  "stories": [
+    {
+      "id": "ram_hanuman",
+      "title": "Ram & Hanuman: The Golden Arrow",
+      "art_style": "mithila_gold",
+      "art_style_label": "Mithila Gold",
+      "duration_label": "4 min",
+      "scene_count": 52,
+      "cover_image": "img/covers/ram_hanuman_800w.webp",
+      "cover_base": "img/covers/ram_hanuman",
+      "theme_accent": "#d97706",
+      "ribbon_tint": "#1b140d"
+    },
+    {
+      "id": "kind_doorbell",
+      "title": "Knock, Knock! Kind Manners",
+      "art_style": "home_gouache",
+      "art_style_label": "Home Gouache",
+      "duration_label": "4 min",
+      "scene_count": 52,
+      "cover_image": "img/covers/kind_doorbell_800w.webp",
+      "cover_base": "img/covers/kind_doorbell",
+      "theme_accent": "#0d9488",
+      "ribbon_tint": "#102026"
+    },
+    {
+      "id": "good_friends",
+      "title": "The Sunny Park",
+      "art_style": "park_gouache",
+      "art_style_label": "Park Gouache",
+      "duration_label": "4 min",
+      "scene_count": 52,
+      "cover_image": "img/covers/good_friends_800w.webp",
+      "cover_base": "img/covers/good_friends",
+      "theme_accent": "#e11d48",
+      "ribbon_tint": "#1b1c14"
+    },
+    {
+      "id": "tara_monsoon",
+      "title": "Tara and the Paper Boat Monsoon",
+      "art_style": "gouache",
+      "art_style_label": "Gouache Watercolor",
+      "duration_label": "4 min",
+      "scene_count": 52,
+      "cover_image": "img/covers/tara_monsoon_800w.webp",
+      "cover_base": "img/covers/tara_monsoon",
+      "theme_accent": "#2e8b7a",
+      "ribbon_tint": "#0f2029"
+    }
+  ]
+}

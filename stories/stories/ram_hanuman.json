@@ -1,0 +1,4550 @@
+{
+  "schema_version": 4,
+  "id": "ram_hanuman",
+  "title": "Ram & Hanuman: The Golden Arrow",
+  "art_style": "mithila_gold",
+  "art_style_label": "Mithila Gold",
+  "duration_label": "4 min",
+  "theme_accent": "#d97706",
+  "ribbon_tint": "#1b140d",
+  "cover_image": "img/covers/ram_hanuman_800w.webp",
+  "cover_base": "img/covers/ram_hanuman",
+  "music_track": "audio/music/ram_hanuman.mp3",
+  "finale_line": "Bravo! Truth, kind friends, and a brave heart always shine like gold!",
+  "finale_audio_key": "ram_hanuman/finale",
+  "scenes": [
+    {
+      "id": "s1",
+      "title": "Golden Morning",
+      "bg": "img/bg/ram_palace",
+      "alt": "Golden Morning in Ram and Hanuman's storybook",
+      "audio_key": "ram_hanuman/s1",
+      "duration_ms": 4041,
+      "narration": "Good morning! The bright sun rises over the golden palace.",
+      "camera": {
+        "preset": "zoom-out",
+        "startScale": 1.09,
+        "endScale": 1.02,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5241
+      },
+      "mood": "warm-gold",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "sunbeams",
+        "sparkles"
+      ],
+      "actors": [
+        {
+          "id": "prop_diya_lotus_50",
+          "sprite": "img/sprites/prop_diya_lotus.webp",
+          "x": 50,
+          "y": 88,
+          "scale": 0.34,
+          "motion": "glow-pulse",
+          "glow": "gold"
+        }
+      ],
+      "words": [
+        {
+          "word": "sun",
+          "startMs": 1640,
+          "endMs": 2740,
+          "mode": "cvc",
+          "phonemes": [
+            "s",
+            "u",
+            "n"
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "good",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "bright",
+          "startMs": 1350,
+          "endMs": 2270,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "diya",
+          "label": "Glowing lamp",
+          "x": 50,
+          "y": 74,
+          "r": 9,
+          "reaction": "glow_pulse",
+          "foley": "chimeWarm"
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "title": "Prince Ram",
+      "bg": "img/bg/ram_palace",
+      "alt": "Prince Ram in Ram and Hanuman's storybook",
+      "audio_key": "ram_hanuman/s2",
+      "duration_ms": 3683,
+      "narration": "Here is young Prince Ram. He has a big, warm smile!",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 4883
+      },
+      "mood": "warm-gold",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "sunbeams"
+      ],
+      "actors": [
+        {
+          "id": "ram_hero_46",
+          "sprite": "img/sprites/ram_hero.webp",
+          "x": 46,
+          "y": 90,
+          "scale": 0.92,
+          "motion": "enter-left",
+          "glow": "soft"
+        }
+      ],
+      "words": [
+        {
+          "word": "ram",
+          "startMs": 1290,
+          "endMs": 2390,
+          "mode": "cvc",
+          "phonemes": [
+            "r",
+            "a",
+            "m"
+          ],
+          "anchor": {
+            "kind": "target",
+            "actorId": "ram_hero_46"
+          }
+        },
+        {
+          "word": "big",
+          "startMs": 2460,
+          "endMs": 3560,
+          "mode": "cvc",
+          "phonemes": [
+            "b",
+            "i",
+            "g"
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "here",
+          "startMs": 50,
+          "endMs": 970,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "warm",
+          "startMs": 2840,
+          "endMs": 3683,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s3",
+      "title": "The Golden Bow",
+      "bg": "img/bg/ram_palace",
+      "alt": "The Golden Bow in Ram and Hanuman's storybook",
+      "audio_key": "ram_hanuman/s3",
+      "duration_ms": 4073,
+      "narration": "Ram holds his golden bow. He is calm, kind, and true.",
+      "camera": {
+        "preset": "hold",
+        "startScale": 1.02,
+        "endScale": 1.03,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5273
+      },
+      "mood": "divine",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "sparkles",
+        "divine-aura"
+      ],
+      "actors": [
+        {
+          "id": "ram_hero_50",
+          "sprite": "img/sprites/ram_hero.webp",
+          "x": 50,
+          "y": 90,
+          "scale": 0.98,
+          "motion": "breathe",
+          "glow": "gold"
+        }
+      ],
+      "words": [
+        {
+          "word": "ram",
+          "startMs": 40,
+          "endMs": 1140,
+          "mode": "cvc",
+          "phonemes": [
+            "r",
+            "a",
+            "m"
+          ],
+          "anchor": {
+            "kind": "target",
+            "actorId": "ram_hero_50"
+          }
+        },
+        {
+          "word": "bow",
+          "startMs": 1510,
+          "endMs": 2610,
+          "mode": "cvc",
+          "phonemes": [
+            "b",
+            "o",
+            "w"
+          ],
+          "anchor": {
+            "kind": "target",
+            "actorId": "ram_hero_50"
+          }
+        },
+        {
+          "word": "calm",
+          "startMs": 2280,
+          "endMs": 3200,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "kind",
+          "startMs": 3240,
+          "endMs": 4073,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s4",
+      "title": "Hello Hanuman",
+      "bg": "img/bg/ram_palace",
+      "alt": "Hello Hanuman in Ram and Hanuman's storybook",
+      "audio_key": "ram_hanuman/s4",
+      "duration_ms": 4268,
+      "narration": "Hop, hop, hop! In leaps his best friend, little Hanuman!",
+      "camera": {
+        "preset": "pan-right",
+        "startScale": 1.08,
+        "endScale": 1.08,
+        "startX": -2.5,
+        "startY": 0,
+        "endX": 2.5,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5468
+      },
+      "mood": "joy",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "sparkles"
+      ],
+      "actors": [
+        {
+          "id": "ram_hero_36",
+          "sprite": "img/sprites/ram_hero.webp",
+          "x": 36,
+          "y": 90,
+          "scale": 0.9,
+          "motion": "wave"
+        },
+        {
+          "id": "hanuman_happy_66",
+          "sprite": "img/sprites/hanuman_happy.webp",
+          "x": 66,
+          "y": 90,
+          "scale": 0.82,
+          "motion": "enter-right",
+          "flip": true
+        }
+      ],
+      "words": [
+        {
+          "word": "hop",
+          "startMs": 40,
+          "endMs": 1140,
+          "mode": "cvc",
+          "phonemes": [
+            "h",
+            "o",
+            "p"
+          ],
+          "anchor": {
+            "kind": "target",
+            "actorId": "hanuman_happy_66"
+          }
+        },
+        {
+          "word": "friend",
+          "startMs": 2530,
+          "endMs": 3450,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "little",
+          "startMs": 3490,
+          "endMs": 4268,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "BA!",
+          "meaning": "means \"come\"",
+          "phrase": "Ba, Hanuman!",
+          "startMs": 40,
+          "endMs": 1940,
+          "mode": "kannada",
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "ram_hero_36"
+          }
+        },
+        {
+          "word": "BA!",
+          "meaning": "means \"come\"",
+          "phrase": "Ba, Hanuman!",
+          "startMs": 6090,
+          "endMs": 7586,
+          "mode": "kannada",
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "ram_hero_36"
+          }
+        }
+      ],
+      "hotspots": [],
+      "audio_kn": "ram_hanuman/s4_kn",
+      "duration_ms_kn": 7586,
+      "narration_kn": "Ba, Hanuman! Ba means come! Ram smiles wide and calls his friend by saying, Ba, Hanuman!"
+    },
+    {
+      "id": "s5",
+      "title": "Namaskara",
+      "bg": "img/bg/ram_palace",
+      "alt": "Namaskara in Ram and Hanuman's storybook",
+      "audio_key": "ram_hanuman/s5",
+      "duration_ms": 4577,
+      "narration": "Namaskara, Ram! says Hanuman. It is a fun day to walk!",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5777
+      },
+      "mood": "warm-gold",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "petals"
+      ],
+      "actors": [
+        {
+          "id": "ram_hero_38",
+          "sprite": "img/sprites/ram_hero.webp",
+          "x": 38,
+          "y": 90,
+          "scale": 0.92,
+          "motion": "idle-bob",
+          "frames": [
+            {
+              "atMs": 600,
+              "sprite": "img/sprites/ram_bless.webp",
+              "motion": "breathe"
+            }
+          ]
+        },
+        {
+          "id": "hanuman_happy_64",
+          "sprite": "img/sprites/hanuman_happy.webp",
+          "x": 64,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "hop",
+          "flip": true,
+          "frames": [
+            {
+              "atMs": 1100,
+              "sprite": "img/sprites/hanuman_cheer.webp",
+              "motion": "bounce"
+            }
+          ]
+        }
+      ],
+      "words": [
+        {
+          "word": "ram",
+          "startMs": 1160,
+          "endMs": 2260,
+          "mode": "cvc",
+          "phonemes": [
+            "r",
+            "a",
+            "m"
+          ],
+          "anchor": {
+            "kind": "target",
+            "actorId": "ram_hero_38"
+          }
+        },
+        {
+          "word": "fun",
+          "startMs": 3470,
+          "endMs": 4570,
+          "mode": "cvc",
+          "phonemes": [
+            "f",
+            "u",
+            "n"
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "walk",
+          "startMs": 4060,
+          "endMs": 4577,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "NAMASKARA!",
+          "meaning": "means \"hello\"",
+          "phrase": "Namaskara, Ram!",
+          "startMs": 40,
+          "endMs": 2150,
+          "mode": "kannada",
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "hanuman_happy_64"
+          }
+        },
+        {
+          "word": "NAMASKARA!",
+          "meaning": "means \"hello\"",
+          "phrase": "Namaskara, Ram!",
+          "startMs": 7010,
+          "endMs": 8169,
+          "mode": "kannada",
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "hanuman_happy_64"
+          }
+        }
+      ],
+      "hotspots": [],
+      "audio_kn": "ram_hanuman/s5_kn",
+      "duration_ms_kn": 8169,
+      "narration_kn": "Namaskara, Ram! Namaskara means hello! Little Hanuman greets his friend warmly and says, Namaskara!"
+    },
+    {
+      "id": "s6",
+      "title": "Off to the Forest",
+      "bg": "img/bg/ram_forest",
+      "alt": "Off to the Forest in Ram and Hanuman's storybook",
+      "audio_key": "ram_hanuman/s6",
+      "duration_ms": 3881,
+      "narration": "They walk into the green forest. The sun peeks through a big tree.",
+      "camera": {
+        "preset": "pan-right",
+        "startScale": 1.08,
+        "endScale": 1.08,
+        "startX": -2.5,
+        "startY": 0,
+        "endX": 2.5,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5081
+      },
+      "mood": "normal",
+      "transition": "wipe-left",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "sunbeams",
+        "clouds"
+      ],
+      "actors": [
+        {
+          "id": "ram_hero_34",
+          "sprite": "img/sprites/ram_hero.webp",
+          "x": 34,
+          "y": 90,
+          "scale": 0.88,
+          "motion": "enter-left"
+        },
+        {
+          "id": "hanuman_happy_58",
+          "sprite": "img/sprites/hanuman_happy.webp",
+          "x": 58,
+          "y": 90,
+          "scale": 0.8,
+          "motion": "enter-left",
+          "delayMs": 220
+        }
+      ],
+      "words": [
+        {
+          "word": "sun",
+          "startMs": 2130,
+          "endMs": 3180,
+          "mode": "cvc",
+          "phonemes": [
+            "s",
+            "u",
+            "n"
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "big",
+          "startMs": 3210,
+          "endMs": 3881,
+          "mode": "cvc",
+          "phonemes": [
+            "b",
+            "i",
+            "g"
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "they",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "walk",
+          "startMs": 1000,
+          "endMs": 1920,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "MARA",
+          "meaning": "means \"tree\"",
+          "phrase": "Big shady mara",
+          "startMs": 4380,
+          "endMs": 6280,
+          "mode": "kannada",
+          "anchor": {
+            "kind": "sky"
+          }
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "tree",
+          "label": "Banyan tree",
+          "x": 25,
+          "y": 36,
+          "r": 9,
+          "reaction": "petal_burst",
+          "foley": "windWhoosh"
+        }
+      ],
+      "audio_kn": "ram_hanuman/s6_kn",
+      "duration_ms_kn": 7121,
+      "narration_kn": "Look up at the tall green tree! In Kannada, a tree is called Mara. What a big, shady Mara!"
+    },
+    {
+      "id": "s7",
+      "title": "Birds and Flowers",
+      "bg": "img/bg/ram_forest",
+      "alt": "Birds and Flowers in Ram and Hanuman's storybook",
+      "audio_key": "ram_hanuman/s7",
+      "duration_ms": 4525,
+      "narration": "Look! Soft flowers bloom, and happy birds sing a sweet song.",
+      "camera": {
+        "preset": "gentle-drift",
+        "startScale": 1.05,
+        "endScale": 1.09,
+        "startX": -1,
+        "startY": 0.5,
+        "endX": 1,
+        "endY": -0.5,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5725
+      },
+      "mood": "normal",
+      "transition": "crossfade",
+      "atmosphere": "sunset_petals",
+      "effects": [
+        "petals",
+        "sparkles"
+      ],
+      "actors": [
+        {
+          "id": "ram_hero_38",
+          "sprite": "img/sprites/ram_hero.webp",
+          "x": 38,
+          "y": 90,
+          "scale": 0.86,
+          "motion": "idle-bob"
+        },
+        {
+          "id": "hanuman_happy_62",
+          "sprite": "img/sprites/hanuman_happy.webp",
+          "x": 62,
+          "y": 90,
+          "scale": 0.78,
+          "motion": "tilt",
+          "flip": true
+        },
+        {
+          "id": "prop_diya_lotus_80",
+          "sprite": "img/sprites/prop_diya_lotus.webp",
+          "x": 80,
+          "y": 92,
+          "scale": 0.28,
+          "motion": "glow-pulse"
+        }
+      ],
+      "words": [
+        {
+          "word": "look",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "soft",
+          "startMs": 1000,
+          "endMs": 1920,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s8",
+      "title": "A Wise Rule",
+      "bg": "img/bg/ram_forest",
+      "alt": "A Wise Rule in Ram and Hanuman's storybook",
+      "audio_key": "ram_hanuman/s8",
+      "duration_ms": 3079,
+      "narration": "Ram says, Always stay with good friends who tell the truth.",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 4279
+      },
+      "mood": "warm-gold",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "sunbeams"
+      ],
+      "actors": [
+        {
+          "id": "ram_hero_42",
+          "sprite": "img/sprites/ram_hero.webp",
+          "x": 42,
+          "y": 90,
+          "scale": 0.94,
+          "motion": "wave",
+          "glow": "soft"
+        },
+        {
+          "id": "hanuman_happy_68",
+          "sprite": "img/sprites/hanuman_happy.webp",
+          "x": 68,
+          "y": 90,
+          "scale": 0.8,
+          "motion": "breathe",
+          "flip": true
+        }
+      ],
+      "words": [
+        {
+          "word": "ram",
+          "startMs": 40,
+          "endMs": 1140,
+          "mode": "cvc",
+          "phonemes": [
+            "r",
+            "a",
+            "m"
+          ],
+          "anchor": {
+            "kind": "target",
+            "actorId": "ram_hero_42"
+          }
+        },
+        {
+          "word": "always",
+          "startMs": 670,
+          "endMs": 1590,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "with",
+          "startMs": 1630,
+          "endMs": 2550,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s9",
+      "title": "Smell the Mangoes",
+      "bg": "img/bg/ram_sage",
+      "alt": "Smell the Mangoes in Ram and Hanuman's storybook",
+      "audio_key": "ram_hanuman/s9",
+      "duration_ms": 5251,
+      "narration": "Mmm! What smells so sweet? A big mango tree in the sage grove!",
+      "camera": {
+        "preset": "zoom-out",
+        "startScale": 1.09,
+        "endScale": 1.02,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 6451
+      },
+      "mood": "normal",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "sunbeams"
+      ],
+      "actors": [
+        {
+          "id": "prop_mango_basket_72",
+          "sprite": "img/sprites/prop_mango_basket.webp",
+          "x": 72,
+          "y": 91,
+          "scale": 0.38,
+          "motion": "bounce"
+        },
+        {
+          "id": "hanuman_happy_34",
+          "sprite": "img/sprites/hanuman_happy.webp",
+          "x": 34,
+          "y": 90,
+          "scale": 0.8,
+          "motion": "enter-left"
+        }
+      ],
+      "words": [
+        {
+          "word": "big",
+          "startMs": 2580,
+          "endMs": 3680,
+          "mode": "cvc",
+          "phonemes": [
+            "b",
+            "i",
+            "g"
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "what",
+          "startMs": 670,
+          "endMs": 1590,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "sweet",
+          "startMs": 1710,
+          "endMs": 2630,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s10",
+      "title": "Golden Basket",
+      "bg": "img/bg/ram_sage",
+      "alt": "Golden Basket in Ram and Hanuman's storybook",
+      "audio_key": "ram_hanuman/s10",
+      "duration_ms": 3900,
+      "narration": "Look at that basket! It is full of sweet golden mangoes.",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5100
+      },
+      "mood": "warm-gold",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "sparkles"
+      ],
+      "actors": [
+        {
+          "id": "hanuman_happy_38",
+          "sprite": "img/sprites/hanuman_happy.webp",
+          "x": 38,
+          "y": 90,
+          "scale": 0.82,
+          "motion": "hop"
+        },
+        {
+          "id": "prop_mango_basket_64",
+          "sprite": "img/sprites/prop_mango_basket.webp",
+          "x": 64,
+          "y": 90,
+          "scale": 0.44,
+          "motion": "glow-pulse",
+          "glow": "soft"
+        }
+      ],
+      "words": [
+        {
+          "word": "look",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "that",
+          "startMs": 1000,
+          "endMs": 1920,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "HANNU",
+          "meaning": "means \"fruit\"",
+          "phrase": "Sweet hannu!",
+          "startMs": 4890,
+          "endMs": 6790,
+          "mode": "kannada",
+          "anchor": {
+            "kind": "target",
+            "actorId": "prop_mango_basket_64"
+          }
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "mangoes",
+          "label": "Mango basket",
+          "x": 64,
+          "y": 76,
+          "r": 9,
+          "reaction": "dough_bounce",
+          "foley": "starBell"
+        }
+      ],
+      "audio_kn": "ram_hanuman/s10_kn",
+      "duration_ms_kn": 6860,
+      "narration_kn": "Mmm, look at those sweet golden mangoes! In Kannada, fruit is called Hannu. Yummy Hannu!"
+    },
+    {
+      "id": "s11",
+      "title": "The Kind Sage",
+      "bg": "img/bg/ram_sage",
+      "alt": "The Kind Sage in Ram and Hanuman's storybook",
+      "audio_key": "ram_hanuman/s11",
+      "duration_ms": 4695,
+      "narration": "The mango tree belongs to the kind old sage. He is inside his hut.",
+      "camera": {
+        "preset": "pan-left",
+        "startScale": 1.08,
+        "endScale": 1.08,
+        "startX": 2.5,
+        "startY": 0,
+        "endX": -2.5,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5895
+      },
+      "mood": "normal",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "clouds"
+      ],
+      "actors": [
+        {
+          "id": "hanuman_happy_42",
+          "sprite": "img/sprites/hanuman_happy.webp",
+          "x": 42,
+          "y": 90,
+          "scale": 0.78,
+          "motion": "idle-bob"
+        },
+        {
+          "id": "prop_mango_basket_68",
+          "sprite": "img/sprites/prop_mango_basket.webp",
+          "x": 68,
+          "y": 91,
+          "scale": 0.38,
+          "motion": "idle-bob"
+        }
+      ],
+      "words": [
+        {
+          "word": "hut",
+          "startMs": 4200,
+          "endMs": 4695,
+          "mode": "cvc",
+          "phonemes": [
+            "h",
+            "u",
+            "t"
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "tree",
+          "startMs": 610,
+          "endMs": 1530,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "kind",
+          "startMs": 1960,
+          "endMs": 2880,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s12",
+      "title": "Meet Chintu",
+      "bg": "img/bg/ram_sage",
+      "alt": "Meet Chintu in Ram and Hanuman's storybook",
+      "audio_key": "ram_hanuman/s12",
+      "duration_ms": 4776,
+      "narration": "Sneak, sneak! Out pops Chintu, a tricky little monkey with a grin.",
+      "camera": {
+        "preset": "pan-right",
+        "startScale": 1.08,
+        "endScale": 1.08,
+        "startX": -2.5,
+        "startY": 0,
+        "endX": 2.5,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5976
+      },
+      "mood": "cool-mist",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [],
+      "actors": [
+        {
+          "id": "hanuman_happy_32",
+          "sprite": "img/sprites/hanuman_happy.webp",
+          "x": 32,
+          "y": 90,
+          "scale": 0.8,
+          "motion": "idle-bob"
+        },
+        {
+          "id": "monkey_tricky_68",
+          "sprite": "img/sprites/monkey_tricky.webp",
+          "x": 68,
+          "y": 90,
+          "scale": 0.78,
+          "motion": "enter-right"
+        },
+        {
+          "id": "prop_mango_basket_52",
+          "sprite": "img/sprites/prop_mango_basket.webp",
+          "x": 52,
+          "y": 92,
+          "scale": 0.34,
+          "motion": "idle-bob"
+        }
+      ],
+      "words": [
+        {
+          "word": "little",
+          "startMs": 2930,
+          "endMs": 3850,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "with",
+          "startMs": 3890,
+          "endMs": 4776,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s13",
+      "title": "Bad Advice",
+      "bg": "img/bg/ram_sage",
+      "alt": "Bad Advice in Ram and Hanuman's storybook",
+      "audio_key": "ram_hanuman/s13",
+      "duration_ms": 4503,
+      "narration": "Chintu whispers, Hey! Let us grab the fruit and run away fast!",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5703
+      },
+      "mood": "gloom",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "warning-cloud"
+      ],
+      "actors": [
+        {
+          "id": "hanuman_happy_30",
+          "sprite": "img/sprites/hanuman_happy.webp",
+          "x": 30,
+          "y": 90,
+          "scale": 0.8,
+          "motion": "tilt"
+        },
+        {
+          "id": "monkey_tricky_64",
+          "sprite": "img/sprites/monkey_tricky.webp",
+          "x": 64,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "hop",
+          "glow": "warn"
+        },
+        {
+          "id": "prop_mango_basket_48",
+          "sprite": "img/sprites/prop_mango_basket.webp",
+          "x": 48,
+          "y": 92,
+          "scale": 0.34,
+          "motion": "idle-bob"
+        }
+      ],
+      "words": [
+        {
+          "word": "let",
+          "startMs": 1730,
+          "endMs": 2830,
+          "mode": "cvc",
+          "phonemes": [
+            "l",
+            "e",
+            "t"
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "run",
+          "startMs": 3420,
+          "endMs": 4503,
+          "mode": "cvc",
+          "phonemes": [
+            "r",
+            "u",
+            "n"
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "away",
+          "startMs": 3670,
+          "endMs": 4503,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s14",
+      "title": "A Tiny Lie",
+      "bg": "img/bg/ram_sage",
+      "alt": "A Tiny Lie in Ram and Hanuman's storybook",
+      "audio_key": "ram_hanuman/s14",
+      "duration_ms": 3556,
+      "narration": "If the sage asks, we can tell a silly lie! giggles Chintu.",
+      "camera": {
+        "preset": "shake",
+        "startScale": 1.07,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 4756
+      },
+      "mood": "gloom",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "warning-cloud"
+      ],
+      "actors": [
+        {
+          "id": "hanuman_happy_30",
+          "sprite": "img/sprites/hanuman_happy.webp",
+          "x": 30,
+          "y": 90,
+          "scale": 0.78,
+          "motion": "shrink-sad"
+        },
+        {
+          "id": "monkey_tricky_64",
+          "sprite": "img/sprites/monkey_tricky.webp",
+          "x": 64,
+          "y": 90,
+          "scale": 0.86,
+          "motion": "wave",
+          "glow": "warn"
+        }
+      ],
+      "words": [
+        {
+          "word": "can",
+          "startMs": 1170,
+          "endMs": 2270,
+          "mode": "cvc",
+          "phonemes": [
+            "c",
+            "a",
+            "n"
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "tell",
+          "startMs": 1340,
+          "endMs": 2260,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s15",
+      "title": "Hanuman Thinks",
+      "bg": "img/bg/ram_sage",
+      "alt": "Hanuman Thinks in Ram and Hanuman's storybook",
+      "audio_key": "ram_hanuman/s15",
+      "duration_ms": 4579,
+      "narration": "Stop and wait! Hanuman feels a little tug inside his heart.",
+      "camera": {
+        "preset": "hold",
+        "startScale": 1.02,
+        "endScale": 1.03,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5779
+      },
+      "mood": "cool-mist",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [],
+      "actors": [
+        {
+          "id": "hanuman_happy_50",
+          "sprite": "img/sprites/hanuman_happy.webp",
+          "x": 50,
+          "y": 90,
+          "scale": 0.9,
+          "motion": "breathe"
+        },
+        {
+          "id": "monkey_tricky_78",
+          "sprite": "img/sprites/monkey_tricky.webp",
+          "x": 78,
+          "y": 90,
+          "scale": 0.68,
+          "motion": "tilt",
+          "opacity": 0.8
+        }
+      ],
+      "words": [
+        {
+          "word": "stop!",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "sight",
+          "isSfx": true,
+          "anchor": {
+            "kind": "sfx"
+          }
+        },
+        {
+          "word": "wait",
+          "startMs": 1000,
+          "endMs": 1920,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "NILLU!",
+          "meaning": "means \"stop\"",
+          "phrase": "Nillu and think!",
+          "startMs": 40,
+          "endMs": 1940,
+          "mode": "kannada",
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "hanuman_happy_50"
+          }
+        },
+        {
+          "word": "NILLU!",
+          "meaning": "means \"stop\"",
+          "phrase": "Nillu and think!",
+          "startMs": 3620,
+          "endMs": 5520,
+          "mode": "kannada",
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "hanuman_happy_50"
+          }
+        }
+      ],
+      "hotspots": [],
+      "audio_kn": "ram_hanuman/s15_kn",
+      "duration_ms_kn": 7049,
+      "narration_kn": "Nillu! Nillu means stop! Hanuman says Nillu, and stops to think inside his heart."
+    },
+    {
+      "id": "s16",
+      "title": "First Choice",
+      "bg": "img/bg/ram_sage",
+      "alt": "First Choice in Ram and Hanuman's storybook",
+      "audio_key": "ram_hanuman/s16",
+      "duration_ms": 3371,
+      "narration": "What should Hanuman do? Tap to help him choose!",
+      "camera": {
+        "preset": "hold",
+        "startScale": 1.02,
+        "endScale": 1.03,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 4571
+      },
+      "mood": "warm-gold",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [],
+      "actors": [
+        {
+          "id": "hanuman_happy_36",
+          "sprite": "img/sprites/hanuman_happy.webp",
+          "x": 36,
+          "y": 90,
+          "scale": 0.86,
+          "motion": "idle-bob"
+        },
+        {
+          "id": "prop_mango_basket_64",
+          "sprite": "img/sprites/prop_mango_basket.webp",
+          "x": 64,
+          "y": 91,
+          "scale": 0.4,
+          "motion": "idle-bob"
+        }
+      ],
+      "words": [
+        {
+          "word": "tap",
+          "startMs": 1760,
+          "endMs": 2860,
+          "mode": "cvc",
+          "phonemes": [
+            "t",
+            "a",
+            "p"
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "what",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "help",
+          "startMs": 2240,
+          "endMs": 3160,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        }
+      ],
+      "hotspots": [],
+      "choice_prompt": "What should Hanuman do?",
+      "choices": [
+        {
+          "id": "take_hide",
+          "label": "Grab a mango & hide",
+          "emoji": "🙈",
+          "tone": "risk",
+          "nextSceneId": "s17_bad1"
+        },
+        {
+          "id": "ask_sage",
+          "label": "Say no & ask the sage",
+          "emoji": "🙏",
+          "tone": "kind",
+          "nextSceneId": "s20"
+        }
+      ]
+    },
+    {
+      "id": "s17_bad1",
+      "title": "Running Away",
+      "bg": "img/bg/ram_forest",
+      "alt": "Running Away in Ram and Hanuman's storybook",
+      "audio_key": "ram_hanuman/s17_bad1",
+      "duration_ms": 4540,
+      "narration": "Oh no! Hanuman runs behind a tree with Chintu to hide.",
+      "camera": {
+        "preset": "shake",
+        "startScale": 1.07,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5740
+      },
+      "mood": "gloom",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "warning-cloud"
+      ],
+      "actors": [
+        {
+          "id": "monkey_tricky_34",
+          "sprite": "img/sprites/monkey_tricky.webp",
+          "x": 34,
+          "y": 90,
+          "scale": 0.78,
+          "motion": "exit-left"
+        },
+        {
+          "id": "hanuman_happy_60",
+          "sprite": "img/sprites/hanuman_happy.webp",
+          "x": 60,
+          "y": 90,
+          "scale": 0.76,
+          "motion": "shrink-sad",
+          "flip": true
+        }
+      ],
+      "words": [
+        {
+          "word": "tree",
+          "startMs": 2580,
+          "endMs": 3500,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "with",
+          "startMs": 3540,
+          "endMs": 4460,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        }
+      ],
+      "hotspots": [],
+      "is_consequence": true
+    },
+    {
+      "id": "s18_bad2",
+      "title": "A Heavy Heart",
+      "bg": "img/bg/ram_forest",
+      "alt": "A Heavy Heart in Ram and Hanuman's storybook",
+      "audio_key": "ram_hanuman/s18_bad2",
+      "duration_ms": 4297,
+      "narration": "The mango does not taste sweet now. Hiding feels sad and lonely.",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5497
+      },
+      "mood": "gloom",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "warning-cloud"
+      ],
+      "actors": [
+        {
+          "id": "hanuman_happy_50",
+          "sprite": "img/sprites/hanuman_happy.webp",
+          "x": 50,
+          "y": 90,
+          "scale": 0.78,
+          "motion": "shrink-sad"
+        }
+      ],
+      "words": [
+        {
+          "word": "not",
+          "startMs": 870,
+          "endMs": 1970,
+          "mode": "cvc",
+          "phonemes": [
+            "n",
+            "o",
+            "t"
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "sad",
+          "startMs": 3170,
+          "endMs": 4270,
+          "mode": "cvc",
+          "phonemes": [
+            "s",
+            "a",
+            "d"
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "sweet",
+          "startMs": 1530,
+          "endMs": 2450,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        }
+      ],
+      "hotspots": [],
+      "is_consequence": true
+    },
+    {
+      "id": "s19_bad3",
+      "title": "Bad Company Hurts",
+      "bg": "img/bg/ram_forest",
+      "alt": "Bad Company Hurts in Ram and Hanuman's storybook",
+      "audio_key": "ram_hanuman/s19_bad3",
+      "duration_ms": 4428,
+      "narration": "Listening to bad advice brings trouble. Let us try the honest way!",
+      "camera": {
+        "preset": "hold",
+        "startScale": 1.02,
+        "endScale": 1.03,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5628
+      },
+      "mood": "cool-mist",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [],
+      "actors": [
+        {
+          "id": "hanuman_happy_50",
+          "sprite": "img/sprites/hanuman_happy.webp",
+          "x": 50,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "breathe"
+        }
+      ],
+      "words": [
+        {
+          "word": "bad",
+          "startMs": 840,
+          "endMs": 1940,
+          "mode": "cvc",
+          "phonemes": [
+            "b",
+            "a",
+            "d"
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "let",
+          "startMs": 2670,
+          "endMs": 3770,
+          "mode": "cvc",
+          "phonemes": [
+            "l",
+            "e",
+            "t"
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "the",
+          "startMs": 3340,
+          "endMs": 4260,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        }
+      ],
+      "hotspots": [],
+      "next_scene_id": "s16",
+      "is_consequence": true
+    },
+    {
+      "id": "s20",
+      "title": "Saying No",
+      "bg": "img/bg/ram_sage",
+      "alt": "Saying No in Ram and Hanuman's storybook",
+      "audio_key": "ram_hanuman/s20",
+      "duration_ms": 4598,
+      "narration": "No, Chintu! That is wrong. I will not steal or lie!",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5798
+      },
+      "mood": "warm-gold",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "sunbeams"
+      ],
+      "actors": [
+        {
+          "id": "hanuman_happy_38",
+          "sprite": "img/sprites/hanuman_happy.webp",
+          "x": 38,
+          "y": 90,
+          "scale": 0.92,
+          "motion": "bounce",
+          "glow": "gold"
+        },
+        {
+          "id": "monkey_tricky_72",
+          "sprite": "img/sprites/monkey_tricky.webp",
+          "x": 72,
+          "y": 90,
+          "scale": 0.72,
+          "motion": "shrink-sad"
+        }
+      ],
+      "words": [
+        {
+          "word": "not",
+          "startMs": 3160,
+          "endMs": 4260,
+          "mode": "cvc",
+          "phonemes": [
+            "n",
+            "o",
+            "t"
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "that",
+          "startMs": 1390,
+          "endMs": 2310,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "wrong",
+          "startMs": 2350,
+          "endMs": 3270,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s21",
+      "title": "Walking Away",
+      "bg": "img/bg/ram_sage",
+      "alt": "Walking Away in Ram and Hanuman's storybook",
+      "audio_key": "ram_hanuman/s21",
+      "duration_ms": 4691,
+      "narration": "Hanuman calmly walks away from bad company. Chintu slips off!",
+      "camera": {
+        "preset": "pan-left",
+        "startScale": 1.08,
+        "endScale": 1.08,
+        "startX": 2.5,
+        "startY": 0,
+        "endX": -2.5,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5891
+      },
+      "mood": "normal",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "clouds"
+      ],
+      "actors": [
+        {
+          "id": "hanuman_happy_38",
+          "sprite": "img/sprites/hanuman_happy.webp",
+          "x": 38,
+          "y": 90,
+          "scale": 0.86,
+          "motion": "idle-bob"
+        },
+        {
+          "id": "monkey_tricky_74",
+          "sprite": "img/sprites/monkey_tricky.webp",
+          "x": 74,
+          "y": 90,
+          "scale": 0.72,
+          "motion": "exit-right"
+        }
+      ],
+      "words": [
+        {
+          "word": "bad",
+          "startMs": 2170,
+          "endMs": 3270,
+          "mode": "cvc",
+          "phonemes": [
+            "b",
+            "a",
+            "d"
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "away",
+          "startMs": 1450,
+          "endMs": 2370,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "from",
+          "startMs": 2410,
+          "endMs": 3330,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s22",
+      "title": "Greeting the Sage",
+      "bg": "img/bg/ram_sage",
+      "alt": "Greeting the Sage in Ram and Hanuman's storybook",
+      "audio_key": "ram_hanuman/s22",
+      "duration_ms": 5174,
+      "narration": "The wise sage steps out. Namaskara! say Ram and Hanuman politely.",
+      "camera": {
+        "preset": "zoom-out",
+        "startScale": 1.09,
+        "endScale": 1.02,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 6374
+      },
+      "mood": "warm-gold",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "sunbeams",
+        "petals"
+      ],
+      "actors": [
+        {
+          "id": "ram_hero_24",
+          "sprite": "img/sprites/ram_hero.webp",
+          "x": 24,
+          "y": 90,
+          "scale": 0.86,
+          "motion": "enter-left",
+          "frames": [
+            {
+              "atMs": 1100,
+              "sprite": "img/sprites/ram_bless.webp",
+              "motion": "breathe"
+            }
+          ]
+        },
+        {
+          "id": "hanuman_happy_46",
+          "sprite": "img/sprites/hanuman_happy.webp",
+          "x": 46,
+          "y": 90,
+          "scale": 0.78,
+          "motion": "wave"
+        },
+        {
+          "id": "sage_elder_74",
+          "sprite": "img/sprites/sage_elder.webp",
+          "x": 74,
+          "y": 90,
+          "scale": 0.92,
+          "motion": "enter-right"
+        }
+      ],
+      "words": [
+        {
+          "word": "say",
+          "startMs": 2910,
+          "endMs": 3840,
+          "mode": "cvc",
+          "phonemes": [
+            "s",
+            "a",
+            "y"
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "ram",
+          "startMs": 3870,
+          "endMs": 4970,
+          "mode": "cvc",
+          "phonemes": [
+            "r",
+            "a",
+            "m"
+          ],
+          "anchor": {
+            "kind": "target",
+            "actorId": "ram_hero_24"
+          }
+        },
+        {
+          "word": "say",
+          "startMs": 2910,
+          "endMs": 3830,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s23",
+      "title": "Asking Politely",
+      "bg": "img/bg/ram_sage",
+      "alt": "Asking Politely in Ram and Hanuman's storybook",
+      "audio_key": "ram_hanuman/s23",
+      "duration_ms": 3624,
+      "narration": "Please, kind sage, may we share one mango? asks Hanuman.",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 4824
+      },
+      "mood": "joy",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "sparkles"
+      ],
+      "actors": [
+        {
+          "id": "hanuman_happy_38",
+          "sprite": "img/sprites/hanuman_happy.webp",
+          "x": 38,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "hop"
+        },
+        {
+          "id": "sage_elder_68",
+          "sprite": "img/sprites/sage_elder.webp",
+          "x": 68,
+          "y": 90,
+          "scale": 0.92,
+          "motion": "breathe"
+        }
+      ],
+      "words": [
+        {
+          "word": "may",
+          "startMs": 1160,
+          "endMs": 2260,
+          "mode": "cvc",
+          "phonemes": [
+            "m",
+            "a",
+            "y"
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "please",
+          "startMs": 50,
+          "endMs": 970,
+          "mode": "sight",
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "hanuman_happy_38"
+          }
+        },
+        {
+          "word": "kind",
+          "startMs": 1010,
+          "endMs": 1930,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s24",
+      "title": "A Joyful Gift",
+      "bg": "img/bg/ram_sage",
+      "alt": "A Joyful Gift in Ram and Hanuman's storybook",
+      "audio_key": "ram_hanuman/s24",
+      "duration_ms": 5355,
+      "narration": "The sage smiles big! You asked with truth and respect. Take two!",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 6555
+      },
+      "mood": "divine",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "petals",
+        "hearts"
+      ],
+      "actors": [
+        {
+          "id": "sage_elder_68",
+          "sprite": "img/sprites/sage_elder.webp",
+          "x": 68,
+          "y": 90,
+          "scale": 0.92,
+          "motion": "wave",
+          "glow": "gold"
+        },
+        {
+          "id": "prop_mango_basket_48",
+          "sprite": "img/sprites/prop_mango_basket.webp",
+          "x": 48,
+          "y": 91,
+          "scale": 0.4,
+          "motion": "bounce"
+        },
+        {
+          "id": "hanuman_happy_28",
+          "sprite": "img/sprites/hanuman_happy.webp",
+          "x": 28,
+          "y": 90,
+          "scale": 0.82,
+          "motion": "hop"
+        }
+      ],
+      "words": [
+        {
+          "word": "big",
+          "startMs": 1050,
+          "endMs": 2150,
+          "mode": "cvc",
+          "phonemes": [
+            "b",
+            "i",
+            "g"
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "you",
+          "startMs": 1730,
+          "endMs": 2650,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "with",
+          "startMs": 2690,
+          "endMs": 3610,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "GELEYA",
+          "meaning": "means \"friend\"",
+          "phrase": "Kind geleya!",
+          "startMs": 880,
+          "endMs": 2810,
+          "mode": "kannada",
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "sage_elder_68"
+          }
+        }
+      ],
+      "hotspots": [],
+      "audio_kn": "ram_hanuman/s24_kn",
+      "duration_ms_kn": 6662,
+      "narration_kn": "You are a kind Geleya! Geleya means friend. The wise sage smiles and shares sweet fruit!"
+    },
+    {
+      "id": "s25",
+      "title": "Dhanyavaada",
+      "bg": "img/bg/ram_sage",
+      "alt": "Dhanyavaada in Ram and Hanuman's storybook",
+      "audio_key": "ram_hanuman/s25",
+      "duration_ms": 5674,
+      "narration": "Thank you! Dhanyavaada! say the friends. The mangoes taste so sweet!",
+      "camera": {
+        "preset": "gentle-drift",
+        "startScale": 1.05,
+        "endScale": 1.09,
+        "startX": -1,
+        "startY": 0.5,
+        "endX": 1,
+        "endY": -0.5,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 6874
+      },
+      "mood": "joy",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "sparkles",
+        "hearts"
+      ],
+      "actors": [
+        {
+          "id": "ram_hero_28",
+          "sprite": "img/sprites/ram_hero.webp",
+          "x": 28,
+          "y": 90,
+          "scale": 0.86,
+          "motion": "wave"
+        },
+        {
+          "id": "hanuman_happy_50",
+          "sprite": "img/sprites/hanuman_happy.webp",
+          "x": 50,
+          "y": 90,
+          "scale": 0.82,
+          "motion": "hop"
+        },
+        {
+          "id": "sage_elder_74",
+          "sprite": "img/sprites/sage_elder.webp",
+          "x": 74,
+          "y": 90,
+          "scale": 0.9,
+          "motion": "idle-bob"
+        }
+      ],
+      "words": [
+        {
+          "word": "say",
+          "startMs": 2420,
+          "endMs": 3520,
+          "mode": "cvc",
+          "phonemes": [
+            "s",
+            "a",
+            "y"
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "thank",
+          "startMs": 60,
+          "endMs": 980,
+          "mode": "sight",
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "ram_hero_28"
+          }
+        },
+        {
+          "word": "you",
+          "startMs": 1020,
+          "endMs": 1940,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "DHANYAVAADA!",
+          "meaning": "means \"thank you\"",
+          "phrase": "Dhanyavaada!",
+          "startMs": 40,
+          "endMs": 2250,
+          "mode": "kannada",
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "ram_hero_28"
+          }
+        },
+        {
+          "word": "DHANYAVAADA!",
+          "meaning": "means \"thank you\"",
+          "phrase": "Dhanyavaada!",
+          "startMs": 5930,
+          "endMs": 7175,
+          "mode": "kannada",
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "ram_hero_28"
+          }
+        }
+      ],
+      "hotspots": [],
+      "audio_kn": "ram_hanuman/s25_kn",
+      "duration_ms_kn": 7175,
+      "narration_kn": "Dhanyavaada! Dhanyavaada means thank you! Ram and Hanuman smile and say, Dhanyavaada!"
+    },
+    {
+      "id": "s26",
+      "title": "The Sage's Blessing",
+      "bg": "img/bg/ram_sage",
+      "alt": "The Sage's Blessing in Ram and Hanuman's storybook",
+      "audio_key": "ram_hanuman/s26",
+      "duration_ms": 4221,
+      "narration": "Stay with good friends, says the sage. Your heart will always glow!",
+      "camera": {
+        "preset": "zoom-out",
+        "startScale": 1.09,
+        "endScale": 1.02,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5421
+      },
+      "mood": "warm-gold",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "sunbeams"
+      ],
+      "actors": [
+        {
+          "id": "sage_elder_50",
+          "sprite": "img/sprites/sage_elder.webp",
+          "x": 50,
+          "y": 90,
+          "scale": 0.96,
+          "motion": "glow-pulse",
+          "glow": "gold"
+        }
+      ],
+      "words": [
+        {
+          "word": "with",
+          "startMs": 290,
+          "endMs": 1210,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "good",
+          "startMs": 1250,
+          "endMs": 2170,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s27",
+      "title": "Down the Path",
+      "bg": "img/bg/ram_stream",
+      "alt": "Down the Path in Ram and Hanuman's storybook",
+      "audio_key": "ram_hanuman/s27",
+      "duration_ms": 3731,
+      "narration": "Next, Ram and Hanuman walk down to a sparkling blue stream.",
+      "camera": {
+        "preset": "pan-right",
+        "startScale": 1.08,
+        "endScale": 1.08,
+        "startX": -2.5,
+        "startY": 0,
+        "endX": 2.5,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 4931
+      },
+      "mood": "normal",
+      "transition": "wipe-left",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "sunbeams"
+      ],
+      "actors": [
+        {
+          "id": "ram_hero_26",
+          "sprite": "img/sprites/ram_hero.webp",
+          "x": 18,
+          "y": 90,
+          "scale": 0.86,
+          "motion": "enter-left"
+        },
+        {
+          "id": "hanuman_happy_46",
+          "sprite": "img/sprites/hanuman_happy.webp",
+          "x": 36,
+          "y": 90,
+          "scale": 0.78,
+          "motion": "enter-left",
+          "delayMs": 200
+        }
+      ],
+      "words": [
+        {
+          "word": "ram",
+          "startMs": 510,
+          "endMs": 1610,
+          "mode": "cvc",
+          "phonemes": [
+            "r",
+            "a",
+            "m"
+          ],
+          "anchor": {
+            "kind": "target",
+            "actorId": "ram_hero_26"
+          }
+        },
+        {
+          "word": "walk",
+          "startMs": 1580,
+          "endMs": 2500,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s28",
+      "title": "A Soft Cry",
+      "bg": "img/bg/ram_stream",
+      "alt": "A Soft Cry in Ram and Hanuman's storybook",
+      "audio_key": "ram_hanuman/s28",
+      "duration_ms": 4437,
+      "narration": "Listen! A tiny sound comes from the other side of the wet water.",
+      "camera": {
+        "preset": "pan-right",
+        "startScale": 1.08,
+        "endScale": 1.08,
+        "startX": -2.5,
+        "startY": 0,
+        "endX": 2.5,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5637
+      },
+      "mood": "cool-mist",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [],
+      "actors": [
+        {
+          "id": "ram_hero_26",
+          "sprite": "img/sprites/ram_hero.webp",
+          "x": 18,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "tilt"
+        },
+        {
+          "id": "hanuman_happy_44",
+          "sprite": "img/sprites/hanuman_happy.webp",
+          "x": 36,
+          "y": 90,
+          "scale": 0.76,
+          "motion": "tilt"
+        },
+        {
+          "id": "fawn_cute_78",
+          "sprite": "img/sprites/fawn_cute.webp",
+          "x": 80,
+          "y": 88,
+          "scale": 0.56,
+          "motion": "enter-right"
+        }
+      ],
+      "words": [
+        {
+          "word": "wet",
+          "startMs": 3500,
+          "endMs": 4437,
+          "mode": "cvc",
+          "phonemes": [
+            "w",
+            "e",
+            "t"
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "from",
+          "startMs": 1830,
+          "endMs": 2750,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "water",
+          "startMs": 3710,
+          "endMs": 4437,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s29",
+      "title": "Little Lost Fawn",
+      "bg": "img/bg/ram_stream",
+      "alt": "Little Lost Fawn in Ram and Hanuman's storybook",
+      "audio_key": "ram_hanuman/s29",
+      "duration_ms": 4094,
+      "narration": "It is a little baby deer! The fawn cannot hop across the mud.",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 72,
+        "focalY": 50,
+        "durationMs": 5294
+      },
+      "mood": "cool-mist",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [],
+      "actors": [
+        {
+          "id": "fawn_cute_68",
+          "sprite": "img/sprites/fawn_cute.webp",
+          "x": 80,
+          "y": 88,
+          "scale": 0.68,
+          "motion": "shrink-sad"
+        }
+      ],
+      "words": [
+        {
+          "word": "hop",
+          "startMs": 2640,
+          "endMs": 3570,
+          "mode": "cvc",
+          "phonemes": [
+            "h",
+            "o",
+            "p"
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "mud",
+          "startMs": 3600,
+          "endMs": 4094,
+          "mode": "cvc",
+          "phonemes": [
+            "m",
+            "u",
+            "d"
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "little",
+          "startMs": 430,
+          "endMs": 1350,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "fawn",
+          "label": "Baby fawn",
+          "x": 68,
+          "y": 72,
+          "r": 9,
+          "reaction": "glow_pulse",
+          "foley": "chimeWarm"
+        }
+      ]
+    },
+    {
+      "id": "s30",
+      "title": "Chintu Laughs",
+      "bg": "img/bg/ram_stream",
+      "alt": "Chintu Laughs in Ram and Hanuman's storybook",
+      "audio_key": "ram_hanuman/s30",
+      "duration_ms": 5028,
+      "narration": "Chintu peeks back and laughs. Haha! Just leave the little deer!",
+      "camera": {
+        "preset": "shake",
+        "startScale": 1.07,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 6228
+      },
+      "mood": "gloom",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "warning-cloud"
+      ],
+      "actors": [
+        {
+          "id": "monkey_tricky_32",
+          "sprite": "img/sprites/monkey_tricky.webp",
+          "x": 32,
+          "y": 90,
+          "scale": 0.78,
+          "motion": "hop",
+          "glow": "warn"
+        },
+        {
+          "id": "fawn_cute_78",
+          "sprite": "img/sprites/fawn_cute.webp",
+          "x": 78,
+          "y": 88,
+          "scale": 0.56,
+          "motion": "shrink-sad"
+        }
+      ],
+      "words": [
+        {
+          "word": "little",
+          "startMs": 4090,
+          "endMs": 5010,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s31",
+      "title": "Come Play Instead",
+      "bg": "img/bg/ram_stream",
+      "alt": "Come Play Instead in Ram and Hanuman's storybook",
+      "audio_key": "ram_hanuman/s31",
+      "duration_ms": 4549,
+      "narration": "Come toss mud with me instead! It is not our job! says Chintu.",
+      "camera": {
+        "preset": "hold",
+        "startScale": 1.02,
+        "endScale": 1.03,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5749
+      },
+      "mood": "gloom",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "warning-cloud"
+      ],
+      "actors": [
+        {
+          "id": "monkey_tricky_30",
+          "sprite": "img/sprites/monkey_tricky.webp",
+          "x": 18,
+          "y": 90,
+          "scale": 0.8,
+          "motion": "wave"
+        },
+        {
+          "id": "hanuman_happy_56",
+          "sprite": "img/sprites/hanuman_happy.webp",
+          "x": 36,
+          "y": 90,
+          "scale": 0.8,
+          "motion": "tilt",
+          "flip": true
+        }
+      ],
+      "words": [
+        {
+          "word": "mud",
+          "startMs": 550,
+          "endMs": 1650,
+          "mode": "cvc",
+          "phonemes": [
+            "m",
+            "u",
+            "d"
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "not",
+          "startMs": 2430,
+          "endMs": 3530,
+          "mode": "cvc",
+          "phonemes": [
+            "n",
+            "o",
+            "t"
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "come",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "with",
+          "startMs": 1000,
+          "endMs": 1920,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s32",
+      "title": "Second Choice",
+      "bg": "img/bg/ram_stream",
+      "alt": "Second Choice in Ram and Hanuman's storybook",
+      "audio_key": "ram_hanuman/s32",
+      "duration_ms": 3357,
+      "narration": "Should Hanuman leave the fawn and play with Chintu, or help?",
+      "camera": {
+        "preset": "hold",
+        "startScale": 1.02,
+        "endScale": 1.03,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 4557
+      },
+      "mood": "cool-mist",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [],
+      "actors": [
+        {
+          "id": "hanuman_happy_34",
+          "sprite": "img/sprites/hanuman_happy.webp",
+          "x": 34,
+          "y": 90,
+          "scale": 0.82,
+          "motion": "idle-bob"
+        },
+        {
+          "id": "fawn_cute_72",
+          "sprite": "img/sprites/fawn_cute.webp",
+          "x": 72,
+          "y": 88,
+          "scale": 0.6,
+          "motion": "breathe"
+        }
+      ],
+      "words": [
+        {
+          "word": "play",
+          "startMs": 1620,
+          "endMs": 2540,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "with",
+          "startMs": 2580,
+          "endMs": 3357,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        }
+      ],
+      "hotspots": [],
+      "choice_prompt": "What should Hanuman do now?",
+      "choices": [
+        {
+          "id": "ignore_fawn",
+          "label": "Walk off & laugh",
+          "emoji": "😒",
+          "tone": "risk",
+          "nextSceneId": "s33_bad1"
+        },
+        {
+          "id": "help_fawn",
+          "label": "Help the little fawn",
+          "emoji": "💛",
+          "tone": "kind",
+          "nextSceneId": "s35"
+        }
+      ]
+    },
+    {
+      "id": "s33_bad1",
+      "title": "Walking Away Sad",
+      "bg": "img/bg/ram_stream",
+      "alt": "Walking Away Sad in Ram and Hanuman's storybook",
+      "audio_key": "ram_hanuman/s33_bad1",
+      "duration_ms": 4633,
+      "narration": "The baby deer looks so sad and small. Laughing at others is not kind.",
+      "camera": {
+        "preset": "zoom-out",
+        "startScale": 1.09,
+        "endScale": 1.02,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5833
+      },
+      "mood": "gloom",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "warning-cloud"
+      ],
+      "actors": [
+        {
+          "id": "fawn_cute_52",
+          "sprite": "img/sprites/fawn_cute.webp",
+          "x": 80,
+          "y": 88,
+          "scale": 0.62,
+          "motion": "shrink-sad"
+        }
+      ],
+      "words": [
+        {
+          "word": "sad",
+          "startMs": 1320,
+          "endMs": 2420,
+          "mode": "cvc",
+          "phonemes": [
+            "s",
+            "a",
+            "d"
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "not",
+          "startMs": 3890,
+          "endMs": 4633,
+          "mode": "cvc",
+          "phonemes": [
+            "n",
+            "o",
+            "t"
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "kind",
+          "startMs": 4130,
+          "endMs": 4633,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        }
+      ],
+      "hotspots": [],
+      "is_consequence": true
+    },
+    {
+      "id": "s34_bad2",
+      "title": "Not Fun at All",
+      "bg": "img/bg/ram_forest",
+      "alt": "Not Fun at All in Ram and Hanuman's storybook",
+      "audio_key": "ram_hanuman/s34_bad2",
+      "duration_ms": 5042,
+      "narration": "Tossing mud makes a mess and makes everyone sad. Let us go back and help!",
+      "camera": {
+        "preset": "hold",
+        "startScale": 1.02,
+        "endScale": 1.03,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 6242
+      },
+      "mood": "gloom",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [],
+      "actors": [
+        {
+          "id": "hanuman_happy_50",
+          "sprite": "img/sprites/hanuman_happy.webp",
+          "x": 50,
+          "y": 90,
+          "scale": 0.8,
+          "motion": "shrink-sad"
+        }
+      ],
+      "words": [
+        {
+          "word": "mud",
+          "startMs": 450,
+          "endMs": 1550,
+          "mode": "cvc",
+          "phonemes": [
+            "m",
+            "u",
+            "d"
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "sad",
+          "startMs": 2700,
+          "endMs": 3800,
+          "mode": "cvc",
+          "phonemes": [
+            "s",
+            "a",
+            "d"
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "everyone",
+          "startMs": 1940,
+          "endMs": 3120,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "help",
+          "startMs": 4400,
+          "endMs": 5042,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        }
+      ],
+      "hotspots": [],
+      "next_scene_id": "s32",
+      "is_consequence": true
+    },
+    {
+      "id": "s35",
+      "title": "Brave and Kind",
+      "bg": "img/bg/ram_stream",
+      "alt": "Brave and Kind in Ram and Hanuman's storybook",
+      "audio_key": "ram_hanuman/s35",
+      "duration_ms": 4365,
+      "narration": "Stop, Chintu! Kind friends always help when someone is sad!",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5565
+      },
+      "mood": "warm-gold",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "sunbeams"
+      ],
+      "actors": [
+        {
+          "id": "hanuman_happy_38",
+          "sprite": "img/sprites/hanuman_happy.webp",
+          "x": 34,
+          "y": 90,
+          "scale": 0.88,
+          "motion": "bounce",
+          "glow": "gold"
+        },
+        {
+          "id": "monkey_tricky_14",
+          "sprite": "img/sprites/monkey_tricky.webp",
+          "x": 14,
+          "y": 90,
+          "scale": 0.7,
+          "motion": "exit-left"
+        },
+        {
+          "id": "fawn_cute_76",
+          "sprite": "img/sprites/fawn_cute.webp",
+          "x": 80,
+          "y": 88,
+          "scale": 0.58,
+          "motion": "idle-bob"
+        }
+      ],
+      "words": [
+        {
+          "word": "sad",
+          "startMs": 3830,
+          "endMs": 4365,
+          "mode": "cvc",
+          "phonemes": [
+            "s",
+            "a",
+            "d"
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "stop!",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "sight",
+          "isSfx": true,
+          "anchor": {
+            "kind": "sfx"
+          }
+        },
+        {
+          "word": "kind",
+          "startMs": 1290,
+          "endMs": 2210,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s36",
+      "title": "Ram Has a Plan",
+      "bg": "img/bg/ram_stream",
+      "alt": "Ram Has a Plan in Ram and Hanuman's storybook",
+      "audio_key": "ram_hanuman/s36",
+      "duration_ms": 4447,
+      "narration": "Ram lifts his golden bow. Let us shine a bright light over the water!",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5647
+      },
+      "mood": "divine",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "divine-aura",
+        "sparkles"
+      ],
+      "actors": [
+        {
+          "id": "ram_hero_34",
+          "sprite": "img/sprites/ram_hero.webp",
+          "x": 38,
+          "y": 90,
+          "scale": 0.94,
+          "motion": "breathe",
+          "glow": "gold",
+          "frames": [
+            {
+              "atMs": 850,
+              "sprite": "img/sprites/ram_bow_aim.webp",
+              "motion": "glow-pulse",
+              "scale": 1,
+              "glow": "arrow"
+            }
+          ],
+          "z": 3
+        },
+        {
+          "id": "hanuman_happy_60",
+          "sprite": "img/sprites/hanuman_happy.webp",
+          "x": 18,
+          "y": 90,
+          "scale": 0.8,
+          "motion": "idle-bob",
+          "frames": [
+            {
+              "atMs": 1200,
+              "sprite": "img/sprites/hanuman_cheer.webp",
+              "motion": "hop"
+            }
+          ]
+        }
+      ],
+      "words": [
+        {
+          "word": "ram",
+          "startMs": 40,
+          "endMs": 1140,
+          "mode": "cvc",
+          "phonemes": [
+            "r",
+            "a",
+            "m"
+          ],
+          "anchor": {
+            "kind": "target",
+            "actorId": "ram_hero_34"
+          }
+        },
+        {
+          "word": "bow",
+          "startMs": 1460,
+          "endMs": 2560,
+          "mode": "cvc",
+          "phonemes": [
+            "b",
+            "o",
+            "w"
+          ],
+          "anchor": {
+            "kind": "target",
+            "actorId": "ram_hero_34"
+          }
+        },
+        {
+          "word": "shine",
+          "startMs": 2320,
+          "endMs": 3240,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "bright",
+          "startMs": 3280,
+          "endMs": 4200,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s37",
+      "title": "The Golden Arrow",
+      "bg": "img/bg/ram_sky",
+      "alt": "The Golden Arrow in Ram and Hanuman's storybook",
+      "audio_key": "ram_hanuman/s37",
+      "duration_ms": 4332,
+      "narration": "Look! Ram lifts a glowing golden arrow into the bright sky!",
+      "camera": {
+        "preset": "zoom-out",
+        "startScale": 1.09,
+        "endScale": 1.02,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5532
+      },
+      "mood": "divine",
+      "transition": "zoom-fade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "divine-aura",
+        "stars"
+      ],
+      "actors": [
+        {
+          "id": "golden_arrow_50",
+          "sprite": "img/sprites/golden_arrow.webp",
+          "x": 50,
+          "y": 58,
+          "scale": 0.22,
+          "motion": "glow-pulse",
+          "glow": "arrow"
+        }
+      ],
+      "words": [
+        {
+          "word": "ram",
+          "startMs": 660,
+          "endMs": 1760,
+          "mode": "cvc",
+          "phonemes": [
+            "r",
+            "a",
+            "m"
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "sky",
+          "startMs": 3930,
+          "endMs": 4332,
+          "mode": "cvc",
+          "phonemes": [
+            "s",
+            "k",
+            "y"
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "look",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "into",
+          "startMs": 2900,
+          "endMs": 3820,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "NODU!",
+          "meaning": "means \"look\"",
+          "phrase": "Nodu the sky!",
+          "startMs": 40,
+          "endMs": 1940,
+          "mode": "kannada",
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "NODU!",
+          "meaning": "means \"look\"",
+          "phrase": "Nodu the sky!",
+          "startMs": 7030,
+          "endMs": 7780,
+          "mode": "kannada",
+          "anchor": {
+            "kind": "sky"
+          }
+        }
+      ],
+      "hotspots": [],
+      "audio_kn": "ram_hanuman/s37_kn",
+      "duration_ms_kn": 7780,
+      "narration_kn": "Nodu! Nodu means look! Look up at the bright sky as the golden arrow shines. Nodu!"
+    },
+    {
+      "id": "s38",
+      "title": "Whoosh!",
+      "bg": "img/bg/ram_sky",
+      "alt": "Whoosh! in Ram and Hanuman's storybook",
+      "audio_key": "ram_hanuman/s38",
+      "duration_ms": 4563,
+      "narration": "Whoosh! The golden arrow flies high above the soft white clouds!",
+      "camera": {
+        "preset": "pan-right",
+        "startScale": 1.08,
+        "endScale": 1.08,
+        "startX": -2.5,
+        "startY": 0,
+        "endX": 2.5,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5763
+      },
+      "mood": "divine",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "arrow-trail",
+        "sparkles",
+        "clouds"
+      ],
+      "actors": [
+        {
+          "id": "golden_arrow_50",
+          "sprite": "img/sprites/golden_arrow.webp",
+          "x": 50,
+          "y": 54,
+          "scale": 0.24,
+          "motion": "fly-arc",
+          "glow": "arrow"
+        }
+      ],
+      "words": [
+        {
+          "word": "whoosh!",
+          "startMs": 40,
+          "endMs": 1150,
+          "mode": "sight",
+          "isSfx": true,
+          "anchor": {
+            "kind": "sfx"
+          }
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s39",
+      "title": "A Trail of Stars",
+      "bg": "img/bg/ram_sky",
+      "alt": "A Trail of Stars in Ram and Hanuman's storybook",
+      "audio_key": "ram_hanuman/s39",
+      "duration_ms": 3205,
+      "narration": "It leaves a warm trail of gold stars all across the sky!",
+      "camera": {
+        "preset": "gentle-drift",
+        "startScale": 1.05,
+        "endScale": 1.09,
+        "startX": -1,
+        "startY": 0.5,
+        "endX": 1,
+        "endY": -0.5,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 4405
+      },
+      "mood": "warm-gold",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "arrow-trail",
+        "stars",
+        "sparkles"
+      ],
+      "actors": [
+        {
+          "id": "golden_arrow_56",
+          "sprite": "img/sprites/golden_arrow.webp",
+          "x": 56,
+          "y": 52,
+          "scale": 0.22,
+          "motion": "fly-arc",
+          "glow": "arrow"
+        }
+      ],
+      "words": [
+        {
+          "word": "sky",
+          "startMs": 2790,
+          "endMs": 3205,
+          "mode": "cvc",
+          "phonemes": [
+            "s",
+            "k",
+            "y"
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "warm",
+          "startMs": 530,
+          "endMs": 1450,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "gold",
+          "startMs": 1490,
+          "endMs": 2410,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s40",
+      "title": "Hanuman Leaps",
+      "bg": "img/bg/ram_sky",
+      "alt": "Hanuman Leaps in Ram and Hanuman's storybook",
+      "audio_key": "ram_hanuman/s40",
+      "duration_ms": 4214,
+      "narration": "Up, up, up! Brave Hanuman leaps right into the sky to help!",
+      "camera": {
+        "preset": "pan-right",
+        "startScale": 1.08,
+        "endScale": 1.08,
+        "startX": -2.5,
+        "startY": 0,
+        "endX": 2.5,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5414
+      },
+      "mood": "joy",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "clouds",
+        "sparkles"
+      ],
+      "actors": [
+        {
+          "id": "hanuman_cheer_26",
+          "sprite": "img/sprites/hanuman_cheer.webp",
+          "x": 26,
+          "y": 78,
+          "scale": 0.7,
+          "motion": "hop",
+          "glow": "gold",
+          "frames": [
+            {
+              "atMs": 650,
+              "sprite": "img/sprites/hanuman_fly.webp",
+              "motion": "fly-arc",
+              "x": 52,
+              "y": 60,
+              "scale": 0.76
+            }
+          ]
+        }
+      ],
+      "words": [
+        {
+          "word": "sky",
+          "startMs": 3270,
+          "endMs": 4214,
+          "mode": "cvc",
+          "phonemes": [
+            "s",
+            "k",
+            "y"
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "brave",
+          "startMs": 1220,
+          "endMs": 2140,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "right",
+          "startMs": 2440,
+          "endMs": 3360,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s41",
+      "title": "Flying High",
+      "bg": "img/bg/ram_sky",
+      "alt": "Flying High in Ram and Hanuman's storybook",
+      "audio_key": "ram_hanuman/s41",
+      "duration_ms": 3514,
+      "narration": "He zooms like a happy bird, guided by the bright golden light!",
+      "camera": {
+        "preset": "gentle-drift",
+        "startScale": 1.05,
+        "endScale": 1.09,
+        "startX": -1,
+        "startY": 0.5,
+        "endX": 1,
+        "endY": -0.5,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 4714
+      },
+      "mood": "warm-gold",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "clouds",
+        "sunbeams"
+      ],
+      "actors": [
+        {
+          "id": "golden_arrow_68",
+          "sprite": "img/sprites/golden_arrow.webp",
+          "x": 68,
+          "y": 48,
+          "scale": 0.18,
+          "motion": "glow-pulse",
+          "glow": "arrow"
+        },
+        {
+          "id": "hanuman_fly_40",
+          "sprite": "img/sprites/hanuman_fly.webp",
+          "x": 40,
+          "y": 62,
+          "scale": 0.76,
+          "motion": "fly-arc",
+          "glow": "gold"
+        }
+      ],
+      "words": [
+        {
+          "word": "like",
+          "startMs": 490,
+          "endMs": 1410,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "happy",
+          "startMs": 1450,
+          "endMs": 2370,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s42",
+      "title": "Safe Stepping Stones",
+      "bg": "img/bg/ram_stream",
+      "alt": "Safe Stepping Stones in Ram and Hanuman's storybook",
+      "audio_key": "ram_hanuman/s42",
+      "duration_ms": 3726,
+      "narration": "The golden light dries the wet stones and makes a safe, bright path!",
+      "camera": {
+        "preset": "zoom-out",
+        "startScale": 1.09,
+        "endScale": 1.02,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 4926
+      },
+      "mood": "divine",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "sparkles",
+        "sunbeams"
+      ],
+      "actors": [
+        {
+          "id": "ram_hero_24",
+          "sprite": "img/sprites/ram_hero.webp",
+          "x": 20,
+          "y": 90,
+          "scale": 0.88,
+          "motion": "idle-bob",
+          "glow": "gold"
+        },
+        {
+          "id": "hanuman_happy_64",
+          "sprite": "img/sprites/hanuman_happy.webp",
+          "x": 70,
+          "y": 90,
+          "scale": 0.78,
+          "motion": "bounce",
+          "flip": true
+        },
+        {
+          "id": "fawn_cute_80",
+          "sprite": "img/sprites/fawn_cute.webp",
+          "x": 84,
+          "y": 88,
+          "scale": 0.56,
+          "motion": "hop"
+        }
+      ],
+      "words": [
+        {
+          "word": "wet",
+          "startMs": 1390,
+          "endMs": 2490,
+          "mode": "cvc",
+          "phonemes": [
+            "w",
+            "e",
+            "t"
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "light",
+          "startMs": 690,
+          "endMs": 1610,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "safe",
+          "startMs": 2520,
+          "endMs": 3440,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s43",
+      "title": "Don't Be Afraid",
+      "bg": "img/bg/ram_stream",
+      "alt": "Don't Be Afraid in Ram and Hanuman's storybook",
+      "audio_key": "ram_hanuman/s43",
+      "duration_ms": 4719,
+      "narration": "Do not worry, little friend, says Hanuman gently. Hold my hand!",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5919
+      },
+      "mood": "warm-gold",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "hearts"
+      ],
+      "actors": [
+        {
+          "id": "hanuman_happy_46",
+          "sprite": "img/sprites/hanuman_happy.webp",
+          "x": 68,
+          "y": 86,
+          "scale": 0.84,
+          "motion": "wave"
+        },
+        {
+          "id": "fawn_cute_68",
+          "sprite": "img/sprites/fawn_cute.webp",
+          "x": 84,
+          "y": 88,
+          "scale": 0.62,
+          "motion": "hop"
+        }
+      ],
+      "words": [
+        {
+          "word": "not",
+          "startMs": 250,
+          "endMs": 1350,
+          "mode": "cvc",
+          "phonemes": [
+            "n",
+            "o",
+            "t"
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "little",
+          "startMs": 1050,
+          "endMs": 1970,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "friend",
+          "startMs": 2010,
+          "endMs": 2930,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s44",
+      "title": "Hop Across",
+      "bg": "img/bg/ram_stream",
+      "alt": "Hop Across in Ram and Hanuman's storybook",
+      "audio_key": "ram_hanuman/s44",
+      "duration_ms": 4417,
+      "narration": "Step, step, hop! The little deer crosses the stream safe and dry!",
+      "camera": {
+        "preset": "pan-left",
+        "startScale": 1.08,
+        "endScale": 1.08,
+        "startX": 2.5,
+        "startY": 0,
+        "endX": -2.5,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5617
+      },
+      "mood": "joy",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "sparkles",
+        "petals"
+      ],
+      "actors": [
+        {
+          "id": "ram_hero_26",
+          "sprite": "img/sprites/ram_hero.webp",
+          "x": 22,
+          "y": 90,
+          "scale": 0.88,
+          "motion": "wave"
+        },
+        {
+          "id": "fawn_cute_50",
+          "sprite": "img/sprites/fawn_cute.webp",
+          "x": 50,
+          "y": 80,
+          "scale": 0.62,
+          "motion": "enter-right"
+        },
+        {
+          "id": "hanuman_happy_70",
+          "sprite": "img/sprites/hanuman_happy.webp",
+          "x": 78,
+          "y": 90,
+          "scale": 0.8,
+          "motion": "hop",
+          "flip": true
+        }
+      ],
+      "words": [
+        {
+          "word": "hop",
+          "startMs": 1070,
+          "endMs": 2170,
+          "mode": "cvc",
+          "phonemes": [
+            "h",
+            "o",
+            "p"
+          ],
+          "anchor": {
+            "kind": "target",
+            "actorId": "hanuman_happy_70"
+          }
+        },
+        {
+          "word": "dry",
+          "startMs": 3940,
+          "endMs": 4417,
+          "mode": "cvc",
+          "phonemes": [
+            "d",
+            "r",
+            "y"
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "little",
+          "startMs": 1710,
+          "endMs": 2650,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "safe",
+          "startMs": 3460,
+          "endMs": 4380,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s45",
+      "title": "Safe and Happy",
+      "bg": "img/bg/ram_forest",
+      "alt": "Safe and Happy in Ram and Hanuman's storybook",
+      "audio_key": "ram_hanuman/s45",
+      "duration_ms": 4465,
+      "narration": "Yay! The happy fawn hops around Ram and Hanuman with joy!",
+      "camera": {
+        "preset": "zoom-out",
+        "startScale": 1.09,
+        "endScale": 1.02,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5665
+      },
+      "mood": "joy",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "hearts",
+        "petals"
+      ],
+      "actors": [
+        {
+          "id": "ram_hero_30",
+          "sprite": "img/sprites/ram_hero.webp",
+          "x": 30,
+          "y": 90,
+          "scale": 0.88,
+          "motion": "idle-bob"
+        },
+        {
+          "id": "fawn_cute_52",
+          "sprite": "img/sprites/fawn_cute.webp",
+          "x": 52,
+          "y": 88,
+          "scale": 0.6,
+          "motion": "hop"
+        },
+        {
+          "id": "hanuman_happy_72",
+          "sprite": "img/sprites/hanuman_happy.webp",
+          "x": 72,
+          "y": 90,
+          "scale": 0.8,
+          "motion": "hop",
+          "flip": true
+        }
+      ],
+      "words": [
+        {
+          "word": "ram",
+          "startMs": 2390,
+          "endMs": 3490,
+          "mode": "cvc",
+          "phonemes": [
+            "r",
+            "a",
+            "m"
+          ],
+          "anchor": {
+            "kind": "target",
+            "actorId": "ram_hero_30"
+          }
+        },
+        {
+          "word": "joy",
+          "startMs": 4010,
+          "endMs": 4465,
+          "mode": "cvc",
+          "phonemes": [
+            "j",
+            "o",
+            "y"
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "happy",
+          "startMs": 810,
+          "endMs": 1730,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "with",
+          "startMs": 3790,
+          "endMs": 4465,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s46",
+      "title": "Chintu Says Sorry",
+      "bg": "img/bg/ram_forest",
+      "alt": "Chintu Says Sorry in Ram and Hanuman's storybook",
+      "audio_key": "ram_hanuman/s46",
+      "duration_ms": 6014,
+      "narration": "Even Chintu walks back slowly. I am sorry, he says. I want to be kind too.",
+      "camera": {
+        "preset": "hold",
+        "startScale": 1.02,
+        "endScale": 1.03,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 7214
+      },
+      "mood": "warm-gold",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [],
+      "actors": [
+        {
+          "id": "monkey_tricky_26",
+          "sprite": "img/sprites/monkey_tricky.webp",
+          "x": 26,
+          "y": 90,
+          "scale": 0.74,
+          "motion": "enter-left"
+        },
+        {
+          "id": "ram_hero_54",
+          "sprite": "img/sprites/ram_hero.webp",
+          "x": 54,
+          "y": 90,
+          "scale": 0.88,
+          "motion": "wave"
+        },
+        {
+          "id": "hanuman_happy_76",
+          "sprite": "img/sprites/hanuman_happy.webp",
+          "x": 76,
+          "y": 90,
+          "scale": 0.8,
+          "motion": "idle-bob",
+          "flip": true
+        }
+      ],
+      "words": [
+        {
+          "word": "sorry",
+          "startMs": 2790,
+          "endMs": 3730,
+          "mode": "sight",
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "monkey_tricky_26"
+          }
+        },
+        {
+          "word": "kind",
+          "startMs": 5260,
+          "endMs": 6014,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s47",
+      "title": "Welcome to Kindness",
+      "bg": "img/bg/ram_forest",
+      "alt": "Welcome to Kindness in Ram and Hanuman's storybook",
+      "audio_key": "ram_hanuman/s47",
+      "duration_ms": 4936,
+      "narration": "Ram smiles warmly. Anyone can choose truth and become a good friend!",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 6136
+      },
+      "mood": "divine",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "sparkles",
+        "sunbeams"
+      ],
+      "actors": [
+        {
+          "id": "ram_hero_46",
+          "sprite": "img/sprites/ram_hero.webp",
+          "x": 46,
+          "y": 90,
+          "scale": 0.94,
+          "motion": "glow-pulse",
+          "glow": "gold"
+        },
+        {
+          "id": "monkey_tricky_22",
+          "sprite": "img/sprites/monkey_tricky.webp",
+          "x": 22,
+          "y": 90,
+          "scale": 0.74,
+          "motion": "hop"
+        },
+        {
+          "id": "hanuman_happy_74",
+          "sprite": "img/sprites/hanuman_happy.webp",
+          "x": 74,
+          "y": 90,
+          "scale": 0.8,
+          "motion": "wave",
+          "flip": true
+        }
+      ],
+      "words": [
+        {
+          "word": "ram",
+          "startMs": 40,
+          "endMs": 1140,
+          "mode": "cvc",
+          "phonemes": [
+            "r",
+            "a",
+            "m"
+          ],
+          "anchor": {
+            "kind": "target",
+            "actorId": "ram_hero_46"
+          }
+        },
+        {
+          "word": "can",
+          "startMs": 2170,
+          "endMs": 3270,
+          "mode": "cvc",
+          "phonemes": [
+            "c",
+            "a",
+            "n"
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "truth",
+          "startMs": 2750,
+          "endMs": 3670,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "good",
+          "startMs": 3970,
+          "endMs": 4890,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "SATYA",
+          "meaning": "means \"truth\"",
+          "phrase": "Tell the satya!",
+          "startMs": 3920,
+          "endMs": 5820,
+          "mode": "kannada",
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "ram_hero_46"
+          }
+        },
+        {
+          "word": "SATYA",
+          "meaning": "means \"truth\"",
+          "phrase": "Tell the satya!",
+          "startMs": 6150,
+          "endMs": 6902,
+          "mode": "kannada",
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "ram_hero_46"
+          }
+        }
+      ],
+      "hotspots": [],
+      "audio_kn": "ram_hanuman/s47_kn",
+      "duration_ms_kn": 6902,
+      "narration_kn": "Always tell the truth! In Kannada, truth is called Satya. Ram smiles and loves Satya!"
+    },
+    {
+      "id": "s48",
+      "title": "Back at the Palace",
+      "bg": "img/bg/ram_palace",
+      "alt": "Back at the Palace in Ram and Hanuman's storybook",
+      "audio_key": "ram_hanuman/s48",
+      "duration_ms": 4261,
+      "narration": "As the sun sets, glowing diyas shine at the golden palace courtyard.",
+      "camera": {
+        "preset": "zoom-out",
+        "startScale": 1.09,
+        "endScale": 1.02,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5461
+      },
+      "mood": "sunset",
+      "transition": "crossfade",
+      "atmosphere": "gold_fireflies",
+      "effects": [
+        "sparkles",
+        "petals"
+      ],
+      "actors": [
+        {
+          "id": "prop_diya_lotus_26",
+          "sprite": "img/sprites/prop_diya_lotus.webp",
+          "x": 26,
+          "y": 91,
+          "scale": 0.34,
+          "motion": "glow-pulse",
+          "glow": "gold"
+        },
+        {
+          "id": "prop_diya_lotus_74",
+          "sprite": "img/sprites/prop_diya_lotus.webp",
+          "x": 74,
+          "y": 91,
+          "scale": 0.34,
+          "motion": "glow-pulse",
+          "glow": "gold"
+        }
+      ],
+      "words": [
+        {
+          "word": "sun",
+          "startMs": 350,
+          "endMs": 1450,
+          "mode": "cvc",
+          "phonemes": [
+            "s",
+            "u",
+            "n"
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "shine",
+          "startMs": 1950,
+          "endMs": 2870,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s49",
+      "title": "Sweet Celebration",
+      "bg": "img/bg/ram_palace",
+      "alt": "Sweet Celebration in Ram and Hanuman's storybook",
+      "audio_key": "ram_hanuman/s49",
+      "duration_ms": 3791,
+      "narration": "The kind sage brings sweet mangoes for everyone to share together!",
+      "camera": {
+        "preset": "gentle-drift",
+        "startScale": 1.05,
+        "endScale": 1.09,
+        "startX": -1,
+        "startY": 0.5,
+        "endX": 1,
+        "endY": -0.5,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 4991
+      },
+      "mood": "warm-gold",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "petals",
+        "confetti"
+      ],
+      "actors": [
+        {
+          "id": "sage_elder_24",
+          "sprite": "img/sprites/sage_elder.webp",
+          "x": 24,
+          "y": 90,
+          "scale": 0.88,
+          "motion": "wave"
+        },
+        {
+          "id": "ram_hero_46",
+          "sprite": "img/sprites/ram_hero.webp",
+          "x": 46,
+          "y": 90,
+          "scale": 0.9,
+          "motion": "idle-bob",
+          "glow": "soft"
+        },
+        {
+          "id": "hanuman_happy_68",
+          "sprite": "img/sprites/hanuman_happy.webp",
+          "x": 68,
+          "y": 90,
+          "scale": 0.82,
+          "motion": "hop",
+          "flip": true
+        },
+        {
+          "id": "prop_mango_basket_84",
+          "sprite": "img/sprites/prop_mango_basket.webp",
+          "x": 84,
+          "y": 92,
+          "scale": 0.34,
+          "motion": "bounce"
+        }
+      ],
+      "words": [
+        {
+          "word": "kind",
+          "startMs": 120,
+          "endMs": 1040,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "sweet",
+          "startMs": 1080,
+          "endMs": 2000,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s50",
+      "title": "Three Golden Lessons",
+      "bg": "img/bg/ram_palace",
+      "alt": "Three Golden Lessons in Ram and Hanuman's storybook",
+      "audio_key": "ram_hanuman/s50",
+      "duration_ms": 4367,
+      "narration": "Always tell the truth, greet elders politely, and walk with good friends!",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5567
+      },
+      "mood": "divine",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "divine-aura",
+        "stars"
+      ],
+      "actors": [
+        {
+          "id": "ram_hero_38",
+          "sprite": "img/sprites/ram_hero.webp",
+          "x": 38,
+          "y": 90,
+          "scale": 0.92,
+          "motion": "wave",
+          "glow": "gold"
+        },
+        {
+          "id": "hanuman_happy_64",
+          "sprite": "img/sprites/hanuman_happy.webp",
+          "x": 64,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "hop",
+          "flip": true,
+          "glow": "gold"
+        }
+      ],
+      "words": [
+        {
+          "word": "always",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "tell",
+          "startMs": 1000,
+          "endMs": 1920,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s51",
+      "title": "A Big Hug",
+      "bg": "img/bg/ram_palace",
+      "alt": "A Big Hug in Ram and Hanuman's storybook",
+      "audio_key": "ram_hanuman/s51",
+      "duration_ms": 2810,
+      "narration": "Good friends make your heart bright like a golden star!",
+      "camera": {
+        "preset": "hold",
+        "startScale": 1.02,
+        "endScale": 1.03,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 4010
+      },
+      "mood": "joy",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "hearts",
+        "sparkles"
+      ],
+      "actors": [
+        {
+          "id": "ram_hero_38",
+          "sprite": "img/sprites/ram_hero.webp",
+          "x": 38,
+          "y": 90,
+          "scale": 0.92,
+          "motion": "idle-bob"
+        },
+        {
+          "id": "hanuman_happy_62",
+          "sprite": "img/sprites/hanuman_happy.webp",
+          "x": 62,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "hop",
+          "flip": true
+        },
+        {
+          "id": "fawn_cute_80",
+          "sprite": "img/sprites/fawn_cute.webp",
+          "x": 80,
+          "y": 89,
+          "scale": 0.54,
+          "motion": "hop"
+        }
+      ],
+      "words": [
+        {
+          "word": "good",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "friends",
+          "startMs": 1000,
+          "endMs": 1920,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s52",
+      "title": "Shining Forever",
+      "bg": "img/bg/ram_palace",
+      "alt": "Shining Forever in Ram and Hanuman's storybook",
+      "audio_key": "ram_hanuman/s52",
+      "duration_ms": 4839,
+      "narration": "Namaskara and thank you, little hero! Keep shining bright every day!",
+      "camera": {
+        "preset": "zoom-out",
+        "startScale": 1.09,
+        "endScale": 1.02,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 6039
+      },
+      "mood": "divine",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "confetti",
+        "sparkles",
+        "sunbeams"
+      ],
+      "actors": [
+        {
+          "id": "ram_bless_36",
+          "sprite": "img/sprites/ram_bless.webp",
+          "x": 36,
+          "y": 90,
+          "scale": 0.94,
+          "motion": "wave",
+          "glow": "gold"
+        },
+        {
+          "id": "hanuman_cheer_64",
+          "sprite": "img/sprites/hanuman_cheer.webp",
+          "x": 64,
+          "y": 90,
+          "scale": 0.86,
+          "motion": "hop",
+          "flip": true,
+          "glow": "gold"
+        },
+        {
+          "id": "prop_diya_lotus_50",
+          "sprite": "img/sprites/prop_diya_lotus.webp",
+          "x": 50,
+          "y": 92,
+          "scale": 0.32,
+          "motion": "glow-pulse",
+          "glow": "gold"
+        }
+      ],
+      "words": [
+        {
+          "word": "day",
+          "startMs": 4500,
+          "endMs": 4839,
+          "mode": "cvc",
+          "phonemes": [
+            "d",
+            "a",
+            "y"
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
+        },
+        {
+          "word": "thank",
+          "startMs": 1230,
+          "endMs": 2150,
+          "mode": "sight",
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "ram_bless_36"
+          }
+        },
+        {
+          "word": "you",
+          "startMs": 2190,
+          "endMs": 3110,
+          "mode": "sight",
+          "anchor": {
+            "kind": "sky"
+          }
+        }
+      ],
+      "hotspots": []
+    }
+  ]
+}

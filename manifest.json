@@ -1,0 +1,17 @@
+{
+  "name": "Aadhyaa's World",
+  "short_name": "Aadhyaa",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#7cc9e8",
+  "theme_color": "#1f9a92",
+  "start_url": "./",
+  "scope": "./",
+  "icons": [
+    {
+      "src": "./apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

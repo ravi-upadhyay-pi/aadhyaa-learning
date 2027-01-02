@@ -19,6 +19,9 @@ import {
   prevScene,
   projectHotspot,
   recordHotspotDiscovery,
+  resolveSceneAudio,
+  resolveWordPlacement,
+  resolveWordVariant,
   responsiveImageRel,
   responsiveSrcSet,
   setPlaying,
@@ -129,7 +132,10 @@ test("storyAssets_allResponsiveTiersSpritesMusicAndAudioClips_existWithoutOrphan
   const catalog = readJson<StoryCatalog>("stories/catalog.json");
   const manifest = readJson<ClipManifest>("audio/manifest.json");
   const imgFiles = walkFiles(resolveAssetPath("img"), "img");
-  const audioFiles = walkFiles(resolveAssetPath("audio"), "audio").filter((f) => f.endsWith(".mp3"));
+  const audioFiles = [
+    ...walkFiles(resolveAssetPath("audio"), "audio"),
+    ...(assetExists("audio_kn") ? walkFiles(resolveAssetPath("audio_kn"), "audio_kn") : []),
+  ].filter((f) => f.endsWith(".mp3"));
   const referencedImages = new Set<string>([hostAvatarPath(".").replace(/^\.\//, "")]);
   const referencedAudio = new Set<string>();
 
@@ -148,6 +154,10 @@ test("storyAssets_allResponsiveTiersSpritesMusicAndAudioClips_existWithoutOrphan
     referencedAudio.add(story.music_track);
     for (const scene of story.scenes) {
       assert.ok(manifest.clips?.[scene.audio_key], `${item.id}/${scene.id}: missing audio_key ${scene.audio_key}`);
+      if (scene.audio_kn) {
+        assert.ok(manifest.clips?.[scene.audio_kn], `${item.id}/${scene.id}: missing audio_kn ${scene.audio_kn}`);
+        assert.ok((scene.duration_ms_kn ?? 0) > 0, `${item.id}/${scene.id}: audio_kn requires duration_ms_kn`);
+      }
       for (const w of RESPONSIVE_WIDTHS) {
         const bgRel = responsiveImageRel(scene.bg, w);
         assert.ok(assetExists(bgRel), `${item.id}/${scene.id}: missing ${bgRel}`);
@@ -269,4 +279,35 @@ test("projectHotspot_desktopTabletMobileViewports_mapsCoordsAndClipsOffscreen", 
   // Assert
   assert.ok(Math.abs(desktop.left - 640) < 0.5 && Math.abs(desktop.top - 400) < 0.5);
   assert.equal(clipped.visible, false);
+});
+
+test("optionE_variantRoutingAndPlacement_handlesAllModesAndTiers", () => {
+  // Arrange: load ram_hanuman s4 (contains speaker Kannada cue BA!) and s38 (SFX burst)
+  const story = cloneRamStory();
+  const s4 = story.scenes.find((s) => s.id === "s4")!;
+  const s38 = story.scenes.find((s) => s.id === "s38")!;
+  const knCue = s4.words.find((w) => w.mode === "kannada")!;
+  const sfxCue = s38.words.find((w) => w.isSfx)!;
+
+  // Act: resolve variants, placements, and Kannada audio override
+  const knVariant = resolveWordVariant(knCue);
+  const sfxVariant = resolveWordVariant(sfxCue);
+  const cvcVariant = resolveWordVariant({ word: "sun", startMs: 0, endMs: 1100, mode: "cvc" });
+  const sightVariant = resolveWordVariant({ word: "brave", startMs: 0, endMs: 1100, mode: "sight" });
+  const speakerPos = resolveWordPlacement(s4, knCue, 100);
+  const skyPos = resolveWordPlacement(s38, { word: "bright", startMs: 0, endMs: 1100, mode: "sight" }, 100);
+  const audioEn = resolveSceneAudio(s4, "sight");
+  const audioKn = resolveSceneAudio(s4, "kannada");
+
+  // Assert: exact Option E routing, tier placement, and spoken-Kannada audio switch
+  assert.equal(knVariant, "bubble");
+  assert.equal(sfxVariant, "burst");
+  assert.equal(cvcVariant, "tiles");
+  assert.equal(sightVariant, "sticker");
+  assert.equal(speakerPos.tier, 1);
+  assert.ok(speakerPos.tailDir === "left" || speakerPos.tailDir === "center" || speakerPos.tailDir === "right");
+  assert.equal(skyPos.tier, 3);
+  assert.equal(audioEn.isKannada, false);
+  assert.equal(audioKn.isKannada, true);
+  assert.equal(audioKn.audioKey, s4.audio_kn);
 });

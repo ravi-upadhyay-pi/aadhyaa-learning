@@ -8,6 +8,7 @@ import type {
   WordLang,
   WordPopCue,
   WordPopMode,
+  WordPopVariant,
 } from "./types";
 
 export const DEFAULT_STORY_ASSET_BASE = "./stories";
@@ -19,8 +20,8 @@ export const MIN_SCENE_COUNT = 50;
 export const WORD_LANG_ORDER: readonly WordLang[] = ["en", "both", "kn"];
 export const WORD_LANG_LABEL: Record<WordLang, string> = {
   en: "EN",
-  both: "EN + ಕ",
-  kn: "ಕನ್ನಡ",
+  both: "EN + KN",
+  kn: "Kannada",
 };
 
 export const WORD_MODE_ORDER: readonly WordPopMode[] = ["off", "cvc", "sight", "kannada"];
@@ -28,7 +29,7 @@ export const WORD_MODE_LABEL: Record<WordPopMode, string> = {
   off: "Off",
   cvc: "CVC",
   sight: "Sight",
-  kannada: "ಕನ್ನಡ",
+  kannada: "Kannada",
 };
 
 const MIN_HOTSPOT_SEPARATION = 10;
@@ -41,6 +42,22 @@ export interface ProjectedHotspot {
   leftPct: number;
   topPct: number;
   visible: boolean;
+}
+
+export interface WordPlacement {
+  x: number;
+  y: number;
+  tier: 1 | 2 | 3;
+  tiltDeg: number;
+  tailDir?: "left" | "center" | "right";
+  pointerTarget?: { x: number; y: number };
+}
+
+export interface ResolvedSceneAudio {
+  audioKey: string;
+  durationMs: number;
+  narration: string;
+  isKannada: boolean;
 }
 
 export interface SessionOptions {
@@ -243,6 +260,157 @@ export function resolveActorFrame(actor: StageActor, playbackMs: number): ActorF
   return active;
 }
 
+/** Selects English or curated spoken-Kannada narration metadata for `scene` and `mode`. */
+export function resolveSceneAudio(scene: StoryScene, mode: WordPopMode): ResolvedSceneAudio {
+  if (mode === "kannada" && scene.audio_kn) {
+    return {
+      audioKey: scene.audio_kn,
+      durationMs: scene.duration_ms_kn ?? scene.duration_ms,
+      narration: scene.narration_kn ?? scene.narration,
+      isKannada: true,
+    };
+  }
+  return {
+    audioKey: scene.audio_key,
+    durationMs: scene.duration_ms,
+    narration: scene.narration,
+    isKannada: false,
+  };
+}
+
+/** Routes a word cue to its Option E visual variant (tiles, sticker, bubble, or burst). */
+export function resolveWordVariant(cue: WordPopCue): WordPopVariant {
+  if (cue.isSfx || cue.anchor?.kind === "sfx") return "burst";
+  if (cue.mode === "cvc") return "tiles";
+  if (cue.mode === "kannada" || cue.anchor?.kind === "speaker") return "bubble";
+  return "sticker";
+}
+
+interface ActorBox {
+  id: string;
+  x: number;
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
+function activeActorBoxes(scene: StoryScene, playbackMs: number): ActorBox[] {
+  return (scene.actors ?? []).map((actor) => {
+    const frame = resolveActorFrame(actor, playbackMs);
+    const x = frame?.x ?? actor.x;
+    const y = frame?.y ?? actor.y;
+    const scale = frame?.scale ?? actor.scale;
+    const h = scale * 48;
+    const w = Math.min(26, Math.max(10, h * 0.42));
+    return { id: actor.id, x, left: x - w / 2, right: x + w / 2, top: y - h, bottom: y };
+  });
+}
+
+function findActorBox(boxes: readonly ActorBox[], actorId?: string): ActorBox | undefined {
+  if (!actorId) return undefined;
+  return boxes.find((b) => b.id === actorId || b.id.startsWith(`${actorId}_`) || b.id.startsWith(actorId));
+}
+
+function clamp(v: number, lo: number, hi: number): number {
+  return Math.max(lo, Math.min(hi, v));
+}
+
+function overlapArea(
+  ax1: number, ay1: number, ax2: number, ay2: number,
+  bx1: number, by1: number, bx2: number, by2: number,
+): number {
+  const ox = Math.max(0, Math.min(ax2, bx2) - Math.max(ax1, bx1));
+  const oy = Math.max(0, Math.min(ay2, by2) - Math.max(ay1, by1));
+  return ox * oy;
+}
+
+function hashSeed(text: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+const SKY_XS = [22, 36, 50, 64, 78] as const;
+const SKY_YS = [22, 31, 40] as const;
+
+/** Computes stage-aware landscape placement (Tier 1 speaker, Tier 2 target, Tier 3 open-sky). */
+export function resolveWordPlacement(
+  scene: StoryScene,
+  cue: WordPopCue,
+  playbackMs: number,
+  stageW = 1280,
+  stageH = 720,
+): WordPlacement {
+  const seed = hashSeed(`${scene.id}:${cue.word}:${cue.mode}`);
+  const tiltDeg = ((seed % 7) - 3) * 0.9;
+  const boxes = activeActorBoxes(scene, playbackMs);
+  const anchor = cue.anchor;
+  if (anchor?.kind === "speaker") {
+    const speaker = findActorBox(boxes, anchor.actorId);
+    if (speaker) {
+      const shift = speaker.x < 42 ? 12 : speaker.x > 58 ? -12 : 0;
+      const x = clamp(speaker.x + shift, 18, 82);
+      const y = clamp(speaker.top - 15, 22, 41);
+      const tailDir = speaker.x < x - 4 ? "left" : speaker.x > x + 4 ? "right" : "center";
+      return { x, y, tier: 1, tiltDeg, tailDir };
+    }
+  }
+  if (anchor?.kind === "target") {
+    const actorBox = findActorBox(boxes, anchor.actorId);
+    const hotspot = anchor.hotspotId ? scene.hotspots.find((h) => h.id === anchor.hotspotId) : undefined;
+    let tx: number | null = null;
+    let targetTop: number | null = null;
+    if (actorBox) {
+      tx = actorBox.x;
+      targetTop = actorBox.top;
+    } else if (hotspot) {
+      const proj = projectHotspot(hotspot.x, hotspot.y, stageW, stageH, scene.camera.focalX, scene.camera.focalY);
+      tx = proj.leftPct;
+      targetTop = proj.topPct;
+    }
+    if (tx !== null && targetTop !== null) {
+      const x = clamp(tx, 18, 82);
+      const y = clamp(targetTop - 20, 21, 38);
+      const pointerY = clamp(targetTop - 4, y + 11, 78);
+      return { x, y, tier: 2, tiltDeg, pointerTarget: { x: clamp(tx, 12, 88), y: pointerY } };
+    }
+  }
+  const hw = Math.min(18, 7 + cue.word.length * 1.15);
+  const hh = cue.mode === "kannada" ? 10 : 8;
+  let bestX = cue.slot === "top-left" ? 24 : cue.slot === "top-right" ? 76 : 50;
+  let bestY = 26;
+  let bestScore = Infinity;
+  for (let yi = 0; yi < SKY_YS.length; yi++) {
+    for (let xi = 0; xi < SKY_XS.length; xi++) {
+      const cx = SKY_XS[xi];
+      const cy = SKY_YS[yi];
+      const x1 = cx - hw;
+      const x2 = cx + hw;
+      const y1 = cy - hh;
+      const y2 = cy + hh;
+      let score =
+        overlapArea(x1, y1, x2, y2, 0, 0, 100, 14) * 6 +
+        overlapArea(x1, y1, x2, y2, 30, 82, 70, 100) * 6 +
+        overlapArea(x1, y1, x2, y2, 68, 0, 100, 16) * 4;
+      for (const box of boxes) {
+        score += overlapArea(x1, y1, x2, y2, box.left - 3, box.top - 5, box.right + 3, box.bottom) * 5;
+      }
+      score += Math.abs(cx - 50) * 0.05 + Math.abs(cy - 26) * 0.08 + ((seed + xi * 13 + yi * 7) % 5) * 0.01;
+      if (score < bestScore) {
+        bestScore = score;
+        bestX = cx;
+        bestY = cy;
+      }
+    }
+  }
+  const tailDir = bestX < 40 ? "left" : bestX > 60 ? "right" : "center";
+  return { x: bestX, y: bestY, tier: 3, tiltDeg, ...(cue.mode === "kannada" ? { tailDir } : {}) };
+}
+
 /** Returns the active synced word pop-in cue for `mode` at `playbackMs`, or `null` outside bounds. */
 export function activeWordCue(
   scene: StoryScene,
@@ -341,20 +509,30 @@ function validateCameraEdgeBleed(
   }
 }
 
+const KANNADA_SCRIPT_RE = /[\u0C80-\u0CFF]/;
+
 function validateWords(scene: StoryScene, prefix: string, errors: string[]): void {
   const lastEndByMode = new Map<string, number>();
   for (const cue of scene.words) {
     if (!cue.word.trim()) errors.push(`${prefix}: empty word cue`);
-    if (cue.startMs < 0 || cue.endMs <= cue.startMs || cue.endMs > scene.duration_ms + 50) {
-      errors.push(`${prefix}/${cue.word}: invalid timing [${cue.startMs}, ${cue.endMs}] for ${scene.duration_ms}ms`);
+    const maxDur = cue.mode === "kannada" ? (scene.duration_ms_kn ?? scene.duration_ms) : scene.duration_ms;
+    if (cue.startMs < 0 || cue.endMs <= cue.startMs || cue.endMs > maxDur + 50) {
+      errors.push(`${prefix}/${cue.word}: invalid timing [${cue.startMs}, ${cue.endMs}] for ${maxDur}ms`);
     }
     const prevEnd = lastEndByMode.get(cue.mode) ?? 0;
     if (cue.startMs < prevEnd) {
       errors.push(`${prefix}/${cue.word}: overlaps prior ${cue.mode} cue ending at ${prevEnd}ms`);
     }
     lastEndByMode.set(cue.mode, cue.endMs);
-    if (cue.mode === "kannada" && (!cue.kannada?.trim() || !cue.translit?.trim())) {
-      errors.push(`${prefix}/${cue.word}: kannada cue missing kannada script or translit`);
+    if (cue.mode === "kannada" && !cue.meaning?.trim()) {
+      errors.push(`${prefix}/${cue.word}: kannada cue missing spoken meaning`);
+    }
+    if (
+      KANNADA_SCRIPT_RE.test(cue.word) ||
+      (cue.meaning && KANNADA_SCRIPT_RE.test(cue.meaning)) ||
+      (cue.phrase && KANNADA_SCRIPT_RE.test(cue.phrase))
+    ) {
+      errors.push(`${prefix}/${cue.word}: written Kannada script is not allowed in v4.1`);
     }
   }
 }

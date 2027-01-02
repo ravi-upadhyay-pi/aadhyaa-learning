@@ -114,13 +114,16 @@ function makeStory(): StoryDef {
         alt: "Forest clearing",
         audio_key: "ram_hanuman/s1",
         duration_ms: 4000,
-        narration: "Look! The sun is warm and good, Ram says thank you.",
+        audio_kn: "ram_hanuman/s1_kn",
+        duration_ms_kn: 5000,
+        narration_kn: "Ba, Hanuman! Ba means come!",
+        narration: "Look! The sun is warm and good.",
         camera: { startScale: 1, endScale: 1.06, startX: 0, startY: 0, endX: 0, endY: 0, focalX: 50, focalY: 50, durationMs: 4000 },
         atmosphere: "sunbreak_motes",
         words: [
-          { word: "sun", startMs: 500, endMs: 1400, mode: "cvc", phonemes: ["s", "u", "n"], slot: "top-left" },
-          { word: "good", startMs: 1600, endMs: 2600, mode: "sight", slot: "top-center" },
-          { word: "Thank you", startMs: 2700, endMs: 3800, mode: "kannada", kannada: "ಧನ್ಯವಾದ", translit: "Dhanyavaada", slot: "top-right" },
+          { word: "sun", startMs: 500, endMs: 1600, mode: "cvc", phonemes: ["s", "u", "n"], anchor: { kind: "sky" } },
+          { word: "good", startMs: 1600, endMs: 2600, mode: "sight", anchor: { kind: "sky" } },
+          { word: "BA!", meaning: 'means "come"', phrase: "Ba, Hanuman!", startMs: 2700, endMs: 4200, mode: "kannada", anchor: { kind: "speaker", actorId: "ram" } },
         ],
         hotspots: [
           { id: "h1", label: "Sparkle", x: 30, y: 40, r: 8, reaction: "star_chime", foley: "starBell" },
@@ -225,24 +228,31 @@ try {
     assert(screen.queryByTestId("word-pop-card") === null, "expected no word before startMs");
     audio.playbackMs = 1900;
     flushRaf();
-    assert(screen.getByTestId("word-pop-card").textContent?.includes("good"), "expected sight word 'good'");
+    const sightCard = screen.getByTestId("word-pop-card");
+    assert(sightCard.getAttribute("data-word-variant") === "sticker", "expected Sight sticker variant");
+    assert(sightCard.getAttribute("aria-label") === "Word: good", "expected sight word 'good'");
 
-    // Switch to CVC
+    // Switch to CVC -> 3D sound tiles
     fireEvent.click(screen.getByTestId("word-mode-cvc"));
     flush();
     assert(screen.queryByTestId("word-pop-card") === null, "expected sight word hidden in CVC mode");
     audio.playbackMs = 800;
     flushRaf();
-    assert(screen.getByTestId("word-pop-card").textContent?.includes("sun"), "expected CVC word 'sun'");
+    const cvcCard = screen.getByTestId("word-pop-card");
+    assert(cvcCard.getAttribute("data-word-variant") === "tiles", "expected CVC tiles variant");
+    assert(cvcCard.textContent?.includes("s") && cvcCard.textContent?.includes("n"), "expected CVC letters");
 
-    // Switch to Kannada -> script + transliteration + English
+    // Switch to Kannada -> swaps to audio_kn and renders Latin-only comic bubble with meaning
     fireEvent.click(screen.getByTestId("word-mode-kannada"));
     flush();
+    assert(audio.spoken[audio.spoken.length - 1]?.audioKey === "ram_hanuman/s1_kn", "expected audio_kn on Kannada toggle");
     audio.playbackMs = 3000;
     flushRaf();
-    const knCard = screen.getByTestId("word-pop-card").textContent ?? "";
-    assert(knCard.includes("ಧನ್ಯವಾದ") && knCard.includes("Dhanyavaada") && knCard.includes("Thank you"),
-      `expected Kannada + translit + English, got: ${knCard}`);
+    const knCard = screen.getByTestId("word-pop-card");
+    assert(knCard.getAttribute("data-word-variant") === "bubble", "expected Kannada bubble variant");
+    const knText = knCard.textContent ?? "";
+    assert(knText.includes("BA!") && knText.includes('means "come"'), `expected Latin Kannada + meaning, got: ${knText}`);
+    assert(!/[\u0C80-\u0CFF]/.test(knText), "expected zero written Kannada script");
 
     // Tap popped word -> replays one-shot without stopping narration
     const stopsBefore = audio.stopSpeechCalls;

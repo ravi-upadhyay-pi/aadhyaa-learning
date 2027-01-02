@@ -718,9 +718,11 @@ await runTest("StoryMathBoard_animalTapsAndReplay_countsAcrossGroupsWithoutNesti
   fireEvent.click(screen.getByTestId("story-math-replay"));
   flush();
 
-  // Assert: counts sequentially across both groups with no nested buttons and replays prompt on text tap
+  // Assert: counts sequentially across both groups with reactive badges, no nested buttons, and replays prompt on text tap
   const total = groupA.length + groupB.length;
   assert(screen.getByTestId("story-math-card").tagName === "SECTION", "outer card must not be a button");
+  assert(groupA[0].textContent?.trim() === "1", `expected badge 1, got '${groupA[0].textContent}'`);
+  assert(groupB[0].textContent?.trim() === String(groupA.length + 1), `expected badge ${groupA.length + 1}, got '${groupB[0].textContent}'`);
   assert(spoken.join(",") === Array.from({ length: total }, (_, i) => i + 1).join(","), `got ${spoken.join(",")}`);
   assert(replayCalls === 1, `expected 1 replay call, got ${replayCalls}`);
 });

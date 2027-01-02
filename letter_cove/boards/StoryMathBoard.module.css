@@ -206,3 +206,15 @@
   font-weight: 900;
   color: var(--ui-teal-deep);
 }
+
+@media (max-width: 560px) {
+  .storyCard {
+    padding: 14px 12px;
+    gap: 12px;
+  }
+
+  .visualRow {
+    flex-direction: column;
+    gap: 8px;
+  }
+}

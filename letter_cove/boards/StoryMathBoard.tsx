@@ -27,18 +27,18 @@ export function StoryMathBoard(props: BoardProps<StoryMathRound, MathBoardCallba
     if (props.round.isSub) leavingCounter.tap(idx, (count) => props.cb.onSpeakNumber?.(count));
     else primaryCounter.tap(props.round.a + idx, (count) => props.cb.onSpeakNumber?.(count));
   };
-  const renderAnimal = (opts: { testId: string; label: string; tapNum: number; onTap: () => void }): JSX.Element => (
+  const renderAnimal = (opts: { testId: string; label: string; tapNum: () => number; onTap: () => void }): JSX.Element => (
     <button
       type="button"
       class={styles.animalBtn}
-      data-tapped={opts.tapNum > 0 ? "true" : undefined}
+      data-tapped={opts.tapNum() > 0 ? "true" : undefined}
       data-testid={opts.testId}
       aria-label={opts.label}
       onClick={opts.onTap}
     >
       <img class={styles.animalImg} src={animalSrc()} alt="" draggable={false} />
-      <Show when={opts.tapNum > 0}>
-        <span class={styles.tapBadge}>{opts.tapNum}</span>
+      <Show when={opts.tapNum() > 0}>
+        <span class={styles.tapBadge}>{opts.tapNum()}</span>
       </Show>
     </button>
   );
@@ -59,7 +59,7 @@ export function StoryMathBoard(props: BoardProps<StoryMathRound, MathBoardCallba
               {(idx) => renderAnimal({
                 testId: `story-math-a-${idx}`,
                 label: `${props.round.noun} ${idx + 1}`,
-                tapNum: primaryCounter.orderOf(idx),
+                tapNum: () => primaryCounter.orderOf(idx),
                 onTap: () => primaryCounter.tap(idx, (count) => props.cb.onSpeakNumber?.(count)),
               })}
             </Repeat>
@@ -92,7 +92,7 @@ export function StoryMathBoard(props: BoardProps<StoryMathRound, MathBoardCallba
                 {(idx) => renderAnimal({
                   testId: `story-math-b-${idx}`,
                   label: `${props.round.noun} ${props.round.isSub ? idx + 1 : props.round.a + idx + 1}`,
-                  tapNum: secondTapNum(idx),
+                  tapNum: () => secondTapNum(idx),
                   onTap: () => tapSecond(idx),
                 })}
               </Repeat>

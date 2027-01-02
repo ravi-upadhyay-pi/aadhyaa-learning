@@ -100,27 +100,30 @@ button.trainCar:active {
 
 @media (max-width: 560px) {
   .trainTrack {
-    gap: 10px 8px;
-    padding: 10px;
+    flex-wrap: nowrap;
+    gap: 5px;
+    padding: 10px 6px;
   }
 
   .trainCar {
-    width: clamp(54px, 14.5vw, 68px);
-    height: clamp(54px, 14.5vw, 68px);
-    border-bottom-width: 8px;
-    padding: 4px;
+    width: clamp(46px, 12.2vw, 62px);
+    height: clamp(46px, 12.2vw, 62px);
+    border-width: 3px;
+    border-bottom-width: 7px;
+    padding: 3px;
   }
 
   .wheel {
-    width: 12px;
-    height: 12px;
+    width: 10px;
+    height: 10px;
+    border-width: 2px;
   }
 
   .coupler {
-    right: -9px;
-    bottom: 18px;
-    width: 9px;
-    height: 5px;
+    right: -6px;
+    bottom: 16px;
+    width: 7px;
+    height: 4px;
   }
 }
 

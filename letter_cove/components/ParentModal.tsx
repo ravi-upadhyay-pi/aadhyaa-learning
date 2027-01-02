@@ -1,4 +1,4 @@
-import { For, Show, createSignal } from "solid-js";
+import { For, Show, createSignal, onSettled } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { SoundSwitches, SwitchName } from "@aadhyaa/core";
 import { CloseIcon, IconButton } from "@aadhyaa/ui";
@@ -47,6 +47,14 @@ const AGE_PRESETS: readonly { value: AgePreset; label: string }[] = [
 /** Unified parent settings dialog for audio, Storytime language, adaptive locks, and 12-game mastery overview. */
 export function ParentModal(props: ParentModalProps): JSX.Element {
   const [confirmingReset, setConfirmingReset] = createSignal(false);
+  let dialogEl: HTMLElement | undefined;
+  onSettled(() => {
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    dialogEl?.focus();
+    return () => {
+      if (opener?.isConnected) opener.focus();
+    };
+  });
   const handleConfirmReset = (): void => {
     setConfirmingReset(false);
     props.onResetProgress();
@@ -65,7 +73,11 @@ export function ParentModal(props: ParentModalProps): JSX.Element {
       }}
     >
       <section
+        ref={(el) => {
+          dialogEl = el;
+        }}
         class={styles.dialog}
+        tabindex={-1}
         role="dialog"
         aria-modal="true"
         aria-label="Parent Settings"
@@ -96,6 +108,15 @@ export function ParentModal(props: ParentModalProps): JSX.Element {
           <div class={styles.group}>
             <h3 class={styles.groupTitle}>Audio Channels</h3>
             <div class={styles.chipRow}>
+              <button
+                type="button"
+                class={[styles.chip, { [styles.mutedChip]: props.switches.muted }]}
+                aria-pressed={pressedAttr(!props.switches.muted)}
+                data-testid="channel-muted"
+                onClick={() => props.onToggleSwitch("muted")}
+              >
+                All Sound: {props.switches.muted ? "MUTED" : "ON"}
+              </button>
               <For each={AUDIO_CHANNELS}>
                 {(channel) => (
                   <button
@@ -110,6 +131,11 @@ export function ParentModal(props: ParentModalProps): JSX.Element {
                 )}
               </For>
             </div>
+            <Show when={props.switches.muted}>
+              <p class={styles.muteNote} role="status" data-testid="parent-mute-note">
+                Master sound is muted. Turn All Sound ON to hear voice, effects, and music.
+              </p>
+            </Show>
           </div>
           {/* Storytime word-pop language selector appears only when hosted in the unified root app. */}
           <Show when={props.wordLang !== undefined && props.onSelectWordLang}>
@@ -189,7 +215,9 @@ export function ParentModal(props: ParentModalProps): JSX.Element {
                   const tier = () => activeTier(props.progress, item.id);
                   const accuracy = () => activityAccuracy(mastery());
                   const weak = () => weakItemsForActivity(mastery(), 3).map((key) => formatWeakItemLabel(item.id, key));
-                  const isActivityLocked = () => mastery().tierOverride !== null || props.progress.tierOverride !== null;
+                  const hasGlobalLock = () => props.progress.tierOverride !== null;
+                  const hasActivityOverride = () => mastery().tierOverride !== null;
+                  const isActivityLocked = () => hasActivityOverride() || hasGlobalLock();
                   return (
                     <div class={styles.masteryRow} data-testid={`mastery-row-${item.id}`}>
                       <div class={styles.masteryMeta}>
@@ -230,14 +258,19 @@ export function ParentModal(props: ParentModalProps): JSX.Element {
                           class={styles.autoBtn}
                           aria-pressed={pressedAttr(!isActivityLocked())}
                           data-testid={`mastery-auto-${item.id}`}
-                          aria-label={`Auto level for ${item.title}`}
+                          disabled={hasGlobalLock() && !hasActivityOverride()}
+                          aria-label={
+                            hasGlobalLock() && !hasActivityOverride()
+                              ? `Global level lock active for ${item.title}`
+                              : `Auto level for ${item.title}`
+                          }
                           onClick={() =>
                             props.onUpdateSettings({
                               activityTierOverride: { activity: item.id, tier: null },
                             })
                           }
                         >
-                          Auto
+                          {hasGlobalLock() && !hasActivityOverride() ? "Global" : "Auto"}
                         </button>
                       </div>
                     </div>

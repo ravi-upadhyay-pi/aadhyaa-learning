@@ -637,9 +637,36 @@ await runTest("ParentModal_globalLockAndFormattedWeakKeys_displaysLockedAndReada
 
   // Assert: global lock shows Locked on rows and weak keys render as friendly human-readable labels
   assert(screen.getByTestId("mastery-row-safari").textContent?.includes("Locked"), "expected global Locked indicator");
+  assert(screen.getByTestId("mastery-auto-safari").textContent?.trim() === "Global", "expected Global label when globally locked");
+  assert((screen.getByTestId("mastery-auto-safari") as HTMLButtonElement).disabled, "expected Auto disabled under global lock");
   assert(screen.getByTestId("mastery-weak-rocket").textContent?.includes("4+?=10"), "expected formatted rocket label");
   assert(screen.getByTestId("mastery-weak-patterns").textContent?.includes("+5 #"), "expected formatted pattern label");
   assert(screen.getByTestId("mastery-weak-story_math").textContent?.includes("bug (+?)"), "expected formatted story_math label");
+});
+
+await runTest("ParentModal_whenMuted_showsMuteBannerAndRestoresFocusOnClose", () => {
+  // Arrange: render home with settings button and sound muted
+  const sound = new Sound({ assetBase: "." });
+  sound.setSwitch("muted", true);
+  render(() => <LetterCoveApp initialProgress={createProgress(1)} sound={sound} seed={5} />);
+  const settingsBtn = screen.getByLabelText("Parent settings");
+  settingsBtn.focus();
+
+  // Act: open Parent Settings, unmute via All Sound chip, then close
+  fireEvent.click(settingsBtn);
+  flush();
+  const sawMuteNote = screen.queryByTestId("parent-mute-note") !== null;
+  const focusedDialog = document.activeElement === screen.getByTestId("parent-modal");
+  fireEvent.click(screen.getByTestId("channel-muted"));
+  flush();
+  const noteCleared = screen.queryByTestId("parent-mute-note") === null;
+  fireEvent.click(screen.getByTestId("parent-close-btn"));
+  flush();
+
+  // Assert: mute note reflected state, dialog took focus, and close restored opener focus
+  assert(sawMuteNote && noteCleared, "expected mute note to show while muted and clear on unmute");
+  assert(focusedDialog, "expected focus moved into ParentModal on open");
+  assert(document.activeElement === settingsBtn, "expected focus restored to settings button on close");
 });
 
 await runTest("CountingBoard_retapCountedStar_speaksOriginalOrdinal", () => {

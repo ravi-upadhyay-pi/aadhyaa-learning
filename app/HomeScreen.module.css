@@ -169,6 +169,21 @@
   box-shadow: 0 1px 0 var(--ui-kraft-dark);
 }
 
+.starCountPill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 4px 12px;
+  border-radius: var(--ui-radius-pill);
+  border: 2px solid #fde68a;
+  background: rgba(18, 34, 58, 0.72);
+  color: #fde047;
+  font-size: clamp(12px, 1.25vw, 14px);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 4px 10px rgba(18, 30, 52, 0.24);
+}
+
 .storyGrid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

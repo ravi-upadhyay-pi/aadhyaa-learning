@@ -347,6 +347,38 @@ try {
     assert(homeCounter === "1/4", `expected 1/4 after Home, got ${homeCounter}`);
     assert(audio.spoken.length === spokenBefore, "expected shortcut ignored inside input");
   });
+
+  await runTest("visibilityChange_hiddenThenVisible_pausesNarrationAndRestartsMusic", () => {
+    // Arrange: mount playing story with controllable document.hidden
+    const audio = new FakeTheaterAudio();
+    const prevHidden = Object.getOwnPropertyDescriptor(document, "hidden");
+    let isHidden = false;
+    Object.defineProperty(document, "hidden", { configurable: true, get: () => isHidden });
+    try {
+      render(() => <TheaterApp initialCatalog={CATALOG} initialStory={makeStory()} audio={audio} />);
+      flush();
+      const musicBefore = audio.musicTracks.length;
+      const stopsBefore = audio.stopMusicCalls;
+
+      // Act: background tab then bring it back to foreground
+      isHidden = true;
+      document.dispatchEvent(new Event("visibilitychange"));
+      flush();
+      const pausedOnHide = audio.paused;
+      const musicStopped = audio.stopMusicCalls > stopsBefore;
+      isHidden = false;
+      document.dispatchEvent(new Event("visibilitychange"));
+      flush();
+
+      // Assert: narration paused in place, music stopped while hidden and resumed when visible
+      assert(pausedOnHide, "expected speech paused when hidden");
+      assert(musicStopped, "expected music stopped when hidden");
+      assert(audio.musicTracks.length > musicBefore, "expected music restarted when visible");
+    } finally {
+      if (prevHidden) Object.defineProperty(document, "hidden", prevHidden);
+      else delete (document as { hidden?: boolean }).hidden;
+    }
+  });
 } finally {
   globalThis.requestAnimationFrame = origRaf;
   globalThis.cancelAnimationFrame = origCancelRaf;

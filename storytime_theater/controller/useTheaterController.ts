@@ -391,7 +391,9 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
     if (toggledKn && cur && scene?.audio_kn && (cur.phase === "playing" || cur.phase === "paused")) {
       if (cur.phase === "playing") startScenePlayback(cur, mode);
       else {
+        clearAdvanceTimers();
         audio.stopSpeech();
+        setSceneFinished(false);
         setPlaybackMs(0);
       }
     }
@@ -577,9 +579,30 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
         if (match) void openStory(match);
       });
     }
+    let resumeMusicOnShow = false;
+    const onVisibilityChange = (): void => {
+      const cur = state();
+      if (document.hidden) {
+        resumeMusicOnShow = Boolean(cur && musicEnabled());
+        clearAdvanceTimers();
+        audio.stopMusic();
+        if (cur?.phase === "playing") {
+          audio.pauseSpeech();
+          setState(setPlaying(cur, false));
+        } else {
+          audio.stopSpeech();
+        }
+        return;
+      }
+      if (resumeMusicOnShow && cur && musicEnabled()) {
+        resumeMusicOnShow = false;
+        void audio.startMusic(cur.story.music_track);
+      }
+    };
     const onKey = (event: KeyboardEvent): void =>
       handleTheaterKey(event, state(), { goToShelf, replayScene, cycleWordMode, toggleSound, next, prev, togglePlay });
     window.addEventListener("keydown", onKey);
+    document.addEventListener("visibilitychange", onVisibilityChange);
     return () => {
       speechToken++;
       catalogAbort.abort();
@@ -588,6 +611,7 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
       audio.stopSpeech();
       audio.stopMusic();
       window.removeEventListener("keydown", onKey);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
     };
   });
   const currentScene = createMemo((): StoryScene | null => {

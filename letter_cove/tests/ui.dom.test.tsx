@@ -132,9 +132,10 @@ await runTest("StoryBoard_spotStep_rendersParchmentAndTargetChipsAndAdvancesToSc
     flush();
   }
 
-  // Assert: advances to scene step with 3 scene cards and solves on right pick
+  // Assert: advances to scene step with clickable read-aloud banner and 3 scene cards, then solves on right pick
   assert(screen.getByTestId("story-scene-stage") !== null, "expected scene selection stage");
-  const scenes = document.querySelectorAll('button[data-testid^="story-scene-"]');
+  assert(screen.getByTestId("story-scene-banner").tagName === "BUTTON", "expected clickable story read-aloud banner");
+  const scenes = document.querySelectorAll('button[data-testid^="story-scene-"]:not([data-testid="story-scene-banner"])');
   assert(scenes.length === 3, `expected 3 scene choices, got ${scenes.length}`);
   const rightScene = document.querySelector<HTMLButtonElement>('[data-testid^="story-scene-"][data-correct="true"]');
   assert(rightScene !== null, "expected correct scene card");

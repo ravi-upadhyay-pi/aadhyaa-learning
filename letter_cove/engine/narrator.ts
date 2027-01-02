@@ -13,6 +13,26 @@ export function describeStorySpotPrompt(targetWords: readonly string[]): string 
   return `Tap every ${joinWordsSpoken(targetWords)}!`;
 }
 
+/** Joins tokenized story lines into natural sentence-paced spoken text. */
+function formatStoryLines(lines: readonly (readonly string[])[]): string {
+  return lines.map((line) => line.join(" ")).join(" ").trim();
+}
+
+/** Formats the Story Spotter picture-match prompt with title and story text. */
+export function describeStoryScenePrompt(title: string, lines: readonly (readonly string[])[]): string {
+  const body = formatStoryLines(lines);
+  return body ? `${title}. ${body} Which picture matches?` : `${title}. Which picture matches?`;
+}
+
+function storyScenePromptParts(title: string, lines: readonly (readonly string[])[], prefix?: string): VoicePart[] {
+  const parts: VoicePart[] = prefix ? [{ say: prefix }, { gap: 180 }] : [];
+  parts.push({ say: `${title}.` }, { gap: 200 });
+  const body = formatStoryLines(lines);
+  if (body) parts.push({ say: body }, { gap: 220 });
+  parts.push({ say: "Which picture matches?" });
+  return parts;
+}
+
 /** Composes the spoken opening instruction for `round`, fading spoilers at higher tiers. */
 export function promptForRound(round: GameRound): VoiceLine {
   switch (round.kind) {
@@ -57,7 +77,7 @@ export function promptForRound(round: GameRound): VoiceLine {
       };
     case "story":
       return round.step === "scene"
-        ? { kind: "prompt", parts: [{ say: "Great spotting! Which picture matches the story?" }] }
+        ? { kind: "prompt", parts: storyScenePromptParts(round.title, round.lines) }
         : { kind: "prompt", parts: [{ say: describeStorySpotPrompt(round.targetWords) }] };
     case "counting":
       return {
@@ -131,7 +151,7 @@ export function helpForRound(round: GameRound): VoiceLine {
     case "story":
       return round.step === "spot"
         ? { kind: "prompt", parts: [{ say: describeStorySpotPrompt(round.targetWords) }] }
-        : { kind: "prompt", parts: [{ say: "Tap the picture that shows what happened in the story!" }] };
+        : { kind: "prompt", parts: storyScenePromptParts(round.title, round.lines) };
     case "counting":
       return {
         kind: "prompt",
@@ -215,11 +235,11 @@ export function voiceForFeedback(feedback: FeedbackEvent): VoiceLine | null {
     case "story_word_read":
       return { kind: "answer", parts: [{ say: feedback.word }] };
     case "story_pick_scene":
-      return { kind: "prompt", parts: [{ say: "Awesome! Now tap the picture that matches the story!" }] };
+      return { kind: "prompt", parts: storyScenePromptParts(feedback.title, feedback.lines, "Awesome!") };
     case "story_good":
       return { kind: "celebration", parts: [{ say: `Hooray! You read ${feedback.title}!` }] };
     case "story_scene_wrong":
-      return { kind: "correction", parts: [{ say: "Look closely at the story and try another picture!" }] };
+      return { kind: "correction", parts: storyScenePromptParts(feedback.title, feedback.lines, "Try another picture!") };
     case "counting_good":
       return { kind: "celebration", parts: [{ number: feedback.count }, { say: "stars! Awesome counting!" }] };
     case "rocket_good":

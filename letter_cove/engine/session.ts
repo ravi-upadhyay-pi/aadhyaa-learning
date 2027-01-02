@@ -331,7 +331,7 @@ function answerStoryRound(
         },
         progress,
         feedback: allFound
-          ? { kind: "story_pick_scene", effect: "pageTurn" }
+          ? { kind: "story_pick_scene", effect: "pageTurn", title: round.title, lines: round.lines }
           : { kind: "story_word_hit", effect: "star", word },
         completedRound: false,
         tierTransition: "none",
@@ -356,6 +356,8 @@ function answerStoryRound(
   return missResult(session, progress, { ...round, wrongScenes: appendUnique(round.wrongScenes, index) }, {
     kind: "story_scene_wrong",
     effect: "wrong",
+    title: round.title,
+    lines: round.lines,
   }, round.wrongScenes.includes(index));
 }
 

@@ -150,6 +150,10 @@
 }
 
 .sceneBanner {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
   padding: 10px 24px;
   border-radius: var(--ui-radius-pill);
   border: 3px solid var(--ui-cream);
@@ -158,6 +162,11 @@
   font-size: clamp(18px, 2.2vw, 26px);
   font-weight: 900;
   box-shadow: 0 6px 0 rgba(148, 96, 44, 0.35), 0 12px 24px rgba(18, 30, 52, 0.24);
+  transition: transform 0.14s ease;
+}
+
+.sceneBanner:active {
+  transform: scale(0.97);
 }
 
 .sceneGrid {

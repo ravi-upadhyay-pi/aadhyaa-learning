@@ -242,9 +242,9 @@ export type FeedbackEvent =
   | { kind: "heart_wrong"; effect: "wrong"; picked: string; target: string }
   | { kind: "story_word_hit"; effect: "star"; word: string }
   | { kind: "story_word_read"; effect: "tap"; word: string }
-  | { kind: "story_pick_scene"; effect: "pageTurn" }
+  | { kind: "story_pick_scene"; effect: "pageTurn"; title: string; lines: readonly (readonly string[])[] }
   | { kind: "story_good"; effect: "correct"; title: string }
-  | { kind: "story_scene_wrong"; effect: "wrong" }
+  | { kind: "story_scene_wrong"; effect: "wrong"; title: string; lines: readonly (readonly string[])[] }
   | { kind: "counting_good"; effect: "correct"; count: number }
   | { kind: "rocket_good"; effect: "rocket"; partA: number; partB: number; whole: number }
   | { kind: "rocket_wrong"; effect: "wrong"; picked: number; whole: number }

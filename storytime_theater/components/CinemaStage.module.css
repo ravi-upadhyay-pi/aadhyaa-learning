@@ -266,7 +266,7 @@
 }
 
 @media (max-aspect-ratio: 3/4) {
-  .featherBottom { display: block; }
+  .featherBottom { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

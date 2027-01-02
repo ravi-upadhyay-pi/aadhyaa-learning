@@ -16,7 +16,7 @@ import {
   type TheaterAudioPort,
   type TheaterTiming,
 } from "./controller/useTheaterController";
-import { DEFAULT_STORY_ASSET_BASE } from "./model/engine";
+import { DEFAULT_STORY_ASSET_BASE, responsiveImageRel, storyAsset } from "./model/engine";
 import styles from "./App.module.css";
 
 export type { SpeechRequest, TheaterAppProps, TheaterAudioPort, TheaterTiming };
@@ -85,6 +85,13 @@ export function TheaterApp(props: TheaterAppProps): JSX.Element {
               <Show when={ctrl.currentScene()}>
                 {(scene) => (
                   <>
+                    <img
+                      class={styles.portraitBackdrop}
+                      src={storyAsset(responsiveImageRel(scene().bg, 800), assetBase)}
+                      alt=""
+                      aria-hidden="true"
+                      draggable={false}
+                    />
                     <div
                       class={[styles.stageArea, { [styles.stageAreaFinale]: cur().phase === "finale" }]}
                       data-testid="stage-area"

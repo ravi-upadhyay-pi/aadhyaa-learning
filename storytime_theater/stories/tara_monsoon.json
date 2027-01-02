@@ -307,7 +307,7 @@
           "id": "prop_paper_boat_60",
           "sprite": "img/sprites/prop_paper_boat.webp",
           "x": 60,
-          "y": 92,
+          "y": 84,
           "scale": 0.28,
           "motion": "bounce",
           "glow": "soft"
@@ -573,7 +573,7 @@
           "id": "prop_paper_boat_64",
           "sprite": "img/sprites/prop_paper_boat.webp",
           "x": 64,
-          "y": 92,
+          "y": 84,
           "scale": 0.28,
           "motion": "idle-bob"
         }
@@ -705,7 +705,7 @@
           "id": "prop_paper_boat_54",
           "sprite": "img/sprites/prop_paper_boat.webp",
           "x": 54,
-          "y": 92,
+          "y": 84,
           "scale": 0.3,
           "motion": "enter-left",
           "delayMs": 200
@@ -790,7 +790,7 @@
           "id": "prop_paper_boat_52",
           "sprite": "img/sprites/prop_paper_boat.webp",
           "x": 52,
-          "y": 91,
+          "y": 84,
           "scale": 0.34,
           "motion": "idle-bob",
           "glow": "soft"
@@ -877,7 +877,7 @@
           "id": "prop_paper_boat_48",
           "sprite": "img/sprites/prop_paper_boat.webp",
           "x": 48,
-          "y": 92,
+          "y": 84,
           "scale": 0.28,
           "motion": "idle-bob"
         },
@@ -1046,7 +1046,7 @@
           "id": "prop_paper_boat_50",
           "sprite": "img/sprites/prop_paper_boat.webp",
           "x": 50,
-          "y": 92,
+          "y": 84,
           "scale": 0.28,
           "motion": "idle-bob"
         },
@@ -1226,7 +1226,7 @@
           "id": "prop_paper_boat_46",
           "sprite": "img/sprites/prop_paper_boat.webp",
           "x": 46,
-          "y": 92,
+          "y": 84,
           "scale": 0.3,
           "motion": "idle-bob"
         },
@@ -1430,8 +1430,8 @@
         {
           "id": "tara_happy_44",
           "sprite": "img/sprites/tara_happy.webp",
-          "x": 44,
-          "y": 90,
+          "x": 28,
+          "y": 88,
           "scale": 0.8,
           "motion": "shrink-sad"
         },
@@ -1439,7 +1439,7 @@
           "id": "prop_paper_boat_60",
           "sprite": "img/sprites/prop_paper_boat.webp",
           "x": 60,
-          "y": 92,
+          "y": 84,
           "scale": 0.26,
           "motion": "idle-bob"
         }
@@ -1524,8 +1524,8 @@
         {
           "id": "tara_happy_50",
           "sprite": "img/sprites/tara_happy.webp",
-          "x": 50,
-          "y": 90,
+          "x": 30,
+          "y": 88,
           "scale": 0.84,
           "motion": "breathe"
         }
@@ -1620,7 +1620,7 @@
           "id": "prop_paper_boat_54",
           "sprite": "img/sprites/prop_paper_boat.webp",
           "x": 54,
-          "y": 92,
+          "y": 84,
           "scale": 0.32,
           "motion": "bounce"
         },
@@ -1628,7 +1628,7 @@
           "id": "pippi_frog_54",
           "sprite": "img/sprites/pippi_frog.webp",
           "x": 54,
-          "y": 84,
+          "y": 76,
           "scale": 0.34,
           "motion": "hop"
         }
@@ -1703,7 +1703,7 @@
           "id": "prop_paper_boat_52",
           "sprite": "img/sprites/prop_paper_boat.webp",
           "x": 52,
-          "y": 92,
+          "y": 84,
           "scale": 0.36,
           "motion": "idle-bob",
           "glow": "soft"
@@ -1712,7 +1712,7 @@
           "id": "pippi_frog_52",
           "sprite": "img/sprites/pippi_frog.webp",
           "x": 52,
-          "y": 84,
+          "y": 76,
           "scale": 0.36,
           "motion": "wave"
         }
@@ -1790,7 +1790,7 @@
           "id": "prop_paper_boat_56",
           "sprite": "img/sprites/prop_paper_boat.webp",
           "x": 56,
-          "y": 92,
+          "y": 84,
           "scale": 0.32,
           "motion": "idle-bob"
         },
@@ -1798,7 +1798,7 @@
           "id": "pippi_frog_56",
           "sprite": "img/sprites/pippi_frog.webp",
           "x": 56,
-          "y": 84,
+          "y": 76,
           "scale": 0.32,
           "motion": "hop"
         }
@@ -1871,7 +1871,7 @@
           "id": "prop_paper_boat_60",
           "sprite": "img/sprites/prop_paper_boat.webp",
           "x": 60,
-          "y": 92,
+          "y": 84,
           "scale": 0.32,
           "motion": "idle-bob"
         },
@@ -1879,7 +1879,7 @@
           "id": "pippi_frog_60",
           "sprite": "img/sprites/pippi_frog.webp",
           "x": 60,
-          "y": 84,
+          "y": 76,
           "scale": 0.32,
           "motion": "hop"
         }
@@ -1960,7 +1960,7 @@
           "id": "prop_paper_boat_70",
           "sprite": "img/sprites/prop_paper_boat.webp",
           "x": 70,
-          "y": 92,
+          "y": 84,
           "scale": 0.3,
           "motion": "idle-bob"
         },
@@ -1968,7 +1968,7 @@
           "id": "pippi_frog_70",
           "sprite": "img/sprites/pippi_frog.webp",
           "x": 70,
-          "y": 84,
+          "y": 76,
           "scale": 0.3,
           "motion": "hop"
         }
@@ -2033,7 +2033,7 @@
           "id": "prop_paper_boat_66",
           "sprite": "img/sprites/prop_paper_boat.webp",
           "x": 66,
-          "y": 92,
+          "y": 84,
           "scale": 0.3,
           "motion": "tilt"
         },
@@ -2041,7 +2041,7 @@
           "id": "pippi_frog_66",
           "sprite": "img/sprites/pippi_frog.webp",
           "x": 66,
-          "y": 84,
+          "y": 76,
           "scale": 0.3,
           "motion": "hop"
         }
@@ -2085,15 +2085,15 @@
         {
           "id": "tara_happy_38",
           "sprite": "img/sprites/tara_happy.webp",
-          "x": 38,
-          "y": 90,
+          "x": 32,
+          "y": 88,
           "scale": 0.84,
           "motion": "tilt",
           "frames": [
             {
               "atMs": 700,
               "sprite": "img/sprites/tara_worried.webp",
-              "x": 30,
+              "x": 24,
               "motion": "shrink-sad"
             }
           ]
@@ -2102,7 +2102,7 @@
           "id": "prop_paper_boat_68",
           "sprite": "img/sprites/prop_paper_boat.webp",
           "x": 68,
-          "y": 92,
+          "y": 84,
           "scale": 0.28,
           "motion": "idle-bob"
         }
@@ -2180,7 +2180,7 @@
           "id": "prop_paper_boat_66",
           "sprite": "img/sprites/prop_paper_boat.webp",
           "x": 66,
-          "y": 92,
+          "y": 84,
           "scale": 0.3,
           "motion": "idle-bob"
         }
@@ -2264,8 +2264,8 @@
         {
           "id": "tara_happy_46",
           "sprite": "img/sprites/tara_happy.webp",
-          "x": 46,
-          "y": 90,
+          "x": 32,
+          "y": 88,
           "scale": 0.8,
           "motion": "shrink-sad"
         }
@@ -2359,8 +2359,8 @@
         {
           "id": "tara_happy_46",
           "sprite": "img/sprites/tara_happy.webp",
-          "x": 46,
-          "y": 90,
+          "x": 32,
+          "y": 88,
           "scale": 0.84,
           "motion": "breathe"
         }
@@ -2457,8 +2457,8 @@
         {
           "id": "tara_happy_38",
           "sprite": "img/sprites/tara_happy.webp",
-          "x": 38,
-          "y": 90,
+          "x": 32,
+          "y": 88,
           "scale": 0.88,
           "motion": "bounce",
           "glow": "gold"
@@ -2540,16 +2540,16 @@
         {
           "id": "amma_warm_22",
           "sprite": "img/sprites/amma_warm.webp",
-          "x": 22,
-          "y": 90,
+          "x": 18,
+          "y": 88,
           "scale": 0.94,
           "motion": "enter-left"
         },
         {
           "id": "tara_happy_46",
           "sprite": "img/sprites/tara_happy.webp",
-          "x": 46,
-          "y": 90,
+          "x": 36,
+          "y": 88,
           "scale": 0.84,
           "motion": "wave",
           "flip": true
@@ -2558,7 +2558,7 @@
           "id": "prop_paper_boat_72",
           "sprite": "img/sprites/prop_paper_boat.webp",
           "x": 72,
-          "y": 92,
+          "y": 84,
           "scale": 0.28,
           "motion": "idle-bob"
         }
@@ -2630,7 +2630,7 @@
           "id": "prop_paper_boat_58",
           "sprite": "img/sprites/prop_paper_boat.webp",
           "x": 58,
-          "y": 92,
+          "y": 84,
           "scale": 0.32,
           "motion": "idle-bob"
         },
@@ -2638,7 +2638,7 @@
           "id": "pippi_frog_58",
           "sprite": "img/sprites/pippi_frog.webp",
           "x": 58,
-          "y": 84,
+          "y": 76,
           "scale": 0.34,
           "motion": "hop"
         }
@@ -2702,7 +2702,7 @@
           "id": "prop_paper_boat_54",
           "sprite": "img/sprites/prop_paper_boat.webp",
           "x": 54,
-          "y": 92,
+          "y": 84,
           "scale": 0.3,
           "motion": "bounce"
         },
@@ -2776,16 +2776,16 @@
         {
           "id": "amma_warm_38",
           "sprite": "img/sprites/amma_warm.webp",
-          "x": 38,
-          "y": 90,
+          "x": 20,
+          "y": 88,
           "scale": 0.94,
           "motion": "wave"
         },
         {
           "id": "tara_happy_62",
           "sprite": "img/sprites/tara_happy.webp",
-          "x": 62,
-          "y": 90,
+          "x": 38,
+          "y": 88,
           "scale": 0.84,
           "motion": "hop",
           "flip": true
@@ -2867,16 +2867,16 @@
         {
           "id": "amma_warm_26",
           "sprite": "img/sprites/amma_warm.webp",
-          "x": 26,
-          "y": 90,
+          "x": 18,
+          "y": 88,
           "scale": 0.92,
           "motion": "idle-bob"
         },
         {
           "id": "tara_happy_48",
           "sprite": "img/sprites/tara_happy.webp",
-          "x": 48,
-          "y": 90,
+          "x": 36,
+          "y": 88,
           "scale": 0.84,
           "motion": "wave"
         },
@@ -3306,7 +3306,7 @@
           "id": "prop_paper_boat_50",
           "sprite": "img/sprites/prop_paper_boat.webp",
           "x": 50,
-          "y": 92,
+          "y": 84,
           "scale": 0.34,
           "motion": "idle-bob",
           "glow": "soft"
@@ -3315,7 +3315,7 @@
           "id": "pippi_frog_50",
           "sprite": "img/sprites/pippi_frog.webp",
           "x": 50,
-          "y": 84,
+          "y": 76,
           "scale": 0.34,
           "motion": "wave"
         }
@@ -3379,7 +3379,7 @@
           "id": "prop_paper_boat_56",
           "sprite": "img/sprites/prop_paper_boat.webp",
           "x": 56,
-          "y": 92,
+          "y": 84,
           "scale": 0.34,
           "motion": "idle-bob"
         },
@@ -3387,7 +3387,7 @@
           "id": "pippi_frog_56",
           "sprite": "img/sprites/pippi_frog.webp",
           "x": 56,
-          "y": 84,
+          "y": 76,
           "scale": 0.34,
           "motion": "hop"
         }
@@ -3605,7 +3605,7 @@
           "id": "prop_paper_boat_60",
           "sprite": "img/sprites/prop_paper_boat.webp",
           "x": 60,
-          "y": 92,
+          "y": 84,
           "scale": 0.28,
           "motion": "idle-bob"
         }
@@ -3755,7 +3755,7 @@
           "id": "prop_paper_boat_42",
           "sprite": "img/sprites/prop_paper_boat.webp",
           "x": 42,
-          "y": 92,
+          "y": 84,
           "scale": 0.3,
           "motion": "idle-bob"
         },
@@ -4198,7 +4198,7 @@
           "id": "prop_paper_boat_50",
           "sprite": "img/sprites/prop_paper_boat.webp",
           "x": 50,
-          "y": 92,
+          "y": 84,
           "scale": 0.36,
           "motion": "glow-pulse",
           "glow": "gold"
@@ -4364,7 +4364,7 @@
           "id": "prop_paper_boat_68",
           "sprite": "img/sprites/prop_paper_boat.webp",
           "x": 68,
-          "y": 92,
+          "y": 84,
           "scale": 0.3,
           "motion": "bounce"
         },
@@ -4372,7 +4372,7 @@
           "id": "pippi_frog_68",
           "sprite": "img/sprites/pippi_frog.webp",
           "x": 68,
-          "y": 84,
+          "y": 76,
           "scale": 0.32,
           "motion": "hop"
         }

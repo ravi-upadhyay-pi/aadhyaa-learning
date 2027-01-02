@@ -2397,7 +2397,7 @@
         {
           "id": "ram_hero_26",
           "sprite": "img/sprites/ram_hero.webp",
-          "x": 26,
+          "x": 18,
           "y": 90,
           "scale": 0.86,
           "motion": "enter-left"
@@ -2405,7 +2405,7 @@
         {
           "id": "hanuman_happy_46",
           "sprite": "img/sprites/hanuman_happy.webp",
-          "x": 46,
+          "x": 36,
           "y": 90,
           "scale": 0.78,
           "motion": "enter-left",
@@ -2481,7 +2481,7 @@
         {
           "id": "ram_hero_26",
           "sprite": "img/sprites/ram_hero.webp",
-          "x": 26,
+          "x": 18,
           "y": 90,
           "scale": 0.84,
           "motion": "tilt"
@@ -2489,7 +2489,7 @@
         {
           "id": "hanuman_happy_44",
           "sprite": "img/sprites/hanuman_happy.webp",
-          "x": 44,
+          "x": 36,
           "y": 90,
           "scale": 0.76,
           "motion": "tilt"
@@ -2497,7 +2497,7 @@
         {
           "id": "fawn_cute_78",
           "sprite": "img/sprites/fawn_cute.webp",
-          "x": 78,
+          "x": 80,
           "y": 88,
           "scale": 0.56,
           "motion": "enter-right"
@@ -2570,7 +2570,7 @@
         {
           "id": "fawn_cute_68",
           "sprite": "img/sprites/fawn_cute.webp",
-          "x": 68,
+          "x": 80,
           "y": 88,
           "scale": 0.68,
           "motion": "shrink-sad"
@@ -2734,7 +2734,7 @@
         {
           "id": "monkey_tricky_30",
           "sprite": "img/sprites/monkey_tricky.webp",
-          "x": 30,
+          "x": 18,
           "y": 90,
           "scale": 0.8,
           "motion": "wave"
@@ -2742,7 +2742,7 @@
         {
           "id": "hanuman_happy_56",
           "sprite": "img/sprites/hanuman_happy.webp",
-          "x": 56,
+          "x": 36,
           "y": 90,
           "scale": 0.8,
           "motion": "tilt",
@@ -2916,7 +2916,7 @@
         {
           "id": "fawn_cute_52",
           "sprite": "img/sprites/fawn_cute.webp",
-          "x": 52,
+          "x": 80,
           "y": 88,
           "scale": 0.62,
           "motion": "shrink-sad"
@@ -3102,7 +3102,7 @@
         {
           "id": "hanuman_happy_38",
           "sprite": "img/sprites/hanuman_happy.webp",
-          "x": 38,
+          "x": 34,
           "y": 90,
           "scale": 0.88,
           "motion": "bounce",
@@ -3119,7 +3119,7 @@
         {
           "id": "fawn_cute_76",
           "sprite": "img/sprites/fawn_cute.webp",
-          "x": 76,
+          "x": 80,
           "y": 88,
           "scale": 0.58,
           "motion": "idle-bob"
@@ -3204,7 +3204,7 @@
         {
           "id": "ram_hero_34",
           "sprite": "img/sprites/ram_hero.webp",
-          "x": 34,
+          "x": 38,
           "y": 90,
           "scale": 0.94,
           "motion": "breathe",
@@ -3217,16 +3217,16 @@
               "scale": 1,
               "glow": "arrow"
             }
-          ]
+          ],
+          "z": 3
         },
         {
           "id": "hanuman_happy_60",
           "sprite": "img/sprites/hanuman_happy.webp",
-          "x": 60,
+          "x": 18,
           "y": 90,
           "scale": 0.8,
           "motion": "idle-bob",
-          "flip": true,
           "frames": [
             {
               "atMs": 1200,
@@ -3759,7 +3759,7 @@
         {
           "id": "ram_hero_24",
           "sprite": "img/sprites/ram_hero.webp",
-          "x": 24,
+          "x": 20,
           "y": 90,
           "scale": 0.88,
           "motion": "idle-bob",
@@ -3768,7 +3768,7 @@
         {
           "id": "hanuman_happy_64",
           "sprite": "img/sprites/hanuman_happy.webp",
-          "x": 64,
+          "x": 70,
           "y": 90,
           "scale": 0.78,
           "motion": "bounce",
@@ -3777,7 +3777,7 @@
         {
           "id": "fawn_cute_80",
           "sprite": "img/sprites/fawn_cute.webp",
-          "x": 80,
+          "x": 84,
           "y": 88,
           "scale": 0.56,
           "motion": "hop"
@@ -3861,16 +3861,15 @@
         {
           "id": "hanuman_happy_46",
           "sprite": "img/sprites/hanuman_happy.webp",
-          "x": 46,
-          "y": 90,
+          "x": 68,
+          "y": 86,
           "scale": 0.84,
-          "motion": "wave",
-          "flip": true
+          "motion": "wave"
         },
         {
           "id": "fawn_cute_68",
           "sprite": "img/sprites/fawn_cute.webp",
-          "x": 68,
+          "x": 84,
           "y": 88,
           "scale": 0.62,
           "motion": "hop"
@@ -3955,7 +3954,7 @@
         {
           "id": "ram_hero_26",
           "sprite": "img/sprites/ram_hero.webp",
-          "x": 26,
+          "x": 22,
           "y": 90,
           "scale": 0.88,
           "motion": "wave"
@@ -3964,14 +3963,14 @@
           "id": "fawn_cute_50",
           "sprite": "img/sprites/fawn_cute.webp",
           "x": 50,
-          "y": 88,
+          "y": 80,
           "scale": 0.62,
           "motion": "enter-right"
         },
         {
           "id": "hanuman_happy_70",
           "sprite": "img/sprites/hanuman_happy.webp",
-          "x": 70,
+          "x": 78,
           "y": 90,
           "scale": 0.8,
           "motion": "hop",

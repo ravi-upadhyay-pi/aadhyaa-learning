@@ -1,0 +1,126 @@
+.layer {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.hotspot {
+  position: absolute;
+  width: clamp(44px, 4.6vw, 52px);
+  height: clamp(44px, 4.6vw, 52px);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  transition: transform 0.16s ease;
+}
+
+.hotspot:active {
+  transform: translate(-50%, -50%) scale(0.92);
+}
+
+.ring {
+  width: 68%;
+  height: 68%;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 244, 198, 0.34);
+  background: radial-gradient(circle, rgba(255, 236, 168, 0.12) 0%, transparent 72%);
+  box-shadow: 0 0 10px rgba(255, 226, 138, 0.18);
+  transition: opacity 0.25s ease, transform 0.25s ease, border-color 0.25s ease;
+}
+
+.invited .ring {
+  animation: invitePulse 2.4s ease-in-out infinite;
+}
+
+.found .ring {
+  border-color: rgba(255, 226, 138, 0.9);
+  background: radial-gradient(circle, rgba(255, 226, 138, 0.2) 0%, transparent 74%);
+  box-shadow: 0 0 0 1.5px rgba(12, 18, 32, 0.4), 0 0 12px rgba(255, 226, 138, 0.6);
+  animation: none;
+}
+
+.star {
+  position: absolute;
+  font-size: 16px;
+  color: #ffe28a;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.72);
+  pointer-events: none;
+  animation: starTwinkle 2.8s ease-in-out infinite;
+}
+
+.pop .ring {
+  animation: tapRipple 500ms ease-out;
+}
+
+.countPill {
+  position: absolute;
+  top: calc(62px + env(safe-area-inset-top, 0px));
+  right: calc(16px + env(safe-area-inset-right, 0px));
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 226, 138, 0.58);
+  background: rgba(12, 18, 32, 0.72);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: #ffe28a;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+}
+
+@media (max-aspect-ratio: 3/4) {
+  .countPill {
+    top: 8px;
+    right: 10px;
+  }
+}
+
+@keyframes invitePulse {
+  0%, 100% {
+    opacity: 0.34;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 0.78;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes starTwinkle {
+  0%, 100% {
+    opacity: 0.65;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.14);
+  }
+}
+
+@keyframes tapRipple {
+  0% {
+    transform: scale(0.86);
+    border-color: rgba(255, 250, 214, 0.96);
+    box-shadow: 0 0 0 0 rgba(255, 226, 138, 0.7);
+  }
+  100% {
+    transform: scale(1.55);
+    border-color: rgba(255, 226, 138, 0);
+    box-shadow: 0 0 0 18px rgba(255, 226, 138, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .invited .ring,
+  .star,
+  .pop .ring {
+    animation: none;
+  }
+}

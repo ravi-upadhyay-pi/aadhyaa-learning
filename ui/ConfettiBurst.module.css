@@ -1,0 +1,72 @@
+.layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 80;
+}
+
+.piece {
+  position: absolute;
+  top: -12%;
+  display: block;
+}
+
+.squares {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  box-shadow: 0 2px 5px rgba(18, 30, 52, 0.2);
+}
+
+.stars {
+  width: 22px;
+  height: 22px;
+  clip-path: polygon(
+    50% 0%,
+    61% 35%,
+    98% 35%,
+    68% 57%,
+    79% 91%,
+    50% 70%,
+    21% 91%,
+    32% 57%,
+    2% 35%,
+    39% 35%
+  );
+  background: linear-gradient(155deg, #fff9d6 0%, #ffd24d 58%, #f09a1e 100%);
+  filter: drop-shadow(0 2px 4px rgba(138, 78, 12, 0.35));
+}
+
+.once {
+  animation: confettiOnce 0.95s ease-out forwards;
+}
+
+.loop {
+  animation: confettiLoop 2.4s ease-in infinite;
+}
+
+@keyframes confettiOnce {
+  0% {
+    transform: translateY(0) translateX(0) rotate(0deg) scale(0.9);
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(92vh) translateX(var(--drift, 0px)) rotate(320deg) scale(0.7);
+    opacity: 0;
+  }
+}
+
+@keyframes confettiLoop {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(115vh) rotate(360deg);
+    opacity: 0.2;
+  }
+}

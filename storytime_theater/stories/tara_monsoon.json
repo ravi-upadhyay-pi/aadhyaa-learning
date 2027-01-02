@@ -1,0 +1,448 @@
+{
+  "schema_version": 3,
+  "id": "tara_monsoon",
+  "title": "Tara and the Paper Boat Monsoon",
+  "art_style": "gouache",
+  "art_style_label": "Gouache Watercolor",
+  "duration_label": "2 min",
+  "theme_accent": "#2e8b7a",
+  "ribbon_tint": "#0f2029",
+  "cover_image": "img/tara_monsoon/cover.webp",
+  "music_track": "audio/music/tara_monsoon.mp3",
+  "finale_line": "Tip-tap, puddle-splash — what a wondrous voyage with Tara and Pippi!",
+  "finale_audio_key": "tara_monsoon/finale",
+  "scenes": [
+    {
+      "id": "s1",
+      "title": "First Raindrop",
+      "image": "img/tara_monsoon/s1.webp",
+      "alt": "Tara folding a coral-and-cream paper star boat on a warm terracotta veranda as monsoon rain taps mango leaves",
+      "audio_key": "tara_monsoon/s1",
+      "duration_ms": 11973,
+      "camera": {
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": -1.5,
+        "endY": -1,
+        "focalX": 46,
+        "focalY": 48,
+        "durationMs": 14173
+      },
+      "atmosphere": "rain_ripples",
+      "phrases": [
+        {
+          "id": "p1",
+          "speaker": "Narrator",
+          "text": "Plink! One fat silver raindrop tapped the mango leaf outside. Then two, then ten, then a whole silver curtain of monsoon rain!",
+          "startMs": 0,
+          "endMs": 7867
+        },
+        {
+          "id": "p2",
+          "speaker": "Tara",
+          "text": "Look, Amma! Fold the corners tight — my star-boat is ready for the sea!",
+          "startMs": 8147,
+          "endMs": 11973
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "mango_leaf",
+          "label": "Mango leaf raindrop",
+          "x": 27,
+          "y": 29,
+          "r": 8,
+          "reaction": "water_ripple",
+          "foley": "waterRipple"
+        },
+        {
+          "id": "star_boat",
+          "label": "Paper star-boat",
+          "x": 49,
+          "y": 71,
+          "r": 9,
+          "reaction": "paper_rustle",
+          "foley": "paperRustle"
+        },
+        {
+          "id": "brass_lamp",
+          "label": "Brass veranda lamp",
+          "x": 76,
+          "y": 27,
+          "r": 8,
+          "reaction": "glow_pulse",
+          "foley": "chimeWarm"
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "title": "Silver Stream",
+      "image": "img/tara_monsoon/s2.webp",
+      "alt": "Tara in her mustard raincoat and red boots watching her paper boat ride sparkling ripples down the mossy garden stream",
+      "audio_key": "tara_monsoon/s2",
+      "duration_ms": 9991,
+      "camera": {
+        "startScale": 1.04,
+        "endScale": 1.08,
+        "startX": -1.5,
+        "startY": 0,
+        "endX": 2.5,
+        "endY": 0,
+        "focalX": 54,
+        "focalY": 50,
+        "durationMs": 12191
+      },
+      "atmosphere": "rain_ripples",
+      "phrases": [
+        {
+          "id": "p1",
+          "speaker": "Narrator",
+          "text": "Rainwater raced along the mossy garden edge like a shiny ribbon river.",
+          "startMs": 0,
+          "endMs": 4464
+        },
+        {
+          "id": "p2",
+          "speaker": "Tara",
+          "text": "Down you go, little boat! Don't wobble!",
+          "startMs": 4744,
+          "endMs": 6950
+        },
+        {
+          "id": "p3",
+          "speaker": "Refrain",
+          "text": "Tip-tap, puddle-splash — sail, little boat, sail!",
+          "isRefrain": true,
+          "startMs": 7230,
+          "endMs": 9991
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "red_boots",
+          "label": "Tara's red rain boots",
+          "x": 29,
+          "y": 59,
+          "r": 8,
+          "reaction": "water_ripple",
+          "foley": "splash"
+        },
+        {
+          "id": "marigold",
+          "label": "Floating marigold blossom",
+          "x": 43,
+          "y": 60,
+          "r": 7,
+          "reaction": "petal_burst",
+          "foley": "tapPop"
+        },
+        {
+          "id": "star_boat",
+          "label": "Sailing paper star-boat",
+          "x": 58,
+          "y": 62,
+          "r": 9,
+          "reaction": "water_ripple",
+          "foley": "waterRipple"
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "title": "The Stowaway",
+      "image": "img/tara_monsoon/s3.webp",
+      "alt": "Plump emerald frog Pippi wearing a purple lotus petal hat hopping onto Tara's paper boat under a giant green leaf",
+      "audio_key": "tara_monsoon/s3",
+      "duration_ms": 12002,
+      "camera": {
+        "startScale": 1.02,
+        "endScale": 1.08,
+        "startX": 1,
+        "startY": 0,
+        "endX": -1,
+        "endY": -1,
+        "focalX": 54,
+        "focalY": 48,
+        "durationMs": 14202
+      },
+      "atmosphere": "rain_ripples",
+      "phrases": [
+        {
+          "id": "p1",
+          "speaker": "Narrator",
+          "text": "Under a giant elephant-ear leaf, two round golden eyes blinked awake.",
+          "startMs": 0,
+          "endMs": 3985
+        },
+        {
+          "id": "p2",
+          "speaker": "Pippi",
+          "text": "Ribbit-whoa! Is this the express boat to the lily pond? Room for one tiny captain!",
+          "startMs": 4265,
+          "endMs": 8959
+        },
+        {
+          "id": "p3",
+          "speaker": "Refrain",
+          "text": "Tip-tap, puddle-splash — sail, little boat, sail!",
+          "isRefrain": true,
+          "startMs": 9239,
+          "endMs": 12002
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "elephant_leaf",
+          "label": "Giant elephant-ear leaf",
+          "x": 69,
+          "y": 20,
+          "r": 9,
+          "reaction": "water_ripple",
+          "foley": "waterRipple"
+        },
+        {
+          "id": "pippi_hat",
+          "label": "Pippi the frog",
+          "x": 66,
+          "y": 62,
+          "r": 8,
+          "reaction": "water_ripple",
+          "foley": "frogRibbit"
+        },
+        {
+          "id": "star_boat",
+          "label": "Coral star-boat",
+          "x": 53,
+          "y": 72,
+          "r": 9,
+          "reaction": "glow_pulse",
+          "foley": "chimeWarm"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "title": "Stepping-Stone Rapids",
+      "image": "img/tara_monsoon/s4.webp",
+      "alt": "Three mossy stepping stones swirling in the sparkling garden stream as Tara guides Captain Pippi and the paper boat",
+      "audio_key": "tara_monsoon/s4",
+      "duration_ms": 11757,
+      "camera": {
+        "startScale": 1,
+        "endScale": 1.05,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": -1,
+        "focalX": 46,
+        "focalY": 50,
+        "durationMs": 13957
+      },
+      "atmosphere": "rain_ripples",
+      "phrases": [
+        {
+          "id": "p1",
+          "speaker": "Narrator",
+          "text": "Ahead, three smooth mossy stones made the little stream swirl and spin!",
+          "startMs": 0,
+          "endMs": 4243
+        },
+        {
+          "id": "p2",
+          "speaker": "Tara",
+          "text": "Steady, Captain Pippi! Let's guide the boat past one, two, three stones!",
+          "startMs": 4523,
+          "endMs": 8715
+        },
+        {
+          "id": "p3",
+          "speaker": "Refrain",
+          "text": "Tip-tap, puddle-splash — sail, little boat, sail!",
+          "isRefrain": true,
+          "startMs": 8995,
+          "endMs": 11757
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "stone_1",
+          "label": "First mossy stone",
+          "x": 33,
+          "y": 70,
+          "r": 8,
+          "reaction": "water_ripple",
+          "foley": "marimba",
+          "pitchStep": 0,
+          "countGroup": "stones"
+        },
+        {
+          "id": "stone_2",
+          "label": "Second mossy stone",
+          "x": 54,
+          "y": 72,
+          "r": 8,
+          "reaction": "water_ripple",
+          "foley": "marimba",
+          "pitchStep": 1,
+          "countGroup": "stones"
+        },
+        {
+          "id": "stone_3",
+          "label": "Third mossy stone",
+          "x": 74,
+          "y": 69,
+          "r": 8,
+          "reaction": "water_ripple",
+          "foley": "marimba",
+          "pitchStep": 2,
+          "countGroup": "stones"
+        }
+      ],
+      "word_sparkle": {
+        "en": "Boat",
+        "kn": "ದೋಣಿ",
+        "audio_en": "word/boat_en"
+      }
+    },
+    {
+      "id": "s5",
+      "title": "The Puddle Mirror",
+      "image": "img/tara_monsoon/s5.webp",
+      "alt": "Golden sunbeams breaking through monsoon clouds, turning the courtyard puddle into a mirror of marigolds and sky",
+      "audio_key": "tara_monsoon/s5",
+      "duration_ms": 14535,
+      "camera": {
+        "startScale": 1.06,
+        "endScale": 1,
+        "startX": 0,
+        "startY": -1,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 66,
+        "durationMs": 16735
+      },
+      "atmosphere": "sunbreak_motes",
+      "phrases": [
+        {
+          "id": "p1",
+          "speaker": "Narrator",
+          "text": "Suddenly, the monsoon clouds parted like velvet curtains — and warm golden sunbeams spilled through. The whole rain-puddle turned into an upside-down mirror of sky, marigolds, and glowing gold!",
+          "startMs": 0,
+          "endMs": 11197
+        },
+        {
+          "id": "p2",
+          "speaker": "Pippi",
+          "text": "Thank you for the grandest voyage, Tara! Ribbit-goodbye!",
+          "startMs": 11477,
+          "endMs": 14535
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "marigold_canopy",
+          "label": "Marigold blossoms",
+          "x": 18,
+          "y": 18,
+          "r": 9,
+          "reaction": "petal_burst",
+          "foley": "starBell"
+        },
+        {
+          "id": "star_boat",
+          "label": "Mirror puddle and star-boat",
+          "x": 54,
+          "y": 70,
+          "r": 9,
+          "reaction": "water_ripple",
+          "foley": "harp"
+        },
+        {
+          "id": "pippi_bow",
+          "label": "Bowing Pippi on lily pad",
+          "x": 78,
+          "y": 68,
+          "r": 8,
+          "reaction": "glow_pulse",
+          "foley": "frogRibbit"
+        }
+      ]
+    },
+    {
+      "id": "s6",
+      "title": "Warm Veranda & Stars",
+      "image": "img/tara_monsoon/s6.webp",
+      "alt": "Tara wrapped in a patchwork quilt beside Amma with steaming terracotta cups while the paper boat dries by twilight fireflies",
+      "audio_key": "tara_monsoon/s6",
+      "duration_ms": 16173,
+      "camera": {
+        "startScale": 1,
+        "endScale": 1.05,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": -0.8,
+        "focalX": 48,
+        "focalY": 46,
+        "durationMs": 18373
+      },
+      "atmosphere": "gold_fireflies",
+      "phrases": [
+        {
+          "id": "p1",
+          "speaker": "Narrator",
+          "text": "Back on the warm veranda, Tara tucked her toes under a patchwork quilt beside Amma.",
+          "startMs": 0,
+          "endMs": 4990
+        },
+        {
+          "id": "p2",
+          "speaker": "Amma",
+          "text": "Two cups of steaming spiced milk — and a dry windowsill for one very brave paper boat.",
+          "startMs": 5270,
+          "endMs": 10149
+        },
+        {
+          "id": "p3",
+          "speaker": "Narrator",
+          "text": "Outside, twilight fireflies winked goodnight, whispering softly: sail, little boat, sail.",
+          "startMs": 10429,
+          "endMs": 16173
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "fireflies",
+          "label": "Twilight fireflies",
+          "x": 22,
+          "y": 28,
+          "r": 8,
+          "reaction": "glow_pulse",
+          "foley": "starBell"
+        },
+        {
+          "id": "clay_cups",
+          "label": "Steaming spiced milk cups",
+          "x": 41,
+          "y": 54,
+          "r": 8,
+          "reaction": "steam_curl",
+          "foley": "kettleSteam"
+        },
+        {
+          "id": "windowsill_boat",
+          "label": "Dry star-boat on windowsill",
+          "x": 76,
+          "y": 55,
+          "r": 8,
+          "reaction": "star_chime",
+          "foley": "starBell"
+        }
+      ]
+    }
+  ]
+}

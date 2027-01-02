@@ -1,0 +1,461 @@
+{
+  "schema_version": 3,
+  "id": "bram_kite",
+  "title": "Bram and the Cloud-Catcher's Kite",
+  "art_style": "cut_paper",
+  "art_style_label": "Cut-Paper Diorama",
+  "duration_label": "2 min",
+  "theme_accent": "#e06d44",
+  "ribbon_tint": "#1b2230",
+  "cover_image": "img/bram_kite/cover.webp",
+  "music_track": "audio/music/bram_kite.mp3",
+  "finale_line": "Up, up, tug the string — thank you for helping Bram and Sora dance with the wind!",
+  "finale_audio_key": "bram_kite/finale",
+  "scenes": [
+    {
+      "id": "s1",
+      "title": "The Round-Window Workshop",
+      "image": "img/bram_kite/s1.webp",
+      "alt": "Red panda Bram in a sunlit cut-paper attic tying a golden bow onto his coral diamond kite by a round window",
+      "audio_key": "bram_kite/s1",
+      "duration_ms": 14168,
+      "camera": {
+        "startScale": 1,
+        "endScale": 1.06,
+        "startX": 0,
+        "startY": 0,
+        "endX": 1,
+        "endY": -0.5,
+        "focalX": 48,
+        "focalY": 46,
+        "durationMs": 16368
+      },
+      "atmosphere": "paper_breeze",
+      "phrases": [
+        {
+          "id": "p1",
+          "speaker": "Narrator",
+          "text": "High in a crooked cedar attic, crisp paper scraps fluttered like confetti.",
+          "startMs": 0,
+          "endMs": 4239
+        },
+        {
+          "id": "p2",
+          "speaker": "Bram",
+          "text": "One last golden bow — tie it snug! Today's breeze is the very best kind!",
+          "startMs": 4519,
+          "endMs": 8926
+        },
+        {
+          "id": "p3",
+          "speaker": "Narrator",
+          "text": "Bram held up his diamond kite, glowing like a tiny paper lantern in the morning sun.",
+          "startMs": 9206,
+          "endMs": 14168
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "wooden_spool",
+          "label": "Wooden kite spool",
+          "x": 19,
+          "y": 59,
+          "r": 8,
+          "reaction": "paper_rustle",
+          "foley": "woodTap"
+        },
+        {
+          "id": "diamond_kite",
+          "label": "Coral diamond kite",
+          "x": 31,
+          "y": 49,
+          "r": 9,
+          "reaction": "paper_rustle",
+          "foley": "paperRustle"
+        },
+        {
+          "id": "round_window",
+          "label": "Paper bird in round window",
+          "x": 82,
+          "y": 25,
+          "r": 8,
+          "reaction": "bird_flutter",
+          "foley": "chimeWarm"
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "title": "Meadow of Whistling Grass",
+      "image": "img/bram_kite/s2.webp",
+      "alt": "Bram running across rolling cut-paper clover hills flying his diamond kite high above a distant ridge windmill",
+      "audio_key": "bram_kite/s2",
+      "duration_ms": 9030,
+      "camera": {
+        "startScale": 1.04,
+        "endScale": 1.08,
+        "startX": 0,
+        "startY": 1,
+        "endX": 0,
+        "endY": -2,
+        "focalX": 48,
+        "focalY": 42,
+        "durationMs": 11230
+      },
+      "atmosphere": "paper_breeze",
+      "phrases": [
+        {
+          "id": "p1",
+          "speaker": "Narrator",
+          "text": "Out on Clover Ridge, green paper hills rolled all the way to the sea.",
+          "startMs": 0,
+          "endMs": 3870
+        },
+        {
+          "id": "p2",
+          "speaker": "Bram",
+          "text": "Run fast, paws! Catch the gust!",
+          "startMs": 4150,
+          "endMs": 6295
+        },
+        {
+          "id": "p3",
+          "speaker": "Refrain",
+          "text": "Up, up, tug the string — dance with the wind!",
+          "isRefrain": true,
+          "startMs": 6575,
+          "endMs": 9030
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "windmill",
+          "label": "Paper ridge windmill",
+          "x": 15,
+          "y": 42,
+          "r": 8,
+          "reaction": "wind_gust",
+          "foley": "woodTap"
+        },
+        {
+          "id": "dandelion",
+          "label": "Dandelion puff",
+          "x": 47,
+          "y": 70,
+          "r": 8,
+          "reaction": "petal_burst",
+          "foley": "tapPop"
+        },
+        {
+          "id": "soaring_kite",
+          "label": "Soaring diamond kite",
+          "x": 67,
+          "y": 22,
+          "r": 9,
+          "reaction": "wind_gust",
+          "foley": "windWhoosh"
+        }
+      ],
+      "word_sparkle": {
+        "en": "Kite",
+        "kn": "ಗಾಳಿಪಟ",
+        "audio_en": "word/kite_en"
+      }
+    },
+    {
+      "id": "s3",
+      "title": "Sniffle in the Cedar",
+      "image": "img/bram_kite/s3.webp",
+      "alt": "Tiny cotton-paper cloudlet Sora gently snagged on a cedar pinecone while Bram looks up with his kite spool",
+      "audio_key": "bram_kite/s3",
+      "duration_ms": 14216,
+      "camera": {
+        "startScale": 1.04,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 1.5,
+        "endX": -1,
+        "endY": -1.5,
+        "focalX": 58,
+        "focalY": 38,
+        "durationMs": 16416
+      },
+      "atmosphere": "paper_breeze",
+      "phrases": [
+        {
+          "id": "p1",
+          "speaker": "Narrator",
+          "text": "High in the tallest cedar, the kite looped once — and stopped at a tiny hiccup!",
+          "startMs": 0,
+          "endMs": 4100
+        },
+        {
+          "id": "p2",
+          "speaker": "Sora",
+          "text": "Hic! Oh dear... my fluffy corner snagged on this tickly pinecone, and the big clouds floated on without me!",
+          "startMs": 4380,
+          "endMs": 10583
+        },
+        {
+          "id": "p3",
+          "speaker": "Bram",
+          "text": "Don't worry, little cloud — my kite ribbons are coming right up!",
+          "startMs": 10863,
+          "endMs": 14216
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "diamond_kite",
+          "label": "Hovering diamond kite",
+          "x": 49,
+          "y": 21,
+          "r": 8,
+          "reaction": "paper_rustle",
+          "foley": "chimeWarm"
+        },
+        {
+          "id": "snagged_sora",
+          "label": "Snagged cloudlet Sora",
+          "x": 72,
+          "y": 31,
+          "r": 8,
+          "reaction": "glow_pulse",
+          "foley": "bubblePop"
+        },
+        {
+          "id": "pinecone",
+          "label": "Tickly cedar pinecone",
+          "x": 81,
+          "y": 45,
+          "r": 7,
+          "reaction": "paper_rustle",
+          "foley": "paperRustle"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "title": "The Three Paper Gusts",
+      "image": "img/bram_kite/s4.webp",
+      "alt": "Bram guiding his kite ribbons beneath Sora as three scrolled paper wind swirls shimmer across the cerulean sky",
+      "audio_key": "bram_kite/s4",
+      "duration_ms": 10751,
+      "camera": {
+        "startScale": 1.03,
+        "endScale": 1.07,
+        "startX": -1.5,
+        "startY": 0,
+        "endX": 1.5,
+        "endY": -0.5,
+        "focalX": 50,
+        "focalY": 42,
+        "durationMs": 12951
+      },
+      "atmosphere": "paper_breeze",
+      "phrases": [
+        {
+          "id": "p1",
+          "speaker": "Narrator",
+          "text": "Bram steered the long ribbon tail right under Sora like a soft silk hammock.",
+          "startMs": 0,
+          "endMs": 4369
+        },
+        {
+          "id": "p2",
+          "speaker": "Bram",
+          "text": "Ready, breeze? One gentle puff, two gentle puffs, three!",
+          "startMs": 4649,
+          "endMs": 8016
+        },
+        {
+          "id": "p3",
+          "speaker": "Refrain",
+          "text": "Up, up, tug the string — dance with the wind!",
+          "isRefrain": true,
+          "startMs": 8296,
+          "endMs": 10751
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "gust_1",
+          "label": "First paper breeze",
+          "x": 29,
+          "y": 32,
+          "r": 8,
+          "reaction": "wind_gust",
+          "foley": "windWhoosh",
+          "pitchStep": 0,
+          "countGroup": "gusts"
+        },
+        {
+          "id": "gust_2",
+          "label": "Second paper breeze",
+          "x": 53,
+          "y": 21,
+          "r": 8,
+          "reaction": "wind_gust",
+          "foley": "windWhoosh",
+          "pitchStep": 1,
+          "countGroup": "gusts"
+        },
+        {
+          "id": "gust_3",
+          "label": "Third paper breeze",
+          "x": 72,
+          "y": 33,
+          "r": 8,
+          "reaction": "wind_gust",
+          "foley": "windWhoosh",
+          "pitchStep": 2,
+          "countGroup": "gusts"
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "title": "Apricot Sky Parade",
+      "image": "img/bram_kite/s5.webp",
+      "alt": "Happy Sora gliding beside the diamond kite with white origami swallows swooping across a warm apricot sky",
+      "audio_key": "bram_kite/s5",
+      "duration_ms": 15007,
+      "camera": {
+        "startScale": 1.08,
+        "endScale": 1,
+        "startX": 0,
+        "startY": -1,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 38,
+        "durationMs": 17207
+      },
+      "atmosphere": "sunset_petals",
+      "phrases": [
+        {
+          "id": "p1",
+          "speaker": "Narrator",
+          "text": "Pop! Free at last, Sora puffed wide and rosy in the warm apricot afternoon!",
+          "startMs": 0,
+          "endMs": 5081
+        },
+        {
+          "id": "p2",
+          "speaker": "Sora",
+          "text": "Wheee! Look at us racing the swallows — thank you, kite-friend!",
+          "startMs": 5361,
+          "endMs": 9050
+        },
+        {
+          "id": "p3",
+          "speaker": "Narrator",
+          "text": "Side by side, paper kite and happy cloud painted golden sunbeams across the whole valley.",
+          "startMs": 9330,
+          "endMs": 15007
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "happy_sora",
+          "label": "Happy cloudlet Sora",
+          "x": 48,
+          "y": 32,
+          "r": 8,
+          "reaction": "glow_pulse",
+          "foley": "harp"
+        },
+        {
+          "id": "diamond_kite",
+          "label": "Soaring diamond kite",
+          "x": 60,
+          "y": 23,
+          "r": 8,
+          "reaction": "wind_gust",
+          "foley": "windWhoosh"
+        },
+        {
+          "id": "origami_birds",
+          "label": "Origami swallows",
+          "x": 81,
+          "y": 25,
+          "r": 9,
+          "reaction": "bird_flutter",
+          "foley": "chimeWarm"
+        }
+      ]
+    },
+    {
+      "id": "s6",
+      "title": "Lanterns on Cedar Hill",
+      "image": "img/bram_kite/s6.webp",
+      "alt": "Bram walking home across slate-blue dusk hills toward glowing cottage windows as Sora waves from the night sky",
+      "audio_key": "bram_kite/s6",
+      "duration_ms": 14981,
+      "camera": {
+        "startScale": 1,
+        "endScale": 1.04,
+        "startX": 0,
+        "startY": 0,
+        "endX": -1,
+        "endY": 0,
+        "focalX": 52,
+        "focalY": 46,
+        "durationMs": 17181
+      },
+      "atmosphere": "stardust_swirl",
+      "phrases": [
+        {
+          "id": "p1",
+          "speaker": "Narrator",
+          "text": "As dusk folded the hills in soft slate-blue paper, warm amber windows blinked awake below.",
+          "startMs": 0,
+          "endMs": 5708
+        },
+        {
+          "id": "p2",
+          "speaker": "Sora",
+          "text": "Goodnight, Bram! Look up whenever the wind sings!",
+          "startMs": 5988,
+          "endMs": 8898
+        },
+        {
+          "id": "p3",
+          "speaker": "Narrator",
+          "text": "Bram wound his kite snug against his chest, feeling a single cool silver mist-kiss on his nose.",
+          "startMs": 9178,
+          "endMs": 14981
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "waving_sora",
+          "label": "Waving cloudlet Sora",
+          "x": 37,
+          "y": 26,
+          "r": 8,
+          "reaction": "glow_pulse",
+          "foley": "chimeWarm"
+        },
+        {
+          "id": "carried_kite",
+          "label": "Bram's diamond kite",
+          "x": 61,
+          "y": 37,
+          "r": 8,
+          "reaction": "paper_rustle",
+          "foley": "paperRustle"
+        },
+        {
+          "id": "cottages",
+          "label": "Glowing hillside cottages",
+          "x": 75,
+          "y": 56,
+          "r": 8,
+          "reaction": "star_chime",
+          "foley": "starBell"
+        }
+      ]
+    }
+  ]
+}

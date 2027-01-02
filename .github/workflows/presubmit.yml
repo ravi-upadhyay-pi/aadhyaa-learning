@@ -1,0 +1,63 @@
+# Runs Weld build and tests (including headless Chrome browser tests) on PRs and main,
+# and deploys GitHub Pages on pushes to main so PRs reuse main's graph snapshot and REAPI cache.
+name: Presubmit
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  weld:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ravi-upadhyay-pi/setup-ci/weld@main
+        env:
+          POST_JOB_STATUS: ${{ job.status }}
+      - name: Build and test with Weld
+        # Point browser-mode tests at preinstalled Chrome.
+        env:
+          ROLLDOWN_BROWSER: google-chrome
+        run: |
+          weld build //...
+          weld test //...
+      - name: Stage Pages artifact
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          out="$(weld build //:site --show-outputs | awk '$1 == "//:site" {print $2; exit}')"
+          test -n "$out"
+          rm -rf "${{ runner.temp }}/pages_site"
+          mkdir -p "${{ runner.temp }}/pages_site"
+          cp -RL "$out/." "${{ runner.temp }}/pages_site/"
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          name: github-pages-site
+          path: ${{ runner.temp }}/pages_site
+          include-hidden-files: true
+  deploy-pages:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: weld
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: pages
+      cancel-in-progress: true
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: github-pages-site
+          path: ${{ runner.temp }}/pages_site
+      - name: Deploy to gh-pages
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd "${{ runner.temp }}/pages_site"
+          git init -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Deploy site from ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages

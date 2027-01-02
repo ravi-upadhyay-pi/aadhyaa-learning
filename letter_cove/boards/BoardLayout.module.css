@@ -1,0 +1,120 @@
+.board {
+  width: 100%;
+  max-width: 960px;
+  max-height: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(16px, 2.8vh, 28px);
+}
+
+.tileTray {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 1.8vw, 22px);
+  padding: clamp(10px, 1.4vh, 16px) clamp(14px, 2vw, 24px);
+  border-radius: var(--ui-radius-lg);
+  background: rgba(255, 247, 230, 0.36);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border: 2px solid rgba(255, 253, 245, 0.55);
+  box-shadow: 0 12px 26px rgba(18, 30, 52, 0.22);
+}
+
+.wordStage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(18px, 3vw, 36px);
+}
+
+.clueCard {
+  width: clamp(168px, 23vw, 240px);
+  height: clamp(168px, 23vw, 240px);
+  flex: none;
+}
+
+.trainSlots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 1.4vw, 18px);
+  padding: clamp(14px, 2vh, 22px) clamp(18px, 2.4vw, 28px);
+  border-radius: var(--ui-radius-lg);
+  border: 4px solid var(--ui-cream);
+  background: linear-gradient(180deg, #e5b77c 0%, #c88e4e 100%);
+  box-shadow: 0 8px 0 var(--ui-wood-dark), 0 16px 32px rgba(48, 25, 8, 0.34);
+}
+
+.letterSlot {
+  position: relative;
+  width: clamp(78px, 10.5vw, 108px);
+  height: clamp(86px, 11.5vw, 118px);
+  border-radius: var(--ui-radius-md);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border: 4px dashed rgba(91, 58, 34, 0.45);
+  background: rgba(255, 253, 245, 0.72);
+  color: var(--ui-ink);
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.letterSlot[data-slot-state="empty"] {
+  border-style: dashed;
+  border-color: rgba(91, 58, 34, 0.42);
+  background: rgba(255, 253, 245, 0.56);
+}
+
+.letterSlot[data-slot-state="current"] {
+  border-style: dashed;
+  border-color: var(--ui-gold);
+  background: #fffbeb;
+  box-shadow: 0 0 0 5px rgba(251, 191, 36, 0.42);
+  animation: slotPulse 1.4s ease-in-out infinite;
+}
+
+.letterSlot[data-slot-state="filled"] {
+  border-style: solid;
+  border-color: var(--ui-cream);
+  background: linear-gradient(180deg, #fffdf7 0%, #f8e2bd 100%);
+  box-shadow: 0 5px 0 var(--ui-wood-dark), 0 10px 18px rgba(48, 25, 8, 0.2);
+}
+
+.letterSlot[data-slot-state="solved"] {
+  border-style: solid;
+  border-color: var(--ui-emerald);
+  background: linear-gradient(180deg, #f0fdf4 0%, #dcfce7 100%);
+  box-shadow: 0 0 0 5px rgba(34, 197, 94, 0.35), 0 5px 0 var(--ui-emerald-deep);
+}
+
+.slotDot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: rgba(148, 96, 44, 0.42);
+}
+
+.slotQ {
+  font-size: clamp(36px, 5vw, 52px);
+  font-weight: 900;
+  line-height: 1;
+  color: var(--ui-gold-deep);
+}
+
+@keyframes slotPulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}

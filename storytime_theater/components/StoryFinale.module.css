@@ -1,0 +1,111 @@
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  overflow-y: auto;
+  background: rgba(8, 12, 22, 0.48);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  animation: finaleFade 380ms ease;
+}
+
+.card {
+  width: 100%;
+  max-width: 460px;
+  padding: 28px 24px 24px;
+  border-radius: 26px;
+  border: 2px solid rgba(255, 228, 148, 0.56);
+  background: linear-gradient(180deg, rgba(24, 28, 42, 0.94) 0%, rgba(12, 16, 28, 0.96) 100%);
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.5);
+  text-align: center;
+  color: #fffdf5;
+}
+
+.starBurst {
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 10px;
+  filter: drop-shadow(0 0 18px rgba(255, 212, 92, 0.65));
+  animation: starPop 520ms cubic-bezier(0.22, 1.45, 0.44, 1);
+}
+
+.title {
+  margin: 0 0 8px;
+  font-size: clamp(22px, 3vw, 28px);
+  font-weight: 900;
+  color: #fffdf5;
+}
+
+.line {
+  margin: 0 0 12px;
+  font-size: 15.5px;
+  line-height: 1.45;
+  color: rgba(255, 245, 214, 0.88);
+}
+
+.wonders {
+  display: inline-block;
+  margin: 0 0 20px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 226, 138, 0.42);
+  background: rgba(255, 226, 138, 0.14);
+  font-size: 14px;
+  font-weight: 800;
+  color: #ffe28a;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.primaryBtn,
+.secondaryBtn {
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 800;
+  transition: transform 0.14s ease;
+}
+
+.primaryBtn:active,
+.secondaryBtn:active {
+  transform: scale(0.95);
+}
+
+.primaryBtn {
+  border: 2px solid #fff3c4;
+  background: linear-gradient(180deg, #ffd466 0%, #ea9f26 100%);
+  color: #2b1806;
+}
+
+.secondaryBtn {
+  border: 1.5px solid rgba(255, 250, 236, 0.34);
+  background: rgba(255, 253, 245, 0.12);
+  color: #fffdf5;
+}
+
+@keyframes finaleFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes starPop {
+  from {
+    transform: scale(0.45) rotate(-18deg);
+  }
+  to {
+    transform: scale(1) rotate(0deg);
+  }
+}

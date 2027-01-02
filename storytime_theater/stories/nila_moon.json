@@ -1,0 +1,464 @@
+{
+  "schema_version": 3,
+  "id": "nila_moon",
+  "title": "Nila and the Moon's Lost Lullaby",
+  "art_style": "woodblock_gold",
+  "art_style_label": "Midnight Gold-Leaf",
+  "duration_label": "2 min",
+  "theme_accent": "#d4a44a",
+  "ribbon_tint": "#0b1229",
+  "cover_image": "img/nila_moon/cover.webp",
+  "music_track": "audio/music/nila_moon.mp3",
+  "finale_line": "Hush-a-hush, shimmer-low — sweet dreams beneath Grandpa Moon's silver glow.",
+  "finale_audio_key": "nila_moon/finale",
+  "scenes": [
+    {
+      "id": "s1",
+      "title": "The Quiet Banyan Hollow",
+      "image": "img/nila_moon/s1.webp",
+      "alt": "Little snow owl Nila and firefly Kavi looking up from a banyan hollow at smiling golden Grandpa Moon",
+      "audio_key": "nila_moon/s1",
+      "duration_ms": 15683,
+      "camera": {
+        "startScale": 1.06,
+        "endScale": 1,
+        "startX": 0,
+        "startY": -1,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 54,
+        "focalY": 42,
+        "durationMs": 17883
+      },
+      "atmosphere": "gold_fireflies",
+      "phrases": [
+        {
+          "id": "p1",
+          "speaker": "Narrator",
+          "text": "Night draped velvet over the valley, and Grandpa Moon began his bedtime hum.",
+          "startMs": 0,
+          "endMs": 4590
+        },
+        {
+          "id": "p2",
+          "speaker": "Grandpa Moon",
+          "text": "Hmm-hmm... oh my, little Nila. Three of my golden bell-stars tumbled down into the sleepy woods!",
+          "startMs": 4870,
+          "endMs": 11195
+        },
+        {
+          "id": "p3",
+          "speaker": "Nila",
+          "text": "Hoo-softly, Grandpa Moon! Kavi and I will find every single note!",
+          "startMs": 11475,
+          "endMs": 15683
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "nila_owl",
+          "label": "Little snow owl Nila",
+          "x": 32,
+          "y": 58,
+          "r": 8,
+          "reaction": "glow_pulse",
+          "foley": "owlHoot"
+        },
+        {
+          "id": "kavi_firefly",
+          "label": "Kavi the firefly",
+          "x": 49,
+          "y": 55,
+          "r": 7,
+          "reaction": "star_chime",
+          "foley": "chimeWarm"
+        },
+        {
+          "id": "grandpa_moon",
+          "label": "Grandpa Moon",
+          "x": 84,
+          "y": 34,
+          "r": 9,
+          "reaction": "star_chime",
+          "foley": "starBell"
+        }
+      ],
+      "word_sparkle": {
+        "en": "Moon",
+        "kn": "ಚಂದ್ರ",
+        "audio_en": "word/moon_en"
+      }
+    },
+    {
+      "id": "s2",
+      "title": "The Bluebell Clearing",
+      "image": "img/nila_moon/s2.webp",
+      "alt": "Nila perched near tall silver-indigo bluebells while Kavi illuminates the first golden bell-star nestled in a flower",
+      "audio_key": "nila_moon/s2",
+      "duration_ms": 12065,
+      "camera": {
+        "startScale": 1,
+        "endScale": 1.06,
+        "startX": 0,
+        "startY": 0,
+        "endX": -1,
+        "endY": -0.5,
+        "focalX": 52,
+        "focalY": 46,
+        "durationMs": 14265
+      },
+      "atmosphere": "gold_fireflies",
+      "phrases": [
+        {
+          "id": "p1",
+          "speaker": "Narrator",
+          "text": "Soft wings glided over silver ferns without making a single whisper.",
+          "startMs": 0,
+          "endMs": 4601
+        },
+        {
+          "id": "p2",
+          "speaker": "Refrain",
+          "text": "Hush-a-hush, shimmer-low — follow the silver glow.",
+          "isRefrain": true,
+          "startMs": 4881,
+          "endMs": 7738
+        },
+        {
+          "id": "p3",
+          "speaker": "Kavi",
+          "text": "Ooh, look inside that nodding bluebell! Bell-Star Number One is singing softly!",
+          "startMs": 8018,
+          "endMs": 12065
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "nila_owl",
+          "label": "Nila on mossy stone",
+          "x": 26,
+          "y": 53,
+          "r": 8,
+          "reaction": "paper_rustle",
+          "foley": "owlHoot"
+        },
+        {
+          "id": "kavi_firefly",
+          "label": "Kavi the firefly",
+          "x": 45,
+          "y": 33,
+          "r": 7,
+          "reaction": "glow_pulse",
+          "foley": "chimeWarm"
+        },
+        {
+          "id": "bluebell_star",
+          "label": "First golden Bell-Star",
+          "x": 60,
+          "y": 51,
+          "r": 8,
+          "reaction": "star_chime",
+          "foley": "starBell",
+          "pitchStep": 0
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "title": "The Whispering Lily Pond",
+      "image": "img/nila_moon/s3.webp",
+      "alt": "Golden koi circling beneath a glowing ivory waterlily holding the second bell-star while Nila hovers above",
+      "audio_key": "nila_moon/s3",
+      "duration_ms": 14910,
+      "camera": {
+        "startScale": 1.04,
+        "endScale": 1.06,
+        "startX": -1.5,
+        "startY": 0,
+        "endX": 1.5,
+        "endY": 0,
+        "focalX": 52,
+        "focalY": 48,
+        "durationMs": 17110
+      },
+      "atmosphere": "gold_fireflies",
+      "phrases": [
+        {
+          "id": "p1",
+          "speaker": "Narrator",
+          "text": "Next they drifted to the mirror pond, where sleepy koi swam slow golden circles.",
+          "startMs": 0,
+          "endMs": 4827
+        },
+        {
+          "id": "p2",
+          "speaker": "Nila",
+          "text": "Hoo-look! Something twinkles on the white waterlily like a drop of starlight!",
+          "startMs": 5107,
+          "endMs": 9553
+        },
+        {
+          "id": "p3",
+          "speaker": "Narrator",
+          "text": "Gently as a feather, Nila tucked Bell-Star Number Two safe inside her plum scarf.",
+          "startMs": 9833,
+          "endMs": 14910
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "golden_koi",
+          "label": "Sleepy golden koi",
+          "x": 30,
+          "y": 68,
+          "r": 9,
+          "reaction": "water_ripple",
+          "foley": "waterRipple"
+        },
+        {
+          "id": "lotus_star",
+          "label": "Second golden Bell-Star",
+          "x": 61,
+          "y": 47,
+          "r": 9,
+          "reaction": "star_chime",
+          "foley": "starBell",
+          "pitchStep": 1
+        },
+        {
+          "id": "kavi_reeds",
+          "label": "Kavi by the pond reeds",
+          "x": 76,
+          "y": 38,
+          "r": 8,
+          "reaction": "glow_pulse",
+          "foley": "chimeWarm"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "title": "The Sleepy Fox's Tail",
+      "image": "img/nila_moon/s4.webp",
+      "alt": "A sleeping rust-red fox curled beneath mossy roots with the third golden bell-star glowing at the tip of his tail",
+      "audio_key": "nila_moon/s4",
+      "duration_ms": 12922,
+      "camera": {
+        "startScale": 1,
+        "endScale": 1.06,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": -0.8,
+        "focalX": 52,
+        "focalY": 50,
+        "durationMs": 15122
+      },
+      "atmosphere": "gold_fireflies",
+      "phrases": [
+        {
+          "id": "p1",
+          "speaker": "Narrator",
+          "text": "Deep beneath a mossy root arch, a rust-red fox snored a tiny whistle-snore.",
+          "startMs": 0,
+          "endMs": 4843
+        },
+        {
+          "id": "p2",
+          "speaker": "Kavi",
+          "text": "Shhh! Bell-Star Number Three is glowing right on the snowy tip of his fluffy tail!",
+          "startMs": 5123,
+          "endMs": 9761
+        },
+        {
+          "id": "p3",
+          "speaker": "Refrain",
+          "text": "Hush-a-hush, shimmer-low — follow the silver glow.",
+          "isRefrain": true,
+          "startMs": 10041,
+          "endMs": 12922
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "sleeping_fox",
+          "label": "Sleeping red fox",
+          "x": 34,
+          "y": 61,
+          "r": 9,
+          "reaction": "steam_curl",
+          "foley": "kettleSteam"
+        },
+        {
+          "id": "tail_star",
+          "label": "Third golden Bell-Star",
+          "x": 55,
+          "y": 61,
+          "r": 8,
+          "reaction": "star_chime",
+          "foley": "starBell",
+          "pitchStep": 2
+        },
+        {
+          "id": "nila_tiptoe",
+          "label": "Tiptoeing Nila",
+          "x": 77,
+          "y": 58,
+          "r": 8,
+          "reaction": "glow_pulse",
+          "foley": "owlHoot"
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "title": "The Stardust Ladder",
+      "image": "img/nila_moon/s5.webp",
+      "alt": "Nila soaring up a swirling river of gold-leaf stardust with three glowing bell-stars arched across the night sky",
+      "audio_key": "nila_moon/s5",
+      "duration_ms": 14524,
+      "camera": {
+        "startScale": 1.06,
+        "endScale": 1,
+        "startX": 0,
+        "startY": 2,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 54,
+        "focalY": 34,
+        "durationMs": 16724
+      },
+      "atmosphere": "stardust_swirl",
+      "phrases": [
+        {
+          "id": "p1",
+          "speaker": "Narrator",
+          "text": "Up, up through ribbons of gold-leaf stardust soared little Nila and Kavi!",
+          "startMs": 0,
+          "endMs": 4402
+        },
+        {
+          "id": "p2",
+          "speaker": "Grandpa Moon",
+          "text": "Tap each shining star-bell home — one, two, three — and listen to the night sing!",
+          "startMs": 4682,
+          "endMs": 9700
+        },
+        {
+          "id": "p3",
+          "speaker": "Narrator",
+          "text": "Ding, shimmer, chime — the whole velvet sky bloomed with warm lullaby music!",
+          "startMs": 9980,
+          "endMs": 14524
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "star_1",
+          "label": "First Bell-Star",
+          "x": 28,
+          "y": 27,
+          "r": 8,
+          "reaction": "star_chime",
+          "foley": "starBell",
+          "pitchStep": 0,
+          "countGroup": "stars"
+        },
+        {
+          "id": "star_2",
+          "label": "Second Bell-Star",
+          "x": 45,
+          "y": 18,
+          "r": 8,
+          "reaction": "star_chime",
+          "foley": "starBell",
+          "pitchStep": 1,
+          "countGroup": "stars"
+        },
+        {
+          "id": "star_3",
+          "label": "Third Bell-Star",
+          "x": 59,
+          "y": 25,
+          "r": 8,
+          "reaction": "star_chime",
+          "foley": "starBell",
+          "pitchStep": 2,
+          "countGroup": "stars"
+        }
+      ]
+    },
+    {
+      "id": "s6",
+      "title": "Cradled in Moonlight",
+      "image": "img/nila_moon/s6.webp",
+      "alt": "Nila curled asleep in her cozy banyan hollow beside snoozing Kavi as Grandpa Moon smiles through the branches",
+      "audio_key": "nila_moon/s6",
+      "duration_ms": 14755,
+      "camera": {
+        "startScale": 1.04,
+        "endScale": 1,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 48,
+        "focalY": 46,
+        "durationMs": 16955
+      },
+      "atmosphere": "stardust_swirl",
+      "phrases": [
+        {
+          "id": "p1",
+          "speaker": "Narrator",
+          "text": "Grandpa Moon glowed bright and full, pouring gentle silver song over every nest and den.",
+          "startMs": 0,
+          "endMs": 5684
+        },
+        {
+          "id": "p2",
+          "speaker": "Nila",
+          "text": "Hoo... goodnight, moon... goodnight, stars...",
+          "startMs": 5964,
+          "endMs": 8400
+        },
+        {
+          "id": "p3",
+          "speaker": "Narrator",
+          "text": "Safe inside her warm banyan hollow, Nila tucked her beak into her plum scarf and drifted off to dream.",
+          "startMs": 8680,
+          "endMs": 14755
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "sleeping_kavi",
+          "label": "Sleeping firefly Kavi",
+          "x": 19,
+          "y": 56,
+          "r": 7,
+          "reaction": "glow_pulse",
+          "foley": "chimeWarm"
+        },
+        {
+          "id": "nila_hollow",
+          "label": "Sleeping Nila in tree hollow",
+          "x": 38,
+          "y": 60,
+          "r": 9,
+          "reaction": "star_chime",
+          "foley": "starBell"
+        },
+        {
+          "id": "grandpa_moon",
+          "label": "Smiling Grandpa Moon",
+          "x": 82,
+          "y": 34,
+          "r": 9,
+          "reaction": "star_chime",
+          "foley": "harp"
+        }
+      ]
+    }
+  ]
+}

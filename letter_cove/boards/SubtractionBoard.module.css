@@ -1,0 +1,155 @@
+.eqPill {
+  padding: 8px 24px;
+  border-radius: var(--ui-radius-pill);
+  border: 4px solid var(--ui-cream);
+  background: rgba(12, 74, 110, 0.85);
+  color: var(--ui-cream);
+  font-size: clamp(22px, 3vw, 32px);
+  font-weight: 900;
+  box-shadow: 0 6px 0 rgba(8, 47, 73, 0.65);
+}
+
+.lagoonStage {
+  width: min(860px, 100%);
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  align-items: end;
+  gap: clamp(16px, 2.6vw, 32px);
+  padding: clamp(16px, 2.4vh, 26px) clamp(18px, 3vw, 32px);
+  border-radius: var(--ui-radius-lg);
+  border: 4px solid rgba(224, 242, 254, 0.85);
+  background: rgba(12, 74, 110, 0.44);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 16px 34px rgba(8, 47, 73, 0.34);
+}
+
+.raftArea {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.raftFishRow {
+  min-height: clamp(76px, 12vh, 110px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: -14px;
+  z-index: 2;
+}
+
+.fishBtn {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 0.14s ease;
+}
+
+.fishBtn:active {
+  transform: scale(0.9);
+}
+
+.tapBadge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 5px;
+  border-radius: var(--ui-radius-pill);
+  border: 2px solid var(--ui-cream);
+  background: var(--ui-sky);
+  color: var(--ui-cream);
+  font-size: 13px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.raftImg {
+  width: min(320px, 100%);
+  height: auto;
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 10px 14px rgba(8, 47, 73, 0.4));
+}
+
+.emptyRaftBadge {
+  padding: 10px 22px;
+  border-radius: var(--ui-radius-pill);
+  border: 3px dashed rgba(224, 242, 254, 0.9);
+  background: rgba(14, 116, 144, 0.55);
+  color: var(--ui-cream);
+  font-size: clamp(20px, 2.4vw, 26px);
+  font-weight: 900;
+}
+
+.splashArea {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 14px;
+  border-radius: var(--ui-radius-md);
+  border: 3px dashed rgba(186, 230, 253, 0.65);
+  background: rgba(56, 189, 248, 0.2);
+}
+
+.splashBadge {
+  padding: 6px 18px;
+  border-radius: var(--ui-radius-pill);
+  border: 3px solid var(--ui-cream);
+  background: linear-gradient(180deg, #fb7185 0%, #e11d48 100%);
+  color: var(--ui-cream);
+  font-size: clamp(18px, 2.2vw, 24px);
+  font-weight: 900;
+  box-shadow: 0 4px 0 #9f1239;
+}
+
+.splashFishRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.clownfish {
+  width: clamp(50px, 6.4vw, 76px);
+  height: auto;
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 5px 8px rgba(8, 47, 73, 0.32));
+}
+
+.lagoonStage[data-compact="true"] .clownfish {
+  width: clamp(38px, 4.6vw, 54px);
+}
+
+.lagoonStage[data-compact="true"] .raftFishRow,
+.lagoonStage[data-compact="true"] .splashFishRow {
+  gap: 5px;
+}
+
+.splashing {
+  opacity: 0.78;
+  animation: fishSplash 1.7s ease-in-out infinite;
+}
+
+@keyframes fishSplash {
+  0%,
+  100% {
+    transform: translateY(0) rotate(6deg);
+  }
+  50% {
+    transform: translateY(-12px) translateX(6px) rotate(18deg);
+  }
+}

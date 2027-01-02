@@ -1,0 +1,169 @@
+.storyCard {
+  width: min(820px, 100%);
+  padding: clamp(18px, 2.6vh, 30px) clamp(20px, 3.2vw, 38px);
+  border-radius: var(--ui-radius-lg);
+  border: 5px solid var(--ui-cream);
+  background: linear-gradient(180deg, #fffdf5 0%, #fae9c6 100%);
+  box-shadow: 0 10px 0 var(--ui-wood-dark), 0 20px 38px rgba(48, 25, 8, 0.32);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(14px, 2vh, 22px);
+  text-align: center;
+  transition: transform 0.14s ease;
+}
+
+.storyCard:active {
+  transform: scale(0.98);
+}
+
+.visualRow {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 2vw, 24px);
+}
+
+.animalGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: var(--ui-radius-md);
+  background: rgba(255, 253, 245, 0.85);
+  border: 3px solid rgba(148, 96, 44, 0.24);
+}
+
+.leavingGroup {
+  border-style: dashed;
+  border-color: rgba(217, 68, 54, 0.55);
+  background: rgba(254, 226, 226, 0.52);
+}
+
+.leavingGroup .animalImg {
+  opacity: 0.62;
+  transform: scale(0.92);
+}
+
+.eqBadge {
+  padding: 6px 20px;
+  border-radius: var(--ui-radius-pill);
+  border: 3px solid var(--ui-cream);
+  background: var(--ui-ink);
+  color: var(--ui-cream);
+  font-size: clamp(20px, 2.5vw, 28px);
+  font-weight: 900;
+}
+
+.mysteryBox {
+  min-width: clamp(54px, 6.8vw, 72px);
+  height: clamp(54px, 6.8vw, 72px);
+  padding: 0 12px;
+  border-radius: var(--ui-radius-sm);
+  border: 4px dashed var(--ui-gold-deep);
+  background: #fef9c3;
+  color: var(--ui-ink-warm);
+  font-size: clamp(28px, 3.6vw, 40px);
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.eqSign {
+  font-size: clamp(28px, 3.6vw, 40px);
+  font-weight: 900;
+  color: var(--ui-ink-warm);
+}
+
+.totalPill {
+  min-width: clamp(54px, 6.8vw, 72px);
+  height: clamp(54px, 6.8vw, 72px);
+  padding: 0 14px;
+  border-radius: var(--ui-radius-sm);
+  border: 4px solid var(--ui-cream);
+  background: var(--ui-teal);
+  color: var(--ui-cream);
+  font-size: clamp(28px, 3.6vw, 40px);
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.animalImg {
+  width: clamp(44px, 5.4vw, 66px);
+  height: clamp(50px, 6.4vw, 76px);
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+
+.opBadge {
+  width: clamp(46px, 5.5vw, 60px);
+  height: clamp(46px, 5.5vw, 60px);
+  border-radius: 50%;
+  border: 4px solid var(--ui-cream);
+  color: var(--ui-cream);
+  font-size: clamp(28px, 3.4vw, 38px);
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.opBadge[data-op="add"] {
+  background: var(--ui-emerald);
+  box-shadow: 0 5px 0 var(--ui-emerald-deep);
+}
+
+.opBadge[data-op="sub"] {
+  background: var(--ui-coral);
+  box-shadow: 0 5px 0 var(--ui-coral-deep);
+}
+
+.textBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.storyLine {
+  margin: 0;
+  font-size: clamp(20px, 2.5vw, 28px);
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--ui-ink);
+}
+
+.storyCard[data-compact="true"] {
+  padding: clamp(10px, 1.5vh, 16px) clamp(14px, 2.2vw, 24px);
+  gap: clamp(8px, 1.2vh, 12px);
+}
+
+.storyCard[data-compact="true"] .animalGroup {
+  gap: 5px;
+  padding: 6px 10px;
+}
+
+.storyCard[data-compact="true"] .animalImg {
+  width: clamp(28px, 3.6vw, 42px);
+  height: clamp(32px, 4.1vw, 48px);
+}
+
+.storyCard[data-compact="true"] .storyLine,
+.storyCard[data-compact="true"] .questionLine {
+  font-size: clamp(17px, 2.1vw, 22px);
+}
+
+.questionLine {
+  margin: 4px 0 0;
+  font-size: clamp(21px, 2.6vw, 30px);
+  font-weight: 900;
+  color: var(--ui-teal-deep);
+}

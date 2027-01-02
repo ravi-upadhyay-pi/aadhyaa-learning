@@ -102,3 +102,11 @@
     transform: translateY(-4px) scale(1.1);
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .banner,
+  .heartIcon {
+    animation: none;
+    transition: none;
+  }
+}

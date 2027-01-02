@@ -118,3 +118,11 @@
     transform: translateY(-4px) scale(1.02);
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .avatar,
+  .hopping {
+    animation: none;
+    transition: none;
+  }
+}

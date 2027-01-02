@@ -161,3 +161,9 @@
   width: clamp(50px, 8.2vh, 72px);
   height: clamp(50px, 8.2vh, 72px);
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .seesawAssembly {
+    transition: none;
+  }
+}

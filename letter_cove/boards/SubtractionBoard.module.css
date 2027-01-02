@@ -153,3 +153,11 @@
     transform: translateY(-12px) translateX(6px) rotate(18deg);
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .fishBtn,
+  .splashing {
+    animation: none;
+    transition: none;
+  }
+}

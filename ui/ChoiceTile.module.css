@@ -136,3 +136,13 @@
     transform: scale(1.06);
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .tile,
+  .bubble,
+  .wrong,
+  .hint {
+    animation: none;
+    transition: none;
+  }
+}

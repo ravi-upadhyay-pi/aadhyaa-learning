@@ -100,3 +100,11 @@
     transform: scale(1);
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .starCell,
+  .starCell[data-tapped="true"] {
+    animation: none;
+    transition: none;
+  }
+}

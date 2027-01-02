@@ -97,3 +97,11 @@ button.trainCar:active {
     transform: scale(1.05);
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .trainCar,
+  .caboose {
+    animation: none;
+    transition: none;
+  }
+}

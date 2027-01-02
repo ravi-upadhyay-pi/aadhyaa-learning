@@ -154,3 +154,12 @@
   padding: 4px;
   overflow: hidden;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .targetChip,
+  .wordBtn,
+  .wordHint {
+    animation: none;
+    transition: none;
+  }
+}

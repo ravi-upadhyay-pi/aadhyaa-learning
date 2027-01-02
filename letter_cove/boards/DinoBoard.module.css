@@ -162,6 +162,30 @@
   height: clamp(50px, 8.2vh, 72px);
 }
 
+@media (max-width: 560px) {
+  .traysRow {
+    gap: 10px;
+    padding: 0 2px;
+  }
+
+  .dinoTray {
+    min-height: clamp(172px, 28vh, 224px);
+    padding: 6px;
+  }
+
+  .critterGrid[data-count="1"] .critterImg,
+  .critterGrid[data-count="1"] .critterEgg {
+    width: clamp(96px, 26vw, 136px);
+    height: clamp(96px, 26vw, 136px);
+  }
+
+  .critterGrid[data-count="2"] .critterImg,
+  .critterGrid[data-count="2"] .critterEgg {
+    width: clamp(68px, 18vw, 96px);
+    height: clamp(68px, 18vw, 96px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .seesawAssembly {
     transition: none;

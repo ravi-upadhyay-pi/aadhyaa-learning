@@ -101,6 +101,22 @@
   }
 }
 
+@media (max-width: 560px) {
+  .frame {
+    gap: 6px;
+    padding: 8px;
+  }
+
+  .starCell,
+  .emptyCell,
+  .frame[data-size="20"] .starCell,
+  .frame[data-size="20"] .emptyCell {
+    width: clamp(48px, 14.5vw, 60px);
+    height: clamp(48px, 14.5vw, 60px);
+    padding: 4px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .starCell,
   .starCell[data-tapped="true"] {

@@ -76,6 +76,7 @@
 }
 
 .filterPill {
+  min-height: 44px;
   border: 0;
   border-radius: var(--ui-radius-pill);
   padding: 6px 14px;
@@ -149,8 +150,9 @@
 }
 
 .langPill {
-  min-width: 58px;
-  padding: 5px 14px;
+  min-width: 64px;
+  min-height: 44px;
+  padding: 6px 16px;
   border-radius: var(--ui-radius-pill);
   border: 3px solid var(--ui-cream);
   background: linear-gradient(180deg, #fffdf5 0%, #f3d7a8 100%);

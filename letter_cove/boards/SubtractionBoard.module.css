@@ -154,6 +154,28 @@
   }
 }
 
+@media (max-width: 620px) {
+  .lagoonStage {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 12px 14px;
+  }
+
+  .raftFishRow {
+    min-height: 64px;
+    margin-bottom: -10px;
+  }
+
+  .raftImg {
+    width: min(240px, 100%);
+  }
+
+  .splashArea {
+    gap: 8px;
+    padding: 10px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .fishBtn,
   .splashing {

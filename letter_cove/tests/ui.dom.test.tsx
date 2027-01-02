@@ -665,3 +665,33 @@ await runTest("CountingBoard_retapCountedStar_speaksOriginalOrdinal", () => {
   assert(stars[1].textContent?.trim() === "2", `expected badge 2, got '${stars[1].textContent}'`);
   assert(spoken.join(",") === "1,2,1", `expected spoken 1,2,1, got ${spoken.join(",")}`);
 });
+
+await runTest("StoryMathBoard_animalTapsAndReplay_countsAcrossGroupsWithoutNestingButtons", () => {
+  // Arrange: seed 1 at Tier 1 gives an addition story math problem with two tappable groups
+  const sound = new Sound({ assetBase: "." });
+  const spoken: number[] = [];
+  let replayCalls = 0;
+  sound.voice.say = (line) => {
+    const part = line.parts[0] as { number?: number } | undefined;
+    if (typeof part?.number === "number") spoken.push(part.number);
+    else if (line.kind === "prompt") replayCalls++;
+  };
+  render(() => <LetterCoveApp initialActivity="story_math" initialProgress={createProgress(1)} sound={sound} seed={1} />);
+  replayCalls = 0;
+
+  // Act: tap every animal in group A and group B, then tap story text to replay
+  const groupA = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-testid^="story-math-a-"]'));
+  const groupB = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-testid^="story-math-b-"]'));
+  for (const btn of [...groupA, ...groupB]) {
+    fireEvent.click(btn);
+    flush();
+  }
+  fireEvent.click(screen.getByTestId("story-math-replay"));
+  flush();
+
+  // Assert: counts sequentially across both groups with no nested buttons and replays prompt on text tap
+  const total = groupA.length + groupB.length;
+  assert(screen.getByTestId("story-math-card").tagName === "SECTION", "outer card must not be a button");
+  assert(spoken.join(",") === Array.from({ length: total }, (_, i) => i + 1).join(","), `got ${spoken.join(",")}`);
+  assert(replayCalls === 1, `expected 1 replay call, got ${replayCalls}`);
+});

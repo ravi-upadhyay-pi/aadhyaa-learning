@@ -408,3 +408,41 @@ await runTest("homeScreen_playedActivity_showsLevelBadgeWhileUnplayedStaysClean"
   assert(screen.getByTestId("level-badge-dino").textContent === "Lv 3", "expected Lv 3 on dino");
   assert(screen.queryByTestId("level-badge-counting") === null, "expected no badge on counting");
 });
+
+await runTest("app_visibilityHiddenAndPageHide_stopSpeechAndMusicCleanly", () => {
+  // Arrange: mount unified App with audio spy
+  const audio = new RecordingTheaterAudio();
+  const prevHidden = Object.getOwnPropertyDescriptor(document, "hidden");
+  let isHidden = false;
+  Object.defineProperty(document, "hidden", { configurable: true, get: () => isHidden });
+  let stopSpeechCalls = 0;
+  const origStopSpeech = audio.stopSpeech.bind(audio);
+  audio.stopSpeech = () => {
+    stopSpeechCalls++;
+    origStopSpeech();
+  };
+  try {
+    render(() => (
+      <App
+        initialCatalog={FIXTURE_CATALOG}
+        initialState={createDefaultAppState()}
+        theaterAudio={audio}
+        seed={2026}
+      />
+    ));
+
+    // Act: hide tab then fire pagehide
+    isHidden = true;
+    document.dispatchEvent(new Event("visibilitychange"));
+    const stopsAfterHide = stopSpeechCalls;
+    const musicBeforePageHide = audio.stopMusicCalls;
+    window.dispatchEvent(new Event("pagehide"));
+
+    // Assert: visibilitychange halted speech and pagehide halted music too
+    assert(stopsAfterHide >= 1, "expected stopSpeech on visibilitychange hidden");
+    assert(audio.stopMusicCalls > musicBeforePageHide, "expected stopMusic on pagehide");
+  } finally {
+    if (prevHidden) Object.defineProperty(document, "hidden", prevHidden);
+    else delete (document as { hidden?: boolean }).hidden;
+  }
+});

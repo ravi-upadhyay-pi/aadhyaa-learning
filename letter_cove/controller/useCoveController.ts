@@ -340,7 +340,17 @@ export function useCoveController(props: LetterCoveAppProps) {
         replay();
       }
     };
+    const onVisibilityChange = (): void => {
+      if (document.hidden) {
+        sound.voice.stop();
+        sound.ambience.stop();
+      } else if (session() && sound.isUnlocked) {
+        sound.mixer.resume();
+        sound.update(currentWorld());
+      }
+    };
     window.addEventListener("keydown", onKeyDown);
+    document.addEventListener("visibilitychange", onVisibilityChange);
     return () => {
       cancelPendingAdvance();
       if (props.sound) {
@@ -350,6 +360,7 @@ export function useCoveController(props: LetterCoveAppProps) {
         sound.dispose();
       }
       window.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
     };
   });
   return {

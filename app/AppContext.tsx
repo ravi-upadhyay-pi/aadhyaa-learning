@@ -135,11 +135,14 @@ export function AppProvider(props: AppProviderProps): JSX.Element {
     pushRoute(nextRoute);
     setRoute(nextRoute);
   };
-  const goHome = (): void => {
+  const stopAllAudio = (): void => {
     theaterAudio.stopSpeech();
     theaterAudio.stopMusic();
     coveSound.voice.stop();
     coveSound.ambience.stop();
+  };
+  const goHome = (): void => {
+    stopAllAudio();
     const nextRoute: AppRoute = { view: "home" };
     pushRoute(nextRoute);
     setRoute(nextRoute);
@@ -234,11 +237,20 @@ export function AppProvider(props: AppProviderProps): JSX.Element {
     const onPopState = (): void => {
       const parsed = parseUrlState(window.location.search);
       setShowSettings(false);
-      theaterAudio.stopSpeech();
-      theaterAudio.stopMusic();
-      coveSound.voice.stop();
-      coveSound.ambience.stop();
+      stopAllAudio();
       setRoute(parsed.route);
+    };
+    const onVisibilityChange = (): void => {
+      if (document.hidden) {
+        theaterAudio.stopSpeech();
+        coveSound.voice.stop();
+        coveSound.ambience.stop();
+      } else if (!state().switches.muted && coveSound.isUnlocked) {
+        coveSound.mixer.resume();
+      }
+    };
+    const onPageHide = (): void => {
+      stopAllAudio();
     };
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.key === "Escape" && route().view === "home" && showSettings()) {
@@ -247,10 +259,14 @@ export function AppProvider(props: AppProviderProps): JSX.Element {
     };
     window.addEventListener("popstate", onPopState);
     window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("pagehide", onPageHide);
+    document.addEventListener("visibilitychange", onVisibilityChange);
     return () => {
       catalogAbort.abort();
       window.removeEventListener("popstate", onPopState);
       window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("pagehide", onPageHide);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       theaterAudio.stopSpeech();
       theaterAudio.stopMusic();
       if (!props.coveSound) coveSound.dispose();

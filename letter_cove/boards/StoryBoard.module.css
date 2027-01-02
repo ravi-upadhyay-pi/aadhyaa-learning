@@ -80,6 +80,26 @@
   gap: clamp(8px, 1.2vw, 14px);
 }
 
+.lineReadBtn {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 3px solid var(--ui-cream);
+  background: linear-gradient(180deg, #fffdf5 0%, #f5dfb9 100%);
+  color: var(--ui-ink-warm);
+  box-shadow: 0 3px 0 var(--ui-kraft-dark), 0 6px 12px rgba(61, 35, 14, 0.18);
+  transition: transform 0.14s ease;
+}
+
+.lineReadBtn:active {
+  transform: scale(0.92);
+}
+
 .wordBtn {
   padding: clamp(8px, 1.2vh, 12px) clamp(12px, 1.6vw, 18px);
   border-radius: var(--ui-radius-sm);
@@ -178,6 +198,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .lineReadBtn,
   .targetChip,
   .wordBtn,
   .wordHint {

@@ -773,3 +773,22 @@ await runTest("ParentModal_tabAndEscape_trapsFocusAndClosesCleanly", () => {
   assert(screen.queryByTestId("parent-modal") === null, "expected Escape to close ParentModal");
   assert(document.activeElement === settingsBtn, "expected focus restored on Escape");
 });
+
+await runTest("StoryBoard_lineReadButton_speaksWholeLine", () => {
+  // Arrange: start Story Spotter with Sound spy
+  const sound = new Sound({ assetBase: "." });
+  const spokenLines: string[] = [];
+  sound.voice.say = (line) => {
+    const part = line.parts[0] as { say?: string } | undefined;
+    if (typeof part?.say === "string") spokenLines.push(part.say);
+  };
+  render(() => <LetterCoveApp initialActivity="story" initialProgress={createProgress(1)} sound={sound} seed={23} />);
+  spokenLines.length = 0;
+
+  // Act: tap the "Hear line 1" speaker button
+  fireEvent.click(screen.getByTestId("story-line-play-0"));
+  flush();
+
+  // Assert: speaks the full first sentence joined with spaces
+  assert(spokenLines.length === 1 && spokenLines[0].includes(" "), `expected whole line spoken, got ${JSON.stringify(spokenLines)}`);
+});

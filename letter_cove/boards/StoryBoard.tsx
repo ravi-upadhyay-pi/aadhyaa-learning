@@ -1,6 +1,6 @@
 import { For, Show, createMemo } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { ChoiceTile, PictureCard, resolveChoiceState } from "@aadhyaa/ui";
+import { ChoiceTile, PictureCard, SpeakerIcon, resolveChoiceState } from "@aadhyaa/ui";
 import { useCoveAssetBase } from "../components/AssetBaseContext";
 import type { StoryRound } from "../engine/types";
 import { scenePicture } from "../shared/pictures";
@@ -81,8 +81,17 @@ export function StoryBoard(props: BoardProps<StoryRound, ReadingBoardCallbacks>)
           </header>
           <div class={styles.lines} role="group" aria-label="Story words">
             <For each={indexedLines()}>
-              {(line) => (
+              {(line, lineIdx) => (
                 <div class={styles.line}>
+                  <button
+                    type="button"
+                    class={styles.lineReadBtn}
+                    data-testid={`story-line-play-${lineIdx()}`}
+                    aria-label={`Hear line ${lineIdx() + 1}`}
+                    onClick={() => props.cb.onSpeakText(line.map((item) => item.raw).join(" "))}
+                  >
+                    <SpeakerIcon />
+                  </button>
                   <For each={line}>
                     {(item) => {
                       const isTarget = () => props.round.targetPositions.includes(item.flatIndex);

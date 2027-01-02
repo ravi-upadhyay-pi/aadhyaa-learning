@@ -33,8 +33,8 @@ const AUDIO_CHANNELS: readonly { key: SwitchName; label: string }[] = [
 
 const WORD_LANG_OPTIONS: readonly { value: ParentWordLang; label: string }[] = [
   { value: "en", label: "EN" },
-  { value: "both", label: "EN + ಕ" },
-  { value: "kn", label: "ಕನ್ನಡ" },
+  { value: "both", label: "EN + KN" },
+  { value: "kn", label: "Kannada" },
 ];
 
 const AGE_PRESETS: readonly { value: AgePreset; label: string }[] = [

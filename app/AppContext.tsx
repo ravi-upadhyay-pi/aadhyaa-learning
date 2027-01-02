@@ -1,5 +1,6 @@
 import {
   createContext,
+  createEffect,
   createSignal,
   onSettled,
   useContext,
@@ -8,6 +9,7 @@ import {
 import type { JSX } from "@solidjs/web";
 import { Effects, Mixer, type SoundSwitches, type SwitchName } from "@aadhyaa/core";
 import {
+  ACTIVITY_BY_ID,
   DEFAULT_COVE_ASSET_BASE,
   Sound,
   updateSettings,
@@ -169,22 +171,24 @@ export function AppProvider(props: AppProviderProps): JSX.Element {
     }
     updateState((prev) => ({ ...prev, switches: { ...coveSound.switches } }));
   };
-  const toggleTheaterVoice = (): void => {
-    if (state().switches.muted) {
-      toggleMasterSound();
-      if (!state().switches.voice) toggleChannel("voice");
-      return;
+  const toggleTheaterChannel = (name: "voice" | "music"): void => {
+    unlockSharedAudio();
+    const wasMuted = state().switches.muted;
+    if (wasMuted) {
+      coveSound.setSwitch("muted", false);
+      if (!state().switches[name]) coveSound.setSwitch(name, true);
+      coveSound.effects.tapPop();
+    } else {
+      coveSound.setSwitch(name, !state().switches[name]);
     }
-    toggleChannel("voice");
-  };
-  const toggleTheaterMusic = (): void => {
-    if (state().switches.muted) {
-      toggleMasterSound();
-      if (!state().switches.music) toggleChannel("music");
-      return;
+    if (route().view !== "story") {
+      if (coveSound.switches.muted || !coveSound.switches.voice) theaterAudio.stopSpeech();
+      if (coveSound.switches.muted || !coveSound.switches.music) theaterAudio.stopMusic();
     }
-    toggleChannel("music");
+    updateState((prev) => ({ ...prev, switches: { ...coveSound.switches } }));
   };
+  const toggleTheaterVoice = (): void => toggleTheaterChannel("voice");
+  const toggleTheaterMusic = (): void => toggleTheaterChannel("music");
   const setWordLang = (lang: WordLang): void => {
     updateState((prev) => ({ ...prev, wordLang: lang }));
   };
@@ -222,6 +226,20 @@ export function AppProvider(props: AppProviderProps): JSX.Element {
       audioKey: catalog()?.host_welcome_key ?? "host/welcome",
     });
   };
+  createEffect(
+    () => {
+      const cur = route();
+      if (cur.view === "activity") return ACTIVITY_BY_ID[cur.activityId]?.title ?? null;
+      if (cur.view === "story") {
+        return catalog()?.stories.find((story) => story.id === cur.storyId)?.title ?? "Storytime";
+      }
+      return null;
+    },
+    (section) => {
+      if (typeof document === "undefined") return;
+      document.title = section ? `${section} · Aadhyaa's World` : "Aadhyaa's World";
+    },
+  );
   onSettled(() => {
     if (!props.theaterAudio) void theaterAudio.loadManifest();
     // Load story catalog once on mount and synchronize browser Back/Forward history navigation.

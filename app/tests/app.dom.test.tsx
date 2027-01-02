@@ -446,3 +446,37 @@ await runTest("app_visibilityHiddenAndPageHide_stopSpeechAndMusicCleanly", () =>
     else delete (document as { hidden?: boolean }).hidden;
   }
 });
+
+await runTest("app_navigation_updatesDocumentTitleAcrossHomeStoryAndActivity", () => {
+  // Arrange: render unified App with catalog fixture
+  render(() => (
+    <App
+      initialCatalog={FIXTURE_CATALOG}
+      initialStories={{ tara_monsoon: FIXTURE_TARA_STORY }}
+      initialState={createDefaultAppState()}
+      theaterAudio={new RecordingTheaterAudio()}
+      seed={2026}
+    />
+  ));
+  const homeTitle = document.title;
+
+  // Act: navigate to a story, back Home, then into an activity
+  fireEvent.click(screen.getByTestId("story-card-tara_monsoon"));
+  flush();
+  const storyTitle = document.title;
+  fireEvent.click(screen.getByTestId("exit-btn"));
+  flush();
+  fireEvent.click(screen.getByTestId("exit-btn"));
+  flush();
+  fireEvent.click(screen.getByTestId("activity-dino"));
+  flush();
+  const activityTitle = document.title;
+  fireEvent.click(screen.getByTestId("cove-home-btn"));
+  flush();
+
+  // Assert: document.title tracks active view and restores Home title on exit
+  assert(homeTitle === "Aadhyaa's World", `expected home title, got '${homeTitle}'`);
+  assert(storyTitle === "Story 4 · Aadhyaa's World", `got '${storyTitle}'`);
+  assert(activityTitle === "Dino Compare · Aadhyaa's World", `got '${activityTitle}'`);
+  assert(document.title === "Aadhyaa's World", `expected restored home title, got '${document.title}'`);
+});

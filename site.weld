@@ -1,0 +1,70 @@
+// Assembles the static GitHub Pages site directory and shared asset helpers.
+load("@rules_rolldown//rules:defs.weld", rolldown)
+
+// The last Safari for older iPads. Regular expressions are not translated for it.
+const OLDEST_BROWSER: str = "safari15.6"
+
+// Redirect stub preserving query parameters and hashes for bookmarked subpaths.
+const REDIRECT_HTML: str = """<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Aadhyaa's World</title>
+<script>location.replace("../" + location.search + location.hash);</script>
+<noscript><meta http-equiv="refresh" content="0; url=../"></noscript>
+</head>
+<body></body>
+</html>
+"""
+
+const COPY_ASSETS_SCRIPT: str = """
+import fs from "node:fs";
+import path from "node:path";
+
+const [manifestPath, outDir] = process.argv.slice(2);
+const { pkg, files } = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+const prefix = pkg ? pkg + "/" : "";
+fs.mkdirSync(outDir, { recursive: true });
+for (const item of files) {
+  if (prefix && !item.path.startsWith(prefix)) {
+    throw new Error("asset " + item.path + " is outside package " + pkg);
+  }
+  const rel = prefix ? item.path.slice(prefix.length) : item.path;
+  const norm = path.posix.normalize(rel);
+  if (!norm || norm === "." || norm === ".." || norm.startsWith("../") || path.isAbsolute(norm)) {
+    throw new Error("invalid asset path: " + item.path);
+  }
+  const src = path.resolve(item.file);
+  const dst = path.join(outDir, norm);
+  fs.mkdirSync(path.dirname(dst), { recursive: true });
+  fs.copyFileSync(src, dst);
+  const mode = fs.statSync(src).mode;
+  fs.chmodSync(dst, (mode & 0o111) !== 0 ? 0o755 : 0o644);
+}
+"""
+
+// Merges the built root app directory with `.nojekyll` and legacy subpath redirects.
+rule site_bundle(root: Dep, redirects: Vec<str> = []) {
+    let nojekyll = ctx.actions.write(out: ".nojekyll", content: "")
+    let stub = ctx.actions.write(out: "_redirect.html", content: REDIRECT_HTML)
+    let overlays = [ctx.actions.copied_dir(out: "_site_nojekyll", entries: { ".nojekyll": nojekyll })] + [ctx.actions.copied_dir(out: "_site_redirect_$subpath", entries: { "$subpath/index.html": stub }) for subpath in redirects]
+    let out = ctx.actions.merged_dir(
+        out: "site",
+        srcs: [root.outputs[0]] + overlays,
+    )
+    return [DefaultInfo { outputs: [out] }]
+}
+
+// Packages static files into one output directory while preserving package-relative paths.
+rule asset_dir(srcs: Vec<File>, node: Dep = "@third_party//node:node") {
+    let manifest = ctx.actions.write_json(
+        out: "${ctx.name}.manifest.json",
+        content: {
+            "pkg": ctx.label.package,
+            "files": [{ "path": s.short_path, "file": s } for s in srcs],
+        },
+    )
+    let script = ctx.actions.write(out: "${ctx.name}.copy.mjs", content: COPY_ASSETS_SCRIPT)
+    let out = rolldown.run_node_script(ctx, node, script, manifest, srcs, ctx.name, is_dir: true)
+    return [DefaultInfo { outputs: [out] }]
+}

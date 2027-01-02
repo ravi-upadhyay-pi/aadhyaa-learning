@@ -3,25 +3,31 @@ import { TheaterAudio, type SpeechRequest } from "../audio/sound";
 import {
   DEFAULT_STORY_ASSET_BASE,
   WORD_LANG_ORDER,
-  activePhraseIndex,
+  WORD_MODE_ORDER,
+  activeWordCue,
   createSession,
   discoveredHotspotCount,
+  enterChoicePhase,
   goToScene,
+  goToSceneId,
   isCountGroupComplete,
   nextScene,
   nextStoryId,
+  pickResponsiveUrl,
   prevScene,
+  reachableNextIndices,
   recordHotspotDiscovery,
   setPlaying,
   storyAsset,
   toggleAutoAdvance,
-  toggleCaptions,
   totalHotspotCount,
+  wordModeFromLang,
 } from "../model/engine";
-import { loadPrefs, savePrefs } from "../model/storage";
+import { loadPrefs, parseWordMode, savePrefs } from "../model/storage";
 import type {
   CatalogStory,
   FoleyKind,
+  SceneChoice,
   SceneHotspot,
   StoryCatalog,
   StoryDef,
@@ -29,7 +35,8 @@ import type {
   TheaterPrefs,
   TheaterState,
   WordLang,
-  WordSparkle,
+  WordPopCue,
+  WordPopMode,
 } from "../model/types";
 import type { BurstTrigger } from "../components/AmbientCanvas";
 
@@ -80,7 +87,9 @@ export interface TheaterController {
   catalog: () => StoryCatalog | null;
   state: () => TheaterState | null;
   currentScene: () => StoryScene | null;
-  activePhraseIdx: () => number;
+  activeWord: () => WordPopCue | null;
+  playbackMs: () => number;
+  wordMode: () => WordPopMode;
   countdownActive: () => boolean;
   countdownMs: () => number;
   replaySeq: () => number;
@@ -91,15 +100,17 @@ export interface TheaterController {
   openStory: (item: CatalogStory) => Promise<void>;
   goToShelf: () => void;
   seekScene: (index: number) => void;
+  pickChoice: (choice: SceneChoice) => void;
   next: () => void;
   prev: () => void;
   replayScene: () => void;
   replayStory: () => void;
   togglePlay: () => void;
   toggleAuto: () => void;
-  toggleCaptionVisibility: () => void;
+  setWordMode: (mode: WordPopMode) => void;
+  cycleWordMode: () => void;
   tapHotspot: (hotspot: SceneHotspot, burstXPct?: number, burstYPct?: number) => void;
-  tapWordSparkle: (sparkle: WordSparkle) => void;
+  tapWordPop: (cue: WordPopCue) => void;
   tapShelfBarnaby: () => void;
   openNextStory: () => void;
   toggleSound: () => void;
@@ -107,28 +118,30 @@ export interface TheaterController {
   cycleWordLang: () => void;
 }
 
-const DEFAULT_AUTO_ADVANCE_MS = 2200;
+const DEFAULT_AUTO_ADVANCE_MS = 1800;
 
-/** Orchestrates Cinema Storybook v3 playback, multi-track music, phrase timing, and non-blocking hotspots. */
+/** Orchestrates Storytime Theater v4 playback, synced word pop-ins, branching choices, and DPR preloading. */
 export function useTheaterController(props: TheaterAppProps): TheaterController {
   const assetBase = untrack(() => props.assetBase) ?? DEFAULT_STORY_ASSET_BASE;
   const audio: TheaterAudioPort = untrack(() => props.audio) ?? new TheaterAudio({ assetBase });
   const isControlledSound = untrack(() => Boolean(props.soundEnabled));
   const isControlledMusic = untrack(() => Boolean(props.musicEnabled));
-  const isControlledPrefs = untrack(() =>
-    Boolean(props.soundEnabled || props.musicEnabled || props.wordLang || props.stars),
-  );
   const initialPrefs = loadPrefs();
-  const [localPrefs, setLocalPrefs] = createSignal(initialPrefs);
+  const urlParams = typeof window !== "undefined" ? readInitialUrlParams() : { lang: null, wordMode: null, storyId: null };
+  const [localPrefs, setLocalPrefs] = createSignal<TheaterPrefs>({
+    ...initialPrefs,
+    wordMode: urlParams.wordMode ?? initialPrefs.wordMode,
+  });
   const soundEnabled = (): boolean => (props.soundEnabled ? props.soundEnabled() : localPrefs().sound);
   const musicEnabled = (): boolean => (props.musicEnabled ? props.musicEnabled() : localPrefs().music);
   const wordLang = (): WordLang => (props.wordLang ? props.wordLang() : localPrefs().wordLang);
+  const wordMode = (): WordPopMode => localPrefs().wordMode;
   const stars = (): Record<string, boolean> => (props.stars ? props.stars() : localPrefs().stars);
   const prefs = (): TheaterPrefs => ({
     sound: soundEnabled(),
     music: musicEnabled(),
     wordLang: wordLang(),
-    showCaptions: state()?.showCaptions ?? localPrefs().showCaptions,
+    wordMode: wordMode(),
     autoAdvance: state()?.autoAdvance ?? localPrefs().autoAdvance,
     stars: stars(),
   });
@@ -139,14 +152,9 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
   const catalog = (): StoryCatalog | null => (props.catalog ? props.catalog() : localCatalog());
   const initialStory = untrack(() => props.initialStory);
   const [state, setState] = createSignal<TheaterState | null>(
-    initialStory
-      ? createSession(initialStory, {
-          autoAdvance: initialPrefs.autoAdvance,
-          showCaptions: initialPrefs.showCaptions,
-        })
-      : null,
+    initialStory ? createSession(initialStory, { autoAdvance: initialPrefs.autoAdvance }) : null,
   );
-  const [phraseIdx, setPhraseIdx] = createSignal(0);
+  const [playbackMs, setPlaybackMs] = createSignal(0);
   const [sceneFinished, setSceneFinished] = createSignal(false);
   const [replaySeq, setReplaySeq] = createSignal(0);
   const [loadingStoryId, setLoadingStoryId] = createSignal<string | null>(null);
@@ -157,6 +165,7 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
   let mutedStartedAt = 0;
   let storyLoadToken = 0;
   let storyLoadAbort: AbortController | null = null;
+  const preloadedUrls = new Set<string>();
   const countdownMs = (): number => props.timing?.autoAdvanceMs ?? DEFAULT_AUTO_ADVANCE_MS;
   const clearAdvanceTimers = (): void => {
     if (advanceTimer !== null) {
@@ -174,10 +183,25 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
     storyLoadAbort = null;
     setLoadingStoryId(null);
   };
+  const onSceneNarrationDone = (myToken: number): void => {
+    if (speechToken !== myToken) return;
+    setSceneFinished(true);
+    const cur = state();
+    if (!cur || cur.phase !== "playing") return;
+    const scene = cur.story.scenes[cur.sceneIndex];
+    if (scene?.choices && scene.choices.length > 0) {
+      audio.playFoley("chimeWarm");
+      setState(enterChoicePhase(cur));
+      return;
+    }
+    scheduleAutoAdvance(myToken);
+  };
   const scheduleAutoAdvance = (myToken: number): void => {
     clearAdvanceTimers();
     const cur = state();
     if (!cur || !cur.autoAdvance || cur.phase !== "playing") return;
+    const scene = cur.story.scenes[cur.sceneIndex];
+    if (scene?.choices && scene.choices.length > 0) return;
     advanceTimer = globalThis.setTimeout(() => {
       if (speechToken !== myToken) return;
       const latest = state();
@@ -188,17 +212,13 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
   const startMutedDwell = (scene: StoryScene, myToken: number, elapsedMs: number): void => {
     const dwell = props.timing?.mutedBeatDwellMs ?? scene.duration_ms;
     mutedStartedAt = performance.now() - elapsedMs;
-    mutedTimer = globalThis.setTimeout(() => {
-      if (speechToken !== myToken) return;
-      setSceneFinished(true);
-      scheduleAutoAdvance(myToken);
-    }, Math.max(0, dwell - elapsedMs));
+    mutedTimer = globalThis.setTimeout(() => onSceneNarrationDone(myToken), Math.max(0, dwell - elapsedMs));
   };
   const startScenePlayback = (cur: TheaterState): void => {
     clearAdvanceTimers();
     const myToken = ++speechToken;
     setSceneFinished(false);
-    setPhraseIdx(0);
+    setPlaybackMs(0);
     if (cur.phase === "finale") {
       audio.stopSpeech();
       audio.playFoley("applauseClap");
@@ -215,20 +235,17 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
       return;
     }
     const scene = cur.story.scenes[cur.sceneIndex];
-    if (!scene || cur.phase === "paused") return;
+    if (!scene || cur.phase === "paused" || cur.phase === "choice") return;
+    preloadUpcomingScenes(cur.story, cur.sceneIndex, assetBase, preloadedUrls);
     if (!soundEnabled()) {
       startMutedDwell(scene, myToken, 0);
       return;
     }
     audio.speak({
-      text: scene.phrases.map((phrase) => phrase.text).join(" "),
+      text: scene.narration,
       speaker: "Narrator",
       audioKey: scene.audio_key,
-      onDone: () => {
-        if (speechToken !== myToken) return;
-        setSceneFinished(true);
-        scheduleAutoAdvance(myToken);
-      },
+      onDone: () => onSceneNarrationDone(myToken),
     });
   };
   const transitionTo = (nextState: TheaterState): void => {
@@ -251,10 +268,8 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
         return;
       }
       if (storyLoadToken !== myToken || controller.signal.aborted) return;
-      preloadStoryImages(story, assetBase);
       const nextSession = createSession(story, {
         autoAdvance: state()?.autoAdvance ?? localPrefs().autoAdvance,
-        showCaptions: state()?.showCaptions ?? localPrefs().showCaptions,
       });
       if (musicEnabled()) void audio.startMusic(story.music_track);
       transitionTo(nextSession);
@@ -283,9 +298,23 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
     audio.playFoley("pageTurn");
     transitionTo(goToScene(cur, index));
   };
+  const pickChoice = (choice: SceneChoice): void => {
+    const cur = state();
+    if (!cur) return;
+    audio.playFoley(choice.tone === "kind" ? "starCollect" : "woodTap");
+    transitionTo(goToSceneId(cur, choice.nextSceneId));
+  };
   const next = (): void => {
     const cur = state();
     if (!cur) return;
+    const scene = cur.story.scenes[cur.sceneIndex];
+    if (scene?.choices && scene.choices.length > 0 && cur.phase !== "choice") {
+      clearAdvanceTimers();
+      audio.stopSpeech();
+      setSceneFinished(true);
+      setState(enterChoicePhase(cur));
+      return;
+    }
     audio.playFoley("pageTurn");
     transitionTo(nextScene(cur));
   };
@@ -304,16 +333,17 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
   const replayStory = (): void => {
     const cur = state();
     if (!cur) return;
-    const fresh = createSession(cur.story, {
-      autoAdvance: cur.autoAdvance,
-      showCaptions: cur.showCaptions,
-    });
+    const fresh = createSession(cur.story, { autoAdvance: cur.autoAdvance });
     if (musicEnabled()) void audio.startMusic(cur.story.music_track);
     transitionTo(fresh);
   };
   const togglePlay = (): void => {
     const cur = state();
     if (!cur || cur.phase === "finale") return;
+    if (cur.phase === "choice") {
+      replayScene();
+      return;
+    }
     if (cur.phase === "playing") {
       clearAdvanceTimers();
       audio.pauseSpeech();
@@ -323,7 +353,7 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
     const resumedState = setPlaying(cur, true);
     setState(resumedState);
     if (sceneFinished()) {
-      scheduleAutoAdvance(speechToken);
+      onSceneNarrationDone(speechToken);
       return;
     }
     if (soundEnabled() && audio.resumeSpeech()) return;
@@ -334,7 +364,7 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
     if (!cur) return;
     const updated = toggleAutoAdvance(cur);
     setState(updated);
-    if (!isControlledPrefs) setLocalPrefs((p) => ({ ...p, autoAdvance: updated.autoAdvance }));
+    setLocalPrefs((p) => ({ ...p, autoAdvance: updated.autoAdvance }));
     if (updated.autoAdvance && sceneFinished() && updated.phase === "playing") {
       scheduleAutoAdvance(speechToken);
     } else if (!updated.autoAdvance && advanceTimer !== null) {
@@ -342,24 +372,27 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
       advanceTimer = null;
     }
   };
-  const toggleCaptionVisibility = (): void => {
-    const cur = state();
-    if (!cur) return;
-    const updated = toggleCaptions(cur);
-    setState(updated);
-    if (!isControlledPrefs) setLocalPrefs((p) => ({ ...p, showCaptions: updated.showCaptions }));
+  const setWordMode = (mode: WordPopMode): void => {
+    setLocalPrefs((p) => (p.wordMode === mode ? p : { ...p, wordMode: mode }));
+    audio.playFoley("tapPop");
+  };
+  const cycleWordMode = (): void => {
+    const cur = wordMode();
+    setWordMode(WORD_MODE_ORDER[(WORD_MODE_ORDER.indexOf(cur) + 1) % WORD_MODE_ORDER.length]);
   };
   const tapHotspot = (hotspot: SceneHotspot, burstXPct = hotspot.x, burstYPct = hotspot.y): void => {
     let valid = false;
     let completedNow = false;
-    setState((prev) => {
-      if (!prev || prev.phase === "finale") return prev;
-      const scene = prev.story.scenes[prev.sceneIndex];
-      if (!scene) return prev;
+    setState((prevState) => {
+      if (!prevState || prevState.phase === "finale") return prevState;
+      const scene = prevState.story.scenes[prevState.sceneIndex];
+      if (!scene) return prevState;
       valid = true;
-      const wasComplete = hotspot.countGroup ? isCountGroupComplete(prev, scene, hotspot.countGroup) : false;
-      const updated = recordHotspotDiscovery(prev, scene.id, hotspot.id);
-      completedNow = Boolean(hotspot.countGroup && !wasComplete && isCountGroupComplete(updated, scene, hotspot.countGroup));
+      const wasComplete = hotspot.countGroup ? isCountGroupComplete(prevState, scene, hotspot.countGroup) : false;
+      const updated = recordHotspotDiscovery(prevState, scene.id, hotspot.id);
+      completedNow = Boolean(
+        hotspot.countGroup && !wasComplete && isCountGroupComplete(updated, scene, hotspot.countGroup),
+      );
       return updated;
     });
     if (!valid) return;
@@ -367,18 +400,17 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
     audio.playFoley(hotspot.foley, hotspot.pitchStep ?? 0);
     if (completedNow) audio.playFoley("starCollect");
   };
-  const tapWordSparkle = (sparkle: WordSparkle): void => {
+  const tapWordPop = (cue: WordPopCue): void => {
+    const slotX = cue.slot === "top-left" ? 24 : cue.slot === "top-right" ? 76 : 50;
+    burstFn?.(slotX, 20, "star_chime");
     audio.playFoley("starBell");
-    const cur = state();
-    if (!cur || !soundEnabled()) return;
-    if (cur.phase !== "paused" && !sceneFinished()) return;
+    if (!soundEnabled()) return;
     if (advanceTimer !== null) scheduleAutoAdvance(speechToken);
-    const useKn = wordLang() === "kn";
     audio.playOneShotClip({
-      text: useKn ? sparkle.kn : sparkle.en,
+      text: cue.mode === "kannada" && cue.kannada ? cue.kannada : cue.word,
       speaker: "Narrator",
-      audioKey: useKn ? sparkle.audio_kn : sparkle.audio_en,
-      lang: useKn ? "kn-IN" : "en-US",
+      audioKey: cue.audioKey,
+      lang: cue.mode === "kannada" ? "kn-IN" : "en-US",
     });
   };
   const tapShelfBarnaby = (): void => {
@@ -422,15 +454,15 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
       props.onCycleWordLang();
       return;
     }
-    setLocalPrefs((p) => ({
-      ...p,
-      wordLang: WORD_LANG_ORDER[(WORD_LANG_ORDER.indexOf(p.wordLang) + 1) % WORD_LANG_ORDER.length],
-    }));
+    setLocalPrefs((p) => {
+      const nextLang = WORD_LANG_ORDER[(WORD_LANG_ORDER.indexOf(p.wordLang) + 1) % WORD_LANG_ORDER.length];
+      return { ...p, wordLang: nextLang, wordMode: wordModeFromLang(nextLang) };
+    });
   };
   createEffect(
     () => soundEnabled(),
-    (enabled, prev) => {
-      if (prev === undefined || enabled === prev) return;
+    (enabled, prevVal) => {
+      if (prevVal === undefined || enabled === prevVal) return;
       const cur = untrack(state);
       const finished = untrack(sceneFinished);
       if (!enabled) {
@@ -453,7 +485,6 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
   createEffect(
     () => localPrefs(),
     (nextPrefs, prevPrefs) => {
-      if (isControlledPrefs) return;
       if (prevPrefs === undefined && !props.audio) {
         if (!isControlledSound) audio.setEnabled(nextPrefs.sound);
         if (!isControlledMusic) audio.setMusicEnabled(nextPrefs.music);
@@ -463,8 +494,8 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
   );
   createEffect(
     () => musicEnabled(),
-    (enabled, prev) => {
-      if (prev === undefined || enabled === prev) return;
+    (enabled, prevVal) => {
+      if (prevVal === undefined || enabled === prevVal) return;
       if (!isControlledMusic) audio.setMusicEnabled(enabled);
       const cur = untrack(state);
       if (enabled && cur) void audio.startMusic(cur.story.music_track);
@@ -480,7 +511,9 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
   createEffect(
     () => {
       const cur = state();
-      return cur && cur.phase === "playing" && !sceneFinished() ? `${cur.story.id}:${cur.sceneIndex}` : null;
+      return cur && cur.phase === "playing" && !sceneFinished()
+        ? `${cur.story.id}:${cur.sceneIndex}:${replaySeq()}`
+        : null;
     },
     (activeKey) => {
       if (!activeKey || typeof requestAnimationFrame !== "function") return;
@@ -488,10 +521,8 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
       const tick = (): void => {
         const cur = state();
         if (!cur || cur.phase !== "playing") return;
-        const scene = cur.story.scenes[cur.sceneIndex];
         const ms = soundEnabled() ? audio.getPlaybackTimeMs() : Math.max(0, performance.now() - mutedStartedAt);
-        const nextIdx = activePhraseIndex(scene, ms);
-        if (nextIdx >= 0 && nextIdx !== phraseIdx()) setPhraseIdx(nextIdx);
+        setPlaybackMs(ms);
         rafId = requestAnimationFrame(tick);
       };
       rafId = requestAnimationFrame(tick);
@@ -512,21 +543,19 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
       void loadStandaloneCatalog(assetBase, catalogAbort.signal, (data) => {
         setLocalCatalog(data);
         if (props.onExitStory || props.storyId) return;
-        const { lang, storyId } = readInitialUrlParams();
-        if (lang) setLocalPrefs((p) => ({ ...p, wordLang: lang }));
-        const match = storyId ? data.stories.find((story) => story.id === storyId) : undefined;
+        if (urlParams.lang) {
+          setLocalPrefs((p) => ({
+            ...p,
+            wordLang: urlParams.lang!,
+            wordMode: urlParams.wordMode ?? wordModeFromLang(urlParams.lang!),
+          }));
+        }
+        const match = urlParams.storyId ? data.stories.find((story) => story.id === urlParams.storyId) : undefined;
         if (match) void openStory(match);
       });
     }
     const onKey = (event: KeyboardEvent): void =>
-      handleTheaterKey(event, state(), {
-        goToShelf,
-        replayScene,
-        toggleCaptionVisibility,
-        next,
-        prev,
-        togglePlay,
-      });
+      handleTheaterKey(event, state(), { goToShelf, replayScene, cycleWordMode, next, prev, togglePlay });
     window.addEventListener("keydown", onKey);
     return () => {
       speechToken++;
@@ -542,9 +571,17 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
     const cur = state();
     return cur ? (cur.story.scenes[cur.sceneIndex] ?? null) : null;
   });
+  const activeWord = createMemo((): WordPopCue | null => {
+    const cur = state();
+    const scene = currentScene();
+    if (!cur || !scene || cur.phase === "finale" || cur.phase === "choice") return null;
+    return activeWordCue(scene, wordMode(), playbackMs());
+  });
   const countdownActive = createMemo((): boolean => {
     const cur = state();
-    return Boolean(cur && cur.phase === "playing" && cur.autoAdvance && sceneFinished());
+    const scene = currentScene();
+    if (!cur || !scene || cur.phase !== "playing" || !cur.autoAdvance || !sceneFinished()) return false;
+    return !(scene.choices && scene.choices.length > 0);
   });
   const foundCount = createMemo((): number => {
     const cur = state();
@@ -563,7 +600,9 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
     catalog,
     state,
     currentScene,
-    activePhraseIdx: phraseIdx,
+    activeWord,
+    playbackMs,
+    wordMode,
     countdownActive,
     countdownMs,
     replaySeq,
@@ -576,15 +615,17 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
     openStory,
     goToShelf,
     seekScene,
+    pickChoice,
     next,
     prev,
     replayScene,
     replayStory,
     togglePlay,
     toggleAuto,
-    toggleCaptionVisibility,
+    setWordMode,
+    cycleWordMode,
     tapHotspot,
-    tapWordSparkle,
+    tapWordPop,
     tapShelfBarnaby,
     openNextStory,
     toggleSound,
@@ -596,7 +637,7 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
 interface TheaterKeyHandlers {
   goToShelf: () => void;
   replayScene: () => void;
-  toggleCaptionVisibility: () => void;
+  cycleWordMode: () => void;
   next: () => void;
   prev: () => void;
   togglePlay: () => void;
@@ -614,9 +655,9 @@ function handleTheaterKey(
   }
   if (cur.phase === "finale") return;
   if (event.key === "r" || event.key === "R") handlers.replayScene();
-  else if (event.key === "c" || event.key === "C") handlers.toggleCaptionVisibility();
+  else if (event.key === "w" || event.key === "W") handlers.cycleWordMode();
   else if (event.key === "ArrowRight") handlers.next();
-  else if (event.key === "ArrowLeft" && cur.sceneIndex > 0) handlers.prev();
+  else if (event.key === "ArrowLeft" && (cur.sceneIndex > 0 || cur.history.length > 0)) handlers.prev();
   else if (event.key === " " && !(event.target instanceof HTMLButtonElement)) {
     event.preventDefault();
     handlers.togglePlay();
@@ -641,18 +682,46 @@ async function loadStandaloneCatalog(
   }
 }
 
-function readInitialUrlParams(): { lang: WordLang | null; storyId: string | null } {
+function readInitialUrlParams(): {
+  lang: WordLang | null;
+  wordMode: WordPopMode | null;
+  storyId: string | null;
+} {
   const params = new URLSearchParams(window.location.search);
   const rawLang = params.get("lang");
   const lang: WordLang | null =
     rawLang === "kn" || rawLang === "both" || rawLang === "en" ? rawLang : null;
-  return { lang, storyId: params.get("story") };
+  return { lang, wordMode: parseWordMode(params.get("words")), storyId: params.get("story") };
 }
 
-function preloadStoryImages(story: StoryDef, assetBase: string): void {
+function preloadUrl(url: string, seen: Set<string>): void {
+  if (typeof Image === "undefined" || seen.has(url)) return;
+  seen.add(url);
+  const img = new Image();
+  img.src = url;
+}
+
+function preloadUpcomingScenes(
+  story: StoryDef,
+  sceneIndex: number,
+  assetBase: string,
+  seen: Set<string>,
+): void {
   if (typeof Image === "undefined") return;
-  for (const url of [story.cover_image, ...story.scenes.map((scene) => scene.image)]) {
-    const img = new Image();
-    img.src = storyAsset(url, assetBase);
+  const cssW = typeof window !== "undefined" ? window.innerWidth : 1280;
+  const dpr = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
+  const toLoad = new Set<number>();
+  for (const first of reachableNextIndices(story, sceneIndex)) {
+    toLoad.add(first);
+    for (const second of reachableNextIndices(story, first)) toLoad.add(second);
+  }
+  for (const idx of toLoad) {
+    const scene = story.scenes[idx];
+    if (!scene) continue;
+    preloadUrl(pickResponsiveUrl(scene.bg, cssW, dpr, assetBase), seen);
+    for (const actor of scene.actors ?? []) {
+      preloadUrl(storyAsset(actor.sprite, assetBase), seen);
+      for (const frame of actor.frames ?? []) preloadUrl(storyAsset(frame.sprite, assetBase), seen);
+    }
   }
 }

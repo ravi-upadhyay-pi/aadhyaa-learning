@@ -1,24 +1,29 @@
 import { For, Show, createEffect, createSignal, onSettled } from "solid-js";
 import type { JSX } from "@solidjs/web";
+import { WORD_MODE_LABEL, WORD_MODE_ORDER } from "../model/engine";
+import type { WordPopMode } from "../model/types";
 import styles from "./PlaybackBar.module.css";
 
 export interface TopChromeProps {
   sceneCount: number;
   sceneIndex: number;
-  showDots: boolean;
+  choiceIndices: readonly number[];
+  compact: boolean;
   musicEnabled: boolean;
   soundEnabled: boolean;
-  showCaptions: boolean;
+  wordMode: WordPopMode;
   onExit: () => void;
   onSeek: (index: number) => void;
   onToggleMusic: () => void;
   onToggleSound: () => void;
-  onToggleCaptions: () => void;
+  onSelectWordMode: (mode: WordPopMode) => void;
+  onCycleWordMode: () => void;
 }
 
-export interface SceneDotsProps {
+export interface SceneProgressProps {
   sceneCount: number;
   sceneIndex: number;
+  choiceIndices: readonly number[];
   onSeek: (index: number) => void;
   class?: string;
 }
@@ -37,33 +42,49 @@ export interface ControlStripProps {
   onNext: () => void;
 }
 
-/** Interactive 6-scene dot navigator with generous 44×44px toddler touch targets. */
-export function SceneDots(props: SceneDotsProps): JSX.Element {
+/** Tactile progress bar for 50+ scene stories with clickable seek, choice pips, and counter. */
+export function SceneProgressBar(props: SceneProgressProps): JSX.Element {
+  const pct = (): number =>
+    props.sceneCount <= 1 ? 100 : Math.min(100, Math.max(2, ((props.sceneIndex + 1) / props.sceneCount) * 100));
+  const handleTrackClick = (event: MouseEvent): void => {
+    const el = event.currentTarget as HTMLDivElement;
+    const rect = el.getBoundingClientRect();
+    if (rect.width <= 0 || props.sceneCount <= 1) return;
+    const ratio = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
+    props.onSeek(Math.round(ratio * (props.sceneCount - 1)));
+  };
   return (
-    <div class={[styles.dots, props.class]} role="group" aria-label="Story scenes">
-      <For each={Array.from({ length: props.sceneCount }, (_, i) => i)}>
-        {(idx) => {
-          const isCurrent = (): boolean => idx === props.sceneIndex;
-          const isVisited = (): boolean => idx < props.sceneIndex;
-          return (
-            <button
-              type="button"
-              class={[styles.dotBtn, { [styles.dotCurrent]: isCurrent(), [styles.dotVisited]: isVisited() }]}
-              data-testid={`scene-dot-${idx}`}
-              aria-label={`Scene ${idx + 1} of ${props.sceneCount}`}
-              aria-current={isCurrent() ? "step" : undefined}
-              onClick={() => props.onSeek(idx)}
-            >
-              <span class={styles.dotVisual} aria-hidden="true" />
-            </button>
-          );
-        }}
-      </For>
+    <div class={[styles.progressWrap, props.class]} data-testid="scene-progress">
+      <div
+        class={styles.progressTrack}
+        role="slider"
+        tabindex={0}
+        aria-label="Story progress"
+        aria-valuemin={1}
+        aria-valuemax={props.sceneCount}
+        aria-valuenow={props.sceneIndex + 1}
+        data-testid="scene-progress-track"
+        onClick={handleTrackClick}
+      >
+        <div class={styles.progressFill} style={{ width: `${pct()}%` }} />
+        <For each={props.choiceIndices}>
+          {(idx) => (
+            <span
+              class={styles.choicePip}
+              style={{ left: `${(idx / Math.max(1, props.sceneCount - 1)) * 100}%` }}
+              aria-hidden="true"
+            />
+          )}
+        </For>
+      </div>
+      <span class={styles.counter} data-testid="scene-counter">
+        {props.sceneIndex + 1}/{props.sceneCount}
+      </span>
     </div>
   );
 }
 
-/** Top cinema chrome with toddler-safe 2-tap exit, optional scene dots, and Music/Voice/Captions toggles. */
+/** Minimal top chrome with 2-tap exit, progress bar, word-pop mode selector, and audio toggles. */
 export function TopChrome(props: TopChromeProps): JSX.Element {
   const [confirmExit, setConfirmExit] = createSignal(false);
   let exitTimer: ReturnType<typeof setTimeout> | null = null;
@@ -94,7 +115,7 @@ export function TopChrome(props: TopChromeProps): JSX.Element {
   };
   return (
     <header
-      class={[styles.topBar, { [styles.topBarCompact]: !props.showDots }]}
+      class={[styles.topBar, { [styles.topBarCompact]: props.compact }]}
       data-testid="top-chrome"
     >
       <button
@@ -108,15 +129,46 @@ export function TopChrome(props: TopChromeProps): JSX.Element {
           <span class={styles.exitLabel}>Tap again to leave</span>
         </Show>
       </button>
-      <Show when={props.showDots}>
-        <SceneDots
+      <Show when={!props.compact}>
+        <SceneProgressBar
           sceneCount={props.sceneCount}
           sceneIndex={props.sceneIndex}
+          choiceIndices={props.choiceIndices}
           onSeek={props.onSeek}
-          class={styles.topDots}
+          class={styles.topProgress}
         />
       </Show>
       <div class={styles.toggles}>
+        <Show
+          when={!props.compact}
+          fallback={
+            <button
+              type="button"
+              class={[styles.modeCycleBtn, { [styles.modeCycleOn]: props.wordMode !== "off" }]}
+              data-testid="word-mode-toggle"
+              aria-label={`Word pop mode: ${WORD_MODE_LABEL[props.wordMode]}`}
+              onClick={props.onCycleWordMode}
+            >
+              {WORD_MODE_LABEL[props.wordMode]}
+            </button>
+          }
+        >
+          <div class={styles.modeGroup} role="group" aria-label="Word pop mode" data-testid="word-mode-toggle">
+            <For each={WORD_MODE_ORDER}>
+              {(mode) => (
+                <button
+                  type="button"
+                  class={[styles.modeBtn, { [styles.modeBtnActive]: props.wordMode === mode }]}
+                  data-testid={`word-mode-${mode}`}
+                  aria-pressed={props.wordMode === mode ? "true" : "false"}
+                  onClick={() => props.onSelectWordMode(mode)}
+                >
+                  {WORD_MODE_LABEL[mode]}
+                </button>
+              )}
+            </For>
+          </div>
+        </Show>
         <button
           type="button"
           class={[styles.toggleBtn, { [styles.toggleOff]: !props.musicEnabled }]}
@@ -137,22 +189,12 @@ export function TopChrome(props: TopChromeProps): JSX.Element {
         >
           <SpeakerGlyph muted={!props.soundEnabled} />
         </button>
-        <button
-          type="button"
-          class={[styles.toggleBtn, { [styles.toggleOff]: !props.showCaptions }]}
-          data-testid="captions-toggle"
-          aria-label="Captions"
-          aria-pressed={props.showCaptions ? "true" : "false"}
-          onClick={props.onToggleCaptions}
-        >
-          Aa
-        </button>
       </div>
     </header>
   );
 }
 
-/** Single-row bottom transport controls docked cleanly beneath the Story Ribbon. */
+/** Single-row bottom transport controls floating cleanly over the stage. */
 export function ControlStrip(props: ControlStripProps): JSX.Element {
   return (
     <div class={styles.controls} data-testid="playback-bar">

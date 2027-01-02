@@ -1,0 +1,102 @@
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 36;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 14px;
+  padding: clamp(78px, 14vh, 140px) 20px 20px;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.56) 0%, rgba(15, 23, 42, 0.28) 52%, rgba(15, 23, 42, 0.14) 100%);
+  animation: fadeIn 260ms ease both;
+}
+
+.prompt {
+  max-width: 560px;
+  padding: 12px 24px;
+  border-radius: 999px;
+  background: rgba(255, 251, 235, 0.96);
+  border: 2.5px solid #fde68a;
+  color: #1e293b;
+  font-size: clamp(18px, 2.8vw, 28px);
+  font-weight: 900;
+  text-align: center;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.36);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  max-width: 720px;
+}
+
+.choiceBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 68px;
+  max-width: 340px;
+  padding: 14px 24px;
+  border-radius: 24px;
+  border: 3px solid rgba(255, 255, 255, 0.92);
+  font-size: clamp(16px, 2.2vw, 22px);
+  font-weight: 900;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 12px 24px rgba(15, 23, 42, 0.36);
+  transition: transform 140ms ease, box-shadow 140ms ease;
+}
+
+.choiceBtn:hover {
+  transform: translateY(-2px) scale(1.02);
+}
+
+.choiceBtn:active {
+  transform: scale(0.95);
+}
+
+.kind {
+  background: linear-gradient(180deg, #fef9c3 0%, #fde047 100%);
+  color: #422006;
+}
+
+.neutral {
+  background: linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 100%);
+  color: #0f172a;
+}
+
+.emoji {
+  font-size: clamp(26px, 3.6vw, 38px);
+  flex: none;
+}
+
+.label {
+  line-height: 1.2;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (max-aspect-ratio: 3/4) {
+  .overlay {
+    justify-content: center;
+    padding: 10px 14px;
+    gap: 8px;
+  }
+  .prompt {
+    font-size: 16px;
+    padding: 7px 14px;
+  }
+  .choiceBtn {
+    min-height: 48px;
+    padding: 8px 14px;
+    font-size: 14px;
+    border-radius: 16px;
+  }
+  .emoji { font-size: 20px; }
+}

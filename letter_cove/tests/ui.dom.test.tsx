@@ -747,3 +747,29 @@ await runTest("SpellBoard_tappingCurrentEmptySlot_speaksExpectedSound", () => {
   // Assert: only active slot speaks its sound nudge
   assert(spokenSounds.length === 1, `expected 1 sound nudge, got ${spokenSounds.length}`);
 });
+
+await runTest("ParentModal_tabAndEscape_trapsFocusAndClosesCleanly", () => {
+  // Arrange: open standalone Parent Settings modal
+  render(() => <LetterCoveApp initialProgress={createProgress(1)} seed={5} />);
+  const settingsBtn = screen.getByLabelText("Parent settings");
+  settingsBtn.focus();
+  fireEvent.click(settingsBtn);
+  flush();
+  const dialog = screen.getByTestId("parent-modal");
+  const focusables = Array.from(dialog.querySelectorAll<HTMLElement>("button:not(:disabled)"));
+  const first = focusables[0];
+  const last = focusables[focusables.length - 1];
+
+  // Act: wrap backward from dialog root, wrap forward from last button, then press Escape
+  fireEvent.keyDown(dialog, { key: "Tab", shiftKey: true });
+  const wrappedBack = document.activeElement === last;
+  fireEvent.keyDown(last, { key: "Tab" });
+  const wrappedForward = document.activeElement === first;
+  fireEvent.keyDown(first, { key: "Escape" });
+  flush();
+
+  // Assert: focus cycled within dialog and Escape closed modal restoring opener focus
+  assert(wrappedBack && wrappedForward, "expected Tab and Shift+Tab to wrap within ParentModal");
+  assert(screen.queryByTestId("parent-modal") === null, "expected Escape to close ParentModal");
+  assert(document.activeElement === settingsBtn, "expected focus restored on Escape");
+});

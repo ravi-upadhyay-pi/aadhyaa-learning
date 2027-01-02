@@ -13,7 +13,7 @@ Deployed as a single root SPA (**Aadhyaa's World**, [`app/`](app)) with zero-bun
 
 ## Build, play, and test
 
-Requirements: [Weld](https://github.com/ravi-upadhyay-pi/weld) and Google Chrome (`browser_test`). Build rules and hermetic Rust/Node.js toolchains come from [rules-rolldown](https://github.com/ravi-upadhyay-pi/rules-rolldown), [rolldown-plugin-solid](https://github.com/ravi-upadhyay-pi/rolldown-plugin-solid), [third-party](https://github.com/ravi-upadhyay-pi/third-party), and [third-party-npm](https://github.com/ravi-upadhyay-pi/third-party-npm) pinned in `WELD`.
+Requirements: [Weld](https://github.com/ravi-upadhyay-pi/weld) and Google Chrome (`browser_test`). Build rules and hermetic Rust/Node.js toolchains come from [rules-rolldown](https://github.com/ravi-upadhyay-pi/rules-rolldown), [rolldown-plugin-solid](https://github.com/ravi-upadhyay-pi/rolldown-plugin-solid), [third-party](https://github.com/ravi-upadhyay-pi/third-party), and [third-party-npm](https://github.com/ravi-upadhyay-pi/third-party-npm) pinned in the root `BUILD` file.
 
 ```sh
 weld build //:site        # assembled root SPA + /cove/, /stories/, /tts/ + legacy redirects

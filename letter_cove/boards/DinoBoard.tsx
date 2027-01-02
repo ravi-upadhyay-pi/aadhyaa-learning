@@ -15,6 +15,7 @@ interface DinoTrayProps {
   state: ChoiceState;
   correct: boolean;
   solved: boolean;
+  showCount: boolean;
   disabled: boolean;
   onSelect: () => void;
 }
@@ -64,6 +65,7 @@ export function DinoBoard(props: BoardProps<DinoRound, MathBoardCallbacks>): JSX
               state={trayState("left")}
               correct={correctSide() === "left"}
               solved={props.round.solved}
+              showCount={props.round.solved || props.misses >= 1}
               disabled={props.round.solved}
               onSelect={() => props.cb.onAnswer("left")}
             />
@@ -74,6 +76,7 @@ export function DinoBoard(props: BoardProps<DinoRound, MathBoardCallbacks>): JSX
               state={trayState("right")}
               correct={correctSide() === "right"}
               solved={props.round.solved}
+              showCount={props.round.solved || props.misses >= 1}
               disabled={props.round.solved}
               onSelect={() => props.cb.onAnswer("right")}
             />
@@ -118,7 +121,7 @@ function DinoTray(props: DinoTrayProps): JSX.Element {
             )}
           </Repeat>
         </div>
-        <Show when={props.solved}>
+        <Show when={props.showCount}>
           <span class={styles.countBadge} data-testid={`dino-count-${props.side}`}>
             {props.count}
           </span>

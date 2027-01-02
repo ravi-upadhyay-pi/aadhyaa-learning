@@ -377,8 +377,10 @@ await runTest("DinoBoard_tierThree_startsLevelAndTiltsAfterMiss", () => {
   fireEvent.click(wrongTray);
   flush();
 
-  // Assert: seesaw tilts to reveal visual clue after Miss 1
+  // Assert: seesaw tilts and tray count badges appear after Miss 1
   assert(screen.getByTestId("dino-seesaw").getAttribute("data-tilt") !== "0", "expected tilt after Miss 1");
+  assert(screen.getByTestId("dino-count-left") !== null, "expected left count badge after Miss 1");
+  assert(screen.getByTestId("dino-count-right") !== null, "expected right count badge after Miss 1");
 });
 
 await runTest("SubtractionBoard_tierTwoZeroCase_showsEmptyRaft", () => {
@@ -694,4 +696,25 @@ await runTest("StoryMathBoard_animalTapsAndReplay_countsAcrossGroupsWithoutNesti
   assert(screen.getByTestId("story-math-card").tagName === "SECTION", "outer card must not be a button");
   assert(spoken.join(",") === Array.from({ length: total }, (_, i) => i + 1).join(","), `got ${spoken.join(",")}`);
   assert(replayCalls === 1, `expected 1 replay call, got ${replayCalls}`);
+});
+
+await runTest("SpellBoard_tappingCurrentEmptySlot_speaksExpectedSound", () => {
+  // Arrange: start Spell the Word with Sound spy
+  const sound = new Sound({ assetBase: "." });
+  const spokenSounds: string[] = [];
+  sound.voice.say = (line) => {
+    const part = line.parts[0] as { sound?: string } | undefined;
+    if (typeof part?.sound === "string") spokenSounds.push(part.sound);
+  };
+  render(() => <LetterCoveApp initialActivity="spell" initialProgress={createProgress(1)} sound={sound} seed={42} />);
+  spokenSounds.length = 0;
+
+  // Act: tap active empty slot 0, then inactive future slot 1
+  fireEvent.click(screen.getByTestId("spell-slot-0"));
+  flush();
+  fireEvent.click(screen.getByTestId("spell-slot-1"));
+  flush();
+
+  // Assert: only active slot speaks its sound nudge
+  assert(spokenSounds.length === 1, `expected 1 sound nudge, got ${spokenSounds.length}`);
 });

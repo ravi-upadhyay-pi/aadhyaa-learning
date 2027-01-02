@@ -411,15 +411,65 @@ export function resolveWordPlacement(
   return { x: bestX, y: bestY, tier: 3, tiltDeg, ...(cue.mode === "kannada" ? { tailDir } : {}) };
 }
 
-/** Returns the active synced word pop-in cue for `mode` at `playbackMs`, or `null` outside bounds. */
+const WORD_MIN_HOLD_MS: Record<Exclude<WordPopMode, "off">, number> = {
+  sight: 2600,
+  cvc: 3200,
+  kannada: 4000,
+};
+const WORD_MIN_SWAP_MS: Record<Exclude<WordPopMode, "off">, number> = {
+  sight: 1800,
+  cvc: 2000,
+  kannada: 2800,
+};
+const WORD_SWAP_GAP_MS = 80;
+
+export interface WordCueWindow {
+  readonly cue: WordPopCue;
+  readonly startMs: number;
+  readonly endMs: number;
+}
+
+/** Computes reader-friendly `[startMs, endMs)` display windows while anchoring the first cue to audio sync. */
+export function resolveWordWindows(scene: StoryScene, mode: WordPopMode): WordCueWindow[] {
+  if (mode === "off") return [];
+  const cues = scene.words.filter((cue) => cue.mode === mode);
+  if (cues.length === 0) return [];
+  const minHold = WORD_MIN_HOLD_MS[mode];
+  const minSwap = WORD_MIN_SWAP_MS[mode];
+  const starts: number[] = [];
+  for (let i = 0; i < cues.length; i++) {
+    starts.push(i === 0 ? cues[i].startMs : Math.max(cues[i].startMs, starts[i - 1] + minSwap));
+  }
+  return cues.map((cue, i) => {
+    const startMs = starts[i];
+    const naturalEnd = Math.max(cue.endMs, startMs + minHold);
+    const endMs =
+      i + 1 < cues.length
+        ? Math.max(startMs + minSwap - WORD_SWAP_GAP_MS, Math.min(naturalEnd, starts[i + 1] - WORD_SWAP_GAP_MS))
+        : naturalEnd;
+    return { cue, startMs, endMs };
+  });
+}
+
+/** Returns remaining display time until the scene's last word cue finishes its minimum hold. */
+export function wordHoldRemainingMs(scene: StoryScene, mode: WordPopMode, playbackMs: number): number {
+  const windows = resolveWordWindows(scene, mode);
+  if (windows.length === 0) return 0;
+  return Math.max(0, windows[windows.length - 1].endMs - playbackMs);
+}
+
+/** Returns the active word pop-in cue for `mode` at `playbackMs`, extending short audio spans for readability. */
 export function activeWordCue(
   scene: StoryScene,
   mode: WordPopMode,
   playbackMs: number,
+  holdLast = false,
 ): WordPopCue | null {
-  if (mode === "off") return null;
-  for (const cue of scene.words) {
-    if (cue.mode === mode && playbackMs >= cue.startMs && playbackMs < cue.endMs) return cue;
+  const windows = resolveWordWindows(scene, mode);
+  for (let i = 0; i < windows.length; i++) {
+    const win = windows[i];
+    const isLast = i === windows.length - 1;
+    if (playbackMs >= win.startMs && (playbackMs < win.endMs || (holdLast && isLast))) return win.cue;
   }
   return null;
 }

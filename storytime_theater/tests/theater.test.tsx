@@ -232,15 +232,15 @@ try {
     assert(sightCard.getAttribute("data-word-variant") === "sticker", "expected Sight sticker variant");
     assert(sightCard.getAttribute("aria-label") === "Word: good", "expected sight word 'good'");
 
-    // Switch to CVC -> 3D sound tiles
+    // Switch to CVC -> replaces sight word with held 3D sound tiles, then clears past minimum hold
     fireEvent.click(screen.getByTestId("word-mode-cvc"));
     flush();
-    assert(screen.queryByTestId("word-pop-card") === null, "expected sight word hidden in CVC mode");
-    audio.playbackMs = 800;
+    const heldCvc = screen.getByTestId("word-pop-card");
+    assert(heldCvc.getAttribute("data-word-variant") === "tiles", "expected CVC tiles variant instead of sight word");
+    assert(heldCvc.textContent?.includes("s") && heldCvc.textContent?.includes("n"), "expected CVC letters");
+    audio.playbackMs = 3900;
     flushRaf();
-    const cvcCard = screen.getByTestId("word-pop-card");
-    assert(cvcCard.getAttribute("data-word-variant") === "tiles", "expected CVC tiles variant");
-    assert(cvcCard.textContent?.includes("s") && cvcCard.textContent?.includes("n"), "expected CVC letters");
+    assert(screen.queryByTestId("word-pop-card") === null, "expected CVC word hidden after minimum hold");
 
     // Switch to Kannada -> swaps to audio_kn and renders Latin-only comic bubble with meaning
     fireEvent.click(screen.getByTestId("word-mode-kannada"));

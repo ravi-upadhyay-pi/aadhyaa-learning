@@ -22,6 +22,7 @@ import {
   resolveSceneAudio,
   resolveWordPlacement,
   resolveWordVariant,
+  resolveWordWindows,
   responsiveImageRel,
   responsiveSrcSet,
   setPlaying,
@@ -205,23 +206,39 @@ test("responsiveWidth_viewportAndDpr_selectsAppropriateTierAndSrcSet", () => {
   assert.ok(srcset.includes("./stories/img/bg/ram_forest_2400w.webp 2400w"));
 });
 
-test("activeWordCue_modesAndPlaybackWindow_matchesOnlyInsideBounds", () => {
-  // Arrange: grab a scene from ram_hanuman and find a cue
+test("activeWordCue_shortAndAdjacentCues_extendsHoldAndAvoidsEarlyFlash", () => {
+  // Arrange: grab a single-cue CVC scene and construct a tight adjacent pair (960ms apart)
   const story = cloneRamStory();
-  const sceneWithCvc = story.scenes.find((s) => s.words.some((w) => w.mode === "cvc"))!;
-  const cue = sceneWithCvc.words.find((w) => w.mode === "cvc")!;
+  const baseScene = story.scenes.find((s) => s.words.some((w) => w.mode === "cvc"))!;
+  const single = {
+    ...baseScene,
+    words: [{ word: "hop", startMs: 500, endMs: 900, mode: "cvc" as const, anchor: { kind: "sky" as const } }],
+  };
+  const pair = {
+    ...baseScene,
+    words: [
+      { word: "big", startMs: 1000, endMs: 1920, mode: "sight" as const, anchor: { kind: "sky" as const } },
+      { word: "box", startMs: 1960, endMs: 2880, mode: "sight" as const, anchor: { kind: "sky" as const } },
+    ],
+  };
 
-  // Act: sample before, inside, at end, and with mode off
-  const before = activeWordCue(sceneWithCvc, "cvc", cue.startMs - 1);
-  const inside = activeWordCue(sceneWithCvc, "cvc", cue.startMs + 10);
-  const atEnd = activeWordCue(sceneWithCvc, "cvc", cue.endMs);
-  const off = activeWordCue(sceneWithCvc, "off", cue.startMs + 10);
+  // Act: sample single cue before start, past raw endMs, past min hold, with holdLast, and resolve pair windows
+  const before = activeWordCue(single, "cvc", 499);
+  const stillHeld = activeWordCue(single, "cvc", 1500);
+  const afterHold = activeWordCue(single, "cvc", 3700);
+  const heldAtEnd = activeWordCue(single, "cvc", 6000, true);
+  const off = activeWordCue(single, "off", 1500);
+  const windows = resolveWordWindows(pair, "sight");
 
-  // Assert: visible only inside [startMs, endMs) when mode matches
-  assert.equal(before?.word === cue.word, false);
-  assert.equal(inside?.word, cue.word);
-  assert.equal(atEnd?.word === cue.word, false);
+  // Assert: short CVC cue stays readable for 3200ms, holdLast keeps it on screen, and adjacent sight cues keep >=1800ms spacing
+  assert.equal(before, null);
+  assert.equal(stillHeld?.word, "hop");
+  assert.equal(afterHold, null);
+  assert.equal(heldAtEnd?.word, "hop");
   assert.equal(off, null);
+  assert.equal(windows.length, 2);
+  assert.ok(windows[1].startMs - windows[0].startMs >= 1800);
+  assert.ok(windows[0].endMs < windows[1].startMs);
 });
 
 test("validateStory_cameraEdgeBleedAndTooFewScenes_returnErrors", () => {

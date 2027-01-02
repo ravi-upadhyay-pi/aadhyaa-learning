@@ -112,7 +112,7 @@
   display: inline-flex;
   align-items: center;
   gap: clamp(8px, 1.2vw, 16px);
-  animation: blendSnap 420ms cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--cue-ms, 1200ms) * 0.72) 1 both;
+  animation: blendSnap 420ms cubic-bezier(0.34, 1.56, 0.64, 1) min(calc(var(--cue-ms, 1200ms) * 0.68), 1250ms) 1 both;
 }
 
 .tile {

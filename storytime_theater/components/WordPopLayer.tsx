@@ -1,4 +1,4 @@
-import { For, Match, Show, Switch, createMemo, createSignal } from "solid-js";
+import { For, Match, Show, Switch, createEffect, createMemo, createSignal } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { resolveWordPlacement, resolveWordVariant, type WordPlacement } from "../model/engine";
 import type { StoryScene, WordPopCue } from "../model/types";
@@ -42,6 +42,12 @@ export function WordPopLayer(props: WordPopLayerProps): JSX.Element {
     const c = props.cue;
     return c ? { key: `${props.scene.id}:${c.mode}:${c.word}:${c.startMs}`, cue: c } : null;
   });
+  createEffect(
+    () => activeEntry()?.key,
+    () => {
+      setTapped(false);
+    },
+  );
   const placement = createMemo((): WordPlacement | null => {
     const c = props.cue;
     if (!c) return null;
@@ -189,7 +195,7 @@ function SpeechBubble(props: { cue: WordPopCue; tailDir: "left" | "center" | "ri
       <SparkleStar class={styles.bbStar1} />
       <SparkleStar class={styles.bbStar2} />
       <span class={styles.bubbleBody}>
-        <span class={styles.bubbleWordWrap}>
+        <span class={[styles.bubbleWordWrap, { [styles.bubbleWordLong]: props.cue.word.length >= 10 }]}>
           <span class={styles.bubbleWordStk} aria-hidden="true">{props.cue.word}</span>
           <span class={styles.bubbleWordFl}>{props.cue.word}</span>
         </span>

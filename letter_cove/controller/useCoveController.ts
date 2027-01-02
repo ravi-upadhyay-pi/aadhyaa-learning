@@ -243,9 +243,13 @@ export function useCoveController(props: LetterCoveAppProps) {
     const current = session();
     if (!current || current.round.kind !== "counting" || current.round.solved) return;
     ensureAudio("moon");
-    const updated = tapCountingStar(current, index);
-    if (updated !== current) setSession(updated);
-    const count = updated.round.kind === "counting" ? updated.round.tappedStars.indexOf(index) + 1 : index + 1;
+    let count = index + 1;
+    setSession((prev) => {
+      if (!prev || prev.round.kind !== "counting" || prev.round.solved) return prev;
+      const updated = tapCountingStar(prev, index);
+      count = updated.round.kind === "counting" ? updated.round.tappedStars.indexOf(index) + 1 : index + 1;
+      return updated;
+    });
     sound.effects.marimba(Math.max(0, count - 1));
     sound.voice.say({ kind: "answer", parts: [{ number: count }] });
   };

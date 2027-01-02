@@ -708,13 +708,13 @@ await runTest("StoryMathBoard_animalTapsAndReplay_countsAcrossGroupsWithoutNesti
   render(() => <LetterCoveApp initialActivity="story_math" initialProgress={createProgress(1)} sound={sound} seed={1} />);
   replayCalls = 0;
 
-  // Act: tap every animal in group A and group B, then tap story text to replay
+  // Act: tap every animal in group A and group B rapidly (without flushing between taps), then replay
   const groupA = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-testid^="story-math-a-"]'));
   const groupB = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-testid^="story-math-b-"]'));
   for (const btn of [...groupA, ...groupB]) {
     fireEvent.click(btn);
-    flush();
   }
+  flush();
   fireEvent.click(screen.getByTestId("story-math-replay"));
   flush();
 

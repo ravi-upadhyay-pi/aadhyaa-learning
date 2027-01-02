@@ -9,10 +9,13 @@ export function useTapCounter(roundId: () => string, isSolved: () => boolean) {
   const orderOf = (index: number): number => tapped().indexOf(index) + 1;
   const tap = (index: number, onCount?: (count: number) => void): void => {
     if (isSolved()) return;
-    const prev = tapped();
-    const next = prev.includes(index) ? prev : [...prev, index];
-    setTapped(next);
-    onCount?.(next.indexOf(index) + 1);
+    let order = 0;
+    setTapped((prev) => {
+      const next = prev.includes(index) ? prev : [...prev, index];
+      order = next.indexOf(index) + 1;
+      return next;
+    });
+    onCount?.(order);
   };
   return { orderOf, tap };
 }

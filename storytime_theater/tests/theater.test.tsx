@@ -316,6 +316,37 @@ try {
     flushRaf();
     assert(actorEl.getAttribute("data-actor-sprite")?.includes("ram_bow_aim"), "expected switched bow-aim pose");
   });
+
+  await runTest("keyboardShortcuts_muteAndSliderScrubAndInputGuard_behaveCleanly", () => {
+    // Arrange: mount story with sound enabled
+    const audio = new FakeTheaterAudio();
+    render(() => <TheaterApp initialCatalog={CATALOG} initialStory={makeStory()} audio={audio} timing={{ autoAdvanceMs: 9999 }} />);
+    flush();
+
+    // Act: press M to mute, scrub progress slider with End & Home, and fire R inside an input
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "m" }));
+    flush();
+    const mutedState = screen.getByTestId("voice-toggle").getAttribute("aria-pressed");
+    const slider = screen.getByTestId("scene-progress-track");
+    fireEvent.keyDown(slider, { key: "End" });
+    flush();
+    const endCounter = screen.getByTestId("scene-counter").textContent;
+    fireEvent.keyDown(slider, { key: "Home" });
+    flush();
+    const homeCounter = screen.getByTestId("scene-counter").textContent;
+    const input = document.createElement("input");
+    document.body.appendChild(input);
+    const spokenBefore = audio.spoken.length;
+    input.dispatchEvent(new KeyboardEvent("keydown", { key: "r", bubbles: true }));
+    flush();
+    input.remove();
+
+    // Assert: M toggled voice off, slider scrubbed cleanly, and input swallowed shortcut
+    assert(mutedState === "false", `expected voice muted after M, got ${mutedState}`);
+    assert(endCounter === "4/4", `expected 4/4 after End, got ${endCounter}`);
+    assert(homeCounter === "1/4", `expected 1/4 after Home, got ${homeCounter}`);
+    assert(audio.spoken.length === spokenBefore, "expected shortcut ignored inside input");
+  });
 } finally {
   globalThis.requestAnimationFrame = origRaf;
   globalThis.cancelAnimationFrame = origCancelRaf;

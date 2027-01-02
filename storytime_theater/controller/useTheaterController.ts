@@ -578,7 +578,7 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
       });
     }
     const onKey = (event: KeyboardEvent): void =>
-      handleTheaterKey(event, state(), { goToShelf, replayScene, cycleWordMode, next, prev, togglePlay });
+      handleTheaterKey(event, state(), { goToShelf, replayScene, cycleWordMode, toggleSound, next, prev, togglePlay });
     window.addEventListener("keydown", onKey);
     return () => {
       speechToken++;
@@ -661,9 +661,17 @@ interface TheaterKeyHandlers {
   goToShelf: () => void;
   replayScene: () => void;
   cycleWordMode: () => void;
+  toggleSound: () => void;
   next: () => void;
   prev: () => void;
   togglePlay: () => void;
+}
+
+function isEditableTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  if (target.isContentEditable) return true;
+  const tag = target.tagName;
+  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
 }
 
 function handleTheaterKey(
@@ -672,16 +680,18 @@ function handleTheaterKey(
   handlers: TheaterKeyHandlers,
 ): void {
   if (!cur || event.metaKey || event.ctrlKey || event.altKey || event.repeat) return;
+  if (isEditableTarget(event.target)) return;
   if (event.key === "Escape") {
     handlers.goToShelf();
     return;
   }
   if (cur.phase === "finale") return;
-  if (event.key === "r" || event.key === "R") handlers.replayScene();
+  if (event.key === "m" || event.key === "M") handlers.toggleSound();
+  else if (event.key === "r" || event.key === "R") handlers.replayScene();
   else if (event.key === "w" || event.key === "W") handlers.cycleWordMode();
   else if (event.key === "ArrowRight") handlers.next();
   else if (event.key === "ArrowLeft" && (cur.sceneIndex > 0 || cur.history.length > 0)) handlers.prev();
-  else if (event.key === " " && !(event.target instanceof HTMLButtonElement)) {
+  else if (event.key === " " && !(event.target instanceof HTMLButtonElement) && !(event.target instanceof HTMLAnchorElement)) {
     event.preventDefault();
     handlers.togglePlay();
   }

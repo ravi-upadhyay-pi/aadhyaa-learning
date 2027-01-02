@@ -53,6 +53,19 @@ export function SceneProgressBar(props: SceneProgressProps): JSX.Element {
     const ratio = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
     props.onSeek(Math.round(ratio * (props.sceneCount - 1)));
   };
+  const handleTrackKeyDown = (event: KeyboardEvent): void => {
+    if (props.sceneCount <= 1) return;
+    const maxIndex = props.sceneCount - 1;
+    let target: number | null = null;
+    if (event.key === "ArrowRight" || event.key === "ArrowUp") target = Math.min(maxIndex, props.sceneIndex + 1);
+    else if (event.key === "ArrowLeft" || event.key === "ArrowDown") target = Math.max(0, props.sceneIndex - 1);
+    else if (event.key === "Home") target = 0;
+    else if (event.key === "End") target = maxIndex;
+    if (target === null) return;
+    event.preventDefault();
+    event.stopPropagation();
+    props.onSeek(target);
+  };
   return (
     <div class={[styles.progressWrap, props.class]} data-testid="scene-progress">
       <div
@@ -65,6 +78,7 @@ export function SceneProgressBar(props: SceneProgressProps): JSX.Element {
         aria-valuenow={props.sceneIndex + 1}
         data-testid="scene-progress-track"
         onClick={handleTrackClick}
+        onKeyDown={handleTrackKeyDown}
       >
         <div class={styles.progressFill} style={{ width: `${pct()}%` }} />
         <For each={props.choiceIndices}>

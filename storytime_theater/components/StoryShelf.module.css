@@ -55,6 +55,11 @@
   font-weight: 800;
 }
 
+.langBtn:focus-visible {
+  outline: 3px solid #fde047;
+  outline-offset: 2px;
+}
+
 .grid {
   flex: 1;
   min-height: 0;

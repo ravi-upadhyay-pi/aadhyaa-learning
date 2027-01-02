@@ -50,8 +50,15 @@
   transition: transform 140ms ease, box-shadow 140ms ease;
 }
 
-.choiceBtn:hover {
-  transform: translateY(-2px) scale(1.02);
+@media (hover: hover) and (pointer: fine) {
+  .choiceBtn:hover {
+    transform: translateY(-2px) scale(1.02);
+  }
+}
+
+.choiceBtn:focus-visible {
+  outline: 4px solid #1e1b4b;
+  outline-offset: 3px;
 }
 
 .choiceBtn:active {
@@ -99,4 +106,12 @@
     border-radius: 16px;
   }
   .emoji { font-size: 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay,
+  .choiceBtn {
+    animation: none;
+    transition: none;
+  }
 }

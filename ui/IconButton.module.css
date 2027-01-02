@@ -95,3 +95,11 @@
     transform: scale(1.07);
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .pulse {
+    animation: none;
+    transition: none;
+  }
+}

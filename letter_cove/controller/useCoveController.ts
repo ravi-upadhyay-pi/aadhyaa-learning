@@ -243,10 +243,14 @@ export function useCoveController(props: LetterCoveAppProps) {
     const current = session();
     if (!current || current.round.kind !== "counting" || current.round.solved) return;
     ensureAudio("moon");
-    const updated = tapCountingStar(current, index);
-    setSession(updated);
-    const count = updated.round.kind === "counting" ? updated.round.tappedStars.length : index + 1;
-    sound.effects.marimba(count - 1);
+    let count = index + 1;
+    setSession((prev) => {
+      if (!prev || prev.round.kind !== "counting" || prev.round.solved) return prev;
+      const updated = tapCountingStar(prev, index);
+      count = updated.round.kind === "counting" ? updated.round.tappedStars.indexOf(index) + 1 : index + 1;
+      return updated;
+    });
+    sound.effects.marimba(Math.max(0, count - 1));
     sound.voice.say({ kind: "answer", parts: [{ number: count }] });
   };
   const speakSound = (value: string): void => {
@@ -340,7 +344,17 @@ export function useCoveController(props: LetterCoveAppProps) {
         replay();
       }
     };
+    const onVisibilityChange = (): void => {
+      if (document.hidden) {
+        sound.voice.stop();
+        sound.ambience.stop();
+      } else if (session() && sound.isUnlocked) {
+        sound.mixer.resume();
+        sound.update(currentWorld());
+      }
+    };
     window.addEventListener("keydown", onKeyDown);
+    document.addEventListener("visibilitychange", onVisibilityChange);
     return () => {
       cancelPendingAdvance();
       if (props.sound) {
@@ -350,6 +364,7 @@ export function useCoveController(props: LetterCoveAppProps) {
         sound.dispose();
       }
       window.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
     };
   });
   return {

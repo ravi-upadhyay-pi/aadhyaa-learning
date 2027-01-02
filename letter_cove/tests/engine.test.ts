@@ -368,3 +368,34 @@ test("buildParametricStoryProblem_singularOperand_conjugatesVerbsAndBoundsKeys",
   assert.ok(subOne.spoken.includes("1 cat hops off."), subOne.spoken);
   assert.ok([...keys].every((key) => /^[asm]-10\d$/.test(key)), `unexpected keys: ${[...keys].join(", ")}`);
 });
+
+test("answerRound_repeatTapOnAlreadyWrongChoice_keepsFeedbackWithoutDoublePenalty", () => {
+  // Arrange: start Safari (multi-choice) and Counting (number-choice) rounds
+  const progress = updateSettings(createProgress(), {
+    activityTierOverride: { activity: "safari", tier: 3 },
+  });
+  let safari = startActivity("safari", progress, 7);
+  assert.equal(safari.round.kind, "safari");
+  const targetChoice = safari.round.targetChoice;
+  const wrongLetters = safari.round.choices.filter((c) => c !== targetChoice);
+  let counting = startActivity("counting", progress, 19);
+  assert.equal(counting.round.kind, "counting");
+  const targetCount = counting.round.targetCount;
+  const wrongNumber = counting.round.choices.find((n) => n !== targetCount)!;
+
+  // Act: tap the same wrong choice twice in each game, then a distinct wrong letter in Safari
+  safari = answerRound(safari, progress, wrongLetters[0]).session;
+  const repeatSafari = answerRound(safari, progress, wrongLetters[0]);
+  const secondDistinctSafari = answerRound(repeatSafari.session, progress, wrongLetters[1]);
+  counting = answerRound(counting, progress, wrongNumber).session;
+  const repeatCounting = answerRound(counting, progress, wrongNumber);
+
+  // Assert: repeated taps still speak correction without incrementing misses
+  assert.equal(safari.misses, 1);
+  assert.equal(repeatSafari.session.misses, 1);
+  assert.equal(repeatSafari.feedback.kind, "safari_wrong");
+  assert.equal(secondDistinctSafari.session.misses, 2);
+  assert.equal(counting.misses, 1);
+  assert.equal(repeatCounting.session.misses, 1);
+  assert.equal(repeatCounting.feedback.kind, "math_wrong");
+});

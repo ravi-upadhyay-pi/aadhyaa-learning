@@ -114,6 +114,19 @@
   transform: scale(0.96);
 }
 
+.mutedChip {
+  background: #fee2e2;
+  border-color: var(--ui-coral);
+  color: var(--ui-coral-deep);
+}
+
+.muteNote {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ui-coral-deep);
+}
+
 .masteryGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -168,8 +181,9 @@
 
 .stepBtn,
 .autoBtn {
-  height: 28px;
-  padding: 0 8px;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 9px;
   border-radius: var(--ui-radius-pill);
   border: 2px solid rgba(148, 96, 44, 0.35);
   background: #fffdf5;
@@ -178,8 +192,10 @@
   font-weight: 900;
 }
 
-.stepBtn:disabled {
-  opacity: 0.4;
+.stepBtn:disabled,
+.autoBtn:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 
 .autoBtn[aria-pressed="true"] {

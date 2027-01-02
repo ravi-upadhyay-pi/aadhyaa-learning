@@ -183,3 +183,35 @@
   border-radius: 3px;
   border: 1.5px solid rgba(48, 25, 8, 0.35);
 }
+
+@media (max-width: 560px) {
+  .rocketPanel {
+    padding: 12px 10px;
+    gap: 10px;
+  }
+
+  .fuelTrack {
+    gap: 8px;
+  }
+
+  .rocketIcon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .fuelBar {
+    gap: 3px;
+    padding: 5px;
+  }
+
+  .fuelUnit {
+    height: 36px;
+    border-width: 2px;
+    border-radius: 8px;
+  }
+
+  .rodTile {
+    width: clamp(72px, 20vw, 88px);
+    height: clamp(72px, 20vw, 88px);
+  }
+}

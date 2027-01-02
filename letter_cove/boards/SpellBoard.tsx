@@ -29,12 +29,13 @@ export function SpellBoard(props: BoardProps<SpellRound, ReadingBoardCallbacks>)
           <For each={props.round.sounds}>
             {(sound, idx) => {
               const filled = () => idx() < props.round.filledCount;
+              const isCurrent = () => !props.round.solved && idx() === props.round.filledCount;
               const slotState = () => (
                 props.round.solved
                   ? "solved"
                   : filled()
                     ? "filled"
-                    : idx() === props.round.filledCount
+                    : isCurrent()
                       ? "current"
                       : "empty"
               );
@@ -44,9 +45,9 @@ export function SpellBoard(props: BoardProps<SpellRound, ReadingBoardCallbacks>)
                   class={layout.letterSlot}
                   data-slot-state={slotState()}
                   data-testid={`spell-slot-${idx()}`}
-                  aria-label={filled() ? `Slot ${idx() + 1}: ${sound}` : `Empty slot ${idx() + 1}`}
+                  aria-label={filled() ? `Slot ${idx() + 1}: ${sound}` : isCurrent() ? `Hear next sound for slot ${idx() + 1}` : `Empty slot ${idx() + 1}`}
                   onClick={() => {
-                    if (filled()) props.cb.onSpeakSound(sound);
+                    if (filled() || isCurrent()) props.cb.onSpeakSound(sound);
                   }}
                 >
                   <Show when={filled()} fallback={<span class={layout.slotDot} aria-hidden="true" />}>

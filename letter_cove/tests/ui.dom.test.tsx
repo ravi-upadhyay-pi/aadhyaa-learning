@@ -377,8 +377,10 @@ await runTest("DinoBoard_tierThree_startsLevelAndTiltsAfterMiss", () => {
   fireEvent.click(wrongTray);
   flush();
 
-  // Assert: seesaw tilts to reveal visual clue after Miss 1
+  // Assert: seesaw tilts and tray count badges appear after Miss 1
   assert(screen.getByTestId("dino-seesaw").getAttribute("data-tilt") !== "0", "expected tilt after Miss 1");
+  assert(screen.getByTestId("dino-count-left") !== null, "expected left count badge after Miss 1");
+  assert(screen.getByTestId("dino-count-right") !== null, "expected right count badge after Miss 1");
 });
 
 await runTest("SubtractionBoard_tierTwoZeroCase_showsEmptyRaft", () => {
@@ -635,7 +637,113 @@ await runTest("ParentModal_globalLockAndFormattedWeakKeys_displaysLockedAndReada
 
   // Assert: global lock shows Locked on rows and weak keys render as friendly human-readable labels
   assert(screen.getByTestId("mastery-row-safari").textContent?.includes("Locked"), "expected global Locked indicator");
+  assert(screen.getByTestId("mastery-auto-safari").textContent?.trim() === "Global", "expected Global label when globally locked");
+  assert((screen.getByTestId("mastery-auto-safari") as HTMLButtonElement).disabled, "expected Auto disabled under global lock");
   assert(screen.getByTestId("mastery-weak-rocket").textContent?.includes("4+?=10"), "expected formatted rocket label");
   assert(screen.getByTestId("mastery-weak-patterns").textContent?.includes("+5 #"), "expected formatted pattern label");
   assert(screen.getByTestId("mastery-weak-story_math").textContent?.includes("bug (+?)"), "expected formatted story_math label");
+});
+
+await runTest("ParentModal_whenMuted_showsMuteBannerAndRestoresFocusOnClose", () => {
+  // Arrange: render home with settings button and sound muted
+  const sound = new Sound({ assetBase: "." });
+  sound.setSwitch("muted", true);
+  render(() => <LetterCoveApp initialProgress={createProgress(1)} sound={sound} seed={5} />);
+  const settingsBtn = screen.getByLabelText("Parent settings");
+  settingsBtn.focus();
+
+  // Act: open Parent Settings, unmute via All Sound chip, then close
+  fireEvent.click(settingsBtn);
+  flush();
+  const sawMuteNote = screen.queryByTestId("parent-mute-note") !== null;
+  const focusedDialog = document.activeElement === screen.getByTestId("parent-modal");
+  fireEvent.click(screen.getByTestId("channel-muted"));
+  flush();
+  const noteCleared = screen.queryByTestId("parent-mute-note") === null;
+  fireEvent.click(screen.getByTestId("parent-close-btn"));
+  flush();
+
+  // Assert: mute note reflected state, dialog took focus, and close restored opener focus
+  assert(sawMuteNote && noteCleared, "expected mute note to show while muted and clear on unmute");
+  assert(focusedDialog, "expected focus moved into ParentModal on open");
+  assert(document.activeElement === settingsBtn, "expected focus restored to settings button on close");
+});
+
+await runTest("CountingBoard_retapCountedStar_speaksOriginalOrdinal", () => {
+  // Arrange: start Counting at Tier 2 (guaranteed >= 4 stars) with Sound spy
+  const sound = new Sound({ assetBase: "." });
+  const spoken: number[] = [];
+  sound.voice.say = (line) => {
+    const part = line.parts[0] as { number?: number } | undefined;
+    if (typeof part?.number === "number") spoken.push(part.number);
+  };
+  const countingT2 = updateSettings(createProgress(), { activityTierOverride: { activity: "counting", tier: 2 } });
+  render(() => <LetterCoveApp initialActivity="counting" initialProgress={countingT2} sound={sound} seed={9} />);
+
+  // Act: tap star 0, star 1, then re-tap star 0
+  const stars = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-testid^="count-star-"]'));
+  fireEvent.click(stars[0]);
+  flush();
+  fireEvent.click(stars[1]);
+  flush();
+  fireEvent.click(stars[0]);
+  flush();
+
+  // Assert: speaks 1, 2, then 1 (matching badge on re-tapped star)
+  assert(stars[0].textContent?.trim() === "1", `expected badge 1, got '${stars[0].textContent}'`);
+  assert(stars[1].textContent?.trim() === "2", `expected badge 2, got '${stars[1].textContent}'`);
+  assert(spoken.join(",") === "1,2,1", `expected spoken 1,2,1, got ${spoken.join(",")}`);
+});
+
+await runTest("StoryMathBoard_animalTapsAndReplay_countsAcrossGroupsWithoutNestingButtons", () => {
+  // Arrange: seed 1 at Tier 1 gives an addition story math problem with two tappable groups
+  const sound = new Sound({ assetBase: "." });
+  const spoken: number[] = [];
+  let replayCalls = 0;
+  sound.voice.say = (line) => {
+    const part = line.parts[0] as { number?: number } | undefined;
+    if (typeof part?.number === "number") spoken.push(part.number);
+    else if (line.kind === "prompt") replayCalls++;
+  };
+  render(() => <LetterCoveApp initialActivity="story_math" initialProgress={createProgress(1)} sound={sound} seed={1} />);
+  replayCalls = 0;
+
+  // Act: tap every animal in group A and group B rapidly (without flushing between taps), then replay
+  const groupA = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-testid^="story-math-a-"]'));
+  const groupB = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-testid^="story-math-b-"]'));
+  for (const btn of [...groupA, ...groupB]) {
+    fireEvent.click(btn);
+  }
+  flush();
+  fireEvent.click(screen.getByTestId("story-math-replay"));
+  flush();
+
+  // Assert: counts sequentially across both groups with reactive badges, no nested buttons, and replays prompt on text tap
+  const total = groupA.length + groupB.length;
+  assert(screen.getByTestId("story-math-card").tagName === "SECTION", "outer card must not be a button");
+  assert(groupA[0].textContent?.trim() === "1", `expected badge 1, got '${groupA[0].textContent}'`);
+  assert(groupB[0].textContent?.trim() === String(groupA.length + 1), `expected badge ${groupA.length + 1}, got '${groupB[0].textContent}'`);
+  assert(spoken.join(",") === Array.from({ length: total }, (_, i) => i + 1).join(","), `got ${spoken.join(",")}`);
+  assert(replayCalls === 1, `expected 1 replay call, got ${replayCalls}`);
+});
+
+await runTest("SpellBoard_tappingCurrentEmptySlot_speaksExpectedSound", () => {
+  // Arrange: start Spell the Word with Sound spy
+  const sound = new Sound({ assetBase: "." });
+  const spokenSounds: string[] = [];
+  sound.voice.say = (line) => {
+    const part = line.parts[0] as { sound?: string } | undefined;
+    if (typeof part?.sound === "string") spokenSounds.push(part.sound);
+  };
+  render(() => <LetterCoveApp initialActivity="spell" initialProgress={createProgress(1)} sound={sound} seed={42} />);
+  spokenSounds.length = 0;
+
+  // Act: tap active empty slot 0, then inactive future slot 1
+  fireEvent.click(screen.getByTestId("spell-slot-0"));
+  flush();
+  fireEvent.click(screen.getByTestId("spell-slot-1"));
+  flush();
+
+  // Assert: only active slot speaks its sound nudge
+  assert(spokenSounds.length === 1, `expected 1 sound nudge, got ${spokenSounds.length}`);
 });

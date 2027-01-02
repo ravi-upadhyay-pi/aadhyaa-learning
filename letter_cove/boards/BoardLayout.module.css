@@ -118,3 +118,11 @@
     transform: scale(1.05);
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .letterSlot,
+  .letterSlot[data-slot-state="current"] {
+    animation: none;
+    transition: none;
+  }
+}

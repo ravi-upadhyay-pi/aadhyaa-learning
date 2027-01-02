@@ -161,3 +161,69 @@
   width: clamp(50px, 8.2vh, 72px);
   height: clamp(50px, 8.2vh, 72px);
 }
+
+@media (max-width: 560px) {
+  .seesawWrap {
+    padding: 0 8px;
+  }
+
+  .traysRow {
+    gap: 10px;
+    padding: 0 2px;
+  }
+
+  .dinoTray {
+    min-height: clamp(160px, 26vh, 210px);
+    padding: 8px 6px;
+  }
+
+  .critterGrid {
+    gap: 4px;
+  }
+
+  .critterGrid[data-count="1"] .critterImg,
+  .critterGrid[data-count="1"] .critterEgg {
+    width: clamp(86px, 24vw, 120px);
+    height: clamp(86px, 24vw, 120px);
+  }
+
+  .critterGrid[data-count="2"] .critterImg,
+  .critterGrid[data-count="2"] .critterEgg {
+    width: clamp(58px, 16vw, 76px);
+    height: clamp(58px, 16vw, 76px);
+  }
+
+  .critterGrid[data-count="3"] .critterImg,
+  .critterGrid[data-count="3"] .critterEgg,
+  .critterGrid[data-count="4"] .critterImg,
+  .critterGrid[data-count="4"] .critterEgg,
+  .critterGrid[data-count="5"] .critterImg,
+  .critterGrid[data-count="5"] .critterEgg,
+  .critterGrid[data-count="6"] .critterImg,
+  .critterGrid[data-count="6"] .critterEgg {
+    width: clamp(46px, 13vw, 62px);
+    height: clamp(46px, 13vw, 62px);
+  }
+
+  .critterGrid[data-count="7"] .critterImg,
+  .critterGrid[data-count="7"] .critterEgg,
+  .critterGrid[data-count="8"] .critterImg,
+  .critterGrid[data-count="8"] .critterEgg,
+  .critterGrid[data-count="9"] .critterImg,
+  .critterGrid[data-count="9"] .critterEgg,
+  .critterGrid[data-count="10"] .critterImg,
+  .critterGrid[data-count="10"] .critterEgg,
+  .critterGrid[data-count="11"] .critterImg,
+  .critterGrid[data-count="11"] .critterEgg,
+  .critterGrid[data-count="12"] .critterImg,
+  .critterGrid[data-count="12"] .critterEgg {
+    width: clamp(38px, 10.5vw, 48px);
+    height: clamp(38px, 10.5vw, 48px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seesawAssembly {
+    transition: none;
+  }
+}

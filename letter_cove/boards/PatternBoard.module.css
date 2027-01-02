@@ -97,3 +97,40 @@ button.trainCar:active {
     transform: scale(1.05);
   }
 }
+
+@media (max-width: 560px) {
+  .trainTrack {
+    flex-wrap: nowrap;
+    gap: 5px;
+    padding: 10px 6px;
+  }
+
+  .trainCar {
+    width: clamp(46px, 12.2vw, 62px);
+    height: clamp(46px, 12.2vw, 62px);
+    border-width: 3px;
+    border-bottom-width: 7px;
+    padding: 3px;
+  }
+
+  .wheel {
+    width: 10px;
+    height: 10px;
+    border-width: 2px;
+  }
+
+  .coupler {
+    right: -6px;
+    bottom: 16px;
+    width: 7px;
+    height: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trainCar,
+  .caboose {
+    animation: none;
+    transition: none;
+  }
+}

@@ -88,9 +88,8 @@ export function markHelpUsed(session: GameSession): GameSession {
 /** Records a tapped star index so CountingBoard labels stars in the child's tap order. */
 export function tapCountingStar(session: GameSession, starIndex: number): GameSession {
   if (session.round.kind !== "counting" || session.round.solved) return session;
-  const tapped = session.round.tappedStars.includes(starIndex)
-    ? session.round.tappedStars
-    : [...session.round.tappedStars, starIndex];
+  if (session.round.tappedStars.includes(starIndex)) return session;
+  const tapped = [...session.round.tappedStars, starIndex];
   return { ...session, round: { ...session.round, tappedStars: tapped } };
 }
 
@@ -118,7 +117,7 @@ export function answerRound(
         effect: "wrong",
         picked: picked.toLowerCase(),
         target: round.targetLetter,
-      });
+      }, round.wrongPicked.includes(picked));
     }
     case "spell": {
       const tileId = String(input);
@@ -178,7 +177,7 @@ export function answerRound(
         effect: "wrong",
         picked,
         expected: round.targetSound,
-      });
+      }, round.wrongPicked.includes(picked));
     }
     case "decode": {
       const picked = String(input);
@@ -195,7 +194,7 @@ export function answerRound(
         effect: "wrong",
         picked,
         first: round.sounds[0],
-      });
+      }, round.wrongPicked.includes(picked));
     }
     case "heart": {
       const picked = String(input);
@@ -211,7 +210,7 @@ export function answerRound(
         effect: "wrong",
         picked,
         target: round.word,
-      });
+      }, round.wrongPicked.includes(picked));
     }
     case "story":
       return answerStoryRound(session, progress, round, Number(input));
@@ -228,7 +227,7 @@ export function answerRound(
         kind: "math_wrong",
         effect: "wrong",
         picked,
-      });
+      }, round.wrongPicked.includes(picked));
     }
     case "rocket": {
       const picked = Number(input);
@@ -246,7 +245,7 @@ export function answerRound(
         effect: "wrong",
         picked,
         whole: round.whole,
-      });
+      }, round.wrongPicked.includes(picked));
     }
     case "dino": {
       const side = String(input) as "left" | "right";
@@ -278,7 +277,7 @@ export function answerRound(
       return missResult(session, progress, { ...round, wrongPicked: appendUnique(round.wrongPicked, index) }, {
         kind: "pattern_wrong",
         effect: "wrong",
-      });
+      }, round.wrongPicked.includes(index));
     }
     case "subtraction": {
       const picked = Number(input);
@@ -293,7 +292,7 @@ export function answerRound(
         kind: "math_wrong",
         effect: "wrong",
         picked,
-      });
+      }, round.wrongPicked.includes(picked));
     }
     case "story_math": {
       const picked = Number(input);
@@ -309,7 +308,7 @@ export function answerRound(
         kind: "math_wrong",
         effect: "wrong",
         picked,
-      });
+      }, round.wrongPicked.includes(picked));
     }
   }
 }
@@ -357,7 +356,7 @@ function answerStoryRound(
   return missResult(session, progress, { ...round, wrongScenes: appendUnique(round.wrongScenes, index) }, {
     kind: "story_scene_wrong",
     effect: "wrong",
-  });
+  }, round.wrongScenes.includes(index));
 }
 
 function completeRound(
@@ -418,9 +417,10 @@ function missResult(
   progress: ProgressState,
   round: GameRound,
   feedback: FeedbackEvent,
+  alreadyMissed = false,
 ): AnswerResult {
   return {
-    session: { ...session, misses: session.misses + 1, round },
+    session: alreadyMissed ? session : { ...session, misses: session.misses + 1, round },
     progress,
     feedback,
     completedRound: false,

@@ -119,14 +119,14 @@ export function TheaterApp(props: TheaterAppProps): JSX.Element {
                           onTapHotspot={ctrl.tapHotspot}
                         />
                       </Show>
-                      <Show when={cur().phase === "choice" && scene().choices?.length}>
-                        <ChoiceOverlay
-                          prompt={scene().choice_prompt ?? "What should we do?"}
-                          choices={scene().choices!}
-                          onPick={ctrl.pickChoice}
-                        />
-                      </Show>
                     </div>
+                    <Show when={cur().phase === "choice" && scene().choices?.length}>
+                      <ChoiceOverlay
+                        prompt={scene().choice_prompt ?? "What should we do?"}
+                        choices={scene().choices!}
+                        onPick={ctrl.pickChoice}
+                      />
+                    </Show>
                     <Show when={cur().phase !== "finale" && cur().phase !== "choice"}>
                       <WordPopLayer
                         scene={scene()}

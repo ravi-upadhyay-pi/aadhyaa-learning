@@ -639,3 +639,29 @@ await runTest("ParentModal_globalLockAndFormattedWeakKeys_displaysLockedAndReada
   assert(screen.getByTestId("mastery-weak-patterns").textContent?.includes("+5 #"), "expected formatted pattern label");
   assert(screen.getByTestId("mastery-weak-story_math").textContent?.includes("bug (+?)"), "expected formatted story_math label");
 });
+
+await runTest("CountingBoard_retapCountedStar_speaksOriginalOrdinal", () => {
+  // Arrange: start Counting at Tier 2 (guaranteed >= 4 stars) with Sound spy
+  const sound = new Sound({ assetBase: "." });
+  const spoken: number[] = [];
+  sound.voice.say = (line) => {
+    const part = line.parts[0] as { number?: number } | undefined;
+    if (typeof part?.number === "number") spoken.push(part.number);
+  };
+  const countingT2 = updateSettings(createProgress(), { activityTierOverride: { activity: "counting", tier: 2 } });
+  render(() => <LetterCoveApp initialActivity="counting" initialProgress={countingT2} sound={sound} seed={9} />);
+
+  // Act: tap star 0, star 1, then re-tap star 0
+  const stars = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-testid^="count-star-"]'));
+  fireEvent.click(stars[0]);
+  flush();
+  fireEvent.click(stars[1]);
+  flush();
+  fireEvent.click(stars[0]);
+  flush();
+
+  // Assert: speaks 1, 2, then 1 (matching badge on re-tapped star)
+  assert(stars[0].textContent?.trim() === "1", `expected badge 1, got '${stars[0].textContent}'`);
+  assert(stars[1].textContent?.trim() === "2", `expected badge 2, got '${stars[1].textContent}'`);
+  assert(spoken.join(",") === "1,2,1", `expected spoken 1,2,1, got ${spoken.join(",")}`);
+});

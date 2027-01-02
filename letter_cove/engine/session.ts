@@ -88,9 +88,8 @@ export function markHelpUsed(session: GameSession): GameSession {
 /** Records a tapped star index so CountingBoard labels stars in the child's tap order. */
 export function tapCountingStar(session: GameSession, starIndex: number): GameSession {
   if (session.round.kind !== "counting" || session.round.solved) return session;
-  const tapped = session.round.tappedStars.includes(starIndex)
-    ? session.round.tappedStars
-    : [...session.round.tappedStars, starIndex];
+  if (session.round.tappedStars.includes(starIndex)) return session;
+  const tapped = [...session.round.tappedStars, starIndex];
   return { ...session, round: { ...session.round, tappedStars: tapped } };
 }
 

@@ -244,9 +244,9 @@ export function useCoveController(props: LetterCoveAppProps) {
     if (!current || current.round.kind !== "counting" || current.round.solved) return;
     ensureAudio("moon");
     const updated = tapCountingStar(current, index);
-    setSession(updated);
-    const count = updated.round.kind === "counting" ? updated.round.tappedStars.length : index + 1;
-    sound.effects.marimba(count - 1);
+    if (updated !== current) setSession(updated);
+    const count = updated.round.kind === "counting" ? updated.round.tappedStars.indexOf(index) + 1 : index + 1;
+    sound.effects.marimba(Math.max(0, count - 1));
     sound.voice.say({ kind: "answer", parts: [{ number: count }] });
   };
   const speakSound = (value: string): void => {

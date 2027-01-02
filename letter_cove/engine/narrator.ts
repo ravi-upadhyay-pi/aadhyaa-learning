@@ -107,6 +107,7 @@ export function promptForRound(round: GameRound): VoiceLine {
         parts: [
           { number: round.startCount },
           { say: "fish on the raft." },
+          { gap: 450 },
           { number: round.takeAway },
           { say: "splash away! How many fish are left?" },
         ],

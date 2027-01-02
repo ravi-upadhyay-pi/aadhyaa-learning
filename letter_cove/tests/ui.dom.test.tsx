@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from "@solidjs/testing-library";
 import { assert, runTest as runCoreTest } from "@aadhyaa/core";
 import { LetterCoveApp, Sound } from "@aadhyaa/letter_cove_ui";
 import { ACTIVITIES } from "../engine/curriculum";
-import { createProgress, updateSettings } from "../engine/session";
+import { createProgress, startActivity, updateSettings } from "../engine/session";
 
 const runTest = (name: string, body: () => void | Promise<void>): Promise<void> =>
   runCoreTest(name, body, cleanup);
@@ -385,24 +385,29 @@ await runTest("DinoBoard_tierThree_startsLevelAndTiltsAfterMiss", () => {
 });
 
 await runTest("SubtractionBoard_tierTwoZeroCase_showsEmptyRaft", () => {
-  // Arrange: scan Tier 2 seeds until a zero-remaining round appears
+  // Arrange: pick a Tier 2 zero-remaining round via the engine before rendering
   const subT2 = updateSettings(createProgress(), { activityTierOverride: { activity: "subtraction", tier: 2 } });
-  let foundEmpty = false;
-
-  // Act: render each seed until raft-empty is present
+  let zeroSeed = 0;
   for (let seed = 1; seed < 80; seed++) {
-    render(() => <LetterCoveApp initialActivity="subtraction" initialProgress={subT2} seed={seed} />);
-    const empty = screen.queryByTestId("raft-empty");
-    if (empty) {
-      assert(empty.textContent?.includes("Empty raft!"), `expected 'Empty raft!', got '${empty.textContent}'`);
-      foundEmpty = true;
+    const r = startActivity("subtraction", subT2, seed).round;
+    if (r.kind === "subtraction" && r.remaining === 0) {
+      zeroSeed = seed;
       break;
     }
-    cleanup();
   }
+  assert(zeroSeed > 0, "expected a zero-remaining subtraction round within 80 seeds");
 
-  // Assert: guaranteed zero case was actually exercised
-  assert(foundEmpty, "expected a zero-remaining subtraction round within 80 seeds");
+  // Act: render and advance past the splash animation so all fish leave the raft
+  withFakeTimers(({ advanceTo }) => {
+    render(() => <LetterCoveApp initialActivity="subtraction" initialProgress={subT2} seed={zeroSeed} />);
+    flush();
+    assert(screen.queryByTestId("raft-empty") === null, "empty badge should stay hidden while fish are still on raft");
+    advanceTo(10000);
+
+    // Assert: empty raft badge appears once all fish have splashed away
+    const empty = screen.queryByTestId("raft-empty");
+    assert(empty !== null && empty.textContent?.includes("Empty raft!"), `expected 'Empty raft!', got '${empty?.textContent}'`);
+  });
 });
 
 await runTest("StoryBoard_barnabyHelp_pulsesUnspottedTargets", () => {
@@ -792,4 +797,127 @@ await runTest("StoryBoard_lineReadButton_speaksWholeLine", () => {
 
   // Assert: speaks the full first sentence joined with spaces
   assert(spokenLines.length === 1 && spokenLines[0].includes(" "), `expected whole line spoken, got ${JSON.stringify(spokenLines)}`);
+});
+
+function withFakeTimers(fn: (controls: { advanceTo: (ms: number) => void }) => void): void {
+  const origSet = window.setTimeout;
+  const origClear = window.clearTimeout;
+  const pending = new Map<number, { at: number; cb: () => void }>();
+  let now = 0;
+  let nextId = 1;
+  window.setTimeout = ((cb: TimerHandler, delay = 0) => {
+    const id = nextId++;
+    if (typeof cb === "function") pending.set(id, { at: now + Number(delay), cb: () => cb() });
+    return id;
+  }) as typeof window.setTimeout;
+  window.clearTimeout = ((id?: number) => {
+    if (id !== undefined) pending.delete(id);
+  }) as typeof window.clearTimeout;
+  try {
+    fn({
+      advanceTo: (ms: number) => {
+        now = ms;
+        const due = Array.from(pending.entries())
+          .filter(([, entry]) => entry.at <= now)
+          .sort((a, b) => a[1].at - b[1].at);
+        for (const [id, entry] of due) {
+          if (!pending.delete(id)) continue;
+          entry.cb();
+        }
+        flush();
+      },
+    });
+  } finally {
+    window.setTimeout = origSet;
+    window.clearTimeout = origClear;
+  }
+}
+
+await runTest("SubtractionBoard_phases_showsAllFishThenLeapsToRemaining", () => {
+  // Arrange: pick a Tier 1 subtraction round with at least one fish leaving
+  const progress = createProgress(1);
+  let seed = 1;
+  let round = startActivity("subtraction", progress, seed).round;
+  while (round.kind !== "subtraction" || round.takeAway === 0) {
+    round = startActivity("subtraction", progress, ++seed).round;
+  }
+  const sound = new Sound({ assetBase: "." });
+  let replays = 0;
+  sound.voice.say = (line) => {
+    if (line.kind === "prompt") replays++;
+  };
+  withFakeTimers(({ advanceTo }) => {
+    render(() => <LetterCoveApp initialActivity="subtraction" initialProgress={progress} sound={sound} seed={seed} />);
+    flush();
+    replays = 0;
+    const board = screen.getByTestId("board-subtraction");
+    assert(board.getAttribute("data-phase") === "gather", "expected initial gather phase");
+    const initialTotal =
+      document.querySelectorAll('[data-testid^="raft-fish-"]').length +
+      document.querySelectorAll('[data-testid^="raft-leaving-fish-"]').length;
+    assert(initialTotal === round.startCount, `expected ${round.startCount} fish on raft, got ${initialTotal}`);
+    assert(document.querySelectorAll('[data-testid^="splash-fish-"]').length === 0, "no splash duplicates before leap");
+
+    // Act: step into leave, then ask, then trigger replay
+    advanceTo(1850);
+    assert(board.getAttribute("data-phase") === "leave", "expected leave phase during splash");
+    advanceTo(5000);
+    assert(board.getAttribute("data-phase") === "ask", "expected ask phase after leap");
+    assert(document.querySelectorAll('[data-testid^="raft-fish-"]').length === round.remaining, "expected only remaining fish on raft");
+    assert(document.querySelectorAll('[data-testid^="raft-leaving-fish-"]').length === 0, "expected leaving fish removed from raft");
+    assert(document.querySelectorAll('[data-testid^="splash-fish-"]').length === round.takeAway, "expected departed fish in splash area");
+    fireEvent.click(screen.getByTestId("subtraction-replay"));
+    flush();
+
+    // Assert: replay restarts gather phase and replays narration
+    assert(board.getAttribute("data-phase") === "gather", "expected replay to restart gather phase");
+    assert(replays === 1, `expected 1 replay call, got ${replays}`);
+  });
+});
+
+await runTest("StoryMathBoard_additionAndSubtraction_animatesAndShowsMiniStrip", () => {
+  // Arrange: locate deterministic addition (Tier 1) and subtraction (Tier 2+) story math seeds
+  const findSeed = (wantSub: boolean) => {
+    for (const tier of wantSub ? [2, 3, 4, 1] : [1, 2, 3]) {
+      const progress = updateSettings(createProgress(), { activityTierOverride: { activity: "story_math", tier: tier as 1 | 2 | 3 | 4 | 5 } });
+      for (let s = 1; s < 200; s++) {
+        const r = startActivity("story_math", progress, s).round;
+        if (r.kind === "story_math" && r.isSub === wantSub && !r.missingAddend && r.b > 0) return { seed: s, progress, round: r };
+      }
+    }
+    throw new Error(`missing story_math seed for isSub=${wantSub}`);
+  };
+  const addCase = findSeed(false);
+  const subCase = findSeed(true);
+
+  withFakeTimers(({ advanceTo }) => {
+    // Act + Assert (addition): first -> action -> merged with visible compact split strip
+    render(() => <LetterCoveApp initialActivity="story_math" initialProgress={addCase.progress} seed={addCase.seed} />);
+    flush();
+    const addBoard = screen.getByTestId("board-story-math");
+    assert(addBoard.getAttribute("data-phase") === "first", "expected initial first phase for addition");
+    assert(screen.getByTestId("story-math-mini").getAttribute("data-visible") === null, "mini strip hidden before merge");
+    advanceTo(1750);
+    assert(addBoard.getAttribute("data-phase") === "action", "expected action phase for hopping-in group");
+    advanceTo(6000);
+    assert(addBoard.getAttribute("data-phase") === "merged", "expected merged phase for addition");
+    assert(screen.getByTestId("story-math-mini").getAttribute("data-visible") === "true", "mini strip visible after merge");
+    assert(document.querySelectorAll('[data-testid^="story-math-a-"]').length === addCase.round.a, "expected group A count");
+    assert(document.querySelectorAll('[data-testid^="story-math-b-"]').length === addCase.round.b, "expected group B count");
+    cleanup();
+
+    // Act + Assert (subtraction): renders only `a` animals initially (not `a + b`), then `a - b` remaining
+    render(() => <LetterCoveApp initialActivity="story_math" initialProgress={subCase.progress} seed={subCase.seed} />);
+    flush();
+    const subBoard = screen.getByTestId("board-story-math");
+    const subStart =
+      document.querySelectorAll('[data-testid^="story-math-a-"]').length +
+      document.querySelectorAll('[data-testid^="story-math-leaving-"]').length;
+    assert(subStart === subCase.round.a, `expected ${subCase.round.a} initial animals, got ${subStart}`);
+    advanceTo(12000);
+    assert(subBoard.getAttribute("data-phase") === "merged", "expected settled phase for subtraction");
+    assert(document.querySelectorAll('[data-testid^="story-math-a-"]').length === subCase.round.answer, "expected remaining count");
+    assert(document.querySelectorAll('[data-testid^="story-math-leaving-"]').length === 0, "expected leaving actors gone");
+    assert(screen.getByTestId("story-math-mini").getAttribute("data-visible") === "true", "mini strip visible after subtraction");
+  });
 });

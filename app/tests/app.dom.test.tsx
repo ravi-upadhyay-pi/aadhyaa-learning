@@ -480,3 +480,32 @@ await runTest("app_navigation_updatesDocumentTitleAcrossHomeStoryAndActivity", (
   assert(activityTitle === "Dino Compare · Aadhyaa's World", `got '${activityTitle}'`);
   assert(document.title === "Aadhyaa's World", `expected restored home title, got '${document.title}'`);
 });
+
+await runTest("homeScreen_earnedStoryStars_showsCompactPillOnlyWhenEarned", () => {
+  // Arrange: render empty stars first, then with two valid catalog stars and one stale key
+  render(() => (
+    <App
+      initialCatalog={FIXTURE_CATALOG}
+      initialState={createDefaultAppState()}
+      theaterAudio={new RecordingTheaterAudio()}
+      seed={2026}
+    />
+  ));
+  const hiddenInitially = screen.queryByTestId("home-story-stars") === null;
+  cleanup();
+
+  const earned = createDefaultAppState();
+  earned.storyStars = { tara_monsoon: true, good_friends: true, retired_story: true };
+  render(() => (
+    <App
+      initialCatalog={FIXTURE_CATALOG}
+      initialState={earned}
+      theaterAudio={new RecordingTheaterAudio()}
+      seed={2026}
+    />
+  ));
+
+  // Assert: pill hidden at 0 stars and counts only catalog stories once earned
+  assert(hiddenInitially, "expected star pill hidden before earning a story star");
+  assert(screen.getByTestId("home-story-stars").textContent?.trim() === "★ 2/4", "expected ★ 2/4 pill");
+});

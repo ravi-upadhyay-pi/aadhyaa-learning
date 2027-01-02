@@ -260,7 +260,8 @@ export function AppProvider(props: AppProviderProps): JSX.Element {
     };
     const onVisibilityChange = (): void => {
       if (document.hidden) {
-        theaterAudio.stopSpeech();
+        // Let Theater's own visibility handler pause active story narration in place.
+        if (route().view !== "story") theaterAudio.stopSpeech();
         coveSound.voice.stop();
         coveSound.ambience.stop();
       } else if (!state().switches.muted && coveSound.isUnlocked) {

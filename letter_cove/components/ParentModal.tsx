@@ -64,6 +64,30 @@ export function ParentModal(props: ParentModalProps): JSX.Element {
     const next = clampTier(current + delta);
     props.onUpdateSettings({ activityTierOverride: { activity, tier: next } });
   };
+  const handleDialogKeyDown = (event: KeyboardEvent): void => {
+    if (event.key === "Escape") {
+      event.stopPropagation();
+      props.onClose();
+      return;
+    }
+    if (event.key !== "Tab" || !dialogEl) return;
+    const focusables = Array.from(
+      dialogEl.querySelectorAll<HTMLElement>(
+        'button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])',
+      ),
+    );
+    if (focusables.length === 0) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    const active = document.activeElement;
+    if (event.shiftKey && (active === first || active === dialogEl)) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && active === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  };
   return (
     <div
       class={styles.overlay}
@@ -82,6 +106,7 @@ export function ParentModal(props: ParentModalProps): JSX.Element {
         aria-modal="true"
         aria-label="Parent Settings"
         data-testid="parent-modal"
+        onKeyDown={handleDialogKeyDown}
       >
         <header class={styles.header}>
           <h2 class={styles.heading}>Parent Settings</h2>

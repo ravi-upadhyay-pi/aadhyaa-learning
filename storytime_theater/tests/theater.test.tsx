@@ -232,15 +232,15 @@ try {
     assert(sightCard.getAttribute("data-word-variant") === "sticker", "expected Sight sticker variant");
     assert(sightCard.getAttribute("aria-label") === "Word: good", "expected sight word 'good'");
 
-    // Switch to CVC -> 3D sound tiles
+    // Switch to CVC -> replaces sight word with held 3D sound tiles, then clears past minimum hold
     fireEvent.click(screen.getByTestId("word-mode-cvc"));
     flush();
-    assert(screen.queryByTestId("word-pop-card") === null, "expected sight word hidden in CVC mode");
-    audio.playbackMs = 800;
+    const heldCvc = screen.getByTestId("word-pop-card");
+    assert(heldCvc.getAttribute("data-word-variant") === "tiles", "expected CVC tiles variant instead of sight word");
+    assert(heldCvc.textContent?.includes("s") && heldCvc.textContent?.includes("n"), "expected CVC letters");
+    audio.playbackMs = 3900;
     flushRaf();
-    const cvcCard = screen.getByTestId("word-pop-card");
-    assert(cvcCard.getAttribute("data-word-variant") === "tiles", "expected CVC tiles variant");
-    assert(cvcCard.textContent?.includes("s") && cvcCard.textContent?.includes("n"), "expected CVC letters");
+    assert(screen.queryByTestId("word-pop-card") === null, "expected CVC word hidden after minimum hold");
 
     // Switch to Kannada -> swaps to audio_kn and renders Latin-only comic bubble with meaning
     fireEvent.click(screen.getByTestId("word-mode-kannada"));
@@ -315,6 +315,69 @@ try {
     audio.playbackMs = 1500;
     flushRaf();
     assert(actorEl.getAttribute("data-actor-sprite")?.includes("ram_bow_aim"), "expected switched bow-aim pose");
+  });
+
+  await runTest("keyboardShortcuts_muteAndSliderScrubAndInputGuard_behaveCleanly", () => {
+    // Arrange: mount story with sound enabled
+    const audio = new FakeTheaterAudio();
+    render(() => <TheaterApp initialCatalog={CATALOG} initialStory={makeStory()} audio={audio} timing={{ autoAdvanceMs: 9999 }} />);
+    flush();
+
+    // Act: press M to mute, scrub progress slider with End & Home, and fire R inside an input
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "m" }));
+    flush();
+    const mutedState = screen.getByTestId("voice-toggle").getAttribute("aria-pressed");
+    const slider = screen.getByTestId("scene-progress-track");
+    fireEvent.keyDown(slider, { key: "End" });
+    flush();
+    const endCounter = screen.getByTestId("scene-counter").textContent;
+    fireEvent.keyDown(slider, { key: "Home" });
+    flush();
+    const homeCounter = screen.getByTestId("scene-counter").textContent;
+    const input = document.createElement("input");
+    document.body.appendChild(input);
+    const spokenBefore = audio.spoken.length;
+    input.dispatchEvent(new KeyboardEvent("keydown", { key: "r", bubbles: true }));
+    flush();
+    input.remove();
+
+    // Assert: M toggled voice off, slider scrubbed cleanly, and input swallowed shortcut
+    assert(mutedState === "false", `expected voice muted after M, got ${mutedState}`);
+    assert(endCounter === "4/4", `expected 4/4 after End, got ${endCounter}`);
+    assert(homeCounter === "1/4", `expected 1/4 after Home, got ${homeCounter}`);
+    assert(audio.spoken.length === spokenBefore, "expected shortcut ignored inside input");
+  });
+
+  await runTest("visibilityChange_hiddenThenVisible_pausesNarrationAndRestartsMusic", () => {
+    // Arrange: mount playing story with controllable document.hidden
+    const audio = new FakeTheaterAudio();
+    const prevHidden = Object.getOwnPropertyDescriptor(document, "hidden");
+    let isHidden = false;
+    Object.defineProperty(document, "hidden", { configurable: true, get: () => isHidden });
+    try {
+      render(() => <TheaterApp initialCatalog={CATALOG} initialStory={makeStory()} audio={audio} />);
+      flush();
+      const musicBefore = audio.musicTracks.length;
+      const stopsBefore = audio.stopMusicCalls;
+
+      // Act: background tab then bring it back to foreground
+      isHidden = true;
+      document.dispatchEvent(new Event("visibilitychange"));
+      flush();
+      const pausedOnHide = audio.paused;
+      const musicStopped = audio.stopMusicCalls > stopsBefore;
+      isHidden = false;
+      document.dispatchEvent(new Event("visibilitychange"));
+      flush();
+
+      // Assert: narration paused in place, music stopped while hidden and resumed when visible
+      assert(pausedOnHide, "expected speech paused when hidden");
+      assert(musicStopped, "expected music stopped when hidden");
+      assert(audio.musicTracks.length > musicBefore, "expected music restarted when visible");
+    } finally {
+      if (prevHidden) Object.defineProperty(document, "hidden", prevHidden);
+      else delete (document as { hidden?: boolean }).hidden;
+    }
   });
 } finally {
   globalThis.requestAnimationFrame = origRaf;

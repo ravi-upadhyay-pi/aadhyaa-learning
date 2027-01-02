@@ -1,6 +1,6 @@
 .storyCard {
   width: min(820px, 100%);
-  padding: clamp(18px, 2.6vh, 30px) clamp(20px, 3.2vw, 38px);
+  padding: clamp(16px, 2.4vh, 28px) clamp(18px, 3vw, 34px);
   border-radius: var(--ui-radius-lg);
   border: 5px solid var(--ui-cream);
   background: linear-gradient(180deg, #fffdf5 0%, #fae9c6 100%);
@@ -8,8 +8,99 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: clamp(14px, 2vh, 22px);
+  gap: clamp(12px, 1.8vh, 18px);
   text-align: center;
+}
+
+.headerRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 14px;
+  min-height: 40px;
+}
+
+.miniStrip {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  opacity: 0;
+  transform: translateY(-6px) scale(0.94);
+  pointer-events: none;
+  transition: opacity 0.36s ease, transform 0.36s ease;
+}
+
+.miniStrip[data-visible="true"] {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.miniChip {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 4px 8px;
+  border-radius: var(--ui-radius-pill);
+  border: 2px solid transparent;
+}
+
+.miniChipA {
+  background: rgba(254, 243, 199, 0.9);
+  border-color: rgba(217, 119, 6, 0.45);
+}
+
+.miniChipB {
+  background: rgba(209, 250, 229, 0.9);
+  border-color: rgba(5, 150, 105, 0.45);
+}
+
+.miniImg {
+  width: 22px;
+  height: 24px;
+  object-fit: contain;
+  display: block;
+}
+
+.miniGone {
+  opacity: 0.3;
+  filter: grayscale(0.5);
+  transform: scale(0.84) rotate(14deg);
+}
+
+.miniCount {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  margin-left: 2px;
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-ink-warm);
+  color: var(--ui-cream);
+  font-size: 13px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.miniOp {
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--ui-emerald-deep);
+  padding: 0 2px;
+}
+
+.miniOpSub {
+  padding: 2px 9px;
+  border-radius: var(--ui-radius-pill);
+  background: rgba(254, 226, 226, 0.9);
+  border: 2px solid rgba(217, 68, 54, 0.5);
+  color: var(--ui-coral-deep);
+  font-size: 15px;
 }
 
 .animalBtn {
@@ -18,11 +109,38 @@
   border: 0;
   border-radius: var(--ui-radius-sm);
   background: transparent;
+  cursor: pointer;
   transition: transform 0.14s ease;
 }
 
 .animalBtn:active {
   transform: scale(0.9);
+}
+
+.groupDot {
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 2px solid var(--ui-cream);
+  transform: translateX(-50%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.meadowStage[data-mode="add"][data-merged="true"] .groupDot {
+  opacity: 1;
+}
+
+.groupAItem .groupDot {
+  background: #d97706;
+}
+
+.groupBItem .groupDot {
+  background: #059669;
 }
 
 .tapBadge {
@@ -53,7 +171,23 @@
   gap: clamp(12px, 2vw, 24px);
 }
 
+.meadowStage {
+  min-height: clamp(104px, 15vh, 140px);
+  padding: 12px 14px;
+  border-radius: var(--ui-radius-md);
+  border: 3px solid transparent;
+  background: transparent;
+  transition: gap 0.48s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.42s ease, border-color 0.42s ease, padding 0.42s ease;
+}
+
+.meadowStage[data-merged="true"] {
+  gap: 8px;
+  background: rgba(255, 253, 245, 0.9);
+  border-color: rgba(148, 96, 44, 0.28);
+}
+
 .animalGroup {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -61,19 +195,84 @@
   gap: 8px;
   padding: 10px 14px;
   border-radius: var(--ui-radius-md);
-  background: rgba(255, 253, 245, 0.85);
+  background: rgba(255, 253, 245, 0.88);
   border: 3px solid rgba(148, 96, 44, 0.24);
+  transition: padding 0.42s ease, border-color 0.38s ease, background-color 0.38s ease, opacity 0.32s ease, transform 0.38s ease;
 }
 
-.leavingGroup {
-  border-style: dashed;
-  border-color: rgba(217, 68, 54, 0.55);
-  background: rgba(254, 226, 226, 0.52);
+.groupABox {
+  border-color: rgba(217, 119, 6, 0.42);
+  background: rgba(254, 243, 199, 0.48);
 }
 
-.leavingGroup .animalImg {
-  opacity: 0.62;
-  transform: scale(0.92);
+.groupBBox {
+  border-color: rgba(5, 150, 105, 0.42);
+  background: rgba(209, 250, 229, 0.48);
+}
+
+.groupBBox[data-phase="first"] {
+  opacity: 0;
+  transform: translateX(48px) scale(0.76);
+}
+
+.meadowStage[data-merged="true"] .animalGroup {
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+}
+
+.partPill {
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 26px;
+  height: 26px;
+  padding: 0 7px;
+  border-radius: var(--ui-radius-pill);
+  border: 2px solid var(--ui-cream);
+  color: var(--ui-cream);
+  font-size: 14px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 5px rgba(18, 30, 52, 0.24);
+}
+
+.partPillA {
+  background: #d97706;
+}
+
+.partPillB {
+  background: #059669;
+}
+
+.leavingActor {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.hopIn {
+  animation: animalHopIn 0.56s cubic-bezier(0.22, 1, 0.36, 1) var(--step-delay, 0ms) both;
+}
+
+.hopOut {
+  animation: animalHopOut 0.62s cubic-bezier(0.32, 0.08, 0.45, 1) var(--step-delay, 0ms) forwards;
+}
+
+.emptyBadge {
+  padding: 10px 22px;
+  border-radius: var(--ui-radius-pill);
+  border: 3px dashed rgba(148, 96, 44, 0.5);
+  background: rgba(254, 243, 199, 0.72);
+  color: var(--ui-ink-warm);
+  font-size: clamp(20px, 2.4vw, 26px);
+  font-weight: 900;
 }
 
 .eqBadge {
@@ -123,20 +322,20 @@
 }
 
 .animalImg {
-  width: clamp(44px, 5.4vw, 66px);
-  height: clamp(50px, 6.4vw, 76px);
+  width: clamp(48px, 5.8vw, 70px);
+  height: clamp(54px, 6.8vw, 80px);
   object-fit: contain;
   display: block;
   pointer-events: none;
 }
 
 .opBadge {
-  width: clamp(46px, 5.5vw, 60px);
-  height: clamp(46px, 5.5vw, 60px);
+  width: clamp(44px, 5.2vw, 56px);
+  height: clamp(44px, 5.2vw, 56px);
   border-radius: 50%;
   border: 4px solid var(--ui-cream);
   color: var(--ui-cream);
-  font-size: clamp(28px, 3.4vw, 38px);
+  font-size: clamp(26px, 3.2vw, 36px);
   font-weight: 900;
   display: inline-flex;
   align-items: center;
@@ -149,9 +348,24 @@
   box-shadow: 0 5px 0 var(--ui-emerald-deep);
 }
 
-.opBadge[data-op="sub"] {
-  background: var(--ui-coral);
-  box-shadow: 0 5px 0 var(--ui-coral-deep);
+.stageOp {
+  overflow: hidden;
+  transition: width 0.42s ease, opacity 0.3s ease, transform 0.36s ease, border-width 0.36s ease, margin 0.42s ease;
+}
+
+.stageOp[data-phase="first"] {
+  opacity: 0;
+  transform: scale(0.4);
+}
+
+.stageOp[data-phase="merged"] {
+  width: 0;
+  height: 0;
+  border-width: 0;
+  margin: -4px;
+  opacity: 0;
+  transform: scale(0.2);
+  box-shadow: none;
 }
 
 .textBlock {
@@ -164,6 +378,7 @@
   border-radius: var(--ui-radius-sm);
   background: transparent;
   text-align: center;
+  cursor: pointer;
   transition: transform 0.14s ease, background-color 0.14s ease;
 }
 
@@ -180,6 +395,35 @@
   color: var(--ui-ink);
 }
 
+.questionLine {
+  margin: 4px 0 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: clamp(21px, 2.6vw, 30px);
+  font-weight: 900;
+  color: var(--ui-teal-deep);
+}
+
+.replayGlyph {
+  font-size: 0.78em;
+  opacity: 0.75;
+}
+
+.choiceWrap {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  opacity: 0.74;
+  transform: translateY(6px);
+  transition: opacity 0.32s ease, transform 0.32s ease;
+}
+
+.choiceWrap[data-ready="true"] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
 .storyCard[data-compact="true"] {
   padding: clamp(10px, 1.5vh, 16px) clamp(14px, 2.2vw, 24px);
   gap: clamp(8px, 1.2vh, 12px);
@@ -191,8 +435,13 @@
 }
 
 .storyCard[data-compact="true"] .animalImg {
-  width: clamp(28px, 3.6vw, 42px);
-  height: clamp(32px, 4.1vw, 48px);
+  width: clamp(32px, 4vw, 46px);
+  height: clamp(36px, 4.5vw, 52px);
+}
+
+.storyCard[data-compact="true"] .miniImg {
+  width: 18px;
+  height: 20px;
 }
 
 .storyCard[data-compact="true"] .storyLine,
@@ -200,21 +449,62 @@
   font-size: clamp(17px, 2.1vw, 22px);
 }
 
-.questionLine {
-  margin: 4px 0 0;
-  font-size: clamp(21px, 2.6vw, 30px);
-  font-weight: 900;
-  color: var(--ui-teal-deep);
+@keyframes animalHopIn {
+  0% {
+    opacity: 0;
+    transform: translate(64px, 8px) scale(0.74) rotate(8deg);
+  }
+  42% {
+    opacity: 1;
+    transform: translate(22px, -30px) scale(1.06) rotate(-6deg);
+  }
+  74% {
+    transform: translate(4px, 4px) scale(0.96) rotate(2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1) rotate(0deg);
+  }
+}
+
+@keyframes animalHopOut {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1) rotate(0deg);
+  }
+  38% {
+    opacity: 1;
+    transform: translate(42px, -34px) scale(1.04) rotate(12deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(118px, 18px) scale(0.72) rotate(24deg);
+  }
 }
 
 @media (max-width: 560px) {
   .storyCard {
     padding: 14px 12px;
-    gap: 12px;
+    gap: 10px;
   }
 
   .visualRow {
-    flex-direction: column;
     gap: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .miniStrip,
+  .animalBtn,
+  .groupDot,
+  .meadowStage,
+  .animalGroup,
+  .stageOp,
+  .hopIn,
+  .hopOut,
+  .textBlock,
+  .choiceWrap {
+    animation: none;
+    transition: none;
   }
 }

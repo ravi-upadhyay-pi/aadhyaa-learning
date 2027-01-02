@@ -39,6 +39,22 @@
   transition: transform 0.14s ease, background-color 0.18s ease, border-color 0.18s ease;
 }
 
+.exitBtn:focus-visible,
+.toggleBtn:focus-visible,
+.ctrlBtn:focus-visible,
+.autoPill:focus-visible,
+.modeCycleBtn:focus-visible,
+.modeBtn:focus-visible,
+.progressTrack:focus-visible {
+  outline: 3px solid #fde047;
+  outline-offset: 2px;
+}
+
+.playBtn:focus-visible {
+  outline: 3px solid #fffdf5;
+  outline-offset: 3px;
+}
+
 .exitBtn:active,
 .toggleBtn:active,
 .ctrlBtn:active,
@@ -140,7 +156,7 @@
 }
 
 .modeBtn {
-  height: 34px;
+  height: 38px;
   padding: 0 11px;
   border: 0;
   border-radius: 999px;
@@ -226,8 +242,8 @@
 .transportGlyph { width: 24px; height: 24px; }
 
 .autoPill {
-  height: 40px;
-  padding: 0 13px;
+  height: 44px;
+  padding: 0 14px;
   border-radius: 999px;
   font-size: 13px;
   font-weight: 800;
@@ -270,4 +286,22 @@
 
 @keyframes countdown {
   to { stroke-dashoffset: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exitBtn,
+  .toggleBtn,
+  .ctrlBtn,
+  .playBtn,
+  .autoPill,
+  .modeCycleBtn,
+  .modeBtn,
+  .progressFill {
+    transition: none;
+  }
+
+  .arcFill {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
 }

@@ -11,9 +11,16 @@
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 14px 30px rgba(10, 14, 24, 0.44);
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 30px rgba(10, 14, 24, 0.44);
+  }
+}
+
+.card:focus-visible {
+  outline: 3px solid #fde047;
+  outline-offset: 3px;
 }
 
 .card:active {
@@ -41,8 +48,10 @@
   transition: transform 0.35s ease;
 }
 
-.card:hover .cover {
-  transform: scale(1.04);
+@media (hover: hover) and (pointer: fine) {
+  .card:hover .cover {
+    transform: scale(1.04);
+  }
 }
 
 .scrim {
@@ -118,4 +127,11 @@
   color: rgba(255, 248, 230, 0.8);
   font-size: 11px;
   font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .cover {
+    transition: none;
+  }
 }

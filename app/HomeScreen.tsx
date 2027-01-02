@@ -29,6 +29,9 @@ export function HomeScreen(): JSX.Element {
   const ctx = useApp();
   const [filter, setFilter] = createSignal<SectionFilter>("all");
   const soundEnabled = (): boolean => !ctx.switches().muted;
+  const stories = () => ctx.catalog()?.stories ?? [];
+  const earnedStoryStars = (): number =>
+    stories().filter((story) => Boolean(ctx.storyStars()[story.id])).length;
   const showSection = (id: Exclude<SectionFilter, "all">): boolean =>
     filter() === "all" || filter() === id;
   // Shared helper rendering either Reading & Letters or Numbers & Logic activity grid when visible.
@@ -124,9 +127,18 @@ export function HomeScreen(): JSX.Element {
               >
                 {WORD_LANG_LABEL[ctx.wordLang()]}
               </button>
+              <Show when={earnedStoryStars() > 0}>
+                <span
+                  class={styles.starCountPill}
+                  data-testid="home-story-stars"
+                  aria-label={`${earnedStoryStars()} of ${stories().length} story stars earned`}
+                >
+                  ★ {earnedStoryStars()}/{stories().length}
+                </span>
+              </Show>
             </div>
             <div class={styles.storyGrid}>
-              <For each={ctx.catalog()?.stories ?? []}>
+              <For each={stories()}>
                 {(story) => (
                   <StoryCard
                     story={story}

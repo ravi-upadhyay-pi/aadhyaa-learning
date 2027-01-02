@@ -20,6 +20,11 @@
   transition: transform 0.16s ease;
 }
 
+.hotspot:focus-visible {
+  outline: 3px solid #fde047;
+  outline-offset: 2px;
+}
+
 .hotspot:active {
   transform: translate(-50%, -50%) scale(0.92);
 }

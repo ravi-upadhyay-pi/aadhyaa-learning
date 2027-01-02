@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { ACTIVITIES } from "../engine/curriculum.ts";
 import { activeTier, type Tier } from "../engine/adaptive.ts";
 import { roundKey } from "../engine/generators.ts";
-import { describeStorySpotPrompt, helpForRound, promptForRound, voiceForFeedback } from "../engine/narrator.ts";
+import { describeStoryScenePrompt, describeStorySpotPrompt, helpForRound, promptForRound, voiceForFeedback } from "../engine/narrator.ts";
 import { answerRound, createProgress, nextRound, normalizeProgress, startActivity, updateSettings } from "../engine/session.ts";
 import type { ActivityId } from "../engine/types.ts";
 import { PARAMETRIC_STORY_ANIMALS, buildParametricStoryProblem } from "../shared/stories.ts";
@@ -398,4 +398,44 @@ test("answerRound_repeatTapOnAlreadyWrongChoice_keepsFeedbackWithoutDoublePenalt
   assert.equal(counting.misses, 1);
   assert.equal(repeatCounting.session.misses, 1);
   assert.equal(repeatCounting.feedback.kind, "math_wrong");
+});
+
+test("storySceneNarration_promptHelpAndFeedback_readsTitleLinesAndQuestion", () => {
+  // Arrange: advance a Story Spotter round to the picture-picking step
+  const progress = createProgress();
+  let session = startActivity("story", progress, 1);
+  assert.equal(session.round.kind, "story");
+  let transition = answerRound(session, progress, session.round.targetPositions[0]);
+  session = transition.session;
+  while (session.round.kind === "story" && session.round.step === "spot") {
+    const round = session.round;
+    const nextIdx = round.targetPositions.find((p) => !round.spottedPositions.includes(p))!;
+    transition = answerRound(session, progress, nextIdx);
+    session = transition.session;
+  }
+  assert.equal(session.round.kind, "story");
+  const { title, lines, correctScene } = session.round;
+  const wrongIdx = correctScene === 0 ? 1 : 0;
+  const wrong = answerRound(session, progress, wrongIdx);
+  const spokenText = (parts: readonly { say?: string }[]) => parts.map((p) => p.say ?? "").join(" ");
+  const pickCue = voiceForFeedback(transition.feedback);
+  const wrongCue = voiceForFeedback(wrong.feedback);
+  assert.ok(pickCue);
+  assert.ok(wrongCue);
+
+  // Act: inspect transition, prompt, help, wrong feedback, and banner helper text
+  const texts = [
+    spokenText(pickCue.parts),
+    spokenText(promptForRound(session.round).parts),
+    spokenText(helpForRound(session.round).parts),
+    spokenText(wrongCue.parts),
+    describeStoryScenePrompt(title, lines),
+  ];
+
+  // Assert: every cue reads the story title, first line words, and matching question
+  for (const text of texts) {
+    assert.ok(text.includes(title), `missing title '${title}' in '${text}'`);
+    assert.ok(text.includes(lines[0].join(" ")), `missing story line in '${text}'`);
+    assert.ok(text.includes("Which picture matches?"), `missing question in '${text}'`);
+  }
 });

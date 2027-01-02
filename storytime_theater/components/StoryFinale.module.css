@@ -75,6 +75,12 @@
   transition: transform 0.14s ease;
 }
 
+.primaryBtn:focus-visible,
+.secondaryBtn:focus-visible {
+  outline: 3px solid #fde047;
+  outline-offset: 3px;
+}
+
 .primaryBtn:active,
 .secondaryBtn:active {
   transform: scale(0.95);
@@ -107,5 +113,15 @@
   }
   to {
     transform: scale(1) rotate(0deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay,
+  .starBurst,
+  .primaryBtn,
+  .secondaryBtn {
+    animation: none;
+    transition: none;
   }
 }

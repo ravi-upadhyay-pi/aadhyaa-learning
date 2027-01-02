@@ -1,7 +1,8 @@
 import { For, Show, createMemo } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { ChoiceTile, PictureCard, resolveChoiceState } from "@aadhyaa/ui";
+import { ChoiceTile, PictureCard, SpeakerIcon, resolveChoiceState } from "@aadhyaa/ui";
 import { useCoveAssetBase } from "../components/AssetBaseContext";
+import { describeStoryScenePrompt } from "../engine/narrator";
 import type { StoryRound } from "../engine/types";
 import { scenePicture } from "../shared/pictures";
 import { lettersOnly } from "../shared/words";
@@ -31,7 +32,16 @@ export function StoryBoard(props: BoardProps<StoryRound, ReadingBoardCallbacks>)
         when={props.round.step === "spot"}
         fallback={
           <div class={styles.sceneStage} data-testid="story-scene-stage">
-            <div class={styles.sceneBanner}>{props.round.title} — Which picture matches?</div>
+            <button
+              type="button"
+              class={styles.sceneBanner}
+              data-testid="story-scene-banner"
+              aria-label={`Hear story: ${props.round.title} — Which picture matches?`}
+              onClick={() => props.cb.onSpeakText(describeStoryScenePrompt(props.round.title, props.round.lines))}
+            >
+              <SpeakerIcon />
+              <span>{props.round.title} — Which picture matches?</span>
+            </button>
             <div class={styles.sceneGrid} role="group" aria-label="Story scenes">
               <For each={props.round.scenes}>
                 {(scene, idx) => (
@@ -81,8 +91,17 @@ export function StoryBoard(props: BoardProps<StoryRound, ReadingBoardCallbacks>)
           </header>
           <div class={styles.lines} role="group" aria-label="Story words">
             <For each={indexedLines()}>
-              {(line) => (
+              {(line, lineIdx) => (
                 <div class={styles.line}>
+                  <button
+                    type="button"
+                    class={styles.lineReadBtn}
+                    data-testid={`story-line-play-${lineIdx()}`}
+                    aria-label={`Hear line ${lineIdx() + 1}`}
+                    onClick={() => props.cb.onSpeakText(line.map((item) => item.raw).join(" "))}
+                  >
+                    <SpeakerIcon />
+                  </button>
                   <For each={line}>
                     {(item) => {
                       const isTarget = () => props.round.targetPositions.includes(item.flatIndex);

@@ -1,6 +1,6 @@
 import type { JSX } from "@solidjs/web";
 import { StarIcon } from "@aadhyaa/ui";
-import { storyAsset } from "../model/engine";
+import { responsiveSrcSet, storyAsset } from "../model/engine";
 import type { CatalogStory } from "../model/types";
 import { useStoryAssetBase } from "./AssetBaseContext";
 import styles from "./StoryCard.module.css";
@@ -13,7 +13,7 @@ export interface StoryCardProps {
   onPick: (story: CatalogStory) => void;
 }
 
-/** Full-bleed picture-book cover card with tactile spine accent, medium badge, and earned star. */
+/** Full-bleed picture-book cover card with responsive WebP srcset, medium badge, and earned star. */
 export function StoryCard(props: StoryCardProps): JSX.Element {
   const contextBase = useStoryAssetBase();
   const base = (): string => props.assetBase ?? contextBase;
@@ -30,8 +30,11 @@ export function StoryCard(props: StoryCardProps): JSX.Element {
         <img
           class={styles.cover}
           src={storyAsset(props.story.cover_image, base())}
+          srcset={props.story.cover_base ? responsiveSrcSet(props.story.cover_base, base()) : undefined}
+          sizes="(max-width: 640px) 100vw, 50vw"
           alt=""
           loading="lazy"
+          decoding="async"
           draggable={false}
         />
         <div class={styles.scrim} aria-hidden="true" />

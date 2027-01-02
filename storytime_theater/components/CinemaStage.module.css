@@ -9,12 +9,41 @@
   position: absolute;
   inset: 0;
   opacity: 0;
-  transition: opacity 450ms cubic-bezier(0.4, 0, 0.2, 1);
   pointer-events: none;
+  will-change: opacity, transform;
+}
+
+.transCrossfade {
+  transition: opacity 420ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.transZoomFade {
+  transform: scale(1.04);
+  transition: opacity 460ms ease, transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.transWipeLeft {
+  transform: translate3d(4%, 0, 0);
+  transition: opacity 380ms ease, transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.transWipeRight {
+  transform: translate3d(-4%, 0, 0);
+  transition: opacity 380ms ease, transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .layerActive {
   opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.cameraFrame {
+  width: 100%;
+  height: 100%;
+}
+
+.shake {
+  animation: cameraShake 520ms ease-in-out 1;
 }
 
 .plate {
@@ -23,11 +52,115 @@
   object-fit: cover;
   object-position: var(--focal-x, 50%) var(--focal-y, 50%);
   transform-origin: var(--focal-x, 50%) var(--focal-y, 50%);
-  animation: kenBurns var(--kb-dur, 14000ms) ease-out forwards;
+  animation: kenBurns var(--kb-dur, 4200ms) ease-out forwards;
   will-change: transform;
 }
 
-.stage[data-paused="true"] .plate {
+.moodOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  transition: background 480ms ease, opacity 480ms ease;
+}
+
+.moodNormal { opacity: 0; }
+.moodWarmGold {
+  background: radial-gradient(circle at 50% 30%, rgba(255, 224, 130, 0.22), rgba(255, 167, 38, 0.08) 70%);
+}
+.moodDivine {
+  background: radial-gradient(circle at 50% 25%, rgba(255, 241, 168, 0.36), rgba(245, 158, 11, 0.14) 55%, rgba(30, 27, 75, 0.18));
+}
+.moodCoolMist {
+  background: linear-gradient(180deg, rgba(147, 197, 253, 0.18) 0%, rgba(30, 58, 138, 0.14) 100%);
+}
+.moodGloom {
+  background: radial-gradient(circle at 50% 45%, rgba(51, 65, 85, 0.14), rgba(15, 23, 42, 0.44));
+}
+.moodSunset {
+  background: linear-gradient(180deg, rgba(251, 146, 60, 0.2) 0%, rgba(244, 63, 94, 0.12) 60%, rgba(30, 27, 75, 0.16));
+}
+.moodTwilight {
+  background: linear-gradient(180deg, rgba(30, 41, 99, 0.34) 0%, rgba(88, 28, 135, 0.16) 100%);
+}
+.moodJoy {
+  background: radial-gradient(circle at 50% 40%, rgba(254, 249, 195, 0.26), rgba(253, 186, 116, 0.08) 72%);
+}
+
+.actorLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.actorAnchor {
+  position: absolute;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  opacity: var(--actor-opacity, 1);
+  transition: left 480ms cubic-bezier(0.22, 1, 0.36, 1), bottom 480ms cubic-bezier(0.22, 1, 0.36, 1), height 420ms ease;
+  will-change: transform, opacity, left, bottom;
+}
+
+.actorMotion {
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  transform-origin: 50% 92%;
+  animation-delay: var(--actor-delay, 0ms);
+  will-change: transform, opacity;
+}
+
+.actorImg {
+  height: 100%;
+  width: auto;
+  max-width: none;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 6px 10px rgba(15, 23, 42, 0.28));
+}
+
+.actorFlip {
+  transform: scaleX(-1);
+}
+
+.glowGold {
+  filter: drop-shadow(0 0 14px rgba(253, 224, 71, 0.82)) drop-shadow(0 6px 12px rgba(180, 83, 9, 0.4));
+}
+
+.glowArrow {
+  filter: drop-shadow(0 0 18px rgba(254, 240, 138, 0.96)) drop-shadow(0 0 34px rgba(245, 158, 11, 0.8));
+}
+
+.glowSoft {
+  filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.55)) drop-shadow(0 6px 10px rgba(15, 23, 42, 0.25));
+}
+
+.glowWarn {
+  filter: drop-shadow(0 0 12px rgba(239, 68, 68, 0.42)) drop-shadow(0 6px 10px rgba(15, 23, 42, 0.35));
+}
+
+.motIdleBob { animation: idleBob 2.6s ease-in-out infinite; }
+.motBreathe { animation: breathe 3s ease-in-out infinite; }
+.motEnterLeft { animation: enterLeft 700ms cubic-bezier(0.22, 1, 0.36, 1) both, idleBob 2.8s ease-in-out 720ms infinite; }
+.motEnterRight { animation: enterRight 700ms cubic-bezier(0.22, 1, 0.36, 1) both, idleBob 2.8s ease-in-out 720ms infinite; }
+.motExitLeft { animation: exitLeft 1400ms cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+.motExitRight { animation: exitRight 1400ms cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+.motHop { animation: hop 1.05s ease-in-out infinite; }
+.motBounce { animation: bounce 0.85s cubic-bezier(0.34, 1.56, 0.64, 1) both, idleBob 2.4s ease-in-out 880ms infinite; }
+.motFlyArc { animation: flyArc 2.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.motWave { animation: wave 1.6s ease-in-out infinite; }
+.motTilt { animation: tilt 2.2s ease-in-out infinite; }
+.motShrinkSad { animation: shrinkSad 900ms ease-out forwards; }
+.motGlowPulse { animation: glowPulse 1.8s ease-in-out infinite; }
+
+.stage[data-paused="true"] .plate,
+.stage[data-paused="true"] .cameraFrame,
+.stage[data-paused="true"] .actorMotion {
   animation-play-state: paused;
 }
 
@@ -37,33 +170,106 @@
   left: 0;
   right: 0;
   bottom: 0;
-  height: 28px;
+  z-index: 12;
+  height: 24px;
   background: linear-gradient(180deg, transparent 0%, var(--ribbon-tint, #0f172a) 100%);
   pointer-events: none;
 }
 
 @keyframes kenBurns {
-  0% {
-    transform: translate3d(var(--kb-sx, 0%), var(--kb-sy, 0%), 0) scale(var(--kb-ss, 1));
-  }
-  100% {
-    transform: translate3d(var(--kb-ex, 0%), var(--kb-ey, 0%), 0) scale(var(--kb-es, 1.06));
-  }
+  0% { transform: translate3d(var(--kb-sx, 0%), var(--kb-sy, 0%), 0) scale(var(--kb-ss, 1)); }
+  100% { transform: translate3d(var(--kb-ex, 0%), var(--kb-ey, 0%), 0) scale(var(--kb-es, 1.06)); }
+}
+
+@keyframes cameraShake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  20% { transform: translate3d(-0.7%, 0.3%, 0); }
+  40% { transform: translate3d(0.7%, -0.3%, 0); }
+  60% { transform: translate3d(-0.5%, 0.2%, 0); }
+  80% { transform: translate3d(0.4%, -0.2%, 0); }
+}
+
+@keyframes idleBob {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -2.6%, 0); }
+}
+
+@keyframes breathe {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(1.018, 1.028); }
+}
+
+@keyframes enterLeft {
+  0% { transform: translate3d(-42vw, 0, 0); opacity: 0; }
+  18% { opacity: 1; }
+  100% { transform: translate3d(0, 0, 0); opacity: 1; }
+}
+
+@keyframes enterRight {
+  0% { transform: translate3d(42vw, 0, 0); opacity: 0; }
+  18% { opacity: 1; }
+  100% { transform: translate3d(0, 0, 0); opacity: 1; }
+}
+
+@keyframes exitLeft {
+  0% { transform: translate3d(0, 0, 0); opacity: 1; }
+  25% { transform: translate3d(-8vw, -2%, 0); opacity: 1; }
+  55% { transform: translate3d(-22vw, 0, 0); opacity: 0.9; }
+  100% { transform: translate3d(-52vw, -1%, 0); opacity: 0; }
+}
+
+@keyframes exitRight {
+  0% { transform: translate3d(0, 0, 0); opacity: 1; }
+  25% { transform: translate3d(8vw, -2%, 0); opacity: 1; }
+  55% { transform: translate3d(22vw, 0, 0); opacity: 0.9; }
+  100% { transform: translate3d(52vw, -1%, 0); opacity: 0; }
+}
+
+@keyframes hop {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1, 1); }
+  18% { transform: translate3d(0, 1%, 0) scale(1.04, 0.95); }
+  50% { transform: translate3d(0, -11%, 0) scale(0.97, 1.04); }
+  82% { transform: translate3d(0, 0.5%, 0) scale(1.02, 0.98); }
+}
+
+@keyframes bounce {
+  0% { transform: scale(0.76) translate3d(0, 10%, 0); opacity: 0; }
+  100% { transform: scale(1) translate3d(0, 0, 0); opacity: 1; }
+}
+
+@keyframes flyArc {
+  0% { transform: translate3d(-44vw, 18vh, 0) rotate(-14deg) scale(0.82); opacity: 0; }
+  12% { opacity: 1; }
+  52% { transform: translate3d(0, -7vh, 0) rotate(-3deg) scale(1.02); opacity: 1; }
+  100% { transform: translate3d(26vw, -2vh, 0) rotate(5deg) scale(0.98); opacity: 1; }
+}
+
+@keyframes wave {
+  0%, 100% { transform: rotate(0deg) translate3d(0, 0, 0); }
+  25% { transform: rotate(-4deg) translate3d(0, -1.5%, 0); }
+  75% { transform: rotate(4deg) translate3d(0, -1.5%, 0); }
+}
+
+@keyframes tilt {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(3.5deg); }
+}
+
+@keyframes shrinkSad {
+  0% { transform: scale(1) translate3d(0, 0, 0); }
+  100% { transform: scale(0.91) translate3d(0, 3.5%, 0) rotate(-2deg); }
+}
+
+@keyframes glowPulse {
+  0%, 100% { transform: scale(1); opacity: 0.94; }
+  50% { transform: scale(1.06); opacity: 1; }
 }
 
 @media (max-aspect-ratio: 3/4) {
-  .featherBottom {
-    display: block;
-  }
+  .featherBottom { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .layer {
-    transition-duration: 180ms;
-  }
-
-  .plate {
-    animation: none;
-    transform: scale(1);
-  }
+  .layer { transition-duration: 160ms; }
+  .plate, .cameraFrame, .actorMotion { animation: none !important; }
 }

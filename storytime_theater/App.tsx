@@ -1,13 +1,14 @@
-import { Show, createSignal, onSettled, untrack } from "solid-js";
+import { Show, createMemo, createSignal, onSettled, untrack } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { AmbientCanvas } from "./components/AmbientCanvas";
 import { StoryAssetBaseContext } from "./components/AssetBaseContext";
+import { ChoiceOverlay } from "./components/ChoiceOverlay";
 import { CinemaStage } from "./components/CinemaStage";
 import { HotspotLayer } from "./components/HotspotLayer";
-import { ControlStrip, SceneDots, TopChrome } from "./components/PlaybackBar";
+import { ControlStrip, SceneProgressBar, TopChrome } from "./components/PlaybackBar";
 import { StoryFinale } from "./components/StoryFinale";
-import { StoryRibbon } from "./components/StoryRibbon";
 import { StoryShelf } from "./components/StoryShelf";
+import { WordPopLayer } from "./components/WordPopLayer";
 import {
   useTheaterController,
   type SpeechRequest,
@@ -15,18 +16,27 @@ import {
   type TheaterAudioPort,
   type TheaterTiming,
 } from "./controller/useTheaterController";
-import { DEFAULT_STORY_ASSET_BASE } from "./model/engine";
+import { DEFAULT_STORY_ASSET_BASE, responsiveImageRel, storyAsset } from "./model/engine";
 import styles from "./App.module.css";
 
 export type { SpeechRequest, TheaterAppProps, TheaterAudioPort, TheaterTiming };
 
-const COMPACT_DOTS_QUERY = "(max-width: 640px)";
+const COMPACT_QUERY = "(max-width: 720px)";
 
-/** Full-bleed Cinema Storybook v3 player showing either the flagship shelf or an active picture book. */
+/** Full-bleed Storytime Theater v4 player with layered animations, synced word pop-ins, and zero subtitles. */
 export function TheaterApp(props: TheaterAppProps): JSX.Element {
   const assetBase = untrack(() => props.assetBase) ?? DEFAULT_STORY_ASSET_BASE;
   const ctrl = useTheaterController(props);
-  const compactDots = useMediaQuery(COMPACT_DOTS_QUERY);
+  const compact = useMediaQuery(COMPACT_QUERY);
+  const choiceIndices = createMemo((): number[] => {
+    const cur = ctrl.state();
+    if (!cur) return [];
+    const out: number[] = [];
+    cur.story.scenes.forEach((scene, idx) => {
+      if (scene.choices && scene.choices.length > 0) out.push(idx);
+    });
+    return out;
+  });
   return (
     <StoryAssetBaseContext value={assetBase}>
       <div class={styles.root}>
@@ -59,20 +69,29 @@ export function TheaterApp(props: TheaterAppProps): JSX.Element {
                 <TopChrome
                   sceneCount={cur().story.scenes.length}
                   sceneIndex={cur().sceneIndex}
-                  showDots={!compactDots()}
+                  choiceIndices={choiceIndices()}
+                  compact={compact()}
                   musicEnabled={ctrl.prefs().music}
                   soundEnabled={ctrl.prefs().sound}
-                  showCaptions={cur().showCaptions}
+                  wordMode={ctrl.wordMode()}
                   onExit={ctrl.goToShelf}
                   onSeek={ctrl.seekScene}
                   onToggleMusic={ctrl.toggleMusic}
                   onToggleSound={ctrl.toggleSound}
-                  onToggleCaptions={ctrl.toggleCaptionVisibility}
+                  onSelectWordMode={ctrl.setWordMode}
+                  onCycleWordMode={ctrl.cycleWordMode}
                 />
               </Show>
               <Show when={ctrl.currentScene()}>
                 {(scene) => (
                   <>
+                    <img
+                      class={styles.portraitBackdrop}
+                      src={storyAsset(responsiveImageRel(scene().bg, 800), assetBase)}
+                      alt=""
+                      aria-hidden="true"
+                      draggable={false}
+                    />
                     <div
                       class={[styles.stageArea, { [styles.stageAreaFinale]: cur().phase === "finale" }]}
                       data-testid="stage-area"
@@ -81,6 +100,7 @@ export function TheaterApp(props: TheaterAppProps): JSX.Element {
                         storyId={cur().story.id}
                         scene={scene()}
                         paused={cur().phase === "paused"}
+                        playbackMs={ctrl.playbackMs()}
                         replaySeq={ctrl.replaySeq()}
                       />
                       <AmbientCanvas
@@ -89,7 +109,7 @@ export function TheaterApp(props: TheaterAppProps): JSX.Element {
                         paused={cur().phase === "paused"}
                         onBindBurst={ctrl.bindBurst}
                       />
-                      <Show when={cur().phase !== "finale"}>
+                      <Show when={cur().phase !== "finale" && cur().phase !== "choice"}>
                         <HotspotLayer
                           sceneId={scene().id}
                           hotspots={scene().hotspots}
@@ -98,34 +118,32 @@ export function TheaterApp(props: TheaterAppProps): JSX.Element {
                           focalY={scene().camera.focalY}
                           onTapHotspot={ctrl.tapHotspot}
                         />
+                        <WordPopLayer cue={ctrl.activeWord()} onTap={ctrl.tapWordPop} />
+                      </Show>
+                      <Show when={cur().phase === "choice" && scene().choices?.length}>
+                        <ChoiceOverlay
+                          prompt={scene().choice_prompt ?? "What should we do?"}
+                          choices={scene().choices!}
+                          onPick={ctrl.pickChoice}
+                        />
                       </Show>
                     </div>
                     <Show when={cur().phase !== "finale"}>
-                      <div
-                        class={[styles.bottomDock, { [styles.bottomDockCompact]: !cur().showCaptions }]}
-                        data-testid="bottom-dock"
-                      >
-                        <Show when={compactDots()}>
-                          <SceneDots
+                      <div class={styles.bottomDock} data-testid="bottom-dock">
+                        <Show when={compact()}>
+                          <SceneProgressBar
                             sceneCount={cur().story.scenes.length}
                             sceneIndex={cur().sceneIndex}
+                            choiceIndices={choiceIndices()}
                             onSeek={ctrl.seekScene}
-                            class={styles.mobileDots}
-                          />
-                        </Show>
-                        <Show when={cur().showCaptions}>
-                          <StoryRibbon
-                            scene={scene()}
-                            activePhraseIdx={ctrl.activePhraseIdx()}
-                            wordLang={ctrl.prefs().wordLang}
-                            onTapWordSparkle={ctrl.tapWordSparkle}
+                            class={styles.mobileProgress}
                           />
                         </Show>
                         <ControlStrip
                           playing={cur().phase === "playing"}
                           autoAdvance={cur().autoAdvance}
-                          canPrev={cur().sceneIndex > 0}
-                          isLastScene={cur().sceneIndex >= cur().story.scenes.length - 1}
+                          canPrev={cur().sceneIndex > 0 || cur().history.length > 0}
+                          isLastScene={cur().sceneIndex >= cur().story.scenes.length - 1 && !scene().next_scene_id}
                           countdownActive={ctrl.countdownActive()}
                           countdownMs={ctrl.countdownMs()}
                           onPrev={ctrl.prev}
@@ -169,9 +187,7 @@ function useMediaQuery(query: string): () => boolean {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
     const mql = window.matchMedia(query);
     setMatches(mql.matches);
-    const onChange = (event: MediaQueryListEvent): void => {
-      setMatches(event.matches);
-    };
+    const onChange = (event: MediaQueryListEvent): void => { setMatches(event.matches); };
     if (typeof mql.addEventListener === "function") {
       mql.addEventListener("change", onChange);
       return () => mql.removeEventListener("change", onChange);

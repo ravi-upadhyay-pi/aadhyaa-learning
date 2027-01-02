@@ -39,40 +39,42 @@ class RecordingTheaterAudio extends TheaterAudio {
 }
 
 const FLAGSHIP_IDS = [
+  "ram_hanuman",
+  "kind_doorbell",
+  "good_friends",
   "tara_monsoon",
-  "bram_kite",
-  "nila_moon",
-  "mochi_bakery",
 ] as const;
 
 const FIXTURE_STORIES: CatalogStory[] = FLAGSHIP_IDS.map((id, idx) => ({
   id,
   title: `Story ${idx + 1}`,
-  art_style: idx === 0 ? "gouache" : idx === 1 ? "cut_paper" : idx === 2 ? "woodblock_gold" : "wool_felt",
+  art_style: idx === 0 ? "mithila_gold" : idx === 1 ? "home_gouache" : idx === 2 ? "park_gouache" : "gouache",
   art_style_label: `Style ${idx + 1}`,
-  duration_label: "2 min",
-  scene_count: 6,
-  cover_image: `img/${id}/cover.webp`,
+  duration_label: "4 min",
+  scene_count: 52,
+  cover_image: `img/covers/${id}_800w.webp`,
+  cover_base: `img/covers/${id}`,
   theme_accent: "#2e8b7a",
   ribbon_tint: "#0f2029",
 }));
 
 const FIXTURE_CATALOG: StoryCatalog = {
-  schema_version: 3,
+  schema_version: 4,
   host_welcome_key: "host/welcome",
   stories: FIXTURE_STORIES,
 };
 
 const FIXTURE_TARA_STORY: StoryDef = {
-  schema_version: 3,
+  schema_version: 4,
   id: "tara_monsoon",
   title: "Tara and the Paper Boat Monsoon",
   art_style: "gouache",
   art_style_label: "Gouache Watercolor",
-  duration_label: "2 min",
+  duration_label: "4 min",
   theme_accent: "#2e8b7a",
   ribbon_tint: "#0f2029",
-  cover_image: "img/tara_monsoon/cover.webp",
+  cover_image: "img/covers/tara_monsoon_800w.webp",
+  cover_base: "img/covers/tara_monsoon",
   music_track: "audio/music/tara_monsoon.mp3",
   finale_line: "What a voyage!",
   finale_audio_key: "tara_monsoon/finale",
@@ -80,10 +82,11 @@ const FIXTURE_TARA_STORY: StoryDef = {
     {
       id: "s1",
       title: "First Raindrop",
-      image: "img/tara_monsoon/s1.webp",
+      bg: "img/bg/tara_veranda",
       alt: "Tara folding a boat",
       audio_key: "tara_monsoon/s1",
       duration_ms: 4000,
+      narration: "Plink! Look at the rain!",
       camera: {
         startScale: 1,
         endScale: 1.06,
@@ -96,7 +99,7 @@ const FIXTURE_TARA_STORY: StoryDef = {
         durationMs: 6000,
       },
       atmosphere: "rain_ripples",
-      phrases: [{ id: "p1", speaker: "Narrator", text: "Plink!", startMs: 0, endMs: 4000 }],
+      words: [],
       hotspots: [
         { id: "h1", label: "Leaf", x: 27, y: 29, r: 8, reaction: "water_ripple", foley: "waterRipple" },
         { id: "h2", label: "Lamp", x: 76, y: 27, r: 8, reaction: "glow_pulse", foley: "chimeWarm" },

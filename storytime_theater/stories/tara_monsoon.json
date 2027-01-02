@@ -1,448 +1,4417 @@
 {
-  "schema_version": 3,
+  "schema_version": 4,
   "id": "tara_monsoon",
   "title": "Tara and the Paper Boat Monsoon",
   "art_style": "gouache",
   "art_style_label": "Gouache Watercolor",
-  "duration_label": "2 min",
+  "duration_label": "4 min",
   "theme_accent": "#2e8b7a",
   "ribbon_tint": "#0f2029",
-  "cover_image": "img/tara_monsoon/cover.webp",
+  "cover_image": "img/covers/tara_monsoon_800w.webp",
+  "cover_base": "img/covers/tara_monsoon",
   "music_track": "audio/music/tara_monsoon.mp3",
-  "finale_line": "Tip-tap, puddle-splash — what a wondrous voyage with Tara and Pippi!",
+  "finale_line": "Tip-tap, puddle-splash! Listening safely to Amma and sharing with friends makes every rainy day shine!",
   "finale_audio_key": "tara_monsoon/finale",
   "scenes": [
     {
       "id": "s1",
       "title": "First Raindrop",
-      "image": "img/tara_monsoon/s1.webp",
-      "alt": "Tara folding a coral-and-cream paper star boat on a warm terracotta veranda as monsoon rain taps mango leaves",
+      "bg": "img/bg/tara_veranda",
+      "alt": "First Raindrop in Tara's monsoon story",
       "audio_key": "tara_monsoon/s1",
-      "duration_ms": 11973,
+      "duration_ms": 4847,
+      "narration": "Plink! One big silver raindrop taps the green mango leaf outside!",
       "camera": {
-        "startScale": 1,
-        "endScale": 1.07,
+        "preset": "zoom-out",
+        "startScale": 1.09,
+        "endScale": 1.02,
         "startX": 0,
         "startY": 0,
-        "endX": -1.5,
-        "endY": -1,
-        "focalX": 46,
-        "focalY": 48,
-        "durationMs": 14173
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 6047
       },
+      "mood": "cool-mist",
+      "transition": "crossfade",
       "atmosphere": "rain_ripples",
-      "phrases": [
+      "effects": [
+        "clouds"
+      ],
+      "actors": [],
+      "words": [
         {
-          "id": "p1",
-          "speaker": "Narrator",
-          "text": "Plink! One fat silver raindrop tapped the mango leaf outside. Then two, then ten, then a whole silver curtain of monsoon rain!",
-          "startMs": 0,
-          "endMs": 7867
+          "word": "big",
+          "startMs": 1050,
+          "endMs": 1970,
+          "mode": "cvc",
+          "slot": "top-left",
+          "phonemes": [
+            "b",
+            "i",
+            "g"
+          ]
         },
         {
-          "id": "p2",
-          "speaker": "Tara",
-          "text": "Look, Amma! Fold the corners tight — my star-boat is ready for the sea!",
-          "startMs": 8147,
-          "endMs": 11973
+          "word": "the",
+          "startMs": 2900,
+          "endMs": 3820,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Big",
+          "startMs": 1050,
+          "endMs": 1970,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ದೊಡ್ಡದು",
+          "translit": "Doddadu"
+        },
+        {
+          "word": "Rain",
+          "startMs": 2010,
+          "endMs": 2970,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಮಳೆ",
+          "translit": "Male"
         }
       ],
       "hotspots": [
         {
-          "id": "mango_leaf",
-          "label": "Mango leaf raindrop",
-          "x": 27,
-          "y": 29,
-          "r": 8,
+          "id": "leaf",
+          "label": "Mango leaf",
+          "x": 24,
+          "y": 30,
+          "r": 9,
           "reaction": "water_ripple",
           "foley": "waterRipple"
-        },
-        {
-          "id": "star_boat",
-          "label": "Paper star-boat",
-          "x": 49,
-          "y": 71,
-          "r": 9,
-          "reaction": "paper_rustle",
-          "foley": "paperRustle"
-        },
-        {
-          "id": "brass_lamp",
-          "label": "Brass veranda lamp",
-          "x": 76,
-          "y": 27,
-          "r": 8,
-          "reaction": "glow_pulse",
-          "foley": "chimeWarm"
         }
       ]
     },
     {
       "id": "s2",
-      "title": "Silver Stream",
-      "image": "img/tara_monsoon/s2.webp",
-      "alt": "Tara in her mustard raincoat and red boots watching her paper boat ride sparkling ripples down the mossy garden stream",
+      "title": "Monsoon Rain",
+      "bg": "img/bg/tara_veranda",
+      "alt": "Monsoon Rain in Tara's monsoon story",
       "audio_key": "tara_monsoon/s2",
-      "duration_ms": 9991,
+      "duration_ms": 5309,
+      "narration": "Tip, tap, tip, tap! Soft monsoon rain begins to fall all around home.",
       "camera": {
-        "startScale": 1.04,
-        "endScale": 1.08,
-        "startX": -1.5,
-        "startY": 0,
-        "endX": 2.5,
-        "endY": 0,
-        "focalX": 54,
+        "preset": "gentle-drift",
+        "startScale": 1.05,
+        "endScale": 1.09,
+        "startX": -1,
+        "startY": 0.5,
+        "endX": 1,
+        "endY": -0.5,
+        "focalX": 50,
         "focalY": 50,
-        "durationMs": 12191
+        "durationMs": 6509
       },
+      "mood": "cool-mist",
+      "transition": "crossfade",
       "atmosphere": "rain_ripples",
-      "phrases": [
+      "effects": [],
+      "actors": [
         {
-          "id": "p1",
-          "speaker": "Narrator",
-          "text": "Rainwater raced along the mossy garden edge like a shiny ribbon river.",
-          "startMs": 0,
-          "endMs": 4464
-        },
-        {
-          "id": "p2",
-          "speaker": "Tara",
-          "text": "Down you go, little boat! Don't wobble!",
-          "startMs": 4744,
-          "endMs": 6950
-        },
-        {
-          "id": "p3",
-          "speaker": "Refrain",
-          "text": "Tip-tap, puddle-splash — sail, little boat, sail!",
-          "isRefrain": true,
-          "startMs": 7230,
-          "endMs": 9991
+          "id": "prop_diya_lotus_78",
+          "sprite": "img/sprites/prop_diya_lotus.webp",
+          "x": 78,
+          "y": 90,
+          "scale": 0.28,
+          "motion": "glow-pulse",
+          "glow": "gold"
         }
       ],
-      "hotspots": [
+      "words": [
         {
-          "id": "red_boots",
-          "label": "Tara's red rain boots",
-          "x": 29,
-          "y": 59,
-          "r": 8,
-          "reaction": "water_ripple",
-          "foley": "splash"
+          "word": "tip",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "cvc",
+          "slot": "top-center",
+          "phonemes": [
+            "t",
+            "i",
+            "p"
+          ]
         },
         {
-          "id": "marigold",
-          "label": "Floating marigold blossom",
-          "x": 43,
-          "y": 60,
-          "r": 7,
-          "reaction": "petal_burst",
-          "foley": "tapPop"
+          "word": "tap",
+          "startMs": 1000,
+          "endMs": 1920,
+          "mode": "cvc",
+          "slot": "top-right",
+          "phonemes": [
+            "t",
+            "a",
+            "p"
+          ]
         },
         {
-          "id": "star_boat",
-          "label": "Sailing paper star-boat",
-          "x": 58,
-          "y": 62,
-          "r": 9,
-          "reaction": "water_ripple",
-          "foley": "waterRipple"
+          "word": "soft",
+          "startMs": 1980,
+          "endMs": 2900,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "rain",
+          "startMs": 3000,
+          "endMs": 3920,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Rain",
+          "startMs": 2340,
+          "endMs": 3430,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಮಳೆ",
+          "translit": "Male"
+        },
+        {
+          "word": "Home",
+          "startMs": 4900,
+          "endMs": 5309,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಮನೆ",
+          "translit": "Mane"
         }
-      ]
+      ],
+      "hotspots": []
     },
     {
       "id": "s3",
-      "title": "The Stowaway",
-      "image": "img/tara_monsoon/s3.webp",
-      "alt": "Plump emerald frog Pippi wearing a purple lotus petal hat hopping onto Tara's paper boat under a giant green leaf",
+      "title": "Meet Tara",
+      "bg": "img/bg/tara_veranda",
+      "alt": "Meet Tara in Tara's monsoon story",
       "audio_key": "tara_monsoon/s3",
-      "duration_ms": 12002,
+      "duration_ms": 3881,
+      "narration": "Out runs little Tara in her bright yellow coat and red rain boots!",
       "camera": {
-        "startScale": 1.02,
-        "endScale": 1.08,
-        "startX": 1,
-        "startY": 0,
-        "endX": -1,
-        "endY": -1,
-        "focalX": 54,
-        "focalY": 48,
-        "durationMs": 14202
-      },
-      "atmosphere": "rain_ripples",
-      "phrases": [
-        {
-          "id": "p1",
-          "speaker": "Narrator",
-          "text": "Under a giant elephant-ear leaf, two round golden eyes blinked awake.",
-          "startMs": 0,
-          "endMs": 3985
-        },
-        {
-          "id": "p2",
-          "speaker": "Pippi",
-          "text": "Ribbit-whoa! Is this the express boat to the lily pond? Room for one tiny captain!",
-          "startMs": 4265,
-          "endMs": 8959
-        },
-        {
-          "id": "p3",
-          "speaker": "Refrain",
-          "text": "Tip-tap, puddle-splash — sail, little boat, sail!",
-          "isRefrain": true,
-          "startMs": 9239,
-          "endMs": 12002
-        }
-      ],
-      "hotspots": [
-        {
-          "id": "elephant_leaf",
-          "label": "Giant elephant-ear leaf",
-          "x": 69,
-          "y": 20,
-          "r": 9,
-          "reaction": "water_ripple",
-          "foley": "waterRipple"
-        },
-        {
-          "id": "pippi_hat",
-          "label": "Pippi the frog",
-          "x": 66,
-          "y": 62,
-          "r": 8,
-          "reaction": "water_ripple",
-          "foley": "frogRibbit"
-        },
-        {
-          "id": "star_boat",
-          "label": "Coral star-boat",
-          "x": 53,
-          "y": 72,
-          "r": 9,
-          "reaction": "glow_pulse",
-          "foley": "chimeWarm"
-        }
-      ]
-    },
-    {
-      "id": "s4",
-      "title": "Stepping-Stone Rapids",
-      "image": "img/tara_monsoon/s4.webp",
-      "alt": "Three mossy stepping stones swirling in the sparkling garden stream as Tara guides Captain Pippi and the paper boat",
-      "audio_key": "tara_monsoon/s4",
-      "duration_ms": 11757,
-      "camera": {
+        "preset": "zoom-in",
         "startScale": 1,
-        "endScale": 1.05,
+        "endScale": 1.07,
         "startX": 0,
         "startY": 0,
-        "endX": 0,
-        "endY": -1,
-        "focalX": 46,
-        "focalY": 50,
-        "durationMs": 13957
-      },
-      "atmosphere": "rain_ripples",
-      "phrases": [
-        {
-          "id": "p1",
-          "speaker": "Narrator",
-          "text": "Ahead, three smooth mossy stones made the little stream swirl and spin!",
-          "startMs": 0,
-          "endMs": 4243
-        },
-        {
-          "id": "p2",
-          "speaker": "Tara",
-          "text": "Steady, Captain Pippi! Let's guide the boat past one, two, three stones!",
-          "startMs": 4523,
-          "endMs": 8715
-        },
-        {
-          "id": "p3",
-          "speaker": "Refrain",
-          "text": "Tip-tap, puddle-splash — sail, little boat, sail!",
-          "isRefrain": true,
-          "startMs": 8995,
-          "endMs": 11757
-        }
-      ],
-      "hotspots": [
-        {
-          "id": "stone_1",
-          "label": "First mossy stone",
-          "x": 33,
-          "y": 70,
-          "r": 8,
-          "reaction": "water_ripple",
-          "foley": "marimba",
-          "pitchStep": 0,
-          "countGroup": "stones"
-        },
-        {
-          "id": "stone_2",
-          "label": "Second mossy stone",
-          "x": 54,
-          "y": 72,
-          "r": 8,
-          "reaction": "water_ripple",
-          "foley": "marimba",
-          "pitchStep": 1,
-          "countGroup": "stones"
-        },
-        {
-          "id": "stone_3",
-          "label": "Third mossy stone",
-          "x": 74,
-          "y": 69,
-          "r": 8,
-          "reaction": "water_ripple",
-          "foley": "marimba",
-          "pitchStep": 2,
-          "countGroup": "stones"
-        }
-      ],
-      "word_sparkle": {
-        "en": "Boat",
-        "kn": "ದೋಣಿ",
-        "audio_en": "word/boat_en"
-      }
-    },
-    {
-      "id": "s5",
-      "title": "The Puddle Mirror",
-      "image": "img/tara_monsoon/s5.webp",
-      "alt": "Golden sunbeams breaking through monsoon clouds, turning the courtyard puddle into a mirror of marigolds and sky",
-      "audio_key": "tara_monsoon/s5",
-      "duration_ms": 14535,
-      "camera": {
-        "startScale": 1.06,
-        "endScale": 1,
-        "startX": 0,
-        "startY": -1,
         "endX": 0,
         "endY": 0,
         "focalX": 50,
-        "focalY": 66,
-        "durationMs": 16735
+        "focalY": 50,
+        "durationMs": 5081
       },
-      "atmosphere": "sunbreak_motes",
-      "phrases": [
+      "mood": "normal",
+      "transition": "crossfade",
+      "atmosphere": "rain_ripples",
+      "effects": [],
+      "actors": [
         {
-          "id": "p1",
-          "speaker": "Narrator",
-          "text": "Suddenly, the monsoon clouds parted like velvet curtains — and warm golden sunbeams spilled through. The whole rain-puddle turned into an upside-down mirror of sky, marigolds, and glowing gold!",
-          "startMs": 0,
-          "endMs": 11197
+          "id": "tara_happy_42",
+          "sprite": "img/sprites/tara_happy.webp",
+          "x": 42,
+          "y": 90,
+          "scale": 0.88,
+          "motion": "enter-left"
+        }
+      ],
+      "words": [
+        {
+          "word": "red",
+          "startMs": 2820,
+          "endMs": 3740,
+          "mode": "cvc",
+          "slot": "top-right",
+          "phonemes": [
+            "r",
+            "e",
+            "d"
+          ]
         },
         {
-          "id": "p2",
-          "speaker": "Pippi",
-          "text": "Thank you for the grandest voyage, Tara! Ribbit-goodbye!",
-          "startMs": 11477,
-          "endMs": 14535
+          "word": "little",
+          "startMs": 510,
+          "endMs": 1430,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "bright",
+          "startMs": 1720,
+          "endMs": 2640,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Little",
+          "startMs": 510,
+          "endMs": 1430,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಚಿಕ್ಕದು",
+          "translit": "Chikkadu"
+        },
+        {
+          "word": "Red",
+          "startMs": 2820,
+          "endMs": 3740,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಕೆಂಪು",
+          "translit": "Kempu"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s4",
+      "title": "A Paper Boat",
+      "bg": "img/bg/tara_veranda",
+      "alt": "A Paper Boat in Tara's monsoon story",
+      "audio_key": "tara_monsoon/s4",
+      "duration_ms": 4521,
+      "narration": "Look what Tara made! A tiny coral paper boat with a gold star!",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5721
+      },
+      "mood": "warm-gold",
+      "transition": "crossfade",
+      "atmosphere": "rain_ripples",
+      "effects": [
+        "sparkles"
+      ],
+      "actors": [
+        {
+          "id": "tara_happy_38",
+          "sprite": "img/sprites/tara_happy.webp",
+          "x": 38,
+          "y": 90,
+          "scale": 0.88,
+          "motion": "hop"
+        },
+        {
+          "id": "prop_paper_boat_60",
+          "sprite": "img/sprites/prop_paper_boat.webp",
+          "x": 60,
+          "y": 84,
+          "scale": 0.28,
+          "motion": "bounce",
+          "glow": "soft"
+        }
+      ],
+      "words": [
+        {
+          "word": "look",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "what",
+          "startMs": 1000,
+          "endMs": 1920,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Boat",
+          "startMs": 2950,
+          "endMs": 3870,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ದೋಣಿ",
+          "translit": "Doni"
+        },
+        {
+          "word": "Gold",
+          "startMs": 3910,
+          "endMs": 4521,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಚಿನ್ನ",
+          "translit": "Chinna"
         }
       ],
       "hotspots": [
         {
-          "id": "marigold_canopy",
-          "label": "Marigold blossoms",
-          "x": 18,
-          "y": 18,
+          "id": "boat",
+          "label": "Paper boat",
+          "x": 60,
+          "y": 74,
           "r": 9,
-          "reaction": "petal_burst",
-          "foley": "starBell"
+          "reaction": "paper_rustle",
+          "foley": "paperRustle"
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "title": "Hello Amma",
+      "bg": "img/bg/tara_veranda",
+      "alt": "Hello Amma in Tara's monsoon story",
+      "audio_key": "tara_monsoon/s5",
+      "duration_ms": 4878,
+      "narration": "Amma! May I sail my paper boat in the garden stream? asks Tara.",
+      "camera": {
+        "preset": "pan-right",
+        "startScale": 1.08,
+        "endScale": 1.08,
+        "startX": -2.5,
+        "startY": 0,
+        "endX": 2.5,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 6078
+      },
+      "mood": "normal",
+      "transition": "crossfade",
+      "atmosphere": "rain_ripples",
+      "effects": [],
+      "actors": [
+        {
+          "id": "tara_happy_32",
+          "sprite": "img/sprites/tara_happy.webp",
+          "x": 32,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "wave"
         },
         {
-          "id": "star_boat",
-          "label": "Mirror puddle and star-boat",
+          "id": "amma_warm_68",
+          "sprite": "img/sprites/amma_warm.webp",
+          "x": 68,
+          "y": 90,
+          "scale": 0.96,
+          "motion": "enter-right",
+          "flip": true
+        }
+      ],
+      "words": [
+        {
+          "word": "may",
+          "startMs": 730,
+          "endMs": 1650,
+          "mode": "cvc",
+          "slot": "top-center",
+          "phonemes": [
+            "m",
+            "a",
+            "y"
+          ]
+        },
+        {
+          "word": "the",
+          "startMs": 2420,
+          "endMs": 3340,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "Mom",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಅಮ್ಮ",
+          "translit": "Amma"
+        },
+        {
+          "word": "Boat",
+          "startMs": 1890,
+          "endMs": 2810,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ದೋಣಿ",
+          "translit": "Doni"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s6",
+      "title": "Amma's Safe Rule",
+      "bg": "img/bg/tara_veranda",
+      "alt": "Amma's Safe Rule in Tara's monsoon story",
+      "audio_key": "tara_monsoon/s6",
+      "duration_ms": 5739,
+      "narration": "Yes, sweetie! Stay near the safe, shallow puddle. Never go in deep water!",
+      "camera": {
+        "preset": "hold",
+        "startScale": 1.02,
+        "endScale": 1.03,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 6939
+      },
+      "mood": "warm-gold",
+      "transition": "crossfade",
+      "atmosphere": "rain_ripples",
+      "effects": [],
+      "actors": [
+        {
+          "id": "tara_happy_34",
+          "sprite": "img/sprites/tara_happy.webp",
+          "x": 34,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "breathe"
+        },
+        {
+          "id": "amma_warm_66",
+          "sprite": "img/sprites/amma_warm.webp",
+          "x": 66,
+          "y": 90,
+          "scale": 0.96,
+          "motion": "wave",
+          "flip": true
+        }
+      ],
+      "words": [
+        {
+          "word": "yes",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "cvc",
+          "slot": "top-right",
+          "phonemes": [
+            "y",
+            "e",
+            "s"
+          ]
+        },
+        {
+          "word": "safe",
+          "startMs": 2140,
+          "endMs": 3060,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "water",
+          "startMs": 5100,
+          "endMs": 5739,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Safe",
+          "startMs": 2140,
+          "endMs": 3060,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಸುರಕ್ಷಿತ",
+          "translit": "Surakshita"
+        },
+        {
+          "word": "Water",
+          "startMs": 5100,
+          "endMs": 5739,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ನೀರು",
+          "translit": "Neeru"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s7",
+      "title": "Yes Amma!",
+      "bg": "img/bg/tara_veranda",
+      "alt": "Yes Amma! in Tara's monsoon story",
+      "audio_key": "tara_monsoon/s7",
+      "duration_ms": 5190,
+      "narration": "Okay, Amma! I promise to stay safe! says Tara with a bright smile.",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 6390
+      },
+      "mood": "normal",
+      "transition": "crossfade",
+      "atmosphere": "rain_ripples",
+      "effects": [
+        "hearts"
+      ],
+      "actors": [
+        {
+          "id": "tara_happy_44",
+          "sprite": "img/sprites/tara_happy.webp",
+          "x": 44,
+          "y": 90,
+          "scale": 0.88,
+          "motion": "hop"
+        },
+        {
+          "id": "prop_paper_boat_64",
+          "sprite": "img/sprites/prop_paper_boat.webp",
+          "x": 64,
+          "y": 84,
+          "scale": 0.28,
+          "motion": "idle-bob"
+        }
+      ],
+      "words": [
+        {
+          "word": "safe",
+          "startMs": 2540,
+          "endMs": 3460,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "with",
+          "startMs": 3840,
+          "endMs": 4760,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Mom",
+          "startMs": 460,
+          "endMs": 1380,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಅಮ್ಮ",
+          "translit": "Amma"
+        },
+        {
+          "word": "Safe",
+          "startMs": 2540,
+          "endMs": 3460,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಸುರಕ್ಷಿತ",
+          "translit": "Surakshita"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s8",
+      "title": "Into the Garden",
+      "bg": "img/bg/tara_stream",
+      "alt": "Into the Garden in Tara's monsoon story",
+      "audio_key": "tara_monsoon/s8",
+      "duration_ms": 4198,
+      "narration": "Splash, splash! Tara steps out into the green rainy garden.",
+      "camera": {
+        "preset": "pan-right",
+        "startScale": 1.08,
+        "endScale": 1.08,
+        "startX": -2.5,
+        "startY": 0,
+        "endX": 2.5,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5398
+      },
+      "mood": "cool-mist",
+      "transition": "wipe-left",
+      "atmosphere": "rain_ripples",
+      "effects": [],
+      "actors": [
+        {
+          "id": "tara_happy_32",
+          "sprite": "img/sprites/tara_happy.webp",
+          "x": 32,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "enter-left"
+        }
+      ],
+      "words": [
+        {
+          "word": "into",
+          "startMs": 2240,
+          "endMs": 3160,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Green",
+          "startMs": 2850,
+          "endMs": 3770,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಹಸಿರು",
+          "translit": "Hasiru"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s9",
+      "title": "Launching the Boat",
+      "bg": "img/bg/tara_stream",
+      "alt": "Launching the Boat in Tara's monsoon story",
+      "audio_key": "tara_monsoon/s9",
+      "duration_ms": 3447,
+      "narration": "She sets the little star boat gently down on the cool wet water.",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 4647
+      },
+      "mood": "normal",
+      "transition": "crossfade",
+      "atmosphere": "rain_ripples",
+      "effects": [],
+      "actors": [
+        {
+          "id": "tara_happy_30",
+          "sprite": "img/sprites/tara_happy.webp",
+          "x": 30,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "idle-bob"
+        },
+        {
+          "id": "prop_paper_boat_54",
+          "sprite": "img/sprites/prop_paper_boat.webp",
           "x": 54,
-          "y": 70,
-          "r": 9,
-          "reaction": "water_ripple",
-          "foley": "harp"
+          "y": 84,
+          "scale": 0.3,
+          "motion": "enter-left",
+          "delayMs": 200
+        }
+      ],
+      "words": [
+        {
+          "word": "wet",
+          "startMs": 2610,
+          "endMs": 3447,
+          "mode": "cvc",
+          "slot": "top-right",
+          "phonemes": [
+            "w",
+            "e",
+            "t"
+          ]
         },
         {
-          "id": "pippi_bow",
-          "label": "Bowing Pippi on lily pad",
-          "x": 78,
-          "y": 68,
-          "r": 8,
-          "reaction": "glow_pulse",
+          "word": "little",
+          "startMs": 660,
+          "endMs": 1580,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "star",
+          "startMs": 1620,
+          "endMs": 2540,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Little",
+          "startMs": 660,
+          "endMs": 1580,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಚಿಕ್ಕದು",
+          "translit": "Chikkadu"
+        },
+        {
+          "word": "Star",
+          "startMs": 1620,
+          "endMs": 2540,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ನಕ್ಷತ್ರ",
+          "translit": "Nakshatra"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s10",
+      "title": "Floating Along",
+      "bg": "img/bg/tara_stream",
+      "alt": "Floating Along in Tara's monsoon story",
+      "audio_key": "tara_monsoon/s10",
+      "duration_ms": 4640,
+      "narration": "Look! It floats and bobs right past a pink flower and green leaf!",
+      "camera": {
+        "preset": "gentle-drift",
+        "startScale": 1.05,
+        "endScale": 1.09,
+        "startX": -1,
+        "startY": 0.5,
+        "endX": 1,
+        "endY": -0.5,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5840
+      },
+      "mood": "normal",
+      "transition": "crossfade",
+      "atmosphere": "rain_ripples",
+      "effects": [
+        "sparkles"
+      ],
+      "actors": [
+        {
+          "id": "prop_paper_boat_52",
+          "sprite": "img/sprites/prop_paper_boat.webp",
+          "x": 52,
+          "y": 84,
+          "scale": 0.34,
+          "motion": "idle-bob",
+          "glow": "soft"
+        },
+        {
+          "id": "tara_happy_26",
+          "sprite": "img/sprites/tara_happy.webp",
+          "x": 26,
+          "y": 90,
+          "scale": 0.82,
+          "motion": "wave"
+        }
+      ],
+      "words": [
+        {
+          "word": "look",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "right",
+          "startMs": 1820,
+          "endMs": 2740,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Flower",
+          "startMs": 3020,
+          "endMs": 3940,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಹೂವು",
+          "translit": "Hoovu"
+        },
+        {
+          "word": "Green",
+          "startMs": 3980,
+          "endMs": 4640,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಹಸಿರು",
+          "translit": "Hasiru"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s11",
+      "title": "Ribbit!",
+      "bg": "img/bg/tara_stream",
+      "alt": "Ribbit! in Tara's monsoon story",
+      "audio_key": "tara_monsoon/s11",
+      "duration_ms": 4271,
+      "narration": "Ribbit, ribbit! Who made that funny little sound by the wet stone?",
+      "camera": {
+        "preset": "pan-right",
+        "startScale": 1.08,
+        "endScale": 1.08,
+        "startX": -2.5,
+        "startY": 0,
+        "endX": 2.5,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5471
+      },
+      "mood": "normal",
+      "transition": "crossfade",
+      "atmosphere": "rain_ripples",
+      "effects": [],
+      "actors": [
+        {
+          "id": "tara_happy_28",
+          "sprite": "img/sprites/tara_happy.webp",
+          "x": 28,
+          "y": 90,
+          "scale": 0.82,
+          "motion": "tilt"
+        },
+        {
+          "id": "prop_paper_boat_48",
+          "sprite": "img/sprites/prop_paper_boat.webp",
+          "x": 48,
+          "y": 84,
+          "scale": 0.28,
+          "motion": "idle-bob"
+        },
+        {
+          "id": "pippi_frog_74",
+          "sprite": "img/sprites/pippi_frog.webp",
+          "x": 74,
+          "y": 91,
+          "scale": 0.36,
+          "motion": "enter-right"
+        }
+      ],
+      "words": [
+        {
+          "word": "wet",
+          "startMs": 3510,
+          "endMs": 4271,
+          "mode": "cvc",
+          "slot": "top-center",
+          "phonemes": [
+            "w",
+            "e",
+            "t"
+          ]
+        },
+        {
+          "word": "who",
+          "startMs": 1390,
+          "endMs": 2310,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "that",
+          "startMs": 2350,
+          "endMs": 3270,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "Little",
+          "startMs": 2450,
+          "endMs": 3370,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ಚಿಕ್ಕದು",
+          "translit": "Chikkadu"
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "frog",
+          "label": "Pippi the frog",
+          "x": 74,
+          "y": 74,
+          "r": 9,
+          "reaction": "dough_bounce",
           "foley": "frogRibbit"
         }
       ]
     },
     {
-      "id": "s6",
-      "title": "Warm Veranda & Stars",
-      "image": "img/tara_monsoon/s6.webp",
-      "alt": "Tara wrapped in a patchwork quilt beside Amma with steaming terracotta cups while the paper boat dries by twilight fireflies",
-      "audio_key": "tara_monsoon/s6",
-      "duration_ms": 16173,
+      "id": "s12",
+      "title": "Meet Pippi",
+      "bg": "img/bg/tara_stream",
+      "alt": "Meet Pippi in Tara's monsoon story",
+      "audio_key": "tara_monsoon/s12",
+      "duration_ms": 4196,
+      "narration": "It is Pippi, a cute green frog wearing a tiny purple flower hat!",
       "camera": {
+        "preset": "zoom-in",
         "startScale": 1,
-        "endScale": 1.05,
+        "endScale": 1.07,
         "startX": 0,
         "startY": 0,
         "endX": 0,
-        "endY": -0.8,
-        "focalX": 48,
-        "focalY": 46,
-        "durationMs": 18373
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5396
       },
-      "atmosphere": "gold_fireflies",
-      "phrases": [
+      "mood": "joy",
+      "transition": "crossfade",
+      "atmosphere": "rain_ripples",
+      "effects": [
+        "sparkles"
+      ],
+      "actors": [
         {
-          "id": "p1",
-          "speaker": "Narrator",
-          "text": "Back on the warm veranda, Tara tucked her toes under a patchwork quilt beside Amma.",
-          "startMs": 0,
-          "endMs": 4990
+          "id": "pippi_frog_56",
+          "sprite": "img/sprites/pippi_frog.webp",
+          "x": 56,
+          "y": 90,
+          "scale": 0.48,
+          "motion": "hop"
+        }
+      ],
+      "words": [
+        {
+          "word": "hat",
+          "startMs": 3740,
+          "endMs": 4196,
+          "mode": "cvc",
+          "slot": "top-right",
+          "phonemes": [
+            "h",
+            "a",
+            "t"
+          ]
         },
         {
-          "id": "p2",
-          "speaker": "Amma",
-          "text": "Two cups of steaming spiced milk — and a dry windowsill for one very brave paper boat.",
-          "startMs": 5270,
-          "endMs": 10149
+          "word": "Green",
+          "startMs": 1400,
+          "endMs": 2320,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಹಸಿರು",
+          "translit": "Hasiru"
         },
         {
-          "id": "p3",
-          "speaker": "Narrator",
-          "text": "Outside, twilight fireflies winked goodnight, whispering softly: sail, little boat, sail.",
-          "startMs": 10429,
-          "endMs": 16173
+          "word": "Frog",
+          "startMs": 2360,
+          "endMs": 3280,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ಕಪ್ಪೆ",
+          "translit": "Kappe"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s13",
+      "title": "Hello Little Frog",
+      "bg": "img/bg/tara_stream",
+      "alt": "Hello Little Frog in Tara's monsoon story",
+      "audio_key": "tara_monsoon/s13",
+      "duration_ms": 6158,
+      "narration": "Namaskara, Pippi! says Tara. Hello! says Pippi. What a pretty boat!",
+      "camera": {
+        "preset": "hold",
+        "startScale": 1.02,
+        "endScale": 1.03,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 7358
+      },
+      "mood": "warm-gold",
+      "transition": "crossfade",
+      "atmosphere": "rain_ripples",
+      "effects": [],
+      "actors": [
+        {
+          "id": "tara_happy_30",
+          "sprite": "img/sprites/tara_happy.webp",
+          "x": 30,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "wave"
+        },
+        {
+          "id": "prop_paper_boat_50",
+          "sprite": "img/sprites/prop_paper_boat.webp",
+          "x": 50,
+          "y": 84,
+          "scale": 0.28,
+          "motion": "idle-bob"
+        },
+        {
+          "id": "pippi_frog_70",
+          "sprite": "img/sprites/pippi_frog.webp",
+          "x": 70,
+          "y": 91,
+          "scale": 0.38,
+          "motion": "hop"
+        }
+      ],
+      "words": [
+        {
+          "word": "hello",
+          "startMs": 2950,
+          "endMs": 3880,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "what",
+          "startMs": 4770,
+          "endMs": 5690,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Hello",
+          "startMs": 40,
+          "endMs": 1480,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ನಮಸ್ಕಾರ",
+          "translit": "Namaskara"
+        },
+        {
+          "word": "Boat",
+          "startMs": 5650,
+          "endMs": 6158,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ದೋಣಿ",
+          "translit": "Doni"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s14",
+      "title": "Pippi Is Tired",
+      "bg": "img/bg/tara_stream",
+      "alt": "Pippi Is Tired in Tara's monsoon story",
+      "audio_key": "tara_monsoon/s14",
+      "duration_ms": 4623,
+      "narration": "Pippi looks wet and tired. Please, may I ride in your dry star boat?",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5823
+      },
+      "mood": "cool-mist",
+      "transition": "crossfade",
+      "atmosphere": "rain_ripples",
+      "effects": [],
+      "actors": [
+        {
+          "id": "tara_happy_32",
+          "sprite": "img/sprites/tara_happy.webp",
+          "x": 32,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "tilt"
+        },
+        {
+          "id": "pippi_frog_64",
+          "sprite": "img/sprites/pippi_frog.webp",
+          "x": 64,
+          "y": 91,
+          "scale": 0.4,
+          "motion": "shrink-sad"
+        }
+      ],
+      "words": [
+        {
+          "word": "wet",
+          "startMs": 810,
+          "endMs": 1730,
+          "mode": "cvc",
+          "slot": "top-center",
+          "phonemes": [
+            "w",
+            "e",
+            "t"
+          ]
+        },
+        {
+          "word": "may",
+          "startMs": 2630,
+          "endMs": 3550,
+          "mode": "cvc",
+          "slot": "top-right",
+          "phonemes": [
+            "m",
+            "a",
+            "y"
+          ]
+        },
+        {
+          "word": "please",
+          "startMs": 2040,
+          "endMs": 2960,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "star",
+          "startMs": 3920,
+          "endMs": 4623,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Please",
+          "startMs": 2040,
+          "endMs": 2960,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ದಯವಿಟ್ಟು",
+          "translit": "Dayavittu"
+        },
+        {
+          "word": "Star",
+          "startMs": 3920,
+          "endMs": 4623,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ನಕ್ಷತ್ರ",
+          "translit": "Nakshatra"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s15",
+      "title": "First Choice",
+      "bg": "img/bg/tara_stream",
+      "alt": "First Choice in Tara's monsoon story",
+      "audio_key": "tara_monsoon/s15",
+      "duration_ms": 4392,
+      "narration": "Should Tara share her paper boat with little Pippi? Tap to choose!",
+      "camera": {
+        "preset": "hold",
+        "startScale": 1.02,
+        "endScale": 1.03,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5592
+      },
+      "mood": "cool-mist",
+      "transition": "crossfade",
+      "atmosphere": "rain_ripples",
+      "effects": [],
+      "actors": [
+        {
+          "id": "prop_paper_boat_46",
+          "sprite": "img/sprites/prop_paper_boat.webp",
+          "x": 46,
+          "y": 84,
+          "scale": 0.3,
+          "motion": "idle-bob"
+        },
+        {
+          "id": "pippi_frog_66",
+          "sprite": "img/sprites/pippi_frog.webp",
+          "x": 66,
+          "y": 91,
+          "scale": 0.38,
+          "motion": "idle-bob"
+        }
+      ],
+      "words": [
+        {
+          "word": "tap",
+          "startMs": 3340,
+          "endMs": 4260,
+          "mode": "cvc",
+          "slot": "top-right",
+          "phonemes": [
+            "t",
+            "a",
+            "p"
+          ]
+        },
+        {
+          "word": "share",
+          "startMs": 720,
+          "endMs": 1640,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "with",
+          "startMs": 2010,
+          "endMs": 2930,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Share",
+          "startMs": 720,
+          "endMs": 1640,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಹಂಚು",
+          "translit": "Hanchu"
+        },
+        {
+          "word": "Boat",
+          "startMs": 1680,
+          "endMs": 2600,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ದೋಣಿ",
+          "translit": "Doni"
+        }
+      ],
+      "hotspots": [],
+      "choice_prompt": "Pippi wants a ride! What should Tara do?",
+      "choices": [
+        {
+          "id": "keep_boat",
+          "label": "Say no, it's only mine",
+          "emoji": "🙅‍♀️",
+          "tone": "risk",
+          "nextSceneId": "s16_bad1"
+        },
+        {
+          "id": "share_boat",
+          "label": "Share & let Pippi hop in!",
+          "emoji": "🐸",
+          "tone": "kind",
+          "nextSceneId": "s19"
+        }
+      ]
+    },
+    {
+      "id": "s16_bad1",
+      "title": "Pippi Hops Away",
+      "bg": "img/bg/tara_stream",
+      "alt": "Pippi Hops Away in Tara's monsoon story",
+      "audio_key": "tara_monsoon/s16_bad1",
+      "duration_ms": 4377,
+      "narration": "Oh! Pippi looks sad and hops away behind a cold wet leaf.",
+      "camera": {
+        "preset": "zoom-out",
+        "startScale": 1.09,
+        "endScale": 1.02,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5577
+      },
+      "mood": "gloom",
+      "transition": "crossfade",
+      "atmosphere": "rain_ripples",
+      "effects": [
+        "warning-cloud"
+      ],
+      "actors": [
+        {
+          "id": "tara_worried_34",
+          "sprite": "img/sprites/tara_worried.webp",
+          "x": 34,
+          "y": 90,
+          "scale": 0.8,
+          "motion": "shrink-sad"
+        },
+        {
+          "id": "pippi_frog_72",
+          "sprite": "img/sprites/pippi_frog.webp",
+          "x": 72,
+          "y": 91,
+          "scale": 0.36,
+          "motion": "exit-right"
+        }
+      ],
+      "words": [
+        {
+          "word": "sad",
+          "startMs": 1310,
+          "endMs": 2230,
+          "mode": "cvc",
+          "slot": "top-left",
+          "phonemes": [
+            "s",
+            "a",
+            "d"
+          ]
+        },
+        {
+          "word": "wet",
+          "startMs": 3470,
+          "endMs": 4377,
+          "mode": "cvc",
+          "slot": "top-center",
+          "phonemes": [
+            "w",
+            "e",
+            "t"
+          ]
+        },
+        {
+          "word": "away",
+          "startMs": 2170,
+          "endMs": 3090,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "Sad",
+          "startMs": 1310,
+          "endMs": 2230,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ದುಃಖ",
+          "translit": "Dukha"
+        },
+        {
+          "word": "Leaf",
+          "startMs": 3830,
+          "endMs": 4377,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ಎಲೆ",
+          "translit": "Ele"
+        }
+      ],
+      "hotspots": [],
+      "is_consequence": true
+    },
+    {
+      "id": "s17_bad2",
+      "title": "Quiet and Lonely",
+      "bg": "img/bg/tara_stream",
+      "alt": "Quiet and Lonely in Tara's monsoon story",
+      "audio_key": "tara_monsoon/s17_bad2",
+      "duration_ms": 3315,
+      "narration": "Playing all alone is not as fun when a friend feels sad.",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 4515
+      },
+      "mood": "gloom",
+      "transition": "crossfade",
+      "atmosphere": "rain_ripples",
+      "effects": [],
+      "actors": [
+        {
+          "id": "tara_happy_44",
+          "sprite": "img/sprites/tara_happy.webp",
+          "x": 28,
+          "y": 88,
+          "scale": 0.8,
+          "motion": "shrink-sad"
+        },
+        {
+          "id": "prop_paper_boat_60",
+          "sprite": "img/sprites/prop_paper_boat.webp",
+          "x": 60,
+          "y": 84,
+          "scale": 0.26,
+          "motion": "idle-bob"
+        }
+      ],
+      "words": [
+        {
+          "word": "not",
+          "startMs": 1080,
+          "endMs": 2000,
+          "mode": "cvc",
+          "slot": "top-center",
+          "phonemes": [
+            "n",
+            "o",
+            "t"
+          ]
+        },
+        {
+          "word": "fun",
+          "startMs": 2040,
+          "endMs": 2960,
+          "mode": "cvc",
+          "slot": "top-right",
+          "phonemes": [
+            "f",
+            "u",
+            "n"
+          ]
+        },
+        {
+          "word": "when",
+          "startMs": 1800,
+          "endMs": 2720,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "friend",
+          "startMs": 2760,
+          "endMs": 3315,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Friend",
+          "startMs": 2180,
+          "endMs": 3100,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಸ್ನೇಹಿತ",
+          "translit": "Snehita"
+        }
+      ],
+      "hotspots": [],
+      "is_consequence": true
+    },
+    {
+      "id": "s18_bad3",
+      "title": "Sharing Brings Joy",
+      "bg": "img/bg/tara_stream",
+      "alt": "Sharing Brings Joy in Tara's monsoon story",
+      "audio_key": "tara_monsoon/s18_bad3",
+      "duration_ms": 4703,
+      "narration": "Kind friends love to share! Let us go back and invite Pippi aboard!",
+      "camera": {
+        "preset": "hold",
+        "startScale": 1.02,
+        "endScale": 1.03,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5903
+      },
+      "mood": "cool-mist",
+      "transition": "crossfade",
+      "atmosphere": "rain_ripples",
+      "effects": [],
+      "actors": [
+        {
+          "id": "tara_happy_50",
+          "sprite": "img/sprites/tara_happy.webp",
+          "x": 30,
+          "y": 88,
+          "scale": 0.84,
+          "motion": "breathe"
+        }
+      ],
+      "words": [
+        {
+          "word": "let",
+          "startMs": 1880,
+          "endMs": 2800,
+          "mode": "cvc",
+          "slot": "top-right",
+          "phonemes": [
+            "l",
+            "e",
+            "t"
+          ]
+        },
+        {
+          "word": "kind",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "friends",
+          "startMs": 1000,
+          "endMs": 1920,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Kind",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ದಯೆ",
+          "translit": "Daye"
+        },
+        {
+          "word": "Friends",
+          "startMs": 1000,
+          "endMs": 1920,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಸ್ನೇಹಿತರು",
+          "translit": "Snehitaru"
+        }
+      ],
+      "hotspots": [],
+      "next_scene_id": "s15",
+      "is_consequence": true
+    },
+    {
+      "id": "s19",
+      "title": "Hop Right In!",
+      "bg": "img/bg/tara_stream",
+      "alt": "Hop Right In! in Tara's monsoon story",
+      "audio_key": "tara_monsoon/s19",
+      "duration_ms": 5306,
+      "narration": "Of course! Hop right in, Pippi! There is plenty of room to share!",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 6506
+      },
+      "mood": "joy",
+      "transition": "crossfade",
+      "atmosphere": "rain_ripples",
+      "effects": [
+        "hearts",
+        "sparkles"
+      ],
+      "actors": [
+        {
+          "id": "tara_happy_28",
+          "sprite": "img/sprites/tara_happy.webp",
+          "x": 28,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "hop"
+        },
+        {
+          "id": "prop_paper_boat_54",
+          "sprite": "img/sprites/prop_paper_boat.webp",
+          "x": 54,
+          "y": 84,
+          "scale": 0.32,
+          "motion": "bounce"
+        },
+        {
+          "id": "pippi_frog_54",
+          "sprite": "img/sprites/pippi_frog.webp",
+          "x": 54,
+          "y": 76,
+          "scale": 0.34,
+          "motion": "hop"
+        }
+      ],
+      "words": [
+        {
+          "word": "hop",
+          "startMs": 960,
+          "endMs": 1880,
+          "mode": "cvc",
+          "slot": "top-left",
+          "phonemes": [
+            "h",
+            "o",
+            "p"
+          ]
+        },
+        {
+          "word": "right",
+          "startMs": 1290,
+          "endMs": 2210,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "there",
+          "startMs": 2860,
+          "endMs": 3780,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "Share",
+          "startMs": 4750,
+          "endMs": 5306,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಹಂಚು",
+          "translit": "Hanchu"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s20",
+      "title": "Captain Pippi",
+      "bg": "img/bg/tara_stream",
+      "alt": "Captain Pippi in Tara's monsoon story",
+      "audio_key": "tara_monsoon/s20",
+      "duration_ms": 5517,
+      "narration": "Thank you! Dhanyavaada! cheers Pippi. I am Captain Frog!",
+      "camera": {
+        "preset": "gentle-drift",
+        "startScale": 1.05,
+        "endScale": 1.09,
+        "startX": -1,
+        "startY": 0.5,
+        "endX": 1,
+        "endY": -0.5,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 6717
+      },
+      "mood": "joy",
+      "transition": "crossfade",
+      "atmosphere": "rain_ripples",
+      "effects": [
+        "sparkles"
+      ],
+      "actors": [
+        {
+          "id": "prop_paper_boat_52",
+          "sprite": "img/sprites/prop_paper_boat.webp",
+          "x": 52,
+          "y": 84,
+          "scale": 0.36,
+          "motion": "idle-bob",
+          "glow": "soft"
+        },
+        {
+          "id": "pippi_frog_52",
+          "sprite": "img/sprites/pippi_frog.webp",
+          "x": 52,
+          "y": 76,
+          "scale": 0.36,
+          "motion": "wave"
+        }
+      ],
+      "words": [
+        {
+          "word": "thank",
+          "startMs": 60,
+          "endMs": 980,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "you",
+          "startMs": 1020,
+          "endMs": 1940,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "Thank you",
+          "startMs": 60,
+          "endMs": 980,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಧನ್ಯವಾದ",
+          "translit": "Dhanyavaada"
+        },
+        {
+          "word": "Frog",
+          "startMs": 4900,
+          "endMs": 5517,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ಕಪ್ಪೆ",
+          "translit": "Kappe"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s21",
+      "title": "Sailing Together",
+      "bg": "img/bg/tara_stream",
+      "alt": "Sailing Together in Tara's monsoon story",
+      "audio_key": "tara_monsoon/s21",
+      "duration_ms": 4645,
+      "narration": "Sail, sail, gently sail! The boat glides smoothly down the little stream.",
+      "camera": {
+        "preset": "pan-right",
+        "startScale": 1.08,
+        "endScale": 1.08,
+        "startX": -2.5,
+        "startY": 0,
+        "endX": 2.5,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5845
+      },
+      "mood": "normal",
+      "transition": "crossfade",
+      "atmosphere": "rain_ripples",
+      "effects": [],
+      "actors": [
+        {
+          "id": "tara_happy_26",
+          "sprite": "img/sprites/tara_happy.webp",
+          "x": 26,
+          "y": 90,
+          "scale": 0.82,
+          "motion": "idle-bob"
+        },
+        {
+          "id": "prop_paper_boat_56",
+          "sprite": "img/sprites/prop_paper_boat.webp",
+          "x": 56,
+          "y": 84,
+          "scale": 0.32,
+          "motion": "idle-bob"
+        },
+        {
+          "id": "pippi_frog_56",
+          "sprite": "img/sprites/pippi_frog.webp",
+          "x": 56,
+          "y": 76,
+          "scale": 0.32,
+          "motion": "hop"
+        }
+      ],
+      "words": [
+        {
+          "word": "little",
+          "startMs": 3640,
+          "endMs": 4560,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "Boat",
+          "startMs": 2060,
+          "endMs": 2980,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ದೋಣಿ",
+          "translit": "Doni"
+        },
+        {
+          "word": "Little",
+          "startMs": 3640,
+          "endMs": 4560,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ಚಿಕ್ಕದು",
+          "translit": "Chikkadu"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s22",
+      "title": "Tip-Tap Song",
+      "bg": "img/bg/tara_stream",
+      "alt": "Tip-Tap Song in Tara's monsoon story",
+      "audio_key": "tara_monsoon/s22",
+      "duration_ms": 4987,
+      "narration": "Tip-tap, puddle-splash! The rain drops dance like little silver stars!",
+      "camera": {
+        "preset": "gentle-drift",
+        "startScale": 1.05,
+        "endScale": 1.09,
+        "startX": -1,
+        "startY": 0.5,
+        "endX": 1,
+        "endY": -0.5,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 6187
+      },
+      "mood": "normal",
+      "transition": "crossfade",
+      "atmosphere": "rain_ripples",
+      "effects": [
+        "sparkles"
+      ],
+      "actors": [
+        {
+          "id": "tara_happy_34",
+          "sprite": "img/sprites/tara_happy.webp",
+          "x": 34,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "hop"
+        },
+        {
+          "id": "prop_paper_boat_60",
+          "sprite": "img/sprites/prop_paper_boat.webp",
+          "x": 60,
+          "y": 84,
+          "scale": 0.32,
+          "motion": "idle-bob"
+        },
+        {
+          "id": "pippi_frog_60",
+          "sprite": "img/sprites/pippi_frog.webp",
+          "x": 60,
+          "y": 76,
+          "scale": 0.32,
+          "motion": "hop"
+        }
+      ],
+      "words": [
+        {
+          "word": "rain",
+          "startMs": 2090,
+          "endMs": 3010,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "like",
+          "startMs": 3090,
+          "endMs": 4010,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Rain",
+          "startMs": 2090,
+          "endMs": 3010,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಮಳೆ",
+          "translit": "Male"
+        },
+        {
+          "word": "Little",
+          "startMs": 3450,
+          "endMs": 4370,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಚಿಕ್ಕದು",
+          "translit": "Chikkadu"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s23",
+      "title": "A Big Breeze",
+      "bg": "img/bg/tara_stream",
+      "alt": "A Big Breeze in Tara's monsoon story",
+      "audio_key": "tara_monsoon/s23",
+      "duration_ms": 4764,
+      "narration": "Whoosh! A cool wind blows the little paper boat faster and faster!",
+      "camera": {
+        "preset": "pan-right",
+        "startScale": 1.08,
+        "endScale": 1.08,
+        "startX": -2.5,
+        "startY": 0,
+        "endX": 2.5,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5964
+      },
+      "mood": "cool-mist",
+      "transition": "crossfade",
+      "atmosphere": "rain_ripples",
+      "effects": [
+        "clouds",
+        "petals"
+      ],
+      "actors": [
+        {
+          "id": "tara_happy_26",
+          "sprite": "img/sprites/tara_happy.webp",
+          "x": 26,
+          "y": 90,
+          "scale": 0.82,
+          "motion": "tilt"
+        },
+        {
+          "id": "prop_paper_boat_70",
+          "sprite": "img/sprites/prop_paper_boat.webp",
+          "x": 70,
+          "y": 84,
+          "scale": 0.3,
+          "motion": "idle-bob"
+        },
+        {
+          "id": "pippi_frog_70",
+          "sprite": "img/sprites/pippi_frog.webp",
+          "x": 70,
+          "y": 76,
+          "scale": 0.3,
+          "motion": "hop"
+        }
+      ],
+      "words": [
+        {
+          "word": "little",
+          "startMs": 1950,
+          "endMs": 2920,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Wind",
+          "startMs": 1070,
+          "endMs": 1990,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಗಾಳಿ",
+          "translit": "Gaali"
+        },
+        {
+          "word": "Little",
+          "startMs": 2030,
+          "endMs": 2950,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಚಿಕ್ಕದು",
+          "translit": "Chikkadu"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s24",
+      "title": "A Fast Puddle",
+      "bg": "img/bg/tara_stream",
+      "alt": "A Fast Puddle in Tara's monsoon story",
+      "audio_key": "tara_monsoon/s24",
+      "duration_ms": 4601,
+      "narration": "Oh! Ahead is a deep, fast puddle right by the garden stones!",
+      "camera": {
+        "preset": "shake",
+        "startScale": 1.07,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5801
+      },
+      "mood": "gloom",
+      "transition": "crossfade",
+      "atmosphere": "rain_ripples",
+      "effects": [
+        "warning-cloud"
+      ],
+      "actors": [
+        {
+          "id": "prop_paper_boat_66",
+          "sprite": "img/sprites/prop_paper_boat.webp",
+          "x": 66,
+          "y": 84,
+          "scale": 0.3,
+          "motion": "tilt"
+        },
+        {
+          "id": "pippi_frog_66",
+          "sprite": "img/sprites/pippi_frog.webp",
+          "x": 66,
+          "y": 76,
+          "scale": 0.3,
+          "motion": "hop"
+        }
+      ],
+      "words": [
+        {
+          "word": "right",
+          "startMs": 2670,
+          "endMs": 3590,
+          "mode": "sight",
+          "slot": "top-right"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s25",
+      "title": "Wait, Tara!",
+      "bg": "img/bg/tara_stream",
+      "alt": "Wait, Tara! in Tara's monsoon story",
+      "audio_key": "tara_monsoon/s25",
+      "duration_ms": 4958,
+      "narration": "Remember what Amma said! Never step into deep, rushing water alone!",
+      "camera": {
+        "preset": "hold",
+        "startScale": 1.02,
+        "endScale": 1.03,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 6158
+      },
+      "mood": "cool-mist",
+      "transition": "crossfade",
+      "atmosphere": "rain_ripples",
+      "effects": [],
+      "actors": [
+        {
+          "id": "tara_happy_38",
+          "sprite": "img/sprites/tara_happy.webp",
+          "x": 32,
+          "y": 88,
+          "scale": 0.84,
+          "motion": "tilt",
+          "frames": [
+            {
+              "atMs": 700,
+              "sprite": "img/sprites/tara_worried.webp",
+              "x": 24,
+              "motion": "shrink-sad"
+            }
+          ]
+        },
+        {
+          "id": "prop_paper_boat_68",
+          "sprite": "img/sprites/prop_paper_boat.webp",
+          "x": 68,
+          "y": 84,
+          "scale": 0.28,
+          "motion": "idle-bob"
+        }
+      ],
+      "words": [
+        {
+          "word": "what",
+          "startMs": 680,
+          "endMs": 1600,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "into",
+          "startMs": 2720,
+          "endMs": 3640,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Mom",
+          "startMs": 910,
+          "endMs": 1830,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಅಮ್ಮ",
+          "translit": "Amma"
+        },
+        {
+          "word": "Water",
+          "startMs": 3970,
+          "endMs": 4910,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ನೀರು",
+          "translit": "Neeru"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s26",
+      "title": "Second Choice",
+      "bg": "img/bg/tara_stream",
+      "alt": "Second Choice in Tara's monsoon story",
+      "audio_key": "tara_monsoon/s26",
+      "duration_ms": 3921,
+      "narration": "What should Tara do to catch her boat safely? Tap to choose!",
+      "camera": {
+        "preset": "hold",
+        "startScale": 1.02,
+        "endScale": 1.03,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5121
+      },
+      "mood": "cool-mist",
+      "transition": "crossfade",
+      "atmosphere": "rain_ripples",
+      "effects": [],
+      "actors": [
+        {
+          "id": "tara_happy_32",
+          "sprite": "img/sprites/tara_happy.webp",
+          "x": 32,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "idle-bob"
+        },
+        {
+          "id": "prop_paper_boat_66",
+          "sprite": "img/sprites/prop_paper_boat.webp",
+          "x": 66,
+          "y": 84,
+          "scale": 0.3,
+          "motion": "idle-bob"
+        }
+      ],
+      "words": [
+        {
+          "word": "tap",
+          "startMs": 2890,
+          "endMs": 3810,
+          "mode": "cvc",
+          "slot": "top-center",
+          "phonemes": [
+            "t",
+            "a",
+            "p"
+          ]
+        },
+        {
+          "word": "what",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "Boat",
+          "startMs": 2010,
+          "endMs": 2930,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ದೋಣಿ",
+          "translit": "Doni"
+        }
+      ],
+      "hotspots": [],
+      "choice_prompt": "The boat drifts toward deep water! What now?",
+      "choices": [
+        {
+          "id": "jump_deep",
+          "label": "Jump into deep water",
+          "emoji": "💦",
+          "tone": "risk",
+          "nextSceneId": "s27_bad1"
+        },
+        {
+          "id": "call_amma",
+          "label": "Stay dry & call Amma",
+          "emoji": "📣",
+          "tone": "kind",
+          "nextSceneId": "s29"
+        }
+      ]
+    },
+    {
+      "id": "s27_bad1",
+      "title": "Slip and Splash!",
+      "bg": "img/bg/tara_stream",
+      "alt": "Slip and Splash! in Tara's monsoon story",
+      "audio_key": "tara_monsoon/s27_bad1",
+      "duration_ms": 5476,
+      "narration": "Whoa! The wet stone is slippery! Jumping in deep water is not safe.",
+      "camera": {
+        "preset": "shake",
+        "startScale": 1.07,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 6676
+      },
+      "mood": "gloom",
+      "transition": "crossfade",
+      "atmosphere": "rain_ripples",
+      "effects": [
+        "warning-cloud"
+      ],
+      "actors": [
+        {
+          "id": "tara_happy_46",
+          "sprite": "img/sprites/tara_happy.webp",
+          "x": 32,
+          "y": 88,
+          "scale": 0.8,
+          "motion": "shrink-sad"
+        }
+      ],
+      "words": [
+        {
+          "word": "wet",
+          "startMs": 770,
+          "endMs": 1690,
+          "mode": "cvc",
+          "slot": "top-right",
+          "phonemes": [
+            "w",
+            "e",
+            "t"
+          ]
+        },
+        {
+          "word": "not",
+          "startMs": 4580,
+          "endMs": 5476,
+          "mode": "cvc",
+          "slot": "top-left",
+          "phonemes": [
+            "n",
+            "o",
+            "t"
+          ]
+        },
+        {
+          "word": "water",
+          "startMs": 3820,
+          "endMs": 4870,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "safe",
+          "startMs": 4910,
+          "endMs": 5476,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "Water",
+          "startMs": 3820,
+          "endMs": 4870,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ನೀರು",
+          "translit": "Neeru"
+        },
+        {
+          "word": "Safe",
+          "startMs": 4910,
+          "endMs": 5476,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ಸುರಕ್ಷಿತ",
+          "translit": "Surakshita"
+        }
+      ],
+      "hotspots": [],
+      "is_consequence": true
+    },
+    {
+      "id": "s28_bad2",
+      "title": "Stay Safe Always",
+      "bg": "img/bg/tara_stream",
+      "alt": "Stay Safe Always in Tara's monsoon story",
+      "audio_key": "tara_monsoon/s28_bad2",
+      "duration_ms": 5257,
+      "narration": "A boat can always be folded again, but YOU must stay safe! Let us try again!",
+      "camera": {
+        "preset": "hold",
+        "startScale": 1.02,
+        "endScale": 1.03,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 6457
+      },
+      "mood": "cool-mist",
+      "transition": "crossfade",
+      "atmosphere": "rain_ripples",
+      "effects": [],
+      "actors": [
+        {
+          "id": "tara_happy_46",
+          "sprite": "img/sprites/tara_happy.webp",
+          "x": 32,
+          "y": 88,
+          "scale": 0.84,
+          "motion": "breathe"
+        }
+      ],
+      "words": [
+        {
+          "word": "can",
+          "startMs": 310,
+          "endMs": 1230,
+          "mode": "cvc",
+          "slot": "top-left",
+          "phonemes": [
+            "c",
+            "a",
+            "n"
+          ]
+        },
+        {
+          "word": "let",
+          "startMs": 3900,
+          "endMs": 4820,
+          "mode": "cvc",
+          "slot": "top-center",
+          "phonemes": [
+            "l",
+            "e",
+            "t"
+          ]
+        },
+        {
+          "word": "always",
+          "startMs": 610,
+          "endMs": 1560,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "again",
+          "startMs": 1740,
+          "endMs": 2660,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "Boat",
+          "startMs": 90,
+          "endMs": 1010,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ದೋಣಿ",
+          "translit": "Doni"
+        },
+        {
+          "word": "Safe",
+          "startMs": 3400,
+          "endMs": 4320,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಸುರಕ್ಷಿತ",
+          "translit": "Surakshita"
+        }
+      ],
+      "hotspots": [],
+      "next_scene_id": "s26",
+      "is_consequence": true
+    },
+    {
+      "id": "s29",
+      "title": "Stopping Safely",
+      "bg": "img/bg/tara_stream",
+      "alt": "Stopping Safely in Tara's monsoon story",
+      "audio_key": "tara_monsoon/s29",
+      "duration_ms": 4920,
+      "narration": "Stop! I will keep my feet on the safe, dry grass! says smart Tara.",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 6120
+      },
+      "mood": "warm-gold",
+      "transition": "crossfade",
+      "atmosphere": "rain_ripples",
+      "effects": [
+        "sparkles"
+      ],
+      "actors": [
+        {
+          "id": "tara_happy_38",
+          "sprite": "img/sprites/tara_happy.webp",
+          "x": 32,
+          "y": 88,
+          "scale": 0.88,
+          "motion": "bounce",
+          "glow": "gold"
+        }
+      ],
+      "words": [
+        {
+          "word": "dry",
+          "startMs": 2740,
+          "endMs": 3660,
+          "mode": "cvc",
+          "slot": "top-center",
+          "phonemes": [
+            "d",
+            "r",
+            "y"
+          ]
+        },
+        {
+          "word": "stop",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "will",
+          "startMs": 1000,
+          "endMs": 1920,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "Stop",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ನಿಲ್ಲು",
+          "translit": "Nillu"
+        },
+        {
+          "word": "Safe",
+          "startMs": 2280,
+          "endMs": 3200,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಸುರಕ್ಷಿತ",
+          "translit": "Surakshita"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s30",
+      "title": "Calling Amma",
+      "bg": "img/bg/tara_stream",
+      "alt": "Calling Amma in Tara's monsoon story",
+      "audio_key": "tara_monsoon/s30",
+      "duration_ms": 4726,
+      "narration": "Amma! Please come help! My boat is near the deep puddle!",
+      "camera": {
+        "preset": "pan-left",
+        "startScale": 1.08,
+        "endScale": 1.08,
+        "startX": 2.5,
+        "startY": 0,
+        "endX": -2.5,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5926
+      },
+      "mood": "normal",
+      "transition": "crossfade",
+      "atmosphere": "rain_ripples",
+      "effects": [],
+      "actors": [
+        {
+          "id": "amma_warm_22",
+          "sprite": "img/sprites/amma_warm.webp",
+          "x": 18,
+          "y": 88,
+          "scale": 0.94,
+          "motion": "enter-left"
+        },
+        {
+          "id": "tara_happy_46",
+          "sprite": "img/sprites/tara_happy.webp",
+          "x": 36,
+          "y": 88,
+          "scale": 0.84,
+          "motion": "wave",
+          "flip": true
+        },
+        {
+          "id": "prop_paper_boat_72",
+          "sprite": "img/sprites/prop_paper_boat.webp",
+          "x": 72,
+          "y": 84,
+          "scale": 0.28,
+          "motion": "idle-bob"
+        }
+      ],
+      "words": [
+        {
+          "word": "please",
+          "startMs": 800,
+          "endMs": 1720,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "come",
+          "startMs": 1760,
+          "endMs": 2680,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "Mom",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ಅಮ್ಮ",
+          "translit": "Amma"
+        },
+        {
+          "word": "Please",
+          "startMs": 1000,
+          "endMs": 1920,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ದಯವಿಟ್ಟು",
+          "translit": "Dayavittu"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s31",
+      "title": "Pippi Helps Too",
+      "bg": "img/bg/tara_stream",
+      "alt": "Pippi Helps Too in Tara's monsoon story",
+      "audio_key": "tara_monsoon/s31",
+      "duration_ms": 4549,
+      "narration": "Ribbit! Pippi gently paddles the boat toward the calm mossy edge!",
+      "camera": {
+        "preset": "pan-right",
+        "startScale": 1.08,
+        "endScale": 1.08,
+        "startX": -2.5,
+        "startY": 0,
+        "endX": 2.5,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5749
+      },
+      "mood": "joy",
+      "transition": "crossfade",
+      "atmosphere": "rain_ripples",
+      "effects": [
+        "sparkles"
+      ],
+      "actors": [
+        {
+          "id": "prop_paper_boat_58",
+          "sprite": "img/sprites/prop_paper_boat.webp",
+          "x": 58,
+          "y": 84,
+          "scale": 0.32,
+          "motion": "idle-bob"
+        },
+        {
+          "id": "pippi_frog_58",
+          "sprite": "img/sprites/pippi_frog.webp",
+          "x": 58,
+          "y": 76,
+          "scale": 0.34,
+          "motion": "hop"
+        }
+      ],
+      "words": [
+        {
+          "word": "calm",
+          "startMs": 3350,
+          "endMs": 4270,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "Boat",
+          "startMs": 2600,
+          "endMs": 3520,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ದೋಣಿ",
+          "translit": "Doni"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s32",
+      "title": "Safe Catch",
+      "bg": "img/bg/tara_stream",
+      "alt": "Safe Catch in Tara's monsoon story",
+      "audio_key": "tara_monsoon/s32",
+      "duration_ms": 4273,
+      "narration": "Amma bends down safely and gently lifts the little boat back to shore!",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5473
+      },
+      "mood": "warm-gold",
+      "transition": "crossfade",
+      "atmosphere": "rain_ripples",
+      "effects": [
+        "hearts"
+      ],
+      "actors": [
+        {
+          "id": "amma_warm_34",
+          "sprite": "img/sprites/amma_warm.webp",
+          "x": 34,
+          "y": 90,
+          "scale": 0.94,
+          "motion": "idle-bob"
+        },
+        {
+          "id": "prop_paper_boat_54",
+          "sprite": "img/sprites/prop_paper_boat.webp",
+          "x": 54,
+          "y": 84,
+          "scale": 0.3,
+          "motion": "bounce"
+        },
+        {
+          "id": "tara_happy_72",
+          "sprite": "img/sprites/tara_happy.webp",
+          "x": 72,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "hop",
+          "flip": true
+        }
+      ],
+      "words": [
+        {
+          "word": "little",
+          "startMs": 2740,
+          "endMs": 3660,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Mom",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಅಮ್ಮ",
+          "translit": "Amma"
+        },
+        {
+          "word": "Little",
+          "startMs": 2740,
+          "endMs": 3660,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಚಿಕ್ಕದು",
+          "translit": "Chikkadu"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s33",
+      "title": "Good Listening",
+      "bg": "img/bg/tara_stream",
+      "alt": "Good Listening in Tara's monsoon story",
+      "audio_key": "tara_monsoon/s33",
+      "duration_ms": 4522,
+      "narration": "Good job listening and staying safe, Tara! says Amma with a proud smile.",
+      "camera": {
+        "preset": "hold",
+        "startScale": 1.02,
+        "endScale": 1.03,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5722
+      },
+      "mood": "joy",
+      "transition": "crossfade",
+      "atmosphere": "rain_ripples",
+      "effects": [
+        "hearts",
+        "sparkles"
+      ],
+      "actors": [
+        {
+          "id": "amma_warm_38",
+          "sprite": "img/sprites/amma_warm.webp",
+          "x": 20,
+          "y": 88,
+          "scale": 0.94,
+          "motion": "wave"
+        },
+        {
+          "id": "tara_happy_62",
+          "sprite": "img/sprites/tara_happy.webp",
+          "x": 38,
+          "y": 88,
+          "scale": 0.84,
+          "motion": "hop",
+          "flip": true
+        }
+      ],
+      "words": [
+        {
+          "word": "job",
+          "startMs": 210,
+          "endMs": 1130,
+          "mode": "cvc",
+          "slot": "top-right",
+          "phonemes": [
+            "j",
+            "o",
+            "b"
+          ]
+        },
+        {
+          "word": "good",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "safe",
+          "startMs": 1780,
+          "endMs": 2700,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Good",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಒಳ್ಳೆಯದು",
+          "translit": "Olleyadu"
+        },
+        {
+          "word": "Safe",
+          "startMs": 1780,
+          "endMs": 2700,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಸುರಕ್ಷಿತ",
+          "translit": "Surakshita"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s34",
+      "title": "Thank You Amma",
+      "bg": "img/bg/tara_stream",
+      "alt": "Thank You Amma in Tara's monsoon story",
+      "audio_key": "tara_monsoon/s34",
+      "duration_ms": 4920,
+      "narration": "Thank you, Amma! And thank you, Pippi! Dhanyavaada!",
+      "camera": {
+        "preset": "zoom-out",
+        "startScale": 1.09,
+        "endScale": 1.02,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 6120
+      },
+      "mood": "normal",
+      "transition": "crossfade",
+      "atmosphere": "rain_ripples",
+      "effects": [],
+      "actors": [
+        {
+          "id": "amma_warm_26",
+          "sprite": "img/sprites/amma_warm.webp",
+          "x": 18,
+          "y": 88,
+          "scale": 0.92,
+          "motion": "idle-bob"
+        },
+        {
+          "id": "tara_happy_48",
+          "sprite": "img/sprites/tara_happy.webp",
+          "x": 36,
+          "y": 88,
+          "scale": 0.84,
+          "motion": "wave"
+        },
+        {
+          "id": "pippi_frog_70",
+          "sprite": "img/sprites/pippi_frog.webp",
+          "x": 70,
+          "y": 91,
+          "scale": 0.36,
+          "motion": "hop"
+        }
+      ],
+      "words": [
+        {
+          "word": "thank",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "you",
+          "startMs": 1000,
+          "endMs": 1920,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Thank you",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಧನ್ಯವಾದ",
+          "translit": "Dhanyavaada"
+        },
+        {
+          "word": "Mom",
+          "startMs": 1000,
+          "endMs": 1920,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಅಮ್ಮ",
+          "translit": "Amma"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s35",
+      "title": "The Rain Slows",
+      "bg": "img/bg/tara_rainbow",
+      "alt": "The Rain Slows in Tara's monsoon story",
+      "audio_key": "tara_monsoon/s35",
+      "duration_ms": 4172,
+      "narration": "Look up! The dark clouds drift away and the rain stops!",
+      "camera": {
+        "preset": "zoom-out",
+        "startScale": 1.09,
+        "endScale": 1.02,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5372
+      },
+      "mood": "warm-gold",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "clouds",
+        "sunbeams"
+      ],
+      "actors": [
+        {
+          "id": "tara_happy_40",
+          "sprite": "img/sprites/tara_happy.webp",
+          "x": 40,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "enter-left"
+        }
+      ],
+      "words": [
+        {
+          "word": "look",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "away",
+          "startMs": 2480,
+          "endMs": 3400,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "Cloud",
+          "startMs": 1530,
+          "endMs": 2450,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಮೋಡ",
+          "translit": "Moda"
+        },
+        {
+          "word": "Rain",
+          "startMs": 3270,
+          "endMs": 4172,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ಮಳೆ",
+          "translit": "Male"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s36",
+      "title": "Here Comes the Sun",
+      "bg": "img/bg/tara_rainbow",
+      "alt": "Here Comes the Sun in Tara's monsoon story",
+      "audio_key": "tara_monsoon/s36",
+      "duration_ms": 3821,
+      "narration": "Warm golden sunbeams sparkle across the calm pink lotus pond!",
+      "camera": {
+        "preset": "gentle-drift",
+        "startScale": 1.05,
+        "endScale": 1.09,
+        "startX": -1,
+        "startY": 0.5,
+        "endX": 1,
+        "endY": -0.5,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5021
+      },
+      "mood": "divine",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "sunbeams",
+        "sparkles"
+      ],
+      "actors": [
+        {
+          "id": "tara_happy_34",
+          "sprite": "img/sprites/tara_happy.webp",
+          "x": 34,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "wave"
+        },
+        {
+          "id": "pippi_frog_62",
+          "sprite": "img/sprites/pippi_frog.webp",
+          "x": 62,
+          "y": 91,
+          "scale": 0.38,
+          "motion": "hop"
+        }
+      ],
+      "words": [
+        {
+          "word": "warm",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "calm",
+          "startMs": 2350,
+          "endMs": 3270,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "Warm",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ಬೆಚ್ಚಗಿನ",
+          "translit": "Bechchagina"
+        },
+        {
+          "word": "Gold",
+          "startMs": 1000,
+          "endMs": 1920,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಚಿನ್ನ",
+          "translit": "Chinna"
         }
       ],
       "hotspots": [
         {
-          "id": "fireflies",
-          "label": "Twilight fireflies",
-          "x": 22,
-          "y": 28,
-          "r": 8,
-          "reaction": "glow_pulse",
-          "foley": "starBell"
-        },
-        {
-          "id": "clay_cups",
-          "label": "Steaming spiced milk cups",
-          "x": 41,
-          "y": 54,
-          "r": 8,
-          "reaction": "steam_curl",
-          "foley": "kettleSteam"
-        },
-        {
-          "id": "windowsill_boat",
-          "label": "Dry star-boat on windowsill",
-          "x": 76,
-          "y": 55,
-          "r": 8,
+          "id": "rainbow",
+          "label": "Sky rainbow",
+          "x": 52,
+          "y": 26,
+          "r": 9,
           "reaction": "star_chime",
-          "foley": "starBell"
+          "foley": "harp"
         }
       ]
+    },
+    {
+      "id": "s37",
+      "title": "A Bright Rainbow",
+      "bg": "img/bg/tara_rainbow",
+      "alt": "A Bright Rainbow in Tara's monsoon story",
+      "audio_key": "tara_monsoon/s37",
+      "duration_ms": 5861,
+      "narration": "Wow! Look at the big rainbow! Red, gold, green, and blue across the sky!",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 7061
+      },
+      "mood": "joy",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "sparkles",
+        "sunbeams"
+      ],
+      "actors": [
+        {
+          "id": "tara_happy_38",
+          "sprite": "img/sprites/tara_happy.webp",
+          "x": 38,
+          "y": 90,
+          "scale": 0.86,
+          "motion": "hop"
+        },
+        {
+          "id": "pippi_frog_64",
+          "sprite": "img/sprites/pippi_frog.webp",
+          "x": 64,
+          "y": 91,
+          "scale": 0.38,
+          "motion": "hop"
+        }
+      ],
+      "words": [
+        {
+          "word": "wow",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "cvc",
+          "slot": "top-left",
+          "phonemes": [
+            "w",
+            "o",
+            "w"
+          ]
+        },
+        {
+          "word": "big",
+          "startMs": 1240,
+          "endMs": 2160,
+          "mode": "cvc",
+          "slot": "top-center",
+          "phonemes": [
+            "b",
+            "i",
+            "g"
+          ]
+        },
+        {
+          "word": "look",
+          "startMs": 580,
+          "endMs": 1500,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "gold",
+          "startMs": 2920,
+          "endMs": 3840,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "Big",
+          "startMs": 1240,
+          "endMs": 2160,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ದೊಡ್ಡದು",
+          "translit": "Doddadu"
+        },
+        {
+          "word": "Rainbow",
+          "startMs": 2200,
+          "endMs": 3120,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಕಾಮನಬಿಲ್ಲು",
+          "translit": "Kaamanabillu"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s38",
+      "title": "Pink Lotus Flowers",
+      "bg": "img/bg/tara_rainbow",
+      "alt": "Pink Lotus Flowers in Tara's monsoon story",
+      "audio_key": "tara_monsoon/s38",
+      "duration_ms": 3364,
+      "narration": "The pink lotus flowers shine with tiny bright drops of water.",
+      "camera": {
+        "preset": "gentle-drift",
+        "startScale": 1.05,
+        "endScale": 1.09,
+        "startX": -1,
+        "startY": 0.5,
+        "endX": 1,
+        "endY": -0.5,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 4564
+      },
+      "mood": "normal",
+      "transition": "crossfade",
+      "atmosphere": "sunset_petals",
+      "effects": [
+        "petals"
+      ],
+      "actors": [
+        {
+          "id": "prop_diya_lotus_50",
+          "sprite": "img/sprites/prop_diya_lotus.webp",
+          "x": 50,
+          "y": 92,
+          "scale": 0.32,
+          "motion": "glow-pulse",
+          "glow": "soft"
+        },
+        {
+          "id": "pippi_frog_70",
+          "sprite": "img/sprites/pippi_frog.webp",
+          "x": 70,
+          "y": 91,
+          "scale": 0.36,
+          "motion": "idle-bob"
+        }
+      ],
+      "words": [
+        {
+          "word": "shine",
+          "startMs": 1190,
+          "endMs": 2110,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "with",
+          "startMs": 2150,
+          "endMs": 3070,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "Flowers",
+          "startMs": 840,
+          "endMs": 1760,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಹೂವುಗಳು",
+          "translit": "Hoovugalu"
+        },
+        {
+          "word": "Water",
+          "startMs": 2820,
+          "endMs": 3364,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ನೀರು",
+          "translit": "Neeru"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s39",
+      "title": "Calm Sailing",
+      "bg": "img/bg/tara_rainbow",
+      "alt": "Calm Sailing in Tara's monsoon story",
+      "audio_key": "tara_monsoon/s39",
+      "duration_ms": 4025,
+      "narration": "Pippi glides past the glowing pink lotus on the calm, flat pond!",
+      "camera": {
+        "preset": "pan-right",
+        "startScale": 1.08,
+        "endScale": 1.08,
+        "startX": -2.5,
+        "startY": 0,
+        "endX": 2.5,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5225
+      },
+      "mood": "normal",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "sparkles"
+      ],
+      "actors": [
+        {
+          "id": "prop_paper_boat_50",
+          "sprite": "img/sprites/prop_paper_boat.webp",
+          "x": 50,
+          "y": 84,
+          "scale": 0.34,
+          "motion": "idle-bob",
+          "glow": "soft"
+        },
+        {
+          "id": "pippi_frog_50",
+          "sprite": "img/sprites/pippi_frog.webp",
+          "x": 50,
+          "y": 76,
+          "scale": 0.34,
+          "motion": "wave"
+        }
+      ],
+      "words": [
+        {
+          "word": "calm",
+          "startMs": 2800,
+          "endMs": 3720,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "Pond",
+          "startMs": 3460,
+          "endMs": 4025,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಕೊಳ",
+          "translit": "Kola"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s40",
+      "title": "One More Ride",
+      "bg": "img/bg/tara_rainbow",
+      "alt": "One More Ride in Tara's monsoon story",
+      "audio_key": "tara_monsoon/s40",
+      "duration_ms": 4320,
+      "narration": "What a wonderful voyage! sings Pippi. Best friends forever!",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5520
+      },
+      "mood": "joy",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "hearts"
+      ],
+      "actors": [
+        {
+          "id": "tara_happy_30",
+          "sprite": "img/sprites/tara_happy.webp",
+          "x": 30,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "wave"
+        },
+        {
+          "id": "prop_paper_boat_56",
+          "sprite": "img/sprites/prop_paper_boat.webp",
+          "x": 56,
+          "y": 84,
+          "scale": 0.34,
+          "motion": "idle-bob"
+        },
+        {
+          "id": "pippi_frog_56",
+          "sprite": "img/sprites/pippi_frog.webp",
+          "x": 56,
+          "y": 76,
+          "scale": 0.34,
+          "motion": "hop"
+        }
+      ],
+      "words": [
+        {
+          "word": "what",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "friends",
+          "startMs": 3000,
+          "endMs": 4000,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Friends",
+          "startMs": 3000,
+          "endMs": 4000,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಸ್ನೇಹಿತರು",
+          "translit": "Snehitaru"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s41",
+      "title": "Hopping Home",
+      "bg": "img/bg/tara_rainbow",
+      "alt": "Hopping Home in Tara's monsoon story",
+      "audio_key": "tara_monsoon/s41",
+      "duration_ms": 4762,
+      "narration": "Pippi hops safely onto a cozy green lily pad. Bye, Tara!",
+      "camera": {
+        "preset": "pan-left",
+        "startScale": 1.08,
+        "endScale": 1.08,
+        "startX": 2.5,
+        "startY": 0,
+        "endX": -2.5,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5962
+      },
+      "mood": "normal",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "petals"
+      ],
+      "actors": [
+        {
+          "id": "tara_happy_34",
+          "sprite": "img/sprites/tara_happy.webp",
+          "x": 34,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "wave"
+        },
+        {
+          "id": "pippi_frog_68",
+          "sprite": "img/sprites/pippi_frog.webp",
+          "x": 68,
+          "y": 91,
+          "scale": 0.38,
+          "motion": "hop"
+        }
+      ],
+      "words": [
+        {
+          "word": "pad",
+          "startMs": 3170,
+          "endMs": 4090,
+          "mode": "cvc",
+          "slot": "top-center",
+          "phonemes": [
+            "p",
+            "a",
+            "d"
+          ]
+        },
+        {
+          "word": "Green",
+          "startMs": 2270,
+          "endMs": 3190,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಹಸಿರು",
+          "translit": "Hasiru"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s42",
+      "title": "See You Next Rain",
+      "bg": "img/bg/tara_rainbow",
+      "alt": "See You Next Rain in Tara's monsoon story",
+      "audio_key": "tara_monsoon/s42",
+      "duration_ms": 4741,
+      "narration": "See you the next time it rains, Pippi! Namaskara, little friend!",
+      "camera": {
+        "preset": "zoom-out",
+        "startScale": 1.09,
+        "endScale": 1.02,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5941
+      },
+      "mood": "warm-gold",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "hearts"
+      ],
+      "actors": [
+        {
+          "id": "tara_happy_38",
+          "sprite": "img/sprites/tara_happy.webp",
+          "x": 38,
+          "y": 90,
+          "scale": 0.86,
+          "motion": "wave"
+        },
+        {
+          "id": "pippi_frog_72",
+          "sprite": "img/sprites/pippi_frog.webp",
+          "x": 72,
+          "y": 91,
+          "scale": 0.36,
+          "motion": "exit-right"
+        }
+      ],
+      "words": [
+        {
+          "word": "see",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "you",
+          "startMs": 1000,
+          "endMs": 1920,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "Hello",
+          "startMs": 2650,
+          "endMs": 4060,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ನಮಸ್ಕಾರ",
+          "translit": "Namaskara"
+        },
+        {
+          "word": "Little",
+          "startMs": 4100,
+          "endMs": 4741,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಚಿಕ್ಕದು",
+          "translit": "Chikkadu"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s43",
+      "title": "Back on the Veranda",
+      "bg": "img/bg/tara_veranda",
+      "alt": "Back on the Veranda in Tara's monsoon story",
+      "audio_key": "tara_monsoon/s43",
+      "duration_ms": 3797,
+      "narration": "Tara walks back to the warm veranda holding her star boat gently.",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 4997
+      },
+      "mood": "warm-gold",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [],
+      "actors": [
+        {
+          "id": "tara_happy_40",
+          "sprite": "img/sprites/tara_happy.webp",
+          "x": 40,
+          "y": 90,
+          "scale": 0.86,
+          "motion": "enter-right"
+        },
+        {
+          "id": "prop_paper_boat_60",
+          "sprite": "img/sprites/prop_paper_boat.webp",
+          "x": 60,
+          "y": 84,
+          "scale": 0.28,
+          "motion": "idle-bob"
+        }
+      ],
+      "words": [
+        {
+          "word": "warm",
+          "startMs": 1240,
+          "endMs": 2160,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "star",
+          "startMs": 2680,
+          "endMs": 3600,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Warm",
+          "startMs": 1240,
+          "endMs": 2160,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಬೆಚ್ಚಗಿನ",
+          "translit": "Bechchagina"
+        },
+        {
+          "word": "Star",
+          "startMs": 2680,
+          "endMs": 3600,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ನಕ್ಷತ್ರ",
+          "translit": "Nakshatra"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s44",
+      "title": "Boots Off Neat",
+      "bg": "img/bg/tara_veranda",
+      "alt": "Boots Off Neat in Tara's monsoon story",
+      "audio_key": "tara_monsoon/s44",
+      "duration_ms": 3858,
+      "narration": "She puts her wet red boots neatly by the mat so the floor stays dry.",
+      "camera": {
+        "preset": "hold",
+        "startScale": 1.02,
+        "endScale": 1.03,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5058
+      },
+      "mood": "warm-gold",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [],
+      "actors": [
+        {
+          "id": "tara_happy_46",
+          "sprite": "img/sprites/tara_happy.webp",
+          "x": 46,
+          "y": 90,
+          "scale": 0.86,
+          "motion": "idle-bob"
+        }
+      ],
+      "words": [
+        {
+          "word": "wet",
+          "startMs": 700,
+          "endMs": 1620,
+          "mode": "cvc",
+          "slot": "top-center",
+          "phonemes": [
+            "w",
+            "e",
+            "t"
+          ]
+        },
+        {
+          "word": "red",
+          "startMs": 1660,
+          "endMs": 2580,
+          "mode": "cvc",
+          "slot": "top-right",
+          "phonemes": [
+            "r",
+            "e",
+            "d"
+          ]
+        },
+        {
+          "word": "the",
+          "startMs": 2100,
+          "endMs": 3020,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "Red",
+          "startMs": 1000,
+          "endMs": 1920,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ಕೆಂಪು",
+          "translit": "Kempu"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s45",
+      "title": "Drying the Boat",
+      "bg": "img/bg/tara_veranda",
+      "alt": "Drying the Boat in Tara's monsoon story",
+      "audio_key": "tara_monsoon/s45",
+      "duration_ms": 4322,
+      "narration": "Tara sets her paper star boat beside the glowing brass lamp to dry.",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5522
+      },
+      "mood": "warm-gold",
+      "transition": "crossfade",
+      "atmosphere": "gold_fireflies",
+      "effects": [
+        "sparkles"
+      ],
+      "actors": [
+        {
+          "id": "prop_paper_boat_42",
+          "sprite": "img/sprites/prop_paper_boat.webp",
+          "x": 42,
+          "y": 84,
+          "scale": 0.3,
+          "motion": "idle-bob"
+        },
+        {
+          "id": "prop_diya_lotus_60",
+          "sprite": "img/sprites/prop_diya_lotus.webp",
+          "x": 60,
+          "y": 92,
+          "scale": 0.32,
+          "motion": "glow-pulse",
+          "glow": "gold"
+        }
+      ],
+      "words": [
+        {
+          "word": "dry",
+          "startMs": 3830,
+          "endMs": 4322,
+          "mode": "cvc",
+          "slot": "top-right",
+          "phonemes": [
+            "d",
+            "r",
+            "y"
+          ]
+        },
+        {
+          "word": "star",
+          "startMs": 1430,
+          "endMs": 2350,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "Star",
+          "startMs": 1430,
+          "endMs": 2350,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ನಕ್ಷತ್ರ",
+          "translit": "Nakshatra"
+        },
+        {
+          "word": "Boat",
+          "startMs": 2390,
+          "endMs": 3310,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ದೋಣಿ",
+          "translit": "Doni"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s46",
+      "title": "Warm Cup of Milk",
+      "bg": "img/bg/door_kitchen",
+      "alt": "Warm Cup of Milk in Tara's monsoon story",
+      "audio_key": "tara_monsoon/s46",
+      "duration_ms": 4535,
+      "narration": "Inside, Amma hands Tara a warm, cozy cup of milk and a big hug!",
+      "camera": {
+        "preset": "zoom-out",
+        "startScale": 1.09,
+        "endScale": 1.02,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5735
+      },
+      "mood": "warm-gold",
+      "transition": "wipe-left",
+      "atmosphere": "flour_motes",
+      "effects": [
+        "hearts"
+      ],
+      "actors": [
+        {
+          "id": "amma_warm_34",
+          "sprite": "img/sprites/amma_warm.webp",
+          "x": 34,
+          "y": 90,
+          "scale": 0.94,
+          "motion": "wave"
+        },
+        {
+          "id": "tara_happy_58",
+          "sprite": "img/sprites/tara_happy.webp",
+          "x": 58,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "hop",
+          "flip": true
+        },
+        {
+          "id": "prop_water_glass_74",
+          "sprite": "img/sprites/prop_water_glass.webp",
+          "x": 74,
+          "y": 91,
+          "scale": 0.3,
+          "motion": "idle-bob"
+        }
+      ],
+      "words": [
+        {
+          "word": "cup",
+          "startMs": 2550,
+          "endMs": 3470,
+          "mode": "cvc",
+          "slot": "top-left",
+          "phonemes": [
+            "c",
+            "u",
+            "p"
+          ]
+        },
+        {
+          "word": "big",
+          "startMs": 3680,
+          "endMs": 4535,
+          "mode": "cvc",
+          "slot": "top-center",
+          "phonemes": [
+            "b",
+            "i",
+            "g"
+          ]
+        },
+        {
+          "word": "warm",
+          "startMs": 1740,
+          "endMs": 2660,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "Mom",
+          "startMs": 610,
+          "endMs": 1530,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಅಮ್ಮ",
+          "translit": "Amma"
+        },
+        {
+          "word": "Hand",
+          "startMs": 1570,
+          "endMs": 2490,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ಕೈ",
+          "translit": "Kai"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s47",
+      "title": "Thank You Amma",
+      "bg": "img/bg/door_kitchen",
+      "alt": "Thank You Amma in Tara's monsoon story",
+      "audio_key": "tara_monsoon/s47",
+      "duration_ms": 4863,
+      "narration": "Mmm, warm and sweet! Thank you, Amma! Dhanyavaada!",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 6063
+      },
+      "mood": "joy",
+      "transition": "crossfade",
+      "atmosphere": "flour_motes",
+      "effects": [
+        "sparkles"
+      ],
+      "actors": [
+        {
+          "id": "tara_happy_48",
+          "sprite": "img/sprites/tara_happy.webp",
+          "x": 48,
+          "y": 90,
+          "scale": 0.9,
+          "motion": "hop"
+        }
+      ],
+      "words": [
+        {
+          "word": "warm",
+          "startMs": 370,
+          "endMs": 1290,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "sweet",
+          "startMs": 1330,
+          "endMs": 2250,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "Warm",
+          "startMs": 370,
+          "endMs": 1290,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಬೆಚ್ಚಗಿನ",
+          "translit": "Bechchagina"
+        },
+        {
+          "word": "Sweet",
+          "startMs": 1330,
+          "endMs": 2250,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ಸಿಹಿ",
+          "translit": "Sihi"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s48",
+      "title": "Sharing Makes Joy",
+      "bg": "img/bg/tara_rainbow",
+      "alt": "Sharing Makes Joy in Tara's monsoon story",
+      "audio_key": "tara_monsoon/s48",
+      "duration_ms": 3791,
+      "narration": "Sharing her boat with Pippi turned a rainy day into pure magic!",
+      "camera": {
+        "preset": "zoom-out",
+        "startScale": 1.09,
+        "endScale": 1.02,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 4991
+      },
+      "mood": "joy",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "petals",
+        "sunbeams"
+      ],
+      "actors": [
+        {
+          "id": "tara_happy_34",
+          "sprite": "img/sprites/tara_happy.webp",
+          "x": 34,
+          "y": 90,
+          "scale": 0.86,
+          "motion": "wave"
+        },
+        {
+          "id": "pippi_frog_64",
+          "sprite": "img/sprites/pippi_frog.webp",
+          "x": 64,
+          "y": 91,
+          "scale": 0.38,
+          "motion": "hop"
+        }
+      ],
+      "words": [
+        {
+          "word": "day",
+          "startMs": 2200,
+          "endMs": 3120,
+          "mode": "cvc",
+          "slot": "top-right",
+          "phonemes": [
+            "d",
+            "a",
+            "y"
+          ]
+        },
+        {
+          "word": "with",
+          "startMs": 810,
+          "endMs": 1730,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "into",
+          "startMs": 2390,
+          "endMs": 3310,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Boat",
+          "startMs": 640,
+          "endMs": 1560,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ದೋಣಿ",
+          "translit": "Doni"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s49",
+      "title": "Listening Keeps Safe",
+      "bg": "img/bg/tara_rainbow",
+      "alt": "Listening Keeps Safe in Tara's monsoon story",
+      "audio_key": "tara_monsoon/s49",
+      "duration_ms": 3852,
+      "narration": "And stopping before deep water kept Tara dry, happy, and safe!",
+      "camera": {
+        "preset": "hold",
+        "startScale": 1.02,
+        "endScale": 1.03,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5052
+      },
+      "mood": "warm-gold",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "sparkles"
+      ],
+      "actors": [
+        {
+          "id": "amma_warm_34",
+          "sprite": "img/sprites/amma_warm.webp",
+          "x": 34,
+          "y": 90,
+          "scale": 0.94,
+          "motion": "idle-bob"
+        },
+        {
+          "id": "tara_happy_58",
+          "sprite": "img/sprites/tara_happy.webp",
+          "x": 58,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "hop",
+          "flip": true,
+          "glow": "soft"
+        }
+      ],
+      "words": [
+        {
+          "word": "dry",
+          "startMs": 2320,
+          "endMs": 3240,
+          "mode": "cvc",
+          "slot": "top-left",
+          "phonemes": [
+            "d",
+            "r",
+            "y"
+          ]
+        },
+        {
+          "word": "water",
+          "startMs": 1330,
+          "endMs": 2250,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "happy",
+          "startMs": 2600,
+          "endMs": 3520,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "Water",
+          "startMs": 1330,
+          "endMs": 2250,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ನೀರು",
+          "translit": "Neeru"
+        },
+        {
+          "word": "Happy",
+          "startMs": 2600,
+          "endMs": 3520,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ಸಂತೋಷ",
+          "translit": "Santosha"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s50",
+      "title": "Golden Rainbow",
+      "bg": "img/bg/tara_rainbow",
+      "alt": "Golden Rainbow in Tara's monsoon story",
+      "audio_key": "tara_monsoon/s50",
+      "duration_ms": 3919,
+      "narration": "Every rainy cloud brings fresh flowers and a shining bright rainbow!",
+      "camera": {
+        "preset": "gentle-drift",
+        "startScale": 1.05,
+        "endScale": 1.09,
+        "startX": -1,
+        "startY": 0.5,
+        "endX": 1,
+        "endY": -0.5,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5119
+      },
+      "mood": "divine",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "sunbeams",
+        "stars"
+      ],
+      "actors": [
+        {
+          "id": "prop_paper_boat_50",
+          "sprite": "img/sprites/prop_paper_boat.webp",
+          "x": 50,
+          "y": 84,
+          "scale": 0.36,
+          "motion": "glow-pulse",
+          "glow": "gold"
+        }
+      ],
+      "words": [
+        {
+          "word": "bright",
+          "startMs": 3090,
+          "endMs": 3919,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Cloud",
+          "startMs": 860,
+          "endMs": 1780,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಮೋಡ",
+          "translit": "Moda"
+        },
+        {
+          "word": "Flowers",
+          "startMs": 1900,
+          "endMs": 2820,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಹೂವುಗಳು",
+          "translit": "Hoovugalu"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s51",
+      "title": "Best Friends",
+      "bg": "img/bg/tara_rainbow",
+      "alt": "Best Friends in Tara's monsoon story",
+      "audio_key": "tara_monsoon/s51",
+      "duration_ms": 4644,
+      "narration": "Tip-tap, hop-hop! Good friends always shine together after the rain!",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5844
+      },
+      "mood": "joy",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "hearts",
+        "sparkles"
+      ],
+      "actors": [
+        {
+          "id": "tara_happy_36",
+          "sprite": "img/sprites/tara_happy.webp",
+          "x": 36,
+          "y": 90,
+          "scale": 0.86,
+          "motion": "hop"
+        },
+        {
+          "id": "pippi_frog_62",
+          "sprite": "img/sprites/pippi_frog.webp",
+          "x": 62,
+          "y": 91,
+          "scale": 0.4,
+          "motion": "hop"
+        }
+      ],
+      "words": [
+        {
+          "word": "good",
+          "startMs": 1490,
+          "endMs": 2410,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "friends",
+          "startMs": 2450,
+          "endMs": 3370,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "Good",
+          "startMs": 1490,
+          "endMs": 2410,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ಒಳ್ಳೆಯದು",
+          "translit": "Olleyadu"
+        },
+        {
+          "word": "Friends",
+          "startMs": 2450,
+          "endMs": 3370,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಸ್ನೇಹಿತರು",
+          "translit": "Snehitaru"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s52",
+      "title": "Hooray Tara!",
+      "bg": "img/bg/tara_rainbow",
+      "alt": "Hooray Tara! in Tara's monsoon story",
+      "audio_key": "tara_monsoon/s52",
+      "duration_ms": 5086,
+      "narration": "Thank you for sailing with Tara and Pippi! Stay curious, kind, and safe!",
+      "camera": {
+        "preset": "zoom-out",
+        "startScale": 1.09,
+        "endScale": 1.02,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 6286
+      },
+      "mood": "joy",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "confetti",
+        "sparkles",
+        "sunbeams"
+      ],
+      "actors": [
+        {
+          "id": "amma_warm_24",
+          "sprite": "img/sprites/amma_warm.webp",
+          "x": 24,
+          "y": 90,
+          "scale": 0.92,
+          "motion": "wave"
+        },
+        {
+          "id": "tara_happy_46",
+          "sprite": "img/sprites/tara_happy.webp",
+          "x": 46,
+          "y": 90,
+          "scale": 0.88,
+          "motion": "hop",
+          "glow": "gold"
+        },
+        {
+          "id": "prop_paper_boat_68",
+          "sprite": "img/sprites/prop_paper_boat.webp",
+          "x": 68,
+          "y": 84,
+          "scale": 0.3,
+          "motion": "bounce"
+        },
+        {
+          "id": "pippi_frog_68",
+          "sprite": "img/sprites/pippi_frog.webp",
+          "x": 68,
+          "y": 76,
+          "scale": 0.32,
+          "motion": "hop"
+        }
+      ],
+      "words": [
+        {
+          "word": "thank",
+          "startMs": 50,
+          "endMs": 970,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "you",
+          "startMs": 1010,
+          "endMs": 1930,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Thank you",
+          "startMs": 50,
+          "endMs": 970,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಧನ್ಯವಾದ",
+          "translit": "Dhanyavaada"
+        },
+        {
+          "word": "Kind",
+          "startMs": 3830,
+          "endMs": 4750,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ದಯೆ",
+          "translit": "Daye"
+        }
+      ],
+      "hotspots": []
     }
   ]
 }

@@ -17,6 +17,10 @@
   background: var(--ribbon-tint, #0f172a);
 }
 
+.portraitBackdrop {
+  display: none;
+}
+
 .stageArea {
   position: absolute;
   inset: 0;
@@ -37,60 +41,71 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 8px;
   padding:
     0
     calc(16px + env(safe-area-inset-right, 0px))
-    calc(10px + env(safe-area-inset-bottom, 0px))
+    calc(8px + env(safe-area-inset-bottom, 0px))
     calc(16px + env(safe-area-inset-left, 0px));
   pointer-events: none;
 }
 
-.bottomDockCompact {
-  gap: 8px;
-}
-
-.mobileDots {
-  display: flex;
-  justify-content: center;
-  flex: none;
+.mobileProgress {
+  width: min(340px, 100%);
 }
 
 @media (max-aspect-ratio: 3/4) {
   .playPage {
     display: flex;
     flex-direction: column;
+    justify-content: center;
+  }
+
+  .portraitBackdrop {
+    display: block;
+    position: absolute;
+    inset: -24px;
+    width: calc(100% + 48px);
+    height: calc(100% + 48px);
+    object-fit: cover;
+    filter: blur(26px) saturate(1.22) brightness(0.46);
+    transform: scale(1.08);
+    z-index: 0;
+    pointer-events: none;
   }
 
   .stageArea {
     position: relative;
     inset: auto;
+    z-index: 10;
     flex: none;
     width: 100%;
     aspect-ratio: 16 / 9;
+    box-shadow: 0 18px 54px rgba(0, 0, 0, 0.55);
   }
 
   .stageAreaFinale {
-    flex: 1 1 auto;
+    position: absolute;
+    inset: 0;
     aspect-ratio: auto;
+    box-shadow: none;
   }
 
   .bottomDock {
-    position: relative;
-    flex: 1 1 auto;
-    min-height: 0;
-    justify-content: space-between;
-    align-items: stretch;
-    background: var(--ribbon-tint, #0f172a);
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    background: linear-gradient(180deg, transparent 0%, rgba(10, 14, 24, 0.52) 100%);
     padding:
-      6px
-      calc(14px + env(safe-area-inset-right, 0px))
-      calc(12px + env(safe-area-inset-bottom, 0px))
-      calc(14px + env(safe-area-inset-left, 0px));
-    pointer-events: auto;
-  }
-
-  .bottomDockCompact {
-    justify-content: center;
-    gap: 18px;
+      28px
+      calc(16px + env(safe-area-inset-right, 0px))
+      calc(18px + env(safe-area-inset-bottom, 0px))
+      calc(16px + env(safe-area-inset-left, 0px));
+    pointer-events: none;
   }
 }

@@ -1,0 +1,124 @@
+.layer {
+  position: absolute;
+  inset: 0;
+  z-index: 32;
+  pointer-events: none;
+}
+
+.card {
+  pointer-events: auto;
+  position: absolute;
+  top: clamp(58px, 12%, 104px);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 26px;
+  border-radius: 999px;
+  border: 3px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.34), 0 0 0 4px rgba(255, 255, 255, 0.2);
+  cursor: pointer;
+  animation: popIn 340ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  transition: transform 140ms ease;
+}
+
+.card:active {
+  transform: translateX(-50%) scale(0.92);
+}
+
+.slotCenter { left: 50%; transform: translateX(-50%); }
+.slotLeft { left: clamp(16px, 6%, 64px); transform: none; animation-name: popInFlat; }
+.slotRight { right: clamp(16px, 6%, 64px); transform: none; animation-name: popInFlat; }
+
+.slotLeft:active,
+.slotRight:active {
+  transform: scale(0.92);
+}
+
+.modeCvc {
+  background: linear-gradient(180deg, #fef08a 0%, #facc15 100%);
+  color: #1e1b4b;
+}
+
+.modeSight {
+  flex-direction: row;
+  gap: 10px;
+  background: linear-gradient(180deg, #ffffff 0%, #fef3c7 100%);
+  color: #1e293b;
+}
+
+.modeKannada {
+  border-radius: 26px;
+  padding: 10px 24px 12px;
+  background: linear-gradient(180deg, #fffbeb 0%, #fde68a 100%);
+  color: #451a03;
+}
+
+.wordText {
+  font-size: clamp(28px, 4.6vw, 52px);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: 0.03em;
+}
+
+.phonemeDots {
+  display: inline-flex;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #4f46e5;
+  box-shadow: 0 1px 3px rgba(30, 27, 75, 0.35);
+}
+
+.sightStar {
+  font-size: clamp(20px, 3vw, 32px);
+  color: #d97706;
+}
+
+.kannadaScript {
+  font-family: var(--ui-font-kannada);
+  font-size: clamp(26px, 4.2vw, 46px);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.kannadaMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: clamp(13px, 1.8vw, 18px);
+  font-weight: 800;
+  color: #78350f;
+}
+
+.sep { opacity: 0.55; }
+.english { color: #92400e; }
+
+@keyframes popIn {
+  0% { transform: translateX(-50%) scale(0.55) translateY(-10px); opacity: 0; }
+  100% { transform: translateX(-50%) scale(1) translateY(0); opacity: 1; }
+}
+
+@keyframes popInFlat {
+  0% { transform: scale(0.55) translateY(-10px); opacity: 0; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+@media (max-aspect-ratio: 3/4) {
+  .card {
+    top: 10px;
+    padding: 7px 18px;
+  }
+  .wordText { font-size: 26px; }
+  .kannadaScript { font-size: 24px; }
+  .kannadaMeta { font-size: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card { animation: none; }
+}

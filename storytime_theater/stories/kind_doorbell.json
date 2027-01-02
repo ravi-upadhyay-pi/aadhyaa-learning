@@ -1,0 +1,4602 @@
+{
+  "schema_version": 4,
+  "id": "kind_doorbell",
+  "title": "Knock, Knock! Kind Manners",
+  "art_style": "home_gouache",
+  "art_style_label": "Home Gouache",
+  "duration_label": "4 min",
+  "theme_accent": "#0d9488",
+  "ribbon_tint": "#102026",
+  "cover_image": "img/covers/kind_doorbell_800w.webp",
+  "cover_base": "img/covers/kind_doorbell",
+  "music_track": "audio/music/kind_doorbell.mp3",
+  "finale_line": "Hooray! Safe choices, calling Amma and Appa, and polite kind words make every home shine!",
+  "finale_audio_key": "kind_doorbell/finale",
+  "scenes": [
+    {
+      "id": "s1",
+      "title": "Sunny Morning",
+      "bg": "img/bg/door_living",
+      "alt": "Sunny Morning in Meera's kind manners story",
+      "audio_key": "kind_doorbell/s1",
+      "duration_ms": 4124,
+      "narration": "Good morning! The warm sun shines into Meera's cozy home.",
+      "camera": {
+        "preset": "zoom-out",
+        "startScale": 1.09,
+        "endScale": 1.02,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5324
+      },
+      "mood": "warm-gold",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "sunbeams"
+      ],
+      "actors": [
+        {
+          "id": "meera_happy_38",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 38,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "enter-left"
+        }
+      ],
+      "words": [
+        {
+          "word": "sun",
+          "startMs": 1800,
+          "endMs": 2720,
+          "mode": "cvc",
+          "slot": "top-left",
+          "phonemes": [
+            "s",
+            "u",
+            "n"
+          ]
+        },
+        {
+          "word": "good",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "warm",
+          "startMs": 1380,
+          "endMs": 2300,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "Good",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಒಳ್ಳೆಯದು",
+          "translit": "Olleyadu"
+        },
+        {
+          "word": "Morning",
+          "startMs": 1000,
+          "endMs": 1920,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ಬೆಳಿಗ್ಗೆ",
+          "translit": "Beligge"
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "window",
+          "label": "Sunny window",
+          "x": 18,
+          "y": 42,
+          "r": 9,
+          "reaction": "glow_pulse",
+          "foley": "chimeWarm"
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "title": "Meera Plays",
+      "bg": "img/bg/door_living",
+      "alt": "Meera Plays in Meera's kind manners story",
+      "audio_key": "kind_doorbell/s2",
+      "duration_ms": 3077,
+      "narration": "Meera sits on the soft rug and looks at her red ball.",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 4277
+      },
+      "mood": "normal",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "sparkles"
+      ],
+      "actors": [
+        {
+          "id": "meera_happy_38",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 38,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "idle-bob"
+        },
+        {
+          "id": "prop_red_ball_56",
+          "sprite": "img/sprites/prop_red_ball.webp",
+          "x": 56,
+          "y": 92,
+          "scale": 0.24,
+          "motion": "hop"
+        }
+      ],
+      "words": [
+        {
+          "word": "rug",
+          "startMs": 1200,
+          "endMs": 2120,
+          "mode": "cvc",
+          "slot": "top-center",
+          "phonemes": [
+            "r",
+            "u",
+            "g"
+          ]
+        },
+        {
+          "word": "red",
+          "startMs": 2370,
+          "endMs": 3077,
+          "mode": "cvc",
+          "slot": "top-right",
+          "phonemes": [
+            "r",
+            "e",
+            "d"
+          ]
+        },
+        {
+          "word": "soft",
+          "startMs": 940,
+          "endMs": 1860,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "Red",
+          "startMs": 2370,
+          "endMs": 3077,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ಕೆಂಪು",
+          "translit": "Kempu"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s3",
+      "title": "Amma in the Kitchen",
+      "bg": "img/bg/door_kitchen",
+      "alt": "Amma in the Kitchen in Meera's kind manners story",
+      "audio_key": "kind_doorbell/s3",
+      "duration_ms": 3341,
+      "narration": "Amma is in the kitchen making a warm, sweet cup of tea.",
+      "camera": {
+        "preset": "pan-right",
+        "startScale": 1.08,
+        "endScale": 1.08,
+        "startX": -2.5,
+        "startY": 0,
+        "endX": 2.5,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 4541
+      },
+      "mood": "warm-gold",
+      "transition": "wipe-left",
+      "atmosphere": "sunbreak_motes",
+      "effects": [],
+      "actors": [
+        {
+          "id": "amma_warm_56",
+          "sprite": "img/sprites/amma_warm.webp",
+          "x": 56,
+          "y": 90,
+          "scale": 0.96,
+          "motion": "wave"
+        }
+      ],
+      "words": [
+        {
+          "word": "cup",
+          "startMs": 2560,
+          "endMs": 3341,
+          "mode": "cvc",
+          "slot": "top-right",
+          "phonemes": [
+            "c",
+            "u",
+            "p"
+          ]
+        },
+        {
+          "word": "warm",
+          "startMs": 1780,
+          "endMs": 2700,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "sweet",
+          "startMs": 2740,
+          "endMs": 3341,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Mom",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಅಮ್ಮ",
+          "translit": "Amma"
+        },
+        {
+          "word": "Warm",
+          "startMs": 1780,
+          "endMs": 2700,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಬೆಚ್ಚಗಿನ",
+          "translit": "Bechchagina"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s4",
+      "title": "Appa Reads Nearby",
+      "bg": "img/bg/door_kitchen",
+      "alt": "Appa Reads Nearby in Meera's kind manners story",
+      "audio_key": "kind_doorbell/s4",
+      "duration_ms": 3892,
+      "narration": "Appa is right beside her with a big smile and a glass of water.",
+      "camera": {
+        "preset": "hold",
+        "startScale": 1.02,
+        "endScale": 1.03,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5092
+      },
+      "mood": "normal",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [],
+      "actors": [
+        {
+          "id": "amma_warm_40",
+          "sprite": "img/sprites/amma_warm.webp",
+          "x": 40,
+          "y": 90,
+          "scale": 0.94,
+          "motion": "idle-bob"
+        },
+        {
+          "id": "appa_warm_64",
+          "sprite": "img/sprites/appa_warm.webp",
+          "x": 64,
+          "y": 90,
+          "scale": 0.96,
+          "motion": "breathe"
+        }
+      ],
+      "words": [
+        {
+          "word": "big",
+          "startMs": 1740,
+          "endMs": 2660,
+          "mode": "cvc",
+          "slot": "top-left",
+          "phonemes": [
+            "b",
+            "i",
+            "g"
+          ]
+        },
+        {
+          "word": "right",
+          "startMs": 580,
+          "endMs": 1500,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "with",
+          "startMs": 1540,
+          "endMs": 2460,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "Dad",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಅಪ್ಪ",
+          "translit": "Appa"
+        },
+        {
+          "word": "Big",
+          "startMs": 1740,
+          "endMs": 2660,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ದೊಡ್ಡದು",
+          "translit": "Doddadu"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s5",
+      "title": "Outside on the Porch",
+      "bg": "img/bg/door_porch",
+      "alt": "Outside on the Porch in Meera's kind manners story",
+      "audio_key": "kind_doorbell/s5",
+      "duration_ms": 3831,
+      "narration": "Out on the sunny porch, the yellow marigold flowers sway in the wind.",
+      "camera": {
+        "preset": "gentle-drift",
+        "startScale": 1.05,
+        "endScale": 1.09,
+        "startX": -1,
+        "startY": 0.5,
+        "endX": 1,
+        "endY": -0.5,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5031
+      },
+      "mood": "normal",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "clouds",
+        "petals"
+      ],
+      "actors": [],
+      "words": [
+        {
+          "word": "the",
+          "startMs": 340,
+          "endMs": 1260,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Sun",
+          "startMs": 500,
+          "endMs": 1420,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಸೂರ್ಯ",
+          "translit": "Surya"
+        },
+        {
+          "word": "Flowers",
+          "startMs": 2320,
+          "endMs": 3270,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಹೂವುಗಳು",
+          "translit": "Hoovugalu"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s6",
+      "title": "Here Comes a Helper",
+      "bg": "img/bg/door_porch",
+      "alt": "Here Comes a Helper in Meera's kind manners story",
+      "audio_key": "kind_doorbell/s6",
+      "duration_ms": 4305,
+      "narration": "Tap, tap, tap! A kind delivery uncle walks up to the door!",
+      "camera": {
+        "preset": "pan-left",
+        "startScale": 1.08,
+        "endScale": 1.08,
+        "startX": 2.5,
+        "startY": 0,
+        "endX": -2.5,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5505
+      },
+      "mood": "normal",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [],
+      "actors": [
+        {
+          "id": "delivery_uncle_68",
+          "sprite": "img/sprites/delivery_uncle.webp",
+          "x": 68,
+          "y": 90,
+          "scale": 0.94,
+          "motion": "enter-right"
+        }
+      ],
+      "words": [
+        {
+          "word": "tap",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "cvc",
+          "slot": "top-right",
+          "phonemes": [
+            "t",
+            "a",
+            "p"
+          ]
+        },
+        {
+          "word": "kind",
+          "startMs": 1510,
+          "endMs": 2430,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "door",
+          "startMs": 3830,
+          "endMs": 4305,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Kind",
+          "startMs": 1510,
+          "endMs": 2430,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ದಯೆ",
+          "translit": "Daye"
+        },
+        {
+          "word": "Door",
+          "startMs": 3830,
+          "endMs": 4305,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಬಾಗಿಲು",
+          "translit": "Baagilu"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s7",
+      "title": "A Big Brown Box",
+      "bg": "img/bg/door_porch",
+      "alt": "A Big Brown Box in Meera's kind manners story",
+      "audio_key": "kind_doorbell/s7",
+      "duration_ms": 4303,
+      "narration": "Look! He carries a big brown box tied with a red ribbon.",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5503
+      },
+      "mood": "normal",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "sparkles"
+      ],
+      "actors": [
+        {
+          "id": "delivery_uncle_56",
+          "sprite": "img/sprites/delivery_uncle.webp",
+          "x": 56,
+          "y": 90,
+          "scale": 0.98,
+          "motion": "idle-bob"
+        }
+      ],
+      "words": [
+        {
+          "word": "big",
+          "startMs": 1480,
+          "endMs": 2400,
+          "mode": "cvc",
+          "slot": "top-left",
+          "phonemes": [
+            "b",
+            "i",
+            "g"
+          ]
+        },
+        {
+          "word": "box",
+          "startMs": 2440,
+          "endMs": 3360,
+          "mode": "cvc",
+          "slot": "top-center",
+          "phonemes": [
+            "b",
+            "o",
+            "x"
+          ]
+        },
+        {
+          "word": "look",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "with",
+          "startMs": 2910,
+          "endMs": 3830,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "Big",
+          "startMs": 1480,
+          "endMs": 2400,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ದೊಡ್ಡದು",
+          "translit": "Doddadu"
+        },
+        {
+          "word": "Box",
+          "startMs": 2440,
+          "endMs": 3360,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಪೆಟ್ಟಿಗೆ",
+          "translit": "Pettige"
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "box",
+          "label": "Parcel box",
+          "x": 56,
+          "y": 66,
+          "r": 9,
+          "reaction": "dough_bounce",
+          "foley": "tapPop"
+        }
+      ]
+    },
+    {
+      "id": "s8",
+      "title": "Ding-Dong!",
+      "bg": "img/bg/door_living",
+      "alt": "Ding-Dong! in Meera's kind manners story",
+      "audio_key": "kind_doorbell/s8",
+      "duration_ms": 4750,
+      "narration": "Ding-dong! Knock, knock, knock! The doorbell rings out loud!",
+      "camera": {
+        "preset": "shake",
+        "startScale": 1.07,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5950
+      },
+      "mood": "warm-gold",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "sparkles"
+      ],
+      "actors": [
+        {
+          "id": "meera_happy_34",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 34,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "hop"
+        }
+      ],
+      "words": [
+        {
+          "word": "the",
+          "startMs": 2760,
+          "endMs": 3680,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Door",
+          "startMs": 2990,
+          "endMs": 4110,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಬಾಗಿಲು",
+          "translit": "Baagilu"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s9",
+      "title": "Who Is There?",
+      "bg": "img/bg/door_living",
+      "alt": "Who Is There? in Meera's kind manners story",
+      "audio_key": "kind_doorbell/s9",
+      "duration_ms": 4591,
+      "narration": "Ooh! Meera hears the bell. Someone is at the front door!",
+      "camera": {
+        "preset": "pan-right",
+        "startScale": 1.08,
+        "endScale": 1.08,
+        "startX": -2.5,
+        "startY": 0,
+        "endX": 2.5,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5791
+      },
+      "mood": "normal",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [],
+      "actors": [
+        {
+          "id": "meera_happy_46",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 46,
+          "y": 90,
+          "scale": 0.86,
+          "motion": "tilt"
+        }
+      ],
+      "words": [
+        {
+          "word": "door",
+          "startMs": 4100,
+          "endMs": 4591,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "Door",
+          "startMs": 4100,
+          "endMs": 4591,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಬಾಗಿಲು",
+          "translit": "Baagilu"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s10",
+      "title": "Meera Gets Excited",
+      "bg": "img/bg/door_living",
+      "alt": "Meera Gets Excited in Meera's kind manners story",
+      "audio_key": "kind_doorbell/s10",
+      "duration_ms": 3733,
+      "narration": "Could it be a fun gift box? Could it be a new toy or book?",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 4933
+      },
+      "mood": "joy",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [],
+      "actors": [
+        {
+          "id": "meera_happy_56",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 56,
+          "y": 90,
+          "scale": 0.88,
+          "motion": "hop"
+        }
+      ],
+      "words": [
+        {
+          "word": "fun",
+          "startMs": 820,
+          "endMs": 1740,
+          "mode": "cvc",
+          "slot": "top-left",
+          "phonemes": [
+            "f",
+            "u",
+            "n"
+          ]
+        },
+        {
+          "word": "box",
+          "startMs": 1780,
+          "endMs": 2700,
+          "mode": "cvc",
+          "slot": "top-center",
+          "phonemes": [
+            "b",
+            "o",
+            "x"
+          ]
+        },
+        {
+          "word": "could",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "Gift",
+          "startMs": 970,
+          "endMs": 1890,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಉಡುಗೊರೆ",
+          "translit": "Udugore"
+        },
+        {
+          "word": "Box",
+          "startMs": 1930,
+          "endMs": 2850,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ಪೆಟ್ಟಿಗೆ",
+          "translit": "Pettige"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s11",
+      "title": "Near the Door",
+      "bg": "img/bg/door_living",
+      "alt": "Near the Door in Meera's kind manners story",
+      "audio_key": "kind_doorbell/s11",
+      "duration_ms": 4438,
+      "narration": "Meera walks close to the big wooden door. Her little hand reaches up.",
+      "camera": {
+        "preset": "pan-right",
+        "startScale": 1.08,
+        "endScale": 1.08,
+        "startX": -2.5,
+        "startY": 0,
+        "endX": 2.5,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5638
+      },
+      "mood": "cool-mist",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [],
+      "actors": [
+        {
+          "id": "meera_happy_68",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 68,
+          "y": 90,
+          "scale": 0.86,
+          "motion": "idle-bob"
+        }
+      ],
+      "words": [
+        {
+          "word": "big",
+          "startMs": 1420,
+          "endMs": 2340,
+          "mode": "cvc",
+          "slot": "top-center",
+          "phonemes": [
+            "b",
+            "i",
+            "g"
+          ]
+        },
+        {
+          "word": "close",
+          "startMs": 720,
+          "endMs": 1640,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "door",
+          "startMs": 2170,
+          "endMs": 3090,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "Big",
+          "startMs": 1420,
+          "endMs": 2340,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ದೊಡ್ಡದು",
+          "translit": "Doddadu"
+        },
+        {
+          "word": "Door",
+          "startMs": 2380,
+          "endMs": 3300,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಬಾಗಿಲು",
+          "translit": "Baagilu"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s12",
+      "title": "Stop and Think",
+      "bg": "img/bg/door_living",
+      "alt": "Stop and Think in Meera's kind manners story",
+      "audio_key": "kind_doorbell/s12",
+      "duration_ms": 5308,
+      "narration": "Wait! Stop and think, Meera! Can a little kid open the door alone?",
+      "camera": {
+        "preset": "hold",
+        "startScale": 1.02,
+        "endScale": 1.03,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 6508
+      },
+      "mood": "cool-mist",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [],
+      "actors": [
+        {
+          "id": "meera_happy_64",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 64,
+          "y": 90,
+          "scale": 0.86,
+          "motion": "tilt",
+          "frames": [
+            {
+              "atMs": 750,
+              "sprite": "img/sprites/meera_sad.webp",
+              "x": 54,
+              "motion": "breathe"
+            }
+          ]
+        }
+      ],
+      "words": [
+        {
+          "word": "can",
+          "startMs": 2690,
+          "endMs": 3610,
+          "mode": "cvc",
+          "slot": "top-right",
+          "phonemes": [
+            "c",
+            "a",
+            "n"
+          ]
+        },
+        {
+          "word": "kid",
+          "startMs": 3650,
+          "endMs": 4570,
+          "mode": "cvc",
+          "slot": "top-left",
+          "phonemes": [
+            "k",
+            "i",
+            "d"
+          ]
+        },
+        {
+          "word": "wait",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "stop",
+          "startMs": 1000,
+          "endMs": 1920,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "Wait",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಕಾಯಿ",
+          "translit": "Kaayi"
+        },
+        {
+          "word": "Stop",
+          "startMs": 1000,
+          "endMs": 1920,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ನಿಲ್ಲು",
+          "translit": "Nillu"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s13",
+      "title": "First Choice",
+      "bg": "img/bg/door_living",
+      "alt": "First Choice in Meera's kind manners story",
+      "audio_key": "kind_doorbell/s13",
+      "duration_ms": 3511,
+      "narration": "What should Meera do right now? Tap to help her choose!",
+      "camera": {
+        "preset": "hold",
+        "startScale": 1.02,
+        "endScale": 1.03,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 4711
+      },
+      "mood": "warm-gold",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [],
+      "actors": [
+        {
+          "id": "meera_sad_50",
+          "sprite": "img/sprites/meera_sad.webp",
+          "x": 50,
+          "y": 90,
+          "scale": 0.88,
+          "motion": "idle-bob"
+        }
+      ],
+      "words": [
+        {
+          "word": "tap",
+          "startMs": 1950,
+          "endMs": 2870,
+          "mode": "cvc",
+          "slot": "top-left",
+          "phonemes": [
+            "t",
+            "a",
+            "p"
+          ]
+        },
+        {
+          "word": "what",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "right",
+          "startMs": 1210,
+          "endMs": 2130,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "Help",
+          "startMs": 2430,
+          "endMs": 3350,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಸಹಾಯ",
+          "translit": "Sahaaya"
+        }
+      ],
+      "hotspots": [],
+      "choice_prompt": "The doorbell rang! What should Meera do?",
+      "choices": [
+        {
+          "id": "open_alone",
+          "label": "Open the door alone",
+          "emoji": "🚪",
+          "tone": "risk",
+          "nextSceneId": "s14_bad1"
+        },
+        {
+          "id": "call_parents",
+          "label": "Call Amma & Appa first",
+          "emoji": "📣",
+          "tone": "kind",
+          "nextSceneId": "s17"
+        }
+      ]
+    },
+    {
+      "id": "s14_bad1",
+      "title": "Oops! Wait!",
+      "bg": "img/bg/door_open",
+      "alt": "Oops! Wait! in Meera's kind manners story",
+      "audio_key": "kind_doorbell/s14_bad1",
+      "duration_ms": 4984,
+      "narration": "Whoa! Meera pulls the door a tiny bit, and suddenly feels unsure.",
+      "camera": {
+        "preset": "shake",
+        "startScale": 1.07,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 6184
+      },
+      "mood": "gloom",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "warning-cloud"
+      ],
+      "actors": [
+        {
+          "id": "meera_sad_38",
+          "sprite": "img/sprites/meera_sad.webp",
+          "x": 38,
+          "y": 90,
+          "scale": 0.82,
+          "motion": "shrink-sad"
+        }
+      ],
+      "words": [
+        {
+          "word": "bit",
+          "startMs": 2410,
+          "endMs": 3330,
+          "mode": "cvc",
+          "slot": "top-center",
+          "phonemes": [
+            "b",
+            "i",
+            "t"
+          ]
+        },
+        {
+          "word": "door",
+          "startMs": 1620,
+          "endMs": 2540,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "Door",
+          "startMs": 1620,
+          "endMs": 2540,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಬಾಗಿಲು",
+          "translit": "Baagilu"
+        }
+      ],
+      "hotspots": [],
+      "is_consequence": true
+    },
+    {
+      "id": "s15_bad2",
+      "title": "Amma Explains Gently",
+      "bg": "img/bg/door_living",
+      "alt": "Amma Explains Gently in Meera's kind manners story",
+      "audio_key": "kind_doorbell/s15_bad2",
+      "duration_ms": 4905,
+      "narration": "Amma walks over with a calm hug. Kids never open the door alone, sweetie.",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 6105
+      },
+      "mood": "cool-mist",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [],
+      "actors": [
+        {
+          "id": "amma_warm_36",
+          "sprite": "img/sprites/amma_warm.webp",
+          "x": 36,
+          "y": 90,
+          "scale": 0.94,
+          "motion": "enter-left"
+        },
+        {
+          "id": "meera_sad_60",
+          "sprite": "img/sprites/meera_sad.webp",
+          "x": 60,
+          "y": 90,
+          "scale": 0.8,
+          "motion": "shrink-sad",
+          "flip": true
+        }
+      ],
+      "words": [
+        {
+          "word": "hug",
+          "startMs": 1660,
+          "endMs": 2580,
+          "mode": "cvc",
+          "slot": "top-right",
+          "phonemes": [
+            "h",
+            "u",
+            "g"
+          ]
+        },
+        {
+          "word": "over",
+          "startMs": 700,
+          "endMs": 1620,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "with",
+          "startMs": 1660,
+          "endMs": 2580,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Mom",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಅಮ್ಮ",
+          "translit": "Amma"
+        },
+        {
+          "word": "Door",
+          "startMs": 3520,
+          "endMs": 4440,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಬಾಗಿಲು",
+          "translit": "Baagilu"
+        }
+      ],
+      "hotspots": [],
+      "is_consequence": true
+    },
+    {
+      "id": "s16_bad3",
+      "title": "Safety First",
+      "bg": "img/bg/door_living",
+      "alt": "Safety First in Meera's kind manners story",
+      "audio_key": "kind_doorbell/s16_bad3",
+      "duration_ms": 4393,
+      "narration": "Calling Mom or Dad first keeps you safe! Let us try that right now!",
+      "camera": {
+        "preset": "hold",
+        "startScale": 1.02,
+        "endScale": 1.03,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5593
+      },
+      "mood": "warm-gold",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [],
+      "actors": [
+        {
+          "id": "amma_warm_40",
+          "sprite": "img/sprites/amma_warm.webp",
+          "x": 40,
+          "y": 90,
+          "scale": 0.94,
+          "motion": "wave"
+        },
+        {
+          "id": "meera_happy_62",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 62,
+          "y": 90,
+          "scale": 0.8,
+          "motion": "breathe",
+          "flip": true
+        }
+      ],
+      "words": [
+        {
+          "word": "mom",
+          "startMs": 470,
+          "endMs": 1390,
+          "mode": "cvc",
+          "slot": "top-left",
+          "phonemes": [
+            "m",
+            "o",
+            "m"
+          ]
+        },
+        {
+          "word": "dad",
+          "startMs": 1430,
+          "endMs": 2350,
+          "mode": "cvc",
+          "slot": "top-center",
+          "phonemes": [
+            "d",
+            "a",
+            "d"
+          ]
+        },
+        {
+          "word": "mom",
+          "startMs": 470,
+          "endMs": 1390,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "dad",
+          "startMs": 1430,
+          "endMs": 2350,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "Mom",
+          "startMs": 470,
+          "endMs": 1390,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ಅಮ್ಮ",
+          "translit": "Amma"
+        },
+        {
+          "word": "Dad",
+          "startMs": 1430,
+          "endMs": 2350,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಅಪ್ಪ",
+          "translit": "Appa"
+        }
+      ],
+      "hotspots": [],
+      "next_scene_id": "s13",
+      "is_consequence": true
+    },
+    {
+      "id": "s17",
+      "title": "Smart and Safe",
+      "bg": "img/bg/door_living",
+      "alt": "Smart and Safe in Meera's kind manners story",
+      "audio_key": "kind_doorbell/s17",
+      "duration_ms": 4368,
+      "narration": "No! I must not open the door alone! says brave Meera.",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5568
+      },
+      "mood": "joy",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "sparkles"
+      ],
+      "actors": [
+        {
+          "id": "meera_sad_60",
+          "sprite": "img/sprites/meera_sad.webp",
+          "x": 60,
+          "y": 90,
+          "scale": 0.88,
+          "motion": "breathe",
+          "frames": [
+            {
+              "atMs": 700,
+              "sprite": "img/sprites/meera_walk.webp",
+              "x": 38,
+              "motion": "bounce",
+              "glow": "gold"
+            }
+          ]
+        }
+      ],
+      "words": [
+        {
+          "word": "not",
+          "startMs": 1090,
+          "endMs": 2010,
+          "mode": "cvc",
+          "slot": "top-center",
+          "phonemes": [
+            "n",
+            "o",
+            "t"
+          ]
+        },
+        {
+          "word": "open",
+          "startMs": 1400,
+          "endMs": 2320,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "door",
+          "startMs": 2360,
+          "endMs": 3280,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "Door",
+          "startMs": 2010,
+          "endMs": 2930,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ಬಾಗಿಲು",
+          "translit": "Baagilu"
+        },
+        {
+          "word": "Brave",
+          "startMs": 3420,
+          "endMs": 4340,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಧೈರ್ಯ",
+          "translit": "Dhairya"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s18",
+      "title": "Running to Call",
+      "bg": "img/bg/door_kitchen",
+      "alt": "Running to Call in Meera's kind manners story",
+      "audio_key": "kind_doorbell/s18",
+      "duration_ms": 6202,
+      "narration": "Amma! Appa! Come quick! Someone is at the door! calls Meera.",
+      "camera": {
+        "preset": "pan-left",
+        "startScale": 1.08,
+        "endScale": 1.08,
+        "startX": 2.5,
+        "startY": 0,
+        "endX": -2.5,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 7402
+      },
+      "mood": "warm-gold",
+      "transition": "wipe-right",
+      "atmosphere": "sunbreak_motes",
+      "effects": [],
+      "actors": [
+        {
+          "id": "meera_happy_26",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 26,
+          "y": 90,
+          "scale": 0.82,
+          "motion": "enter-left"
+        },
+        {
+          "id": "amma_warm_54",
+          "sprite": "img/sprites/amma_warm.webp",
+          "x": 54,
+          "y": 90,
+          "scale": 0.94,
+          "motion": "wave"
+        },
+        {
+          "id": "appa_warm_76",
+          "sprite": "img/sprites/appa_warm.webp",
+          "x": 76,
+          "y": 90,
+          "scale": 0.96,
+          "motion": "wave"
+        }
+      ],
+      "words": [
+        {
+          "word": "come",
+          "startMs": 1640,
+          "endMs": 2560,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "door",
+          "startMs": 4180,
+          "endMs": 5100,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "Mom",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ಅಮ್ಮ",
+          "translit": "Amma"
+        },
+        {
+          "word": "Dad",
+          "startMs": 1000,
+          "endMs": 1920,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಅಪ್ಪ",
+          "translit": "Appa"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s19",
+      "title": "So Proud",
+      "bg": "img/bg/door_kitchen",
+      "alt": "So Proud in Meera's kind manners story",
+      "audio_key": "kind_doorbell/s19",
+      "duration_ms": 4284,
+      "narration": "Good job, Meera! says Appa. Thank you for calling us first!",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5484
+      },
+      "mood": "joy",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "hearts"
+      ],
+      "actors": [
+        {
+          "id": "appa_warm_58",
+          "sprite": "img/sprites/appa_warm.webp",
+          "x": 58,
+          "y": 90,
+          "scale": 0.96,
+          "motion": "breathe"
+        },
+        {
+          "id": "meera_happy_34",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 34,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "hop"
+        }
+      ],
+      "words": [
+        {
+          "word": "job",
+          "startMs": 240,
+          "endMs": 1160,
+          "mode": "cvc",
+          "slot": "top-left",
+          "phonemes": [
+            "j",
+            "o",
+            "b"
+          ]
+        },
+        {
+          "word": "good",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "thank",
+          "startMs": 2380,
+          "endMs": 3300,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "Good",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಒಳ್ಳೆಯದು",
+          "translit": "Olleyadu"
+        },
+        {
+          "word": "Dad",
+          "startMs": 1690,
+          "endMs": 2610,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ಅಪ್ಪ",
+          "translit": "Appa"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s20",
+      "title": "Walking Together",
+      "bg": "img/bg/door_living",
+      "alt": "Walking Together in Meera's kind manners story",
+      "audio_key": "kind_doorbell/s20",
+      "duration_ms": 3451,
+      "narration": "Amma holds Meera's hand and they walk to the door together.",
+      "camera": {
+        "preset": "pan-right",
+        "startScale": 1.08,
+        "endScale": 1.08,
+        "startX": -2.5,
+        "startY": 0,
+        "endX": 2.5,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 4651
+      },
+      "mood": "normal",
+      "transition": "wipe-left",
+      "atmosphere": "sunbreak_motes",
+      "effects": [],
+      "actors": [
+        {
+          "id": "amma_warm_34",
+          "sprite": "img/sprites/amma_warm.webp",
+          "x": 34,
+          "y": 90,
+          "scale": 0.94,
+          "motion": "enter-left"
+        },
+        {
+          "id": "meera_happy_56",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 56,
+          "y": 90,
+          "scale": 0.8,
+          "motion": "enter-left",
+          "delayMs": 180
+        }
+      ],
+      "words": [
+        {
+          "word": "they",
+          "startMs": 1630,
+          "endMs": 2550,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "walk",
+          "startMs": 2590,
+          "endMs": 3451,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "Mom",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಅಮ್ಮ",
+          "translit": "Amma"
+        },
+        {
+          "word": "Hand",
+          "startMs": 1000,
+          "endMs": 1920,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ಕೈ",
+          "translit": "Kai"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s21",
+      "title": "Checking Safely",
+      "bg": "img/bg/door_living",
+      "alt": "Checking Safely in Meera's kind manners story",
+      "audio_key": "kind_doorbell/s21",
+      "duration_ms": 5141,
+      "narration": "Amma asks politely, Who is it, please? A delivery parcel! says Uncle.",
+      "camera": {
+        "preset": "hold",
+        "startScale": 1.02,
+        "endScale": 1.03,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 6341
+      },
+      "mood": "warm-gold",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [],
+      "actors": [
+        {
+          "id": "amma_warm_44",
+          "sprite": "img/sprites/amma_warm.webp",
+          "x": 44,
+          "y": 90,
+          "scale": 0.94,
+          "motion": "idle-bob"
+        },
+        {
+          "id": "meera_happy_26",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 26,
+          "y": 90,
+          "scale": 0.8,
+          "motion": "breathe"
+        }
+      ],
+      "words": [
+        {
+          "word": "who",
+          "startMs": 1320,
+          "endMs": 2240,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "please",
+          "startMs": 2280,
+          "endMs": 3200,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "Mom",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ಅಮ್ಮ",
+          "translit": "Amma"
+        },
+        {
+          "word": "Please",
+          "startMs": 2090,
+          "endMs": 3010,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ದಯವಿಟ್ಟು",
+          "translit": "Dayavittu"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s22",
+      "title": "Opening the Door",
+      "bg": "img/bg/door_open",
+      "alt": "Opening the Door in Meera's kind manners story",
+      "audio_key": "kind_doorbell/s22",
+      "duration_ms": 4385,
+      "narration": "Creak! Amma opens the wooden door wide into the bright sun.",
+      "camera": {
+        "preset": "zoom-out",
+        "startScale": 1.09,
+        "endScale": 1.02,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5585
+      },
+      "mood": "normal",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "sunbeams"
+      ],
+      "actors": [
+        {
+          "id": "amma_warm_26",
+          "sprite": "img/sprites/amma_warm.webp",
+          "x": 26,
+          "y": 90,
+          "scale": 0.94,
+          "motion": "idle-bob"
+        },
+        {
+          "id": "meera_happy_44",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 44,
+          "y": 90,
+          "scale": 0.78,
+          "motion": "idle-bob"
+        },
+        {
+          "id": "delivery_uncle_74",
+          "sprite": "img/sprites/delivery_uncle.webp",
+          "x": 74,
+          "y": 90,
+          "scale": 0.94,
+          "motion": "enter-right"
+        }
+      ],
+      "words": [
+        {
+          "word": "sun",
+          "startMs": 3910,
+          "endMs": 4385,
+          "mode": "cvc",
+          "slot": "top-left",
+          "phonemes": [
+            "s",
+            "u",
+            "n"
+          ]
+        },
+        {
+          "word": "door",
+          "startMs": 2300,
+          "endMs": 3220,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "into",
+          "startMs": 3260,
+          "endMs": 4180,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "Mom",
+          "startMs": 800,
+          "endMs": 1720,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಅಮ್ಮ",
+          "translit": "Amma"
+        },
+        {
+          "word": "Door",
+          "startMs": 2300,
+          "endMs": 3220,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ಬಾಗಿಲು",
+          "translit": "Baagilu"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s23",
+      "title": "A Warm Smile",
+      "bg": "img/bg/door_open",
+      "alt": "A Warm Smile in Meera's kind manners story",
+      "audio_key": "kind_doorbell/s23",
+      "duration_ms": 5379,
+      "narration": "The delivery uncle smiles warmly. Good morning! I have a box for you!",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 6579
+      },
+      "mood": "warm-gold",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [],
+      "actors": [
+        {
+          "id": "delivery_uncle_68",
+          "sprite": "img/sprites/delivery_uncle.webp",
+          "x": 68,
+          "y": 90,
+          "scale": 0.96,
+          "motion": "wave"
+        },
+        {
+          "id": "meera_happy_34",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 34,
+          "y": 90,
+          "scale": 0.82,
+          "motion": "idle-bob"
+        }
+      ],
+      "words": [
+        {
+          "word": "box",
+          "startMs": 4350,
+          "endMs": 5270,
+          "mode": "cvc",
+          "slot": "top-center",
+          "phonemes": [
+            "b",
+            "o",
+            "x"
+          ]
+        },
+        {
+          "word": "good",
+          "startMs": 2650,
+          "endMs": 3570,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "have",
+          "startMs": 3960,
+          "endMs": 4880,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "Smile",
+          "startMs": 1480,
+          "endMs": 2400,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ನಗು",
+          "translit": "Nagu"
+        },
+        {
+          "word": "Good",
+          "startMs": 2650,
+          "endMs": 3570,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಒಳ್ಳೆಯದು",
+          "translit": "Olleyadu"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s24",
+      "title": "He Worked Hard",
+      "bg": "img/bg/door_open",
+      "alt": "He Worked Hard in Meera's kind manners story",
+      "audio_key": "kind_doorbell/s24",
+      "duration_ms": 3757,
+      "narration": "He walked a long way in the hot sun to bring our box safe and sound.",
+      "camera": {
+        "preset": "hold",
+        "startScale": 1.02,
+        "endScale": 1.03,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 4957
+      },
+      "mood": "normal",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "sunbeams"
+      ],
+      "actors": [
+        {
+          "id": "delivery_uncle_54",
+          "sprite": "img/sprites/delivery_uncle.webp",
+          "x": 54,
+          "y": 90,
+          "scale": 0.98,
+          "motion": "breathe"
+        }
+      ],
+      "words": [
+        {
+          "word": "way",
+          "startMs": 840,
+          "endMs": 1760,
+          "mode": "cvc",
+          "slot": "top-right",
+          "phonemes": [
+            "w",
+            "a",
+            "y"
+          ]
+        },
+        {
+          "word": "hot",
+          "startMs": 1800,
+          "endMs": 2720,
+          "mode": "cvc",
+          "slot": "top-left",
+          "phonemes": [
+            "h",
+            "o",
+            "t"
+          ]
+        },
+        {
+          "word": "safe",
+          "startMs": 2860,
+          "endMs": 3757,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Sun",
+          "startMs": 1570,
+          "endMs": 2490,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಸೂರ್ಯ",
+          "translit": "Surya"
+        },
+        {
+          "word": "Box",
+          "startMs": 2530,
+          "endMs": 3450,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಪೆಟ್ಟಿಗೆ",
+          "translit": "Pettige"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s25",
+      "title": "Second Choice",
+      "bg": "img/bg/door_open",
+      "alt": "Second Choice in Meera's kind manners story",
+      "audio_key": "kind_doorbell/s25",
+      "duration_ms": 3728,
+      "narration": "Uncle hands over the parcel. What should Meera do next?",
+      "camera": {
+        "preset": "hold",
+        "startScale": 1.02,
+        "endScale": 1.03,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 4928
+      },
+      "mood": "warm-gold",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [],
+      "actors": [
+        {
+          "id": "meera_happy_34",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 34,
+          "y": 90,
+          "scale": 0.82,
+          "motion": "idle-bob"
+        },
+        {
+          "id": "delivery_uncle_68",
+          "sprite": "img/sprites/delivery_uncle.webp",
+          "x": 68,
+          "y": 90,
+          "scale": 0.94,
+          "motion": "idle-bob"
+        }
+      ],
+      "words": [
+        {
+          "word": "over",
+          "startMs": 760,
+          "endMs": 1680,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "what",
+          "startMs": 2060,
+          "endMs": 2980,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Hand",
+          "startMs": 370,
+          "endMs": 1310,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಕೈ",
+          "translit": "Kai"
+        },
+        {
+          "word": "Box",
+          "startMs": 1350,
+          "endMs": 2270,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಪೆಟ್ಟಿಗೆ",
+          "translit": "Pettige"
+        }
+      ],
+      "hotspots": [],
+      "choice_prompt": "How should Meera greet Delivery Uncle?",
+      "choices": [
+        {
+          "id": "grab_silent",
+          "label": "Grab box & say nothing",
+          "emoji": "😐",
+          "tone": "risk",
+          "nextSceneId": "s26_bad1"
+        },
+        {
+          "id": "say_thanks",
+          "label": "Say Namaskara & Thank you",
+          "emoji": "🙏",
+          "tone": "kind",
+          "nextSceneId": "s28"
+        }
+      ]
+    },
+    {
+      "id": "s26_bad1",
+      "title": "No Thank You",
+      "bg": "img/bg/door_open",
+      "alt": "No Thank You in Meera's kind manners story",
+      "audio_key": "kind_doorbell/s26_bad1",
+      "duration_ms": 4788,
+      "narration": "Oh! If we grab the box without a smile, Uncle feels a little sad.",
+      "camera": {
+        "preset": "zoom-out",
+        "startScale": 1.09,
+        "endScale": 1.02,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5988
+      },
+      "mood": "gloom",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "warning-cloud"
+      ],
+      "actors": [
+        {
+          "id": "meera_sad_30",
+          "sprite": "img/sprites/meera_sad.webp",
+          "x": 30,
+          "y": 90,
+          "scale": 0.78,
+          "motion": "exit-left"
+        },
+        {
+          "id": "delivery_uncle_68",
+          "sprite": "img/sprites/delivery_uncle.webp",
+          "x": 68,
+          "y": 90,
+          "scale": 0.9,
+          "motion": "shrink-sad"
+        }
+      ],
+      "words": [
+        {
+          "word": "box",
+          "startMs": 1400,
+          "endMs": 2320,
+          "mode": "cvc",
+          "slot": "top-center",
+          "phonemes": [
+            "b",
+            "o",
+            "x"
+          ]
+        },
+        {
+          "word": "sad",
+          "startMs": 4220,
+          "endMs": 4788,
+          "mode": "cvc",
+          "slot": "top-right",
+          "phonemes": [
+            "s",
+            "a",
+            "d"
+          ]
+        },
+        {
+          "word": "smile",
+          "startMs": 2340,
+          "endMs": 3260,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "little",
+          "startMs": 3870,
+          "endMs": 4788,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Box",
+          "startMs": 1400,
+          "endMs": 2320,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಪೆಟ್ಟಿಗೆ",
+          "translit": "Pettige"
+        },
+        {
+          "word": "Smile",
+          "startMs": 2360,
+          "endMs": 3280,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ನಗು",
+          "translit": "Nagu"
+        }
+      ],
+      "hotspots": [],
+      "is_consequence": true
+    },
+    {
+      "id": "s27_bad2",
+      "title": "Kind Words Matter",
+      "bg": "img/bg/door_living",
+      "alt": "Kind Words Matter in Meera's kind manners story",
+      "audio_key": "kind_doorbell/s27_bad2",
+      "duration_ms": 4607,
+      "narration": "A tiny thank you makes a helper's whole day bright! Let us try again!",
+      "camera": {
+        "preset": "hold",
+        "startScale": 1.02,
+        "endScale": 1.03,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5807
+      },
+      "mood": "cool-mist",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [],
+      "actors": [
+        {
+          "id": "meera_sad_50",
+          "sprite": "img/sprites/meera_sad.webp",
+          "x": 50,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "breathe"
+        }
+      ],
+      "words": [
+        {
+          "word": "day",
+          "startMs": 2450,
+          "endMs": 3370,
+          "mode": "cvc",
+          "slot": "top-right",
+          "phonemes": [
+            "d",
+            "a",
+            "y"
+          ]
+        },
+        {
+          "word": "let",
+          "startMs": 3410,
+          "endMs": 4330,
+          "mode": "cvc",
+          "slot": "top-left",
+          "phonemes": [
+            "l",
+            "e",
+            "t"
+          ]
+        },
+        {
+          "word": "thank",
+          "startMs": 500,
+          "endMs": 1420,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "you",
+          "startMs": 1460,
+          "endMs": 2380,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "Thank you",
+          "startMs": 500,
+          "endMs": 1420,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಧನ್ಯವಾದ",
+          "translit": "Dhanyavaada"
+        }
+      ],
+      "hotspots": [],
+      "next_scene_id": "s25",
+      "is_consequence": true
+    },
+    {
+      "id": "s28",
+      "title": "Namaskara Uncle",
+      "bg": "img/bg/door_open",
+      "alt": "Namaskara Uncle in Meera's kind manners story",
+      "audio_key": "kind_doorbell/s28",
+      "duration_ms": 5155,
+      "narration": "Meera puts her two little hands together. Namaskara, Uncle! she smiles.",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 6355
+      },
+      "mood": "joy",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "sparkles",
+        "petals"
+      ],
+      "actors": [
+        {
+          "id": "amma_warm_24",
+          "sprite": "img/sprites/amma_warm.webp",
+          "x": 24,
+          "y": 90,
+          "scale": 0.92,
+          "motion": "wave"
+        },
+        {
+          "id": "meera_happy_44",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 44,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "idle-bob",
+          "frames": [
+            {
+              "atMs": 900,
+              "sprite": "img/sprites/meera_namaste.webp",
+              "motion": "bounce",
+              "glow": "gold"
+            }
+          ]
+        },
+        {
+          "id": "delivery_uncle_74",
+          "sprite": "img/sprites/delivery_uncle.webp",
+          "x": 74,
+          "y": 90,
+          "scale": 0.94,
+          "motion": "idle-bob",
+          "frames": [
+            {
+              "atMs": 1300,
+              "sprite": "img/sprites/delivery_wave.webp",
+              "motion": "wave"
+            }
+          ]
+        }
+      ],
+      "words": [
+        {
+          "word": "little",
+          "startMs": 1100,
+          "endMs": 2020,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "together",
+          "startMs": 2060,
+          "endMs": 2980,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Little",
+          "startMs": 1100,
+          "endMs": 2020,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಚಿಕ್ಕದು",
+          "translit": "Chikkadu"
+        },
+        {
+          "word": "Hand",
+          "startMs": 2060,
+          "endMs": 2980,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಕೈ",
+          "translit": "Kai"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s29",
+      "title": "Amma Takes the Box",
+      "bg": "img/bg/door_open",
+      "alt": "Amma Takes the Box in Meera's kind manners story",
+      "audio_key": "kind_doorbell/s29",
+      "duration_ms": 4008,
+      "narration": "Amma gently takes the brown box with both hands and says thank you.",
+      "camera": {
+        "preset": "gentle-drift",
+        "startScale": 1.05,
+        "endScale": 1.09,
+        "startX": -1,
+        "startY": 0.5,
+        "endX": 1,
+        "endY": -0.5,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5208
+      },
+      "mood": "warm-gold",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [],
+      "actors": [
+        {
+          "id": "amma_warm_32",
+          "sprite": "img/sprites/amma_warm.webp",
+          "x": 32,
+          "y": 90,
+          "scale": 0.94,
+          "motion": "idle-bob"
+        },
+        {
+          "id": "prop_parcel_box_50",
+          "sprite": "img/sprites/prop_parcel_box.webp",
+          "x": 50,
+          "y": 91,
+          "scale": 0.34,
+          "motion": "bounce"
+        },
+        {
+          "id": "delivery_uncle_72",
+          "sprite": "img/sprites/delivery_uncle.webp",
+          "x": 72,
+          "y": 90,
+          "scale": 0.94,
+          "motion": "wave"
+        }
+      ],
+      "words": [
+        {
+          "word": "box",
+          "startMs": 1510,
+          "endMs": 2430,
+          "mode": "cvc",
+          "slot": "top-center",
+          "phonemes": [
+            "b",
+            "o",
+            "x"
+          ]
+        },
+        {
+          "word": "with",
+          "startMs": 1930,
+          "endMs": 2850,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "thank",
+          "startMs": 3250,
+          "endMs": 4008,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "Mom",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ಅಮ್ಮ",
+          "translit": "Amma"
+        },
+        {
+          "word": "Box",
+          "startMs": 1510,
+          "endMs": 2430,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಪೆಟ್ಟಿಗೆ",
+          "translit": "Pettige"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s30",
+      "title": "Dhanyavaada!",
+      "bg": "img/bg/door_open",
+      "alt": "Dhanyavaada! in Meera's kind manners story",
+      "audio_key": "kind_doorbell/s30",
+      "duration_ms": 5175,
+      "narration": "Thank you! Dhanyavaada, Uncle! says Meera with a huge bright smile!",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 6375
+      },
+      "mood": "joy",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "hearts",
+        "sparkles"
+      ],
+      "actors": [
+        {
+          "id": "meera_namaste_38",
+          "sprite": "img/sprites/meera_namaste.webp",
+          "x": 38,
+          "y": 90,
+          "scale": 0.88,
+          "motion": "hop",
+          "glow": "soft"
+        },
+        {
+          "id": "delivery_uncle_68",
+          "sprite": "img/sprites/delivery_uncle.webp",
+          "x": 68,
+          "y": 90,
+          "scale": 0.96,
+          "motion": "wave"
+        }
+      ],
+      "words": [
+        {
+          "word": "thank",
+          "startMs": 60,
+          "endMs": 980,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "you",
+          "startMs": 1020,
+          "endMs": 1940,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "Thank you",
+          "startMs": 60,
+          "endMs": 980,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ಧನ್ಯವಾದ",
+          "translit": "Dhanyavaada"
+        },
+        {
+          "word": "Smile",
+          "startMs": 4610,
+          "endMs": 5175,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ನಗು",
+          "translit": "Nagu"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s31",
+      "title": "Uncle Beams",
+      "bg": "img/bg/door_open",
+      "alt": "Uncle Beams in Meera's kind manners story",
+      "audio_key": "kind_doorbell/s31",
+      "duration_ms": 4571,
+      "narration": "What a polite and sweet girl! laughs Uncle. Thank you, little star!",
+      "camera": {
+        "preset": "hold",
+        "startScale": 1.02,
+        "endScale": 1.03,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5771
+      },
+      "mood": "warm-gold",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "hearts"
+      ],
+      "actors": [
+        {
+          "id": "delivery_uncle_54",
+          "sprite": "img/sprites/delivery_uncle.webp",
+          "x": 54,
+          "y": 90,
+          "scale": 0.98,
+          "motion": "bounce"
+        }
+      ],
+      "words": [
+        {
+          "word": "what",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "sweet",
+          "startMs": 1050,
+          "endMs": 1970,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Sweet",
+          "startMs": 1050,
+          "endMs": 1970,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಸಿಹಿ",
+          "translit": "Sihi"
+        },
+        {
+          "word": "Thank you",
+          "startMs": 2960,
+          "endMs": 3880,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಧನ್ಯವಾದ",
+          "translit": "Dhanyavaada"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s32",
+      "title": "A Cool Idea",
+      "bg": "img/bg/door_open",
+      "alt": "A Cool Idea in Meera's kind manners story",
+      "audio_key": "kind_doorbell/s32",
+      "duration_ms": 5109,
+      "narration": "It is so hot outside today! asks Meera. May we offer Uncle some water?",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 6309
+      },
+      "mood": "normal",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [],
+      "actors": [
+        {
+          "id": "amma_warm_34",
+          "sprite": "img/sprites/amma_warm.webp",
+          "x": 34,
+          "y": 90,
+          "scale": 0.94,
+          "motion": "wave"
+        },
+        {
+          "id": "meera_happy_58",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 58,
+          "y": 90,
+          "scale": 0.82,
+          "motion": "tilt",
+          "flip": true
+        }
+      ],
+      "words": [
+        {
+          "word": "hot",
+          "startMs": 600,
+          "endMs": 1520,
+          "mode": "cvc",
+          "slot": "top-center",
+          "phonemes": [
+            "h",
+            "o",
+            "t"
+          ]
+        },
+        {
+          "word": "may",
+          "startMs": 2920,
+          "endMs": 3840,
+          "mode": "cvc",
+          "slot": "top-right",
+          "phonemes": [
+            "m",
+            "a",
+            "y"
+          ]
+        },
+        {
+          "word": "water",
+          "startMs": 4410,
+          "endMs": 5109,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "Water",
+          "startMs": 4410,
+          "endMs": 5109,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ನೀರು",
+          "translit": "Neeru"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s33",
+      "title": "Yes, So Kind!",
+      "bg": "img/bg/door_kitchen",
+      "alt": "Yes, So Kind! in Meera's kind manners story",
+      "audio_key": "kind_doorbell/s33",
+      "duration_ms": 5004,
+      "narration": "Yes! Appa brings a cool sparkling glass of water on a shiny tray.",
+      "camera": {
+        "preset": "pan-right",
+        "startScale": 1.08,
+        "endScale": 1.08,
+        "startX": -2.5,
+        "startY": 0,
+        "endX": 2.5,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 6204
+      },
+      "mood": "warm-gold",
+      "transition": "wipe-right",
+      "atmosphere": "sunbreak_motes",
+      "effects": [],
+      "actors": [
+        {
+          "id": "appa_warm_44",
+          "sprite": "img/sprites/appa_warm.webp",
+          "x": 44,
+          "y": 90,
+          "scale": 0.96,
+          "motion": "enter-left"
+        },
+        {
+          "id": "prop_water_glass_64",
+          "sprite": "img/sprites/prop_water_glass.webp",
+          "x": 64,
+          "y": 90,
+          "scale": 0.34,
+          "motion": "bounce"
+        }
+      ],
+      "words": [
+        {
+          "word": "yes",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "cvc",
+          "slot": "top-right",
+          "phonemes": [
+            "y",
+            "e",
+            "s"
+          ]
+        },
+        {
+          "word": "water",
+          "startMs": 3330,
+          "endMs": 4290,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "Dad",
+          "startMs": 730,
+          "endMs": 1650,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ಅಪ್ಪ",
+          "translit": "Appa"
+        },
+        {
+          "word": "Glass",
+          "startMs": 2770,
+          "endMs": 3690,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಲೋಟ",
+          "translit": "Lota"
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "water",
+          "label": "Cool water",
+          "x": 64,
+          "y": 76,
+          "r": 9,
+          "reaction": "water_ripple",
+          "foley": "teacupClink"
+        }
+      ]
+    },
+    {
+      "id": "s34",
+      "title": "Helping Together",
+      "bg": "img/bg/door_open",
+      "alt": "Helping Together in Meera's kind manners story",
+      "audio_key": "kind_doorbell/s34",
+      "duration_ms": 4265,
+      "narration": "Together with Appa, Meera offers the cool water politely to Uncle.",
+      "camera": {
+        "preset": "zoom-out",
+        "startScale": 1.09,
+        "endScale": 1.02,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5465
+      },
+      "mood": "normal",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "sunbeams",
+        "sparkles"
+      ],
+      "actors": [
+        {
+          "id": "appa_warm_26",
+          "sprite": "img/sprites/appa_warm.webp",
+          "x": 26,
+          "y": 90,
+          "scale": 0.94,
+          "motion": "idle-bob"
+        },
+        {
+          "id": "meera_happy_44",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 44,
+          "y": 90,
+          "scale": 0.8,
+          "motion": "wave"
+        },
+        {
+          "id": "prop_water_glass_56",
+          "sprite": "img/sprites/prop_water_glass.webp",
+          "x": 56,
+          "y": 90,
+          "scale": 0.28,
+          "motion": "glow-pulse"
+        },
+        {
+          "id": "delivery_uncle_74",
+          "sprite": "img/sprites/delivery_uncle.webp",
+          "x": 74,
+          "y": 90,
+          "scale": 0.94,
+          "motion": "idle-bob"
+        }
+      ],
+      "words": [
+        {
+          "word": "together",
+          "startMs": 40,
+          "endMs": 1060,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "with",
+          "startMs": 1100,
+          "endMs": 2020,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Dad",
+          "startMs": 740,
+          "endMs": 1660,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಅಪ್ಪ",
+          "translit": "Appa"
+        },
+        {
+          "word": "Water",
+          "startMs": 2530,
+          "endMs": 3450,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ನೀರು",
+          "translit": "Neeru"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s35",
+      "title": "Please Have Water",
+      "bg": "img/bg/door_open",
+      "alt": "Please Have Water in Meera's kind manners story",
+      "audio_key": "kind_doorbell/s35",
+      "duration_ms": 3332,
+      "narration": "Please have some cool water, Uncle! says Meera softly.",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 4532
+      },
+      "mood": "joy",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "hearts"
+      ],
+      "actors": [
+        {
+          "id": "meera_namaste_38",
+          "sprite": "img/sprites/meera_namaste.webp",
+          "x": 38,
+          "y": 90,
+          "scale": 0.86,
+          "motion": "idle-bob"
+        },
+        {
+          "id": "prop_water_glass_56",
+          "sprite": "img/sprites/prop_water_glass.webp",
+          "x": 56,
+          "y": 90,
+          "scale": 0.32,
+          "motion": "glow-pulse"
+        },
+        {
+          "id": "delivery_uncle_72",
+          "sprite": "img/sprites/delivery_uncle.webp",
+          "x": 72,
+          "y": 90,
+          "scale": 0.94,
+          "motion": "wave"
+        }
+      ],
+      "words": [
+        {
+          "word": "please",
+          "startMs": 50,
+          "endMs": 970,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "have",
+          "startMs": 1010,
+          "endMs": 1930,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "Please",
+          "startMs": 50,
+          "endMs": 970,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ದಯವಿಟ್ಟು",
+          "translit": "Dayavittu"
+        },
+        {
+          "word": "Water",
+          "startMs": 1010,
+          "endMs": 1930,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ನೀರು",
+          "translit": "Neeru"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s36",
+      "title": "Refreshing Sip",
+      "bg": "img/bg/door_open",
+      "alt": "Refreshing Sip in Meera's kind manners story",
+      "audio_key": "kind_doorbell/s36",
+      "duration_ms": 5494,
+      "narration": "Sip, sip! Oh, that water is so cool and fresh! Dhanyavaada!",
+      "camera": {
+        "preset": "hold",
+        "startScale": 1.02,
+        "endScale": 1.03,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 6694
+      },
+      "mood": "warm-gold",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "sparkles"
+      ],
+      "actors": [
+        {
+          "id": "delivery_uncle_54",
+          "sprite": "img/sprites/delivery_uncle.webp",
+          "x": 54,
+          "y": 90,
+          "scale": 0.98,
+          "motion": "breathe"
+        }
+      ],
+      "words": [
+        {
+          "word": "sip",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "cvc",
+          "slot": "top-right",
+          "phonemes": [
+            "s",
+            "i",
+            "p"
+          ]
+        },
+        {
+          "word": "that",
+          "startMs": 1580,
+          "endMs": 2500,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "water",
+          "startMs": 2540,
+          "endMs": 3460,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Water",
+          "startMs": 1800,
+          "endMs": 2890,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ನೀರು",
+          "translit": "Neeru"
+        },
+        {
+          "word": "Thank you",
+          "startMs": 4210,
+          "endMs": 5494,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಧನ್ಯವಾದ",
+          "translit": "Dhanyavaada"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s37",
+      "title": "Waving Goodbye",
+      "bg": "img/bg/door_open",
+      "alt": "Waving Goodbye in Meera's kind manners story",
+      "audio_key": "kind_doorbell/s37",
+      "duration_ms": 4103,
+      "narration": "Have a safe and happy day! wave Amma, Appa, and Meera together.",
+      "camera": {
+        "preset": "zoom-out",
+        "startScale": 1.09,
+        "endScale": 1.02,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5303
+      },
+      "mood": "normal",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "petals"
+      ],
+      "actors": [
+        {
+          "id": "amma_warm_24",
+          "sprite": "img/sprites/amma_warm.webp",
+          "x": 24,
+          "y": 90,
+          "scale": 0.92,
+          "motion": "wave"
+        },
+        {
+          "id": "meera_happy_42",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 42,
+          "y": 90,
+          "scale": 0.8,
+          "motion": "wave"
+        },
+        {
+          "id": "delivery_wave_74",
+          "sprite": "img/sprites/delivery_wave.webp",
+          "x": 74,
+          "y": 90,
+          "scale": 0.92,
+          "motion": "exit-right"
+        }
+      ],
+      "words": [
+        {
+          "word": "day",
+          "startMs": 1220,
+          "endMs": 2140,
+          "mode": "cvc",
+          "slot": "top-left",
+          "phonemes": [
+            "d",
+            "a",
+            "y"
+          ]
+        },
+        {
+          "word": "have",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "safe",
+          "startMs": 1000,
+          "endMs": 1920,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "Safe",
+          "startMs": 330,
+          "endMs": 1250,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಸುರಕ್ಷಿತ",
+          "translit": "Surakshita"
+        },
+        {
+          "word": "Happy",
+          "startMs": 1290,
+          "endMs": 2210,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ಸಂತೋಷ",
+          "translit": "Santosha"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s38",
+      "title": "Happy Helper",
+      "bg": "img/bg/door_porch",
+      "alt": "Happy Helper in Meera's kind manners story",
+      "audio_key": "kind_doorbell/s38",
+      "duration_ms": 3570,
+      "narration": "Uncle walks down the sunny path with a huge smile in his heart!",
+      "camera": {
+        "preset": "pan-right",
+        "startScale": 1.08,
+        "endScale": 1.08,
+        "startX": -2.5,
+        "startY": 0,
+        "endX": 2.5,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 4770
+      },
+      "mood": "joy",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "sunbeams",
+        "hearts"
+      ],
+      "actors": [
+        {
+          "id": "delivery_uncle_62",
+          "sprite": "img/sprites/delivery_uncle.webp",
+          "x": 62,
+          "y": 90,
+          "scale": 0.92,
+          "motion": "exit-right"
+        }
+      ],
+      "words": [
+        {
+          "word": "with",
+          "startMs": 1750,
+          "endMs": 2670,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "smile",
+          "startMs": 2710,
+          "endMs": 3570,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "Sun",
+          "startMs": 1110,
+          "endMs": 2030,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಸೂರ್ಯ",
+          "translit": "Surya"
+        },
+        {
+          "word": "Smile",
+          "startMs": 2390,
+          "endMs": 3310,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ನಗು",
+          "translit": "Nagu"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s39",
+      "title": "Closing the Door",
+      "bg": "img/bg/door_living",
+      "alt": "Closing the Door in Meera's kind manners story",
+      "audio_key": "kind_doorbell/s39",
+      "duration_ms": 4782,
+      "narration": "Click! Amma closes and locks the front door to keep everyone safe.",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5982
+      },
+      "mood": "normal",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [],
+      "actors": [
+        {
+          "id": "amma_warm_36",
+          "sprite": "img/sprites/amma_warm.webp",
+          "x": 36,
+          "y": 90,
+          "scale": 0.94,
+          "motion": "idle-bob"
+        },
+        {
+          "id": "meera_happy_58",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 58,
+          "y": 90,
+          "scale": 0.82,
+          "motion": "hop",
+          "flip": true
+        },
+        {
+          "id": "prop_parcel_box_72",
+          "sprite": "img/sprites/prop_parcel_box.webp",
+          "x": 72,
+          "y": 91,
+          "scale": 0.34,
+          "motion": "idle-bob"
+        }
+      ],
+      "words": [
+        {
+          "word": "door",
+          "startMs": 2770,
+          "endMs": 3690,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "keep",
+          "startMs": 3730,
+          "endMs": 4650,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "Mom",
+          "startMs": 750,
+          "endMs": 1670,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ಅಮ್ಮ",
+          "translit": "Amma"
+        },
+        {
+          "word": "Door",
+          "startMs": 2770,
+          "endMs": 3690,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಬಾಗಿಲು",
+          "translit": "Baagilu"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s40",
+      "title": "What Is Inside?",
+      "bg": "img/bg/door_living",
+      "alt": "What Is Inside? in Meera's kind manners story",
+      "audio_key": "kind_doorbell/s40",
+      "duration_ms": 4422,
+      "narration": "Now let us see! Appa sets the brown box safely on the floor.",
+      "camera": {
+        "preset": "gentle-drift",
+        "startScale": 1.05,
+        "endScale": 1.09,
+        "startX": -1,
+        "startY": 0.5,
+        "endX": 1,
+        "endY": -0.5,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5622
+      },
+      "mood": "warm-gold",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "sparkles"
+      ],
+      "actors": [
+        {
+          "id": "appa_warm_30",
+          "sprite": "img/sprites/appa_warm.webp",
+          "x": 30,
+          "y": 90,
+          "scale": 0.94,
+          "motion": "idle-bob"
+        },
+        {
+          "id": "prop_parcel_box_54",
+          "sprite": "img/sprites/prop_parcel_box.webp",
+          "x": 54,
+          "y": 91,
+          "scale": 0.42,
+          "motion": "bounce"
+        },
+        {
+          "id": "meera_happy_74",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 74,
+          "y": 90,
+          "scale": 0.82,
+          "motion": "hop",
+          "flip": true
+        }
+      ],
+      "words": [
+        {
+          "word": "let",
+          "startMs": 240,
+          "endMs": 1160,
+          "mode": "cvc",
+          "slot": "top-left",
+          "phonemes": [
+            "l",
+            "e",
+            "t"
+          ]
+        },
+        {
+          "word": "box",
+          "startMs": 2600,
+          "endMs": 3520,
+          "mode": "cvc",
+          "slot": "top-center",
+          "phonemes": [
+            "b",
+            "o",
+            "x"
+          ]
+        },
+        {
+          "word": "see",
+          "startMs": 770,
+          "endMs": 1690,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "Dad",
+          "startMs": 1290,
+          "endMs": 2210,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಅಪ್ಪ",
+          "translit": "Appa"
+        },
+        {
+          "word": "Box",
+          "startMs": 2600,
+          "endMs": 3520,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ಪೆಟ್ಟಿಗೆ",
+          "translit": "Pettige"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s41",
+      "title": "Wait Politely",
+      "bg": "img/bg/door_living",
+      "alt": "Wait Politely in Meera's kind manners story",
+      "audio_key": "kind_doorbell/s41",
+      "duration_ms": 4390,
+      "narration": "Meera waits calmly while Appa opens the tape. No grabbing!",
+      "camera": {
+        "preset": "hold",
+        "startScale": 1.02,
+        "endScale": 1.03,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5590
+      },
+      "mood": "normal",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [],
+      "actors": [
+        {
+          "id": "appa_warm_34",
+          "sprite": "img/sprites/appa_warm.webp",
+          "x": 34,
+          "y": 90,
+          "scale": 0.94,
+          "motion": "breathe"
+        },
+        {
+          "id": "prop_parcel_box_54",
+          "sprite": "img/sprites/prop_parcel_box.webp",
+          "x": 54,
+          "y": 91,
+          "scale": 0.42,
+          "motion": "idle-bob"
+        },
+        {
+          "id": "meera_namaste_74",
+          "sprite": "img/sprites/meera_namaste.webp",
+          "x": 74,
+          "y": 90,
+          "scale": 0.82,
+          "motion": "idle-bob",
+          "flip": true
+        }
+      ],
+      "words": [
+        {
+          "word": "the",
+          "startMs": 2570,
+          "endMs": 3490,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Dad",
+          "startMs": 1610,
+          "endMs": 2550,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಅಪ್ಪ",
+          "translit": "Appa"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s42",
+      "title": "Surprise!",
+      "bg": "img/bg/door_living",
+      "alt": "Surprise! in Meera's kind manners story",
+      "audio_key": "kind_doorbell/s42",
+      "duration_ms": 5637,
+      "narration": "Pop! Look! It is a bright basket of sweet golden mangoes and a book!",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 6837
+      },
+      "mood": "joy",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "confetti",
+        "sparkles"
+      ],
+      "actors": [
+        {
+          "id": "prop_mango_basket_50",
+          "sprite": "img/sprites/prop_mango_basket.webp",
+          "x": 50,
+          "y": 91,
+          "scale": 0.48,
+          "motion": "bounce",
+          "glow": "gold"
+        },
+        {
+          "id": "meera_happy_26",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 26,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "hop"
+        },
+        {
+          "id": "amma_warm_76",
+          "sprite": "img/sprites/amma_warm.webp",
+          "x": 76,
+          "y": 90,
+          "scale": 0.92,
+          "motion": "wave",
+          "flip": true
+        }
+      ],
+      "words": [
+        {
+          "word": "pop",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "cvc",
+          "slot": "top-right",
+          "phonemes": [
+            "p",
+            "o",
+            "p"
+          ]
+        },
+        {
+          "word": "look",
+          "startMs": 760,
+          "endMs": 1680,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "bright",
+          "startMs": 2030,
+          "endMs": 2950,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Sweet",
+          "startMs": 3230,
+          "endMs": 4150,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಸಿಹಿ",
+          "translit": "Sihi"
+        },
+        {
+          "word": "Gold",
+          "startMs": 4190,
+          "endMs": 5110,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಚಿನ್ನ",
+          "translit": "Chinna"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s43",
+      "title": "From Grandma",
+      "bg": "img/bg/door_living",
+      "alt": "From Grandma in Meera's kind manners story",
+      "audio_key": "kind_doorbell/s43",
+      "duration_ms": 3951,
+      "narration": "A gift from Grandma and Grandpa! How sweet and lovely!",
+      "camera": {
+        "preset": "zoom-out",
+        "startScale": 1.09,
+        "endScale": 1.02,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5151
+      },
+      "mood": "warm-gold",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "hearts"
+      ],
+      "actors": [
+        {
+          "id": "amma_warm_30",
+          "sprite": "img/sprites/amma_warm.webp",
+          "x": 30,
+          "y": 90,
+          "scale": 0.94,
+          "motion": "wave"
+        },
+        {
+          "id": "meera_happy_50",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 50,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "hop"
+        },
+        {
+          "id": "appa_warm_72",
+          "sprite": "img/sprites/appa_warm.webp",
+          "x": 72,
+          "y": 90,
+          "scale": 0.96,
+          "motion": "wave"
+        }
+      ],
+      "words": [
+        {
+          "word": "from",
+          "startMs": 510,
+          "endMs": 1430,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "sweet",
+          "startMs": 2620,
+          "endMs": 3540,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Gift",
+          "startMs": 90,
+          "endMs": 1010,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಉಡುಗೊರೆ",
+          "translit": "Udugore"
+        },
+        {
+          "word": "Sweet",
+          "startMs": 2620,
+          "endMs": 3540,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಸಿಹಿ",
+          "translit": "Sihi"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s44",
+      "title": "Putting Away the Box",
+      "bg": "img/bg/door_living",
+      "alt": "Putting Away the Box in Meera's kind manners story",
+      "audio_key": "kind_doorbell/s44",
+      "duration_ms": 3997,
+      "narration": "Meera folds the little empty box neatly and puts it by the shelf.",
+      "camera": {
+        "preset": "pan-left",
+        "startScale": 1.08,
+        "endScale": 1.08,
+        "startX": 2.5,
+        "startY": 0,
+        "endX": -2.5,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5197
+      },
+      "mood": "normal",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [],
+      "actors": [
+        {
+          "id": "meera_happy_42",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 42,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "idle-bob"
+        },
+        {
+          "id": "prop_parcel_box_62",
+          "sprite": "img/sprites/prop_parcel_box.webp",
+          "x": 62,
+          "y": 92,
+          "scale": 0.34,
+          "motion": "idle-bob"
+        }
+      ],
+      "words": [
+        {
+          "word": "box",
+          "startMs": 1630,
+          "endMs": 2550,
+          "mode": "cvc",
+          "slot": "top-center",
+          "phonemes": [
+            "b",
+            "o",
+            "x"
+          ]
+        },
+        {
+          "word": "little",
+          "startMs": 890,
+          "endMs": 1810,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "Little",
+          "startMs": 890,
+          "endMs": 1810,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಚಿಕ್ಕದು",
+          "translit": "Chikkadu"
+        },
+        {
+          "word": "Box",
+          "startMs": 1850,
+          "endMs": 2770,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ಪೆಟ್ಟಿಗೆ",
+          "translit": "Pettige"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s45",
+      "title": "Tidy Home",
+      "bg": "img/bg/door_living",
+      "alt": "Tidy Home in Meera's kind manners story",
+      "audio_key": "kind_doorbell/s45",
+      "duration_ms": 4088,
+      "narration": "Putting things away helps Amma and Appa keep our home clean and neat!",
+      "camera": {
+        "preset": "gentle-drift",
+        "startScale": 1.05,
+        "endScale": 1.09,
+        "startX": -1,
+        "startY": 0.5,
+        "endX": 1,
+        "endY": -0.5,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5288
+      },
+      "mood": "normal",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "sparkles"
+      ],
+      "actors": [
+        {
+          "id": "meera_happy_38",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 38,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "wave"
+        },
+        {
+          "id": "amma_warm_64",
+          "sprite": "img/sprites/amma_warm.webp",
+          "x": 64,
+          "y": 90,
+          "scale": 0.94,
+          "motion": "wave",
+          "flip": true
+        }
+      ],
+      "words": [
+        {
+          "word": "away",
+          "startMs": 870,
+          "endMs": 1790,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "keep",
+          "startMs": 2410,
+          "endMs": 3330,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "Mom",
+          "startMs": 1460,
+          "endMs": 2380,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ಅಮ್ಮ",
+          "translit": "Amma"
+        },
+        {
+          "word": "Dad",
+          "startMs": 2420,
+          "endMs": 3340,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಅಪ್ಪ",
+          "translit": "Appa"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s46",
+      "title": "Wash Little Hands",
+      "bg": "img/bg/door_kitchen",
+      "alt": "Wash Little Hands in Meera's kind manners story",
+      "audio_key": "kind_doorbell/s46",
+      "duration_ms": 3872,
+      "narration": "Before eating sweet fruit, Meera washes her hands with clean water.",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5072
+      },
+      "mood": "normal",
+      "transition": "wipe-left",
+      "atmosphere": "sunbreak_motes",
+      "effects": [],
+      "actors": [
+        {
+          "id": "meera_happy_42",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 42,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "hop"
+        },
+        {
+          "id": "prop_water_glass_64",
+          "sprite": "img/sprites/prop_water_glass.webp",
+          "x": 64,
+          "y": 91,
+          "scale": 0.32,
+          "motion": "idle-bob"
+        }
+      ],
+      "words": [
+        {
+          "word": "sweet",
+          "startMs": 740,
+          "endMs": 1660,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "with",
+          "startMs": 2750,
+          "endMs": 3670,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Sweet",
+          "startMs": 740,
+          "endMs": 1660,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಸಿಹಿ",
+          "translit": "Sihi"
+        },
+        {
+          "word": "Fruit",
+          "startMs": 1700,
+          "endMs": 2620,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಹಣ್ಣು",
+          "translit": "Hannu"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s47",
+      "title": "Sharing Together",
+      "bg": "img/bg/door_kitchen",
+      "alt": "Sharing Together in Meera's kind manners story",
+      "audio_key": "kind_doorbell/s47",
+      "duration_ms": 5071,
+      "narration": "Here is one for Amma, one for Appa, and one for me! Sharing is fun!",
+      "camera": {
+        "preset": "zoom-out",
+        "startScale": 1.09,
+        "endScale": 1.02,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 6271
+      },
+      "mood": "warm-gold",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "hearts"
+      ],
+      "actors": [
+        {
+          "id": "amma_warm_24",
+          "sprite": "img/sprites/amma_warm.webp",
+          "x": 24,
+          "y": 90,
+          "scale": 0.92,
+          "motion": "idle-bob"
+        },
+        {
+          "id": "meera_happy_48",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 48,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "hop"
+        },
+        {
+          "id": "appa_warm_72",
+          "sprite": "img/sprites/appa_warm.webp",
+          "x": 72,
+          "y": 90,
+          "scale": 0.94,
+          "motion": "wave"
+        },
+        {
+          "id": "prop_mango_basket_84",
+          "sprite": "img/sprites/prop_mango_basket.webp",
+          "x": 84,
+          "y": 92,
+          "scale": 0.34,
+          "motion": "bounce"
+        }
+      ],
+      "words": [
+        {
+          "word": "fun",
+          "startMs": 4560,
+          "endMs": 5071,
+          "mode": "cvc",
+          "slot": "top-center",
+          "phonemes": [
+            "f",
+            "u",
+            "n"
+          ]
+        },
+        {
+          "word": "here",
+          "startMs": 50,
+          "endMs": 970,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "Mom",
+          "startMs": 1110,
+          "endMs": 2030,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಅಮ್ಮ",
+          "translit": "Amma"
+        },
+        {
+          "word": "Dad",
+          "startMs": 2160,
+          "endMs": 3080,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ಅಪ್ಪ",
+          "translit": "Appa"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s48",
+      "title": "Rule One: Safety",
+      "bg": "img/bg/door_living",
+      "alt": "Rule One: Safety in Meera's kind manners story",
+      "audio_key": "kind_doorbell/s48",
+      "duration_ms": 5971,
+      "narration": "Let us remember! Never open the door alone. Always call Amma or Appa!",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 7171
+      },
+      "mood": "warm-gold",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "sunbeams"
+      ],
+      "actors": [
+        {
+          "id": "meera_happy_38",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 38,
+          "y": 90,
+          "scale": 0.86,
+          "motion": "wave"
+        },
+        {
+          "id": "amma_warm_64",
+          "sprite": "img/sprites/amma_warm.webp",
+          "x": 64,
+          "y": 90,
+          "scale": 0.94,
+          "motion": "wave",
+          "flip": true
+        }
+      ],
+      "words": [
+        {
+          "word": "let",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "cvc",
+          "slot": "top-right",
+          "phonemes": [
+            "l",
+            "e",
+            "t"
+          ]
+        },
+        {
+          "word": "open",
+          "startMs": 2310,
+          "endMs": 3230,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "door",
+          "startMs": 3270,
+          "endMs": 4190,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Door",
+          "startMs": 2770,
+          "endMs": 3690,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಬಾಗಿಲು",
+          "translit": "Baagilu"
+        },
+        {
+          "word": "Mom",
+          "startMs": 4720,
+          "endMs": 5640,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಅಮ್ಮ",
+          "translit": "Amma"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s49",
+      "title": "Rule Two: Greet",
+      "bg": "img/bg/door_living",
+      "alt": "Rule Two: Greet in Meera's kind manners story",
+      "audio_key": "kind_doorbell/s49",
+      "duration_ms": 5033,
+      "narration": "Say hello or Namaskara with a warm smile when a helper comes with parents.",
+      "camera": {
+        "preset": "hold",
+        "startScale": 1.02,
+        "endScale": 1.03,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 6233
+      },
+      "mood": "joy",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "sparkles"
+      ],
+      "actors": [
+        {
+          "id": "meera_namaste_50",
+          "sprite": "img/sprites/meera_namaste.webp",
+          "x": 50,
+          "y": 90,
+          "scale": 0.94,
+          "motion": "bounce",
+          "glow": "gold"
+        }
+      ],
+      "words": [
+        {
+          "word": "say",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "cvc",
+          "slot": "top-left",
+          "phonemes": [
+            "s",
+            "a",
+            "y"
+          ]
+        },
+        {
+          "word": "say",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "hello",
+          "startMs": 1000,
+          "endMs": 1920,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "Hello",
+          "startMs": 240,
+          "endMs": 1160,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ನಮಸ್ಕಾರ",
+          "translit": "Namaskara"
+        },
+        {
+          "word": "Warm",
+          "startMs": 2110,
+          "endMs": 3030,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ಬೆಚ್ಚಗಿನ",
+          "translit": "Bechchagina"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s50",
+      "title": "Rule Three: Thank You",
+      "bg": "img/bg/door_living",
+      "alt": "Rule Three: Thank You in Meera's kind manners story",
+      "audio_key": "kind_doorbell/s50",
+      "duration_ms": 4433,
+      "narration": "Always say thank you, Dhanyavaada, and share kindness whenever you can!",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5633
+      },
+      "mood": "joy",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "hearts",
+        "petals"
+      ],
+      "actors": [
+        {
+          "id": "meera_namaste_50",
+          "sprite": "img/sprites/meera_namaste.webp",
+          "x": 50,
+          "y": 90,
+          "scale": 0.94,
+          "motion": "hop"
+        }
+      ],
+      "words": [
+        {
+          "word": "say",
+          "startMs": 380,
+          "endMs": 1300,
+          "mode": "cvc",
+          "slot": "top-center",
+          "phonemes": [
+            "s",
+            "a",
+            "y"
+          ]
+        },
+        {
+          "word": "can",
+          "startMs": 3930,
+          "endMs": 4433,
+          "mode": "cvc",
+          "slot": "top-right",
+          "phonemes": [
+            "c",
+            "a",
+            "n"
+          ]
+        },
+        {
+          "word": "always",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "say",
+          "startMs": 1000,
+          "endMs": 1920,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Thank you",
+          "startMs": 520,
+          "endMs": 1440,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಧನ್ಯವಾದ",
+          "translit": "Dhanyavaada"
+        },
+        {
+          "word": "Share",
+          "startMs": 2450,
+          "endMs": 3370,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಹಂಚು",
+          "translit": "Hanchu"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s51",
+      "title": "Family Hug",
+      "bg": "img/bg/door_living",
+      "alt": "Family Hug in Meera's kind manners story",
+      "audio_key": "kind_doorbell/s51",
+      "duration_ms": 4998,
+      "narration": "Amma and Appa give Meera a big warm hug. You are our kind little star!",
+      "camera": {
+        "preset": "zoom-out",
+        "startScale": 1.09,
+        "endScale": 1.02,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 6198
+      },
+      "mood": "warm-gold",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "hearts",
+        "sparkles"
+      ],
+      "actors": [
+        {
+          "id": "amma_warm_32",
+          "sprite": "img/sprites/amma_warm.webp",
+          "x": 32,
+          "y": 90,
+          "scale": 0.94,
+          "motion": "idle-bob"
+        },
+        {
+          "id": "meera_happy_50",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 50,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "hop"
+        },
+        {
+          "id": "appa_warm_68",
+          "sprite": "img/sprites/appa_warm.webp",
+          "x": 68,
+          "y": 90,
+          "scale": 0.96,
+          "motion": "idle-bob"
+        }
+      ],
+      "words": [
+        {
+          "word": "big",
+          "startMs": 1840,
+          "endMs": 2760,
+          "mode": "cvc",
+          "slot": "top-right",
+          "phonemes": [
+            "b",
+            "i",
+            "g"
+          ]
+        },
+        {
+          "word": "hug",
+          "startMs": 2800,
+          "endMs": 3720,
+          "mode": "cvc",
+          "slot": "top-left",
+          "phonemes": [
+            "h",
+            "u",
+            "g"
+          ]
+        },
+        {
+          "word": "give",
+          "startMs": 950,
+          "endMs": 1870,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "warm",
+          "startMs": 2020,
+          "endMs": 2940,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "Mom",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಅಮ್ಮ",
+          "translit": "Amma"
+        },
+        {
+          "word": "Dad",
+          "startMs": 1000,
+          "endMs": 1920,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ಅಪ್ಪ",
+          "translit": "Appa"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s52",
+      "title": "Good Job!",
+      "bg": "img/bg/door_living",
+      "alt": "Good Job! in Meera's kind manners story",
+      "audio_key": "kind_doorbell/s52",
+      "duration_ms": 5521,
+      "narration": "Thank you for playing! Dhanyavaada! Keep being safe and kind at home!",
+      "camera": {
+        "preset": "zoom-out",
+        "startScale": 1.09,
+        "endScale": 1.02,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 6721
+      },
+      "mood": "joy",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "confetti",
+        "sparkles",
+        "sunbeams"
+      ],
+      "actors": [
+        {
+          "id": "amma_warm_28",
+          "sprite": "img/sprites/amma_warm.webp",
+          "x": 28,
+          "y": 90,
+          "scale": 0.94,
+          "motion": "wave"
+        },
+        {
+          "id": "meera_namaste_50",
+          "sprite": "img/sprites/meera_namaste.webp",
+          "x": 50,
+          "y": 90,
+          "scale": 0.88,
+          "motion": "bounce",
+          "glow": "gold"
+        },
+        {
+          "id": "appa_warm_72",
+          "sprite": "img/sprites/appa_warm.webp",
+          "x": 72,
+          "y": 90,
+          "scale": 0.96,
+          "motion": "wave"
+        }
+      ],
+      "words": [
+        {
+          "word": "thank",
+          "startMs": 60,
+          "endMs": 980,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "you",
+          "startMs": 1020,
+          "endMs": 1940,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Thank you",
+          "startMs": 60,
+          "endMs": 980,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಧನ್ಯವಾದ",
+          "translit": "Dhanyavaada"
+        },
+        {
+          "word": "Safe",
+          "startMs": 3920,
+          "endMs": 4840,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಸುರಕ್ಷಿತ",
+          "translit": "Surakshita"
+        }
+      ],
+      "hotspots": []
+    }
+  ]
+}

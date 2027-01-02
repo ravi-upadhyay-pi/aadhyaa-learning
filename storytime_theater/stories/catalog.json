@@ -1,50 +1,54 @@
 {
-  "schema_version": 3,
+  "schema_version": 4,
   "host_welcome_key": "host/welcome",
   "stories": [
+    {
+      "id": "ram_hanuman",
+      "title": "Ram & Hanuman: The Golden Arrow",
+      "art_style": "mithila_gold",
+      "art_style_label": "Mithila Gold",
+      "duration_label": "4 min",
+      "scene_count": 52,
+      "cover_image": "img/covers/ram_hanuman_800w.webp",
+      "cover_base": "img/covers/ram_hanuman",
+      "theme_accent": "#d97706",
+      "ribbon_tint": "#1b140d"
+    },
+    {
+      "id": "kind_doorbell",
+      "title": "Knock, Knock! Kind Manners",
+      "art_style": "home_gouache",
+      "art_style_label": "Home Gouache",
+      "duration_label": "4 min",
+      "scene_count": 52,
+      "cover_image": "img/covers/kind_doorbell_800w.webp",
+      "cover_base": "img/covers/kind_doorbell",
+      "theme_accent": "#0d9488",
+      "ribbon_tint": "#102026"
+    },
+    {
+      "id": "good_friends",
+      "title": "The Sunny Park",
+      "art_style": "park_gouache",
+      "art_style_label": "Park Gouache",
+      "duration_label": "4 min",
+      "scene_count": 52,
+      "cover_image": "img/covers/good_friends_800w.webp",
+      "cover_base": "img/covers/good_friends",
+      "theme_accent": "#e11d48",
+      "ribbon_tint": "#1b1c14"
+    },
     {
       "id": "tara_monsoon",
       "title": "Tara and the Paper Boat Monsoon",
       "art_style": "gouache",
       "art_style_label": "Gouache Watercolor",
-      "duration_label": "2 min",
-      "scene_count": 6,
-      "cover_image": "img/tara_monsoon/cover.webp",
+      "duration_label": "4 min",
+      "scene_count": 52,
+      "cover_image": "img/covers/tara_monsoon_800w.webp",
+      "cover_base": "img/covers/tara_monsoon",
       "theme_accent": "#2e8b7a",
       "ribbon_tint": "#0f2029"
-    },
-    {
-      "id": "bram_kite",
-      "title": "Bram and the Cloud-Catcher's Kite",
-      "art_style": "cut_paper",
-      "art_style_label": "Cut-Paper Diorama",
-      "duration_label": "2 min",
-      "scene_count": 6,
-      "cover_image": "img/bram_kite/cover.webp",
-      "theme_accent": "#e06d44",
-      "ribbon_tint": "#1b2230"
-    },
-    {
-      "id": "nila_moon",
-      "title": "Nila and the Moon's Lost Lullaby",
-      "art_style": "woodblock_gold",
-      "art_style_label": "Midnight Gold-Leaf",
-      "duration_label": "2 min",
-      "scene_count": 6,
-      "cover_image": "img/nila_moon/cover.webp",
-      "theme_accent": "#d4a44a",
-      "ribbon_tint": "#0b1229"
-    },
-    {
-      "id": "mochi_bakery",
-      "title": "Mochi's Midnight Bakery",
-      "art_style": "wool_felt",
-      "art_style_label": "Wool-Felt World",
-      "duration_label": "2 min",
-      "scene_count": 6,
-      "cover_image": "img/mochi_bakery/cover.webp",
-      "theme_accent": "#c97a46",
-      "ribbon_tint": "#281911"
     }
   ]
 }

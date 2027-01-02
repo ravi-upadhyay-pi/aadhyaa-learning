@@ -1,0 +1,4502 @@
+{
+  "schema_version": 4,
+  "id": "good_friends",
+  "title": "The Sunny Park",
+  "art_style": "park_gouache",
+  "art_style_label": "Park Gouache",
+  "duration_label": "4 min",
+  "theme_accent": "#e11d48",
+  "ribbon_tint": "#1b1c14",
+  "cover_image": "img/covers/good_friends_800w.webp",
+  "cover_base": "img/covers/good_friends",
+  "music_track": "audio/music/good_friends.mp3",
+  "finale_line": "Wonderful! Greeting kind people warmly and walking away from bad behavior keeps you happy and safe!",
+  "finale_audio_key": "good_friends/finale",
+  "scenes": [
+    {
+      "id": "s1",
+      "title": "A Sunny Day",
+      "bg": "img/bg/park_sunny",
+      "alt": "A Sunny Day in the sunny park story",
+      "audio_key": "good_friends/s1",
+      "duration_ms": 3981,
+      "narration": "Yay! It is a bright sunny day to play in the green park!",
+      "camera": {
+        "preset": "zoom-out",
+        "startScale": 1.09,
+        "endScale": 1.02,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5181
+      },
+      "mood": "warm-gold",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "sunbeams",
+        "clouds"
+      ],
+      "actors": [
+        {
+          "id": "meera_happy_34",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 34,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "enter-left"
+        }
+      ],
+      "words": [
+        {
+          "word": "day",
+          "startMs": 1840,
+          "endMs": 2760,
+          "mode": "cvc",
+          "slot": "top-left",
+          "phonemes": [
+            "d",
+            "a",
+            "y"
+          ]
+        },
+        {
+          "word": "bright",
+          "startMs": 1050,
+          "endMs": 1970,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "play",
+          "startMs": 2280,
+          "endMs": 3200,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "Sun",
+          "startMs": 1370,
+          "endMs": 2300,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಸೂರ್ಯ",
+          "translit": "Surya"
+        },
+        {
+          "word": "Play",
+          "startMs": 2340,
+          "endMs": 3260,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ಆಟ",
+          "translit": "Aata"
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "tree",
+          "label": "Gulmohar tree",
+          "x": 22,
+          "y": 34,
+          "r": 9,
+          "reaction": "petal_burst",
+          "foley": "windWhoosh"
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "title": "Red Ball Fun",
+      "bg": "img/bg/park_sunny",
+      "alt": "Red Ball Fun in the sunny park story",
+      "audio_key": "good_friends/s2",
+      "duration_ms": 3662,
+      "narration": "Meera brings her bright red ball. Bounce, bounce, hop!",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 4862
+      },
+      "mood": "normal",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "sparkles"
+      ],
+      "actors": [
+        {
+          "id": "meera_happy_40",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 40,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "hop"
+        },
+        {
+          "id": "prop_red_ball_60",
+          "sprite": "img/sprites/prop_red_ball.webp",
+          "x": 60,
+          "y": 92,
+          "scale": 0.26,
+          "motion": "hop"
+        }
+      ],
+      "words": [
+        {
+          "word": "red",
+          "startMs": 1270,
+          "endMs": 2190,
+          "mode": "cvc",
+          "slot": "top-center",
+          "phonemes": [
+            "r",
+            "e",
+            "d"
+          ]
+        },
+        {
+          "word": "hop",
+          "startMs": 3150,
+          "endMs": 3662,
+          "mode": "cvc",
+          "slot": "top-right",
+          "phonemes": [
+            "h",
+            "o",
+            "p"
+          ]
+        },
+        {
+          "word": "bright",
+          "startMs": 1000,
+          "endMs": 1920,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "Red",
+          "startMs": 1270,
+          "endMs": 2190,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ಕೆಂಪು",
+          "translit": "Kempu"
+        },
+        {
+          "word": "Ball",
+          "startMs": 2230,
+          "endMs": 3150,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಚೆಂಡು",
+          "translit": "Chendu"
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "ball",
+          "label": "Red ball",
+          "x": 60,
+          "y": 74,
+          "r": 9,
+          "reaction": "dough_bounce",
+          "foley": "doughBoing"
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "title": "Pretty Flowers",
+      "bg": "img/bg/park_sunny",
+      "alt": "Pretty Flowers in the sunny park story",
+      "audio_key": "good_friends/s3",
+      "duration_ms": 4619,
+      "narration": "Look at the red flowers and green grass! The park is so clean and nice.",
+      "camera": {
+        "preset": "gentle-drift",
+        "startScale": 1.05,
+        "endScale": 1.09,
+        "startX": -1,
+        "startY": 0.5,
+        "endX": 1,
+        "endY": -0.5,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5819
+      },
+      "mood": "normal",
+      "transition": "crossfade",
+      "atmosphere": "sunset_petals",
+      "effects": [
+        "petals"
+      ],
+      "actors": [
+        {
+          "id": "meera_happy_46",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 46,
+          "y": 90,
+          "scale": 0.82,
+          "motion": "idle-bob"
+        }
+      ],
+      "words": [
+        {
+          "word": "red",
+          "startMs": 710,
+          "endMs": 1630,
+          "mode": "cvc",
+          "slot": "top-right",
+          "phonemes": [
+            "r",
+            "e",
+            "d"
+          ]
+        },
+        {
+          "word": "look",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "park",
+          "startMs": 2840,
+          "endMs": 3760,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Red",
+          "startMs": 710,
+          "endMs": 1630,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಕೆಂಪು",
+          "translit": "Kempu"
+        },
+        {
+          "word": "Flowers",
+          "startMs": 1670,
+          "endMs": 2590,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಹೂವುಗಳು",
+          "translit": "Hoovugalu"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s4",
+      "title": "Walking on the Path",
+      "bg": "img/bg/park_sunny",
+      "alt": "Walking on the Path in the sunny park story",
+      "audio_key": "good_friends/s4",
+      "duration_ms": 3568,
+      "narration": "Meera walks down the path with Amma watching safely nearby.",
+      "camera": {
+        "preset": "pan-right",
+        "startScale": 1.08,
+        "endScale": 1.08,
+        "startX": -2.5,
+        "startY": 0,
+        "endX": 2.5,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 4768
+      },
+      "mood": "normal",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [],
+      "actors": [
+        {
+          "id": "amma_warm_26",
+          "sprite": "img/sprites/amma_warm.webp",
+          "x": 26,
+          "y": 90,
+          "scale": 0.94,
+          "motion": "enter-left"
+        },
+        {
+          "id": "meera_happy_52",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 52,
+          "y": 90,
+          "scale": 0.82,
+          "motion": "enter-left",
+          "delayMs": 200
+        }
+      ],
+      "words": [
+        {
+          "word": "with",
+          "startMs": 1480,
+          "endMs": 2400,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "Mom",
+          "startMs": 1670,
+          "endMs": 2590,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ಅಮ್ಮ",
+          "translit": "Amma"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s5",
+      "title": "Meet Ananya",
+      "bg": "img/bg/park_sunny",
+      "alt": "Meet Ananya in the sunny park story",
+      "audio_key": "good_friends/s5",
+      "duration_ms": 4675,
+      "narration": "Oh! Over there is her kind friend Ananya, waving both hands!",
+      "camera": {
+        "preset": "pan-right",
+        "startScale": 1.08,
+        "endScale": 1.08,
+        "startX": -2.5,
+        "startY": 0,
+        "endX": 2.5,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5875
+      },
+      "mood": "joy",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "sparkles"
+      ],
+      "actors": [
+        {
+          "id": "meera_happy_32",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 32,
+          "y": 90,
+          "scale": 0.82,
+          "motion": "wave"
+        },
+        {
+          "id": "friend_ananya_68",
+          "sprite": "img/sprites/friend_ananya.webp",
+          "x": 68,
+          "y": 90,
+          "scale": 0.82,
+          "motion": "enter-right",
+          "flip": true
+        }
+      ],
+      "words": [
+        {
+          "word": "over",
+          "startMs": 550,
+          "endMs": 1470,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "there",
+          "startMs": 1510,
+          "endMs": 2430,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "Kind",
+          "startMs": 1740,
+          "endMs": 2660,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ದಯೆ",
+          "translit": "Daye"
+        },
+        {
+          "word": "Friend",
+          "startMs": 2700,
+          "endMs": 3620,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ಸ್ನೇಹಿತ",
+          "translit": "Snehita"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s6",
+      "title": "Hello Friend",
+      "bg": "img/bg/park_sunny",
+      "alt": "Hello Friend in the sunny park story",
+      "audio_key": "good_friends/s6",
+      "duration_ms": 6297,
+      "narration": "Hello, Ananya! says Meera. Hi, Meera! smiles Ananya. Let us play!",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 7497
+      },
+      "mood": "joy",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "hearts"
+      ],
+      "actors": [
+        {
+          "id": "meera_happy_38",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 38,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "hop"
+        },
+        {
+          "id": "friend_ananya_62",
+          "sprite": "img/sprites/friend_ananya.webp",
+          "x": 62,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "hop",
+          "flip": true
+        },
+        {
+          "id": "prop_red_ball_50",
+          "sprite": "img/sprites/prop_red_ball.webp",
+          "x": 50,
+          "y": 92,
+          "scale": 0.24,
+          "motion": "idle-bob"
+        }
+      ],
+      "words": [
+        {
+          "word": "let",
+          "startMs": 5210,
+          "endMs": 6130,
+          "mode": "cvc",
+          "slot": "top-right",
+          "phonemes": [
+            "l",
+            "e",
+            "t"
+          ]
+        },
+        {
+          "word": "hello",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "play",
+          "startMs": 5780,
+          "endMs": 6297,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Hello",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ನಮಸ್ಕಾರ",
+          "translit": "Namaskara"
+        },
+        {
+          "word": "Smile",
+          "startMs": 3930,
+          "endMs": 4850,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ನಗು",
+          "translit": "Nagu"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s7",
+      "title": "Rolling the Ball",
+      "bg": "img/bg/park_sunny",
+      "alt": "Rolling the Ball in the sunny park story",
+      "audio_key": "good_friends/s7",
+      "duration_ms": 4123,
+      "narration": "Roll, roll, catch! They take turns rolling the big red ball.",
+      "camera": {
+        "preset": "gentle-drift",
+        "startScale": 1.05,
+        "endScale": 1.09,
+        "startX": -1,
+        "startY": 0.5,
+        "endX": 1,
+        "endY": -0.5,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5323
+      },
+      "mood": "normal",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [],
+      "actors": [
+        {
+          "id": "meera_happy_30",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 30,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "idle-bob"
+        },
+        {
+          "id": "prop_red_ball_50",
+          "sprite": "img/sprites/prop_red_ball.webp",
+          "x": 50,
+          "y": 92,
+          "scale": 0.26,
+          "motion": "hop"
+        },
+        {
+          "id": "friend_ananya_70",
+          "sprite": "img/sprites/friend_ananya.webp",
+          "x": 70,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "idle-bob",
+          "flip": true
+        }
+      ],
+      "words": [
+        {
+          "word": "big",
+          "startMs": 2980,
+          "endMs": 3900,
+          "mode": "cvc",
+          "slot": "top-left",
+          "phonemes": [
+            "b",
+            "i",
+            "g"
+          ]
+        },
+        {
+          "word": "they",
+          "startMs": 1500,
+          "endMs": 2420,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "take",
+          "startMs": 2460,
+          "endMs": 3380,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "Big",
+          "startMs": 2980,
+          "endMs": 3900,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ದೊಡ್ಡದು",
+          "translit": "Doddadu"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s8",
+      "title": "Your Turn, My Turn",
+      "bg": "img/bg/park_sunny",
+      "alt": "Your Turn, My Turn in the sunny park story",
+      "audio_key": "good_friends/s8",
+      "duration_ms": 4358,
+      "narration": "Thank you! says Ananya. Sharing a toy makes playing so much fun!",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5558
+      },
+      "mood": "warm-gold",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "sparkles"
+      ],
+      "actors": [
+        {
+          "id": "meera_happy_36",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 36,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "wave"
+        },
+        {
+          "id": "friend_ananya_64",
+          "sprite": "img/sprites/friend_ananya.webp",
+          "x": 64,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "wave",
+          "flip": true
+        }
+      ],
+      "words": [
+        {
+          "word": "toy",
+          "startMs": 2610,
+          "endMs": 3530,
+          "mode": "cvc",
+          "slot": "top-center",
+          "phonemes": [
+            "t",
+            "o",
+            "y"
+          ]
+        },
+        {
+          "word": "fun",
+          "startMs": 3830,
+          "endMs": 4358,
+          "mode": "cvc",
+          "slot": "top-right",
+          "phonemes": [
+            "f",
+            "u",
+            "n"
+          ]
+        },
+        {
+          "word": "thank",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "you",
+          "startMs": 1000,
+          "endMs": 1920,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Thank you",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಧನ್ಯವಾದ",
+          "translit": "Dhanyavaada"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s9",
+      "title": "A Loud Laugh",
+      "bg": "img/bg/park_shady",
+      "alt": "A Loud Laugh in the sunny park story",
+      "audio_key": "good_friends/s9",
+      "duration_ms": 4923,
+      "narration": "Uh-oh! Near the shady tree, a boy named Vikram walks over loudly.",
+      "camera": {
+        "preset": "pan-right",
+        "startScale": 1.08,
+        "endScale": 1.08,
+        "startX": -2.5,
+        "startY": 0,
+        "endX": 2.5,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 6123
+      },
+      "mood": "cool-mist",
+      "transition": "wipe-left",
+      "atmosphere": "sunbreak_motes",
+      "effects": [],
+      "actors": [
+        {
+          "id": "meera_happy_28",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 28,
+          "y": 90,
+          "scale": 0.8,
+          "motion": "tilt"
+        },
+        {
+          "id": "kid_mischief_70",
+          "sprite": "img/sprites/kid_mischief.webp",
+          "x": 70,
+          "y": 90,
+          "scale": 0.86,
+          "motion": "enter-right"
+        }
+      ],
+      "words": [
+        {
+          "word": "boy",
+          "startMs": 2330,
+          "endMs": 3250,
+          "mode": "cvc",
+          "slot": "top-right",
+          "phonemes": [
+            "b",
+            "o",
+            "y"
+          ]
+        },
+        {
+          "word": "tree",
+          "startMs": 1540,
+          "endMs": 2460,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "over",
+          "startMs": 3890,
+          "endMs": 4810,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Tree",
+          "startMs": 1540,
+          "endMs": 2460,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಮರ",
+          "translit": "Mara"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s10",
+      "title": "Dropping Trash",
+      "bg": "img/bg/park_shady",
+      "alt": "Dropping Trash in the sunny park story",
+      "audio_key": "good_friends/s10",
+      "duration_ms": 3365,
+      "narration": "Vikram drops his wrapper right on the clean grass near a flower!",
+      "camera": {
+        "preset": "shake",
+        "startScale": 1.07,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 4565
+      },
+      "mood": "gloom",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "warning-cloud"
+      ],
+      "actors": [
+        {
+          "id": "kid_mischief_62",
+          "sprite": "img/sprites/kid_mischief.webp",
+          "x": 62,
+          "y": 90,
+          "scale": 0.88,
+          "motion": "hop",
+          "glow": "warn"
+        },
+        {
+          "id": "meera_sad_30",
+          "sprite": "img/sprites/meera_sad.webp",
+          "x": 30,
+          "y": 90,
+          "scale": 0.8,
+          "motion": "tilt"
+        }
+      ],
+      "words": [
+        {
+          "word": "right",
+          "startMs": 1430,
+          "endMs": 2350,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "Flower",
+          "startMs": 2860,
+          "endMs": 3365,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ಹೂವು",
+          "translit": "Hoovu"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s11",
+      "title": "Teasing",
+      "bg": "img/bg/park_shady",
+      "alt": "Teasing in the sunny park story",
+      "audio_key": "good_friends/s11",
+      "duration_ms": 5163,
+      "narration": "Then he makes a silly face and teases little Ananya! That is not nice!",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 6363
+      },
+      "mood": "gloom",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "warning-cloud"
+      ],
+      "actors": [
+        {
+          "id": "friend_ananya_24",
+          "sprite": "img/sprites/friend_ananya.webp",
+          "x": 24,
+          "y": 90,
+          "scale": 0.78,
+          "motion": "tilt",
+          "frames": [
+            {
+              "atMs": 900,
+              "sprite": "img/sprites/ananya_sad.webp",
+              "motion": "shrink-sad"
+            }
+          ]
+        },
+        {
+          "id": "kid_mischief_64",
+          "sprite": "img/sprites/kid_mischief.webp",
+          "x": 64,
+          "y": 90,
+          "scale": 0.88,
+          "motion": "wave",
+          "glow": "warn"
+        }
+      ],
+      "words": [
+        {
+          "word": "not",
+          "startMs": 4420,
+          "endMs": 5163,
+          "mode": "cvc",
+          "slot": "top-center",
+          "phonemes": [
+            "n",
+            "o",
+            "t"
+          ]
+        },
+        {
+          "word": "little",
+          "startMs": 2520,
+          "endMs": 3440,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "that",
+          "startMs": 3880,
+          "endMs": 4800,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "Little",
+          "startMs": 2520,
+          "endMs": 3440,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ಚಿಕ್ಕದು",
+          "translit": "Chikkadu"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s12",
+      "title": "Grabbing the Ball",
+      "bg": "img/bg/park_shady",
+      "alt": "Grabbing the Ball in the sunny park story",
+      "audio_key": "good_friends/s12",
+      "duration_ms": 6014,
+      "narration": "Hey! Give me that! Vikram grabs Ananya's red ball without asking!",
+      "camera": {
+        "preset": "shake",
+        "startScale": 1.07,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 7214
+      },
+      "mood": "gloom",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "warning-cloud"
+      ],
+      "actors": [
+        {
+          "id": "friend_ananya_24",
+          "sprite": "img/sprites/friend_ananya.webp",
+          "x": 24,
+          "y": 90,
+          "scale": 0.78,
+          "motion": "shrink-sad"
+        },
+        {
+          "id": "prop_red_ball_52",
+          "sprite": "img/sprites/prop_red_ball.webp",
+          "x": 52,
+          "y": 92,
+          "scale": 0.24,
+          "motion": "idle-bob"
+        },
+        {
+          "id": "kid_mischief_66",
+          "sprite": "img/sprites/kid_mischief.webp",
+          "x": 66,
+          "y": 90,
+          "scale": 0.9,
+          "motion": "bounce",
+          "glow": "warn"
+        }
+      ],
+      "words": [
+        {
+          "word": "red",
+          "startMs": 3980,
+          "endMs": 4900,
+          "mode": "cvc",
+          "slot": "top-right",
+          "phonemes": [
+            "r",
+            "e",
+            "d"
+          ]
+        },
+        {
+          "word": "give",
+          "startMs": 710,
+          "endMs": 1630,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "that",
+          "startMs": 1670,
+          "endMs": 2590,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Red",
+          "startMs": 3980,
+          "endMs": 4900,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಕೆಂಪು",
+          "translit": "Kempu"
+        },
+        {
+          "word": "Ball",
+          "startMs": 4940,
+          "endMs": 5860,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಚೆಂಡು",
+          "translit": "Chendu"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s13",
+      "title": "Come Hide and Lie",
+      "bg": "img/bg/park_shady",
+      "alt": "Come Hide and Lie in the sunny park story",
+      "audio_key": "good_friends/s13",
+      "duration_ms": 4953,
+      "narration": "Vikram says to Meera, Come hide behind the tree! Say we did not do it!",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 6153
+      },
+      "mood": "gloom",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "warning-cloud"
+      ],
+      "actors": [
+        {
+          "id": "meera_sad_34",
+          "sprite": "img/sprites/meera_sad.webp",
+          "x": 34,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "shrink-sad"
+        },
+        {
+          "id": "kid_mischief_66",
+          "sprite": "img/sprites/kid_mischief.webp",
+          "x": 66,
+          "y": 90,
+          "scale": 0.88,
+          "motion": "hop",
+          "glow": "warn"
+        }
+      ],
+      "words": [
+        {
+          "word": "say",
+          "startMs": 3400,
+          "endMs": 4320,
+          "mode": "cvc",
+          "slot": "top-left",
+          "phonemes": [
+            "s",
+            "a",
+            "y"
+          ]
+        },
+        {
+          "word": "did",
+          "startMs": 4360,
+          "endMs": 4953,
+          "mode": "cvc",
+          "slot": "top-center",
+          "phonemes": [
+            "d",
+            "i",
+            "d"
+          ]
+        },
+        {
+          "word": "come",
+          "startMs": 1540,
+          "endMs": 2460,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "tree",
+          "startMs": 2850,
+          "endMs": 3770,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "Tree",
+          "startMs": 2850,
+          "endMs": 3770,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ಮರ",
+          "translit": "Mara"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s14",
+      "title": "Meera Stops",
+      "bg": "img/bg/park_shady",
+      "alt": "Meera Stops in the sunny park story",
+      "audio_key": "good_friends/s14",
+      "duration_ms": 4276,
+      "narration": "Wait! Throwing trash, pushing, and lying are bad choices!",
+      "camera": {
+        "preset": "hold",
+        "startScale": 1.02,
+        "endScale": 1.03,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5476
+      },
+      "mood": "cool-mist",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [],
+      "actors": [
+        {
+          "id": "meera_sad_50",
+          "sprite": "img/sprites/meera_sad.webp",
+          "x": 50,
+          "y": 90,
+          "scale": 0.88,
+          "motion": "breathe"
+        }
+      ],
+      "words": [
+        {
+          "word": "bad",
+          "startMs": 3310,
+          "endMs": 4230,
+          "mode": "cvc",
+          "slot": "top-center",
+          "phonemes": [
+            "b",
+            "a",
+            "d"
+          ]
+        },
+        {
+          "word": "wait",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "Wait",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಕಾಯಿ",
+          "translit": "Kaayi"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s15",
+      "title": "First Choice",
+      "bg": "img/bg/park_shady",
+      "alt": "First Choice in the sunny park story",
+      "audio_key": "good_friends/s15",
+      "duration_ms": 3720,
+      "narration": "What should Meera do with Vikram? Tap to help her choose!",
+      "camera": {
+        "preset": "hold",
+        "startScale": 1.02,
+        "endScale": 1.03,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 4920
+      },
+      "mood": "cool-mist",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [],
+      "actors": [
+        {
+          "id": "meera_sad_34",
+          "sprite": "img/sprites/meera_sad.webp",
+          "x": 34,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "idle-bob"
+        },
+        {
+          "id": "kid_mischief_68",
+          "sprite": "img/sprites/kid_mischief.webp",
+          "x": 68,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "idle-bob"
+        }
+      ],
+      "words": [
+        {
+          "word": "tap",
+          "startMs": 2210,
+          "endMs": 3130,
+          "mode": "cvc",
+          "slot": "top-right",
+          "phonemes": [
+            "t",
+            "a",
+            "p"
+          ]
+        },
+        {
+          "word": "what",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "with",
+          "startMs": 1160,
+          "endMs": 2080,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Help",
+          "startMs": 2640,
+          "endMs": 3560,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಸಹಾಯ",
+          "translit": "Sahaaya"
+        }
+      ],
+      "hotspots": [],
+      "choice_prompt": "Vikram is being mean and wants to lie. What now?",
+      "choices": [
+        {
+          "id": "join_bad",
+          "label": "Hide and lie with him",
+          "emoji": "🙈",
+          "tone": "risk",
+          "nextSceneId": "s16_bad1"
+        },
+        {
+          "id": "walk_away",
+          "label": "Say no & walk away",
+          "emoji": "🚶‍♀️",
+          "tone": "kind",
+          "nextSceneId": "s19"
+        }
+      ]
+    },
+    {
+      "id": "s16_bad1",
+      "title": "Into the Mud!",
+      "bg": "img/bg/park_shady",
+      "alt": "Into the Mud! in the sunny park story",
+      "audio_key": "good_friends/s16_bad1",
+      "duration_ms": 4786,
+      "narration": "Oh no! Running to hide, they kick the red ball right into the wet mud!",
+      "camera": {
+        "preset": "shake",
+        "startScale": 1.07,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5986
+      },
+      "mood": "gloom",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "warning-cloud"
+      ],
+      "actors": [
+        {
+          "id": "kid_mischief_28",
+          "sprite": "img/sprites/kid_mischief.webp",
+          "x": 28,
+          "y": 90,
+          "scale": 0.82,
+          "motion": "exit-left"
+        },
+        {
+          "id": "meera_sad_50",
+          "sprite": "img/sprites/meera_sad.webp",
+          "x": 50,
+          "y": 90,
+          "scale": 0.8,
+          "motion": "shrink-sad"
+        },
+        {
+          "id": "prop_red_ball_74",
+          "sprite": "img/sprites/prop_red_ball.webp",
+          "x": 74,
+          "y": 92,
+          "scale": 0.24,
+          "motion": "tilt"
+        }
+      ],
+      "words": [
+        {
+          "word": "red",
+          "startMs": 2470,
+          "endMs": 3390,
+          "mode": "cvc",
+          "slot": "top-left",
+          "phonemes": [
+            "r",
+            "e",
+            "d"
+          ]
+        },
+        {
+          "word": "wet",
+          "startMs": 3970,
+          "endMs": 4786,
+          "mode": "cvc",
+          "slot": "top-center",
+          "phonemes": [
+            "w",
+            "e",
+            "t"
+          ]
+        },
+        {
+          "word": "they",
+          "startMs": 1720,
+          "endMs": 2640,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "right",
+          "startMs": 3000,
+          "endMs": 3920,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "Red",
+          "startMs": 2470,
+          "endMs": 3390,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ಕೆಂಪು",
+          "translit": "Kempu"
+        },
+        {
+          "word": "Ball",
+          "startMs": 3430,
+          "endMs": 4350,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಚೆಂಡು",
+          "translit": "Chendu"
+        }
+      ],
+      "hotspots": [],
+      "is_consequence": true
+    },
+    {
+      "id": "s17_bad2",
+      "title": "Sad and in Trouble",
+      "bg": "img/bg/park_shady",
+      "alt": "Sad and in Trouble in the sunny park story",
+      "audio_key": "good_friends/s17_bad2",
+      "duration_ms": 5006,
+      "narration": "Ananya cries, the ball is dirty, and Vikram runs away leaving Meera alone!",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 6206
+      },
+      "mood": "gloom",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "warning-cloud"
+      ],
+      "actors": [
+        {
+          "id": "meera_sad_40",
+          "sprite": "img/sprites/meera_sad.webp",
+          "x": 40,
+          "y": 90,
+          "scale": 0.8,
+          "motion": "shrink-sad"
+        },
+        {
+          "id": "ananya_sad_68",
+          "sprite": "img/sprites/ananya_sad.webp",
+          "x": 68,
+          "y": 90,
+          "scale": 0.78,
+          "motion": "shrink-sad",
+          "flip": true
+        }
+      ],
+      "words": [
+        {
+          "word": "away",
+          "startMs": 3380,
+          "endMs": 4300,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Ball",
+          "startMs": 1190,
+          "endMs": 2110,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಚೆಂಡು",
+          "translit": "Chendu"
+        }
+      ],
+      "hotspots": [],
+      "is_consequence": true
+    },
+    {
+      "id": "s18_bad3",
+      "title": "Why We Walk Away",
+      "bg": "img/bg/park_shady",
+      "alt": "Why We Walk Away in the sunny park story",
+      "audio_key": "good_friends/s18_bad3",
+      "duration_ms": 6277,
+      "narration": "Staying with bad friends brings broken toys, sad feelings, and trouble. Let us try again!",
+      "camera": {
+        "preset": "hold",
+        "startScale": 1.02,
+        "endScale": 1.03,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 7477
+      },
+      "mood": "cool-mist",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [],
+      "actors": [
+        {
+          "id": "meera_sad_50",
+          "sprite": "img/sprites/meera_sad.webp",
+          "x": 50,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "breathe"
+        }
+      ],
+      "words": [
+        {
+          "word": "bad",
+          "startMs": 750,
+          "endMs": 1670,
+          "mode": "cvc",
+          "slot": "top-right",
+          "phonemes": [
+            "b",
+            "a",
+            "d"
+          ]
+        },
+        {
+          "word": "sad",
+          "startMs": 2790,
+          "endMs": 3710,
+          "mode": "cvc",
+          "slot": "top-left",
+          "phonemes": [
+            "s",
+            "a",
+            "d"
+          ]
+        },
+        {
+          "word": "with",
+          "startMs": 460,
+          "endMs": 1380,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "friends",
+          "startMs": 1420,
+          "endMs": 2340,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "Friends",
+          "startMs": 1000,
+          "endMs": 1970,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಸ್ನೇಹಿತರು",
+          "translit": "Snehitaru"
+        },
+        {
+          "word": "Sad",
+          "startMs": 2790,
+          "endMs": 3710,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ದುಃಖ",
+          "translit": "Dukha"
+        }
+      ],
+      "hotspots": [],
+      "next_scene_id": "s15",
+      "is_consequence": true
+    },
+    {
+      "id": "s19",
+      "title": "Brave Voice",
+      "bg": "img/bg/park_shady",
+      "alt": "Brave Voice in the sunny park story",
+      "audio_key": "good_friends/s19",
+      "duration_ms": 4592,
+      "narration": "No! says Meera in a calm, brave voice. I will not hide or lie!",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5792
+      },
+      "mood": "warm-gold",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "sunbeams"
+      ],
+      "actors": [
+        {
+          "id": "meera_happy_38",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 38,
+          "y": 90,
+          "scale": 0.88,
+          "motion": "bounce",
+          "glow": "gold"
+        },
+        {
+          "id": "kid_mischief_70",
+          "sprite": "img/sprites/kid_mischief.webp",
+          "x": 70,
+          "y": 90,
+          "scale": 0.82,
+          "motion": "tilt"
+        }
+      ],
+      "words": [
+        {
+          "word": "not",
+          "startMs": 3420,
+          "endMs": 4340,
+          "mode": "cvc",
+          "slot": "top-left",
+          "phonemes": [
+            "n",
+            "o",
+            "t"
+          ]
+        },
+        {
+          "word": "calm",
+          "startMs": 1560,
+          "endMs": 2480,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "brave",
+          "startMs": 2520,
+          "endMs": 3440,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "Brave",
+          "startMs": 2120,
+          "endMs": 3040,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಧೈರ್ಯ",
+          "translit": "Dhairya"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s20",
+      "title": "Please Give It Back",
+      "bg": "img/bg/park_shady",
+      "alt": "Please Give It Back in the sunny park story",
+      "audio_key": "good_friends/s20",
+      "duration_ms": 3691,
+      "narration": "That ball is not yours, and trash goes in the bin! says Meera.",
+      "camera": {
+        "preset": "hold",
+        "startScale": 1.02,
+        "endScale": 1.03,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 4891
+      },
+      "mood": "warm-gold",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [],
+      "actors": [
+        {
+          "id": "meera_happy_36",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 36,
+          "y": 90,
+          "scale": 0.86,
+          "motion": "idle-bob"
+        },
+        {
+          "id": "prop_red_ball_54",
+          "sprite": "img/sprites/prop_red_ball.webp",
+          "x": 54,
+          "y": 92,
+          "scale": 0.24,
+          "motion": "idle-bob"
+        },
+        {
+          "id": "kid_mischief_70",
+          "sprite": "img/sprites/kid_mischief.webp",
+          "x": 70,
+          "y": 90,
+          "scale": 0.82,
+          "motion": "shrink-sad"
+        }
+      ],
+      "words": [
+        {
+          "word": "not",
+          "startMs": 630,
+          "endMs": 1550,
+          "mode": "cvc",
+          "slot": "top-center",
+          "phonemes": [
+            "n",
+            "o",
+            "t"
+          ]
+        },
+        {
+          "word": "bin",
+          "startMs": 2410,
+          "endMs": 3330,
+          "mode": "cvc",
+          "slot": "top-right",
+          "phonemes": [
+            "b",
+            "i",
+            "n"
+          ]
+        },
+        {
+          "word": "that",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "Ball",
+          "startMs": 160,
+          "endMs": 1080,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ಚೆಂಡು",
+          "translit": "Chendu"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s21",
+      "title": "Calmly Walking Away",
+      "bg": "img/bg/park_shady",
+      "alt": "Calmly Walking Away in the sunny park story",
+      "audio_key": "good_friends/s21",
+      "duration_ms": 4524,
+      "narration": "Meera does not push or fight. She calmly walks away to a safe place!",
+      "camera": {
+        "preset": "pan-left",
+        "startScale": 1.08,
+        "endScale": 1.08,
+        "startX": 2.5,
+        "startY": 0,
+        "endX": -2.5,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5724
+      },
+      "mood": "normal",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [],
+      "actors": [
+        {
+          "id": "meera_sad_44",
+          "sprite": "img/sprites/meera_sad.webp",
+          "x": 44,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "breathe",
+          "frames": [
+            {
+              "atMs": 700,
+              "sprite": "img/sprites/meera_walk.webp",
+              "x": 18,
+              "motion": "exit-left"
+            }
+          ]
+        },
+        {
+          "id": "kid_mischief_74",
+          "sprite": "img/sprites/kid_mischief.webp",
+          "x": 74,
+          "y": 90,
+          "scale": 0.8,
+          "motion": "idle-bob",
+          "opacity": 0.78
+        }
+      ],
+      "words": [
+        {
+          "word": "not",
+          "startMs": 760,
+          "endMs": 1680,
+          "mode": "cvc",
+          "slot": "top-right",
+          "phonemes": [
+            "n",
+            "o",
+            "t"
+          ]
+        },
+        {
+          "word": "away",
+          "startMs": 3130,
+          "endMs": 4050,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "safe",
+          "startMs": 4090,
+          "endMs": 4524,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Safe",
+          "startMs": 3860,
+          "endMs": 4524,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಸುರಕ್ಷಿತ",
+          "translit": "Surakshita"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s22",
+      "title": "Helping Ananya",
+      "bg": "img/bg/park_sunny",
+      "alt": "Helping Ananya in the sunny park story",
+      "audio_key": "good_friends/s22",
+      "duration_ms": 4201,
+      "narration": "Come with me, Ananya! Let us tell a grown-up and stay safe!",
+      "camera": {
+        "preset": "zoom-out",
+        "startScale": 1.09,
+        "endScale": 1.02,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5401
+      },
+      "mood": "warm-gold",
+      "transition": "wipe-right",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "sunbeams"
+      ],
+      "actors": [
+        {
+          "id": "meera_happy_36",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 36,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "enter-right"
+        },
+        {
+          "id": "friend_ananya_60",
+          "sprite": "img/sprites/friend_ananya.webp",
+          "x": 60,
+          "y": 90,
+          "scale": 0.82,
+          "motion": "enter-right",
+          "flip": true,
+          "delayMs": 200
+        }
+      ],
+      "words": [
+        {
+          "word": "let",
+          "startMs": 1780,
+          "endMs": 2700,
+          "mode": "cvc",
+          "slot": "top-left",
+          "phonemes": [
+            "l",
+            "e",
+            "t"
+          ]
+        },
+        {
+          "word": "come",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "with",
+          "startMs": 1000,
+          "endMs": 1920,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "Safe",
+          "startMs": 3660,
+          "endMs": 4201,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಸುರಕ್ಷಿತ",
+          "translit": "Surakshita"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s23",
+      "title": "Telling Amma",
+      "bg": "img/bg/park_sunny",
+      "alt": "Telling Amma in the sunny park story",
+      "audio_key": "good_friends/s23",
+      "duration_ms": 4648,
+      "narration": "Meera tells Amma the truth. Amma hugs her and helps get the ball back!",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5848
+      },
+      "mood": "joy",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "hearts"
+      ],
+      "actors": [
+        {
+          "id": "amma_warm_30",
+          "sprite": "img/sprites/amma_warm.webp",
+          "x": 30,
+          "y": 90,
+          "scale": 0.94,
+          "motion": "wave"
+        },
+        {
+          "id": "meera_happy_52",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 52,
+          "y": 90,
+          "scale": 0.82,
+          "motion": "hop",
+          "flip": true
+        },
+        {
+          "id": "friend_ananya_72",
+          "sprite": "img/sprites/friend_ananya.webp",
+          "x": 72,
+          "y": 90,
+          "scale": 0.82,
+          "motion": "hop",
+          "flip": true
+        }
+      ],
+      "words": [
+        {
+          "word": "get",
+          "startMs": 3500,
+          "endMs": 4420,
+          "mode": "cvc",
+          "slot": "top-center",
+          "phonemes": [
+            "g",
+            "e",
+            "t"
+          ]
+        },
+        {
+          "word": "truth",
+          "startMs": 1300,
+          "endMs": 2220,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "Mom",
+          "startMs": 730,
+          "endMs": 1650,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಅಮ್ಮ",
+          "translit": "Amma"
+        },
+        {
+          "word": "Truth",
+          "startMs": 1690,
+          "endMs": 2610,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ಸತ್ಯ",
+          "translit": "Satya"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s24",
+      "title": "Putting Trash in the Bin",
+      "bg": "img/bg/park_sunny",
+      "alt": "Putting Trash in the Bin in the sunny park story",
+      "audio_key": "good_friends/s24",
+      "duration_ms": 3589,
+      "narration": "Together they pick up the wrapper with a napkin and toss it in the bin!",
+      "camera": {
+        "preset": "gentle-drift",
+        "startScale": 1.05,
+        "endScale": 1.09,
+        "startX": -1,
+        "startY": 0.5,
+        "endX": 1,
+        "endY": -0.5,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 4789
+      },
+      "mood": "normal",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "sparkles"
+      ],
+      "actors": [
+        {
+          "id": "meera_happy_40",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 40,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "wave"
+        },
+        {
+          "id": "friend_ananya_62",
+          "sprite": "img/sprites/friend_ananya.webp",
+          "x": 62,
+          "y": 90,
+          "scale": 0.82,
+          "motion": "hop",
+          "flip": true
+        }
+      ],
+      "words": [
+        {
+          "word": "bin",
+          "startMs": 3140,
+          "endMs": 3589,
+          "mode": "cvc",
+          "slot": "top-right",
+          "phonemes": [
+            "b",
+            "i",
+            "n"
+          ]
+        },
+        {
+          "word": "together",
+          "startMs": 40,
+          "endMs": 980,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "they",
+          "startMs": 1020,
+          "endMs": 1940,
+          "mode": "sight",
+          "slot": "top-center"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s25",
+      "title": "Safe and Clean",
+      "bg": "img/bg/park_sunny",
+      "alt": "Safe and Clean in the sunny park story",
+      "audio_key": "good_friends/s25",
+      "duration_ms": 4042,
+      "narration": "Walking away from mean kids is super brave! says Amma warmly.",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5242
+      },
+      "mood": "warm-gold",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "sunbeams"
+      ],
+      "actors": [
+        {
+          "id": "amma_warm_38",
+          "sprite": "img/sprites/amma_warm.webp",
+          "x": 38,
+          "y": 90,
+          "scale": 0.94,
+          "motion": "idle-bob"
+        },
+        {
+          "id": "meera_happy_62",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 62,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "bounce",
+          "flip": true,
+          "glow": "soft"
+        }
+      ],
+      "words": [
+        {
+          "word": "away",
+          "startMs": 460,
+          "endMs": 1380,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "from",
+          "startMs": 1420,
+          "endMs": 2340,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Brave",
+          "startMs": 2210,
+          "endMs": 3130,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಧೈರ್ಯ",
+          "translit": "Dhairya"
+        },
+        {
+          "word": "Mom",
+          "startMs": 3170,
+          "endMs": 4042,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಅಮ್ಮ",
+          "translit": "Amma"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s26",
+      "title": "Over to the Swings",
+      "bg": "img/bg/park_swings",
+      "alt": "Over to the Swings in the sunny park story",
+      "audio_key": "good_friends/s26",
+      "duration_ms": 2767,
+      "narration": "Now let us walk over to the bright, sunny swings!",
+      "camera": {
+        "preset": "pan-right",
+        "startScale": 1.08,
+        "endScale": 1.08,
+        "startX": -2.5,
+        "startY": 0,
+        "endX": 2.5,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 3967
+      },
+      "mood": "normal",
+      "transition": "wipe-left",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "clouds",
+        "sunbeams"
+      ],
+      "actors": [
+        {
+          "id": "meera_happy_34",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 34,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "enter-left"
+        }
+      ],
+      "words": [
+        {
+          "word": "let",
+          "startMs": 140,
+          "endMs": 1060,
+          "mode": "cvc",
+          "slot": "top-center",
+          "phonemes": [
+            "l",
+            "e",
+            "t"
+          ]
+        },
+        {
+          "word": "walk",
+          "startMs": 530,
+          "endMs": 1450,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "over",
+          "startMs": 1490,
+          "endMs": 2410,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "Walk",
+          "startMs": 530,
+          "endMs": 1450,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ನಡೆ",
+          "translit": "Nade"
+        },
+        {
+          "word": "Sun",
+          "startMs": 1860,
+          "endMs": 2767,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಸೂರ್ಯ",
+          "translit": "Surya"
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "swing",
+          "label": "Park swing",
+          "x": 28,
+          "y": 48,
+          "r": 9,
+          "reaction": "wind_gust",
+          "foley": "windWhoosh"
+        }
+      ]
+    },
+    {
+      "id": "s27",
+      "title": "Kind Neighbor Aunty",
+      "bg": "img/bg/park_swings",
+      "alt": "Kind Neighbor Aunty in the sunny park story",
+      "audio_key": "good_friends/s27",
+      "duration_ms": 4782,
+      "narration": "Look! Kind neighbor Aunty is standing by the swing with Ananya!",
+      "camera": {
+        "preset": "zoom-out",
+        "startScale": 1.09,
+        "endScale": 1.02,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5982
+      },
+      "mood": "normal",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [],
+      "actors": [
+        {
+          "id": "meera_happy_24",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 24,
+          "y": 90,
+          "scale": 0.82,
+          "motion": "idle-bob"
+        },
+        {
+          "id": "friend_ananya_54",
+          "sprite": "img/sprites/friend_ananya.webp",
+          "x": 54,
+          "y": 90,
+          "scale": 0.82,
+          "motion": "wave",
+          "flip": true
+        },
+        {
+          "id": "aunty_neighbor_76",
+          "sprite": "img/sprites/aunty_neighbor.webp",
+          "x": 76,
+          "y": 90,
+          "scale": 0.94,
+          "motion": "enter-right"
+        }
+      ],
+      "words": [
+        {
+          "word": "look",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "kind",
+          "startMs": 1000,
+          "endMs": 1920,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "Kind",
+          "startMs": 710,
+          "endMs": 1630,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ದಯೆ",
+          "translit": "Daye"
+        },
+        {
+          "word": "Swing",
+          "startMs": 3250,
+          "endMs": 4170,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಉಯ್ಯಾಲೆ",
+          "translit": "Uyyaale"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s28",
+      "title": "A Warm Greeting",
+      "bg": "img/bg/park_swings",
+      "alt": "A Warm Greeting in the sunny park story",
+      "audio_key": "good_friends/s28",
+      "duration_ms": 5233,
+      "narration": "Hello, Meera! Namaskara! waves Aunty with a big cheerful smile.",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 6433
+      },
+      "mood": "warm-gold",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "sparkles"
+      ],
+      "actors": [
+        {
+          "id": "aunty_neighbor_66",
+          "sprite": "img/sprites/aunty_neighbor.webp",
+          "x": 66,
+          "y": 90,
+          "scale": 0.96,
+          "motion": "wave"
+        },
+        {
+          "id": "meera_happy_32",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 32,
+          "y": 90,
+          "scale": 0.82,
+          "motion": "idle-bob"
+        }
+      ],
+      "words": [
+        {
+          "word": "big",
+          "startMs": 3900,
+          "endMs": 4820,
+          "mode": "cvc",
+          "slot": "top-left",
+          "phonemes": [
+            "b",
+            "i",
+            "g"
+          ]
+        },
+        {
+          "word": "hello",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "with",
+          "startMs": 3490,
+          "endMs": 4410,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "Hello",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ನಮಸ್ಕಾರ",
+          "translit": "Namaskara"
+        },
+        {
+          "word": "Big",
+          "startMs": 3900,
+          "endMs": 4820,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ದೊಡ್ಡದು",
+          "translit": "Doddadu"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s29",
+      "title": "Come Join Us",
+      "bg": "img/bg/park_swings",
+      "alt": "Come Join Us in the sunny park story",
+      "audio_key": "good_friends/s29",
+      "duration_ms": 3632,
+      "narration": "Want to take turns on the swing with us? asks Ananya happily.",
+      "camera": {
+        "preset": "hold",
+        "startScale": 1.02,
+        "endScale": 1.03,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 4832
+      },
+      "mood": "joy",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [],
+      "actors": [
+        {
+          "id": "friend_ananya_58",
+          "sprite": "img/sprites/friend_ananya.webp",
+          "x": 58,
+          "y": 90,
+          "scale": 0.86,
+          "motion": "hop",
+          "flip": true
+        },
+        {
+          "id": "meera_happy_32",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 32,
+          "y": 90,
+          "scale": 0.82,
+          "motion": "idle-bob"
+        }
+      ],
+      "words": [
+        {
+          "word": "take",
+          "startMs": 500,
+          "endMs": 1420,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "with",
+          "startMs": 1570,
+          "endMs": 2490,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "Swing",
+          "startMs": 1280,
+          "endMs": 2200,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಉಯ್ಯಾಲೆ",
+          "translit": "Uyyaale"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s30",
+      "title": "Second Choice",
+      "bg": "img/bg/park_swings",
+      "alt": "Second Choice in the sunny park story",
+      "audio_key": "good_friends/s30",
+      "duration_ms": 3153,
+      "narration": "When good people greet us warmly, how should Meera answer?",
+      "camera": {
+        "preset": "hold",
+        "startScale": 1.02,
+        "endScale": 1.03,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 4353
+      },
+      "mood": "warm-gold",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [],
+      "actors": [
+        {
+          "id": "meera_happy_32",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 32,
+          "y": 90,
+          "scale": 0.82,
+          "motion": "idle-bob"
+        },
+        {
+          "id": "aunty_neighbor_68",
+          "sprite": "img/sprites/aunty_neighbor.webp",
+          "x": 68,
+          "y": 90,
+          "scale": 0.94,
+          "motion": "wave"
+        }
+      ],
+      "words": [
+        {
+          "word": "when",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "good",
+          "startMs": 1000,
+          "endMs": 1920,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "Good",
+          "startMs": 280,
+          "endMs": 1200,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ಒಳ್ಳೆಯದು",
+          "translit": "Olleyadu"
+        }
+      ],
+      "hotspots": [],
+      "choice_prompt": "Aunty & Ananya said hello! What should Meera do?",
+      "choices": [
+        {
+          "id": "ignore_them",
+          "label": "Look away & ignore",
+          "emoji": "😒",
+          "tone": "risk",
+          "nextSceneId": "s31_bad1"
+        },
+        {
+          "id": "greet_warm",
+          "label": "Smile & say Namaskara!",
+          "emoji": "😊",
+          "tone": "kind",
+          "nextSceneId": "s33"
+        }
+      ]
+    },
+    {
+      "id": "s31_bad1",
+      "title": "Sitting Alone",
+      "bg": "img/bg/park_shady",
+      "alt": "Sitting Alone in the sunny park story",
+      "audio_key": "good_friends/s31_bad1",
+      "duration_ms": 3920,
+      "narration": "If we ignore kind friends, we end up sitting all alone on the bench.",
+      "camera": {
+        "preset": "zoom-out",
+        "startScale": 1.09,
+        "endScale": 1.02,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5120
+      },
+      "mood": "gloom",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "warning-cloud"
+      ],
+      "actors": [
+        {
+          "id": "meera_sad_50",
+          "sprite": "img/sprites/meera_sad.webp",
+          "x": 50,
+          "y": 90,
+          "scale": 0.82,
+          "motion": "shrink-sad"
+        }
+      ],
+      "words": [
+        {
+          "word": "kind",
+          "startMs": 690,
+          "endMs": 1610,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "friends",
+          "startMs": 1650,
+          "endMs": 2570,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Kind",
+          "startMs": 690,
+          "endMs": 1610,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ದಯೆ",
+          "translit": "Daye"
+        },
+        {
+          "word": "Friends",
+          "startMs": 1650,
+          "endMs": 2570,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಸ್ನೇಹಿತರು",
+          "translit": "Snehitaru"
+        }
+      ],
+      "hotspots": [],
+      "is_consequence": true
+    },
+    {
+      "id": "s32_bad2",
+      "title": "Missing the Fun",
+      "bg": "img/bg/park_shady",
+      "alt": "Missing the Fun in the sunny park story",
+      "audio_key": "good_friends/s32_bad2",
+      "duration_ms": 5085,
+      "narration": "Ignoring nice people feels lonely and bored. Let us go back and say hello!",
+      "camera": {
+        "preset": "hold",
+        "startScale": 1.02,
+        "endScale": 1.03,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 6285
+      },
+      "mood": "cool-mist",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [],
+      "actors": [
+        {
+          "id": "meera_sad_50",
+          "sprite": "img/sprites/meera_sad.webp",
+          "x": 50,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "breathe"
+        }
+      ],
+      "words": [
+        {
+          "word": "let",
+          "startMs": 3110,
+          "endMs": 4030,
+          "mode": "cvc",
+          "slot": "top-center",
+          "phonemes": [
+            "l",
+            "e",
+            "t"
+          ]
+        },
+        {
+          "word": "say",
+          "startMs": 4360,
+          "endMs": 5085,
+          "mode": "cvc",
+          "slot": "top-right",
+          "phonemes": [
+            "s",
+            "a",
+            "y"
+          ]
+        },
+        {
+          "word": "nice",
+          "startMs": 660,
+          "endMs": 1580,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "say",
+          "startMs": 4360,
+          "endMs": 5085,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Hello",
+          "startMs": 4580,
+          "endMs": 5085,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ನಮಸ್ಕಾರ",
+          "translit": "Namaskara"
+        }
+      ],
+      "hotspots": [],
+      "next_scene_id": "s30",
+      "is_consequence": true
+    },
+    {
+      "id": "s33",
+      "title": "Namaskara Aunty!",
+      "bg": "img/bg/park_swings",
+      "alt": "Namaskara Aunty! in the sunny park story",
+      "audio_key": "good_friends/s33",
+      "duration_ms": 5868,
+      "narration": "Meera puts her hands together. Namaskara, Aunty! Hello, Ananya!",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 7068
+      },
+      "mood": "joy",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "hearts",
+        "sparkles"
+      ],
+      "actors": [
+        {
+          "id": "meera_happy_30",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 30,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "idle-bob",
+          "frames": [
+            {
+              "atMs": 850,
+              "sprite": "img/sprites/meera_namaste.webp",
+              "motion": "bounce",
+              "glow": "gold"
+            }
+          ]
+        },
+        {
+          "id": "friend_ananya_56",
+          "sprite": "img/sprites/friend_ananya.webp",
+          "x": 56,
+          "y": 90,
+          "scale": 0.82,
+          "motion": "hop",
+          "flip": true
+        },
+        {
+          "id": "aunty_neighbor_78",
+          "sprite": "img/sprites/aunty_neighbor.webp",
+          "x": 78,
+          "y": 90,
+          "scale": 0.94,
+          "motion": "wave"
+        }
+      ],
+      "words": [
+        {
+          "word": "together",
+          "startMs": 1550,
+          "endMs": 2670,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "hello",
+          "startMs": 4470,
+          "endMs": 5390,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "Hand",
+          "startMs": 1040,
+          "endMs": 1970,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ಕೈ",
+          "translit": "Kai"
+        },
+        {
+          "word": "Hello",
+          "startMs": 2510,
+          "endMs": 4000,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ನಮಸ್ಕಾರ",
+          "translit": "Namaskara"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s34",
+      "title": "What Sweet Manners",
+      "bg": "img/bg/park_swings",
+      "alt": "What Sweet Manners in the sunny park story",
+      "audio_key": "good_friends/s34",
+      "duration_ms": 4370,
+      "narration": "Aunty beams! Thank you for greeting me so warmly, dear Meera!",
+      "camera": {
+        "preset": "hold",
+        "startScale": 1.02,
+        "endScale": 1.03,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5570
+      },
+      "mood": "warm-gold",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "petals"
+      ],
+      "actors": [
+        {
+          "id": "aunty_neighbor_54",
+          "sprite": "img/sprites/aunty_neighbor.webp",
+          "x": 54,
+          "y": 90,
+          "scale": 0.96,
+          "motion": "wave"
+        }
+      ],
+      "words": [
+        {
+          "word": "thank",
+          "startMs": 1080,
+          "endMs": 2000,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "you",
+          "startMs": 2040,
+          "endMs": 2960,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Thank you",
+          "startMs": 1080,
+          "endMs": 2000,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಧನ್ಯವಾದ",
+          "translit": "Dhanyavaada"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s35",
+      "title": "Please May I?",
+      "bg": "img/bg/park_swings",
+      "alt": "Please May I? in the sunny park story",
+      "audio_key": "good_friends/s35",
+      "duration_ms": 5054,
+      "narration": "Yes, please! Let us take turns! One, two, three, up high!",
+      "camera": {
+        "preset": "zoom-out",
+        "startScale": 1.09,
+        "endScale": 1.02,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 6254
+      },
+      "mood": "joy",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "clouds",
+        "sparkles"
+      ],
+      "actors": [
+        {
+          "id": "meera_happy_38",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 38,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "hop"
+        },
+        {
+          "id": "friend_ananya_62",
+          "sprite": "img/sprites/friend_ananya.webp",
+          "x": 62,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "hop",
+          "flip": true
+        }
+      ],
+      "words": [
+        {
+          "word": "yes",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "cvc",
+          "slot": "top-center",
+          "phonemes": [
+            "y",
+            "e",
+            "s"
+          ]
+        },
+        {
+          "word": "let",
+          "startMs": 1310,
+          "endMs": 2230,
+          "mode": "cvc",
+          "slot": "top-right",
+          "phonemes": [
+            "l",
+            "e",
+            "t"
+          ]
+        },
+        {
+          "word": "please",
+          "startMs": 590,
+          "endMs": 1510,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "take",
+          "startMs": 1870,
+          "endMs": 2790,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Please",
+          "startMs": 590,
+          "endMs": 1510,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ದಯವಿಟ್ಟು",
+          "translit": "Dayavittu"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s36",
+      "title": "Waiting for a Turn",
+      "bg": "img/bg/park_swings",
+      "alt": "Waiting for a Turn in the sunny park story",
+      "audio_key": "good_friends/s36",
+      "duration_ms": 4568,
+      "narration": "First Ananya swings high. Meera waits patiently with a big smile!",
+      "camera": {
+        "preset": "gentle-drift",
+        "startScale": 1.05,
+        "endScale": 1.09,
+        "startX": -1,
+        "startY": 0.5,
+        "endX": 1,
+        "endY": -0.5,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5768
+      },
+      "mood": "normal",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [],
+      "actors": [
+        {
+          "id": "friend_ananya_36",
+          "sprite": "img/sprites/friend_ananya.webp",
+          "x": 36,
+          "y": 84,
+          "scale": 0.84,
+          "motion": "hop"
+        },
+        {
+          "id": "meera_happy_64",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 64,
+          "y": 90,
+          "scale": 0.82,
+          "motion": "wave",
+          "flip": true
+        }
+      ],
+      "words": [
+        {
+          "word": "big",
+          "startMs": 3810,
+          "endMs": 4568,
+          "mode": "cvc",
+          "slot": "top-right",
+          "phonemes": [
+            "b",
+            "i",
+            "g"
+          ]
+        },
+        {
+          "word": "with",
+          "startMs": 3400,
+          "endMs": 4320,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "Big",
+          "startMs": 3810,
+          "endMs": 4568,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ದೊಡ್ಡದು",
+          "translit": "Doddadu"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s37",
+      "title": "Now Meera's Turn",
+      "bg": "img/bg/park_swings",
+      "alt": "Now Meera's Turn in the sunny park story",
+      "audio_key": "good_friends/s37",
+      "duration_ms": 5585,
+      "narration": "Now it is Meera's turn! Whee! Up toward the blue sky and soft clouds!",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 6785
+      },
+      "mood": "joy",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "clouds",
+        "sunbeams"
+      ],
+      "actors": [
+        {
+          "id": "meera_happy_38",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 38,
+          "y": 82,
+          "scale": 0.86,
+          "motion": "hop"
+        },
+        {
+          "id": "friend_ananya_66",
+          "sprite": "img/sprites/friend_ananya.webp",
+          "x": 66,
+          "y": 90,
+          "scale": 0.82,
+          "motion": "wave",
+          "flip": true
+        }
+      ],
+      "words": [
+        {
+          "word": "sky",
+          "startMs": 3880,
+          "endMs": 4800,
+          "mode": "cvc",
+          "slot": "top-left",
+          "phonemes": [
+            "s",
+            "k",
+            "y"
+          ]
+        },
+        {
+          "word": "soft",
+          "startMs": 4490,
+          "endMs": 5450,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Blue",
+          "startMs": 3500,
+          "endMs": 4420,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ನೀಲಿ",
+          "translit": "Neeli"
+        },
+        {
+          "word": "Sky",
+          "startMs": 4460,
+          "endMs": 5380,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಆಕಾಶ",
+          "translit": "Aakaasha"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s38",
+      "title": "Sharing the Ball",
+      "bg": "img/bg/park_swings",
+      "alt": "Sharing the Ball in the sunny park story",
+      "audio_key": "good_friends/s38",
+      "duration_ms": 4672,
+      "narration": "Next they toss the red ball again. Good friends never grab or push!",
+      "camera": {
+        "preset": "pan-right",
+        "startScale": 1.08,
+        "endScale": 1.08,
+        "startX": -2.5,
+        "startY": 0,
+        "endX": 2.5,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5872
+      },
+      "mood": "normal",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "sparkles"
+      ],
+      "actors": [
+        {
+          "id": "meera_happy_30",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 30,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "idle-bob"
+        },
+        {
+          "id": "prop_red_ball_50",
+          "sprite": "img/sprites/prop_red_ball.webp",
+          "x": 50,
+          "y": 92,
+          "scale": 0.26,
+          "motion": "hop"
+        },
+        {
+          "id": "friend_ananya_70",
+          "sprite": "img/sprites/friend_ananya.webp",
+          "x": 70,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "idle-bob",
+          "flip": true
+        }
+      ],
+      "words": [
+        {
+          "word": "red",
+          "startMs": 1120,
+          "endMs": 2040,
+          "mode": "cvc",
+          "slot": "top-center",
+          "phonemes": [
+            "r",
+            "e",
+            "d"
+          ]
+        },
+        {
+          "word": "they",
+          "startMs": 440,
+          "endMs": 1360,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "again",
+          "startMs": 1680,
+          "endMs": 2600,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "Red",
+          "startMs": 1120,
+          "endMs": 2040,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ಕೆಂಪು",
+          "translit": "Kempu"
+        },
+        {
+          "word": "Ball",
+          "startMs": 2080,
+          "endMs": 3000,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಚೆಂಡು",
+          "translit": "Chendu"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s39",
+      "title": "A Kind Heart",
+      "bg": "img/bg/park_swings",
+      "alt": "A Kind Heart in the sunny park story",
+      "audio_key": "good_friends/s39",
+      "duration_ms": 4031,
+      "narration": "Good friends use gentle hands, kind words, and always tell the truth.",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5231
+      },
+      "mood": "warm-gold",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "hearts"
+      ],
+      "actors": [
+        {
+          "id": "meera_happy_38",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 38,
+          "y": 90,
+          "scale": 0.86,
+          "motion": "wave"
+        },
+        {
+          "id": "friend_ananya_62",
+          "sprite": "img/sprites/friend_ananya.webp",
+          "x": 62,
+          "y": 90,
+          "scale": 0.86,
+          "motion": "wave",
+          "flip": true
+        }
+      ],
+      "words": [
+        {
+          "word": "good",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "friends",
+          "startMs": 1000,
+          "endMs": 1920,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "Good",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ಒಳ್ಳೆಯದು",
+          "translit": "Olleyadu"
+        },
+        {
+          "word": "Friends",
+          "startMs": 1000,
+          "endMs": 1920,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಸ್ನೇಹಿತರು",
+          "translit": "Snehitaru"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s40",
+      "title": "Vikram Walks Over",
+      "bg": "img/bg/park_swings",
+      "alt": "Vikram Walks Over in the sunny park story",
+      "audio_key": "good_friends/s40",
+      "duration_ms": 5106,
+      "narration": "Look! Vikram walks over quietly. He looks a little sorry now.",
+      "camera": {
+        "preset": "pan-left",
+        "startScale": 1.08,
+        "endScale": 1.08,
+        "startX": 2.5,
+        "startY": 0,
+        "endX": -2.5,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 6306
+      },
+      "mood": "normal",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [],
+      "actors": [
+        {
+          "id": "kid_mischief_24",
+          "sprite": "img/sprites/kid_mischief.webp",
+          "x": 24,
+          "y": 90,
+          "scale": 0.82,
+          "motion": "enter-left"
+        },
+        {
+          "id": "meera_happy_52",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 52,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "idle-bob"
+        },
+        {
+          "id": "friend_ananya_74",
+          "sprite": "img/sprites/friend_ananya.webp",
+          "x": 74,
+          "y": 90,
+          "scale": 0.82,
+          "motion": "idle-bob",
+          "flip": true
+        }
+      ],
+      "words": [
+        {
+          "word": "look",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "over",
+          "startMs": 1640,
+          "endMs": 2560,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Little",
+          "startMs": 3760,
+          "endMs": 4760,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಚಿಕ್ಕದು",
+          "translit": "Chikkadu"
+        },
+        {
+          "word": "Sorry",
+          "startMs": 4800,
+          "endMs": 5106,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಕ್ಷಮಿಸಿ",
+          "translit": "Kshamisi"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s41",
+      "title": "Saying Sorry",
+      "bg": "img/bg/park_swings",
+      "alt": "Saying Sorry in the sunny park story",
+      "audio_key": "good_friends/s41",
+      "duration_ms": 5445,
+      "narration": "I am sorry for teasing and grabbing, says Vikram softly. May I wait in line?",
+      "camera": {
+        "preset": "hold",
+        "startScale": 1.02,
+        "endScale": 1.03,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 6645
+      },
+      "mood": "warm-gold",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [],
+      "actors": [
+        {
+          "id": "kid_sorry_32",
+          "sprite": "img/sprites/kid_sorry.webp",
+          "x": 32,
+          "y": 90,
+          "scale": 0.82,
+          "motion": "breathe"
+        },
+        {
+          "id": "meera_happy_60",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 60,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "idle-bob"
+        }
+      ],
+      "words": [
+        {
+          "word": "may",
+          "startMs": 4160,
+          "endMs": 5080,
+          "mode": "cvc",
+          "slot": "top-center",
+          "phonemes": [
+            "m",
+            "a",
+            "y"
+          ]
+        },
+        {
+          "word": "sorry",
+          "startMs": 340,
+          "endMs": 1260,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "wait",
+          "startMs": 4570,
+          "endMs": 5445,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "Sorry",
+          "startMs": 340,
+          "endMs": 1260,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ಕ್ಷಮಿಸಿ",
+          "translit": "Kshamisi"
+        },
+        {
+          "word": "Wait",
+          "startMs": 4570,
+          "endMs": 5445,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಕಾಯಿ",
+          "translit": "Kaayi"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s42",
+      "title": "Only If Kind",
+      "bg": "img/bg/park_swings",
+      "alt": "Only If Kind in the sunny park story",
+      "audio_key": "good_friends/s42",
+      "duration_ms": 4464,
+      "narration": "Thank you for saying sorry! You can play when you are kind and take turns.",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5664
+      },
+      "mood": "joy",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "sparkles"
+      ],
+      "actors": [
+        {
+          "id": "kid_mischief_26",
+          "sprite": "img/sprites/kid_mischief.webp",
+          "x": 26,
+          "y": 90,
+          "scale": 0.82,
+          "motion": "hop"
+        },
+        {
+          "id": "meera_happy_50",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 50,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "wave"
+        },
+        {
+          "id": "friend_ananya_74",
+          "sprite": "img/sprites/friend_ananya.webp",
+          "x": 74,
+          "y": 90,
+          "scale": 0.82,
+          "motion": "wave",
+          "flip": true
+        }
+      ],
+      "words": [
+        {
+          "word": "can",
+          "startMs": 1950,
+          "endMs": 2870,
+          "mode": "cvc",
+          "slot": "top-right",
+          "phonemes": [
+            "c",
+            "a",
+            "n"
+          ]
+        },
+        {
+          "word": "thank",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "you",
+          "startMs": 1000,
+          "endMs": 1920,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Thank you",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಧನ್ಯವಾದ",
+          "translit": "Dhanyavaada"
+        },
+        {
+          "word": "Sorry",
+          "startMs": 1110,
+          "endMs": 2030,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಕ್ಷಮಿಸಿ",
+          "translit": "Kshamisi"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s43",
+      "title": "Playing Nicely",
+      "bg": "img/bg/park_sunny",
+      "alt": "Playing Nicely in the sunny park story",
+      "audio_key": "good_friends/s43",
+      "duration_ms": 5015,
+      "narration": "Now everyone rolls the ball nicely and plays fair! It is so much better!",
+      "camera": {
+        "preset": "zoom-out",
+        "startScale": 1.09,
+        "endScale": 1.02,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 6215
+      },
+      "mood": "joy",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "petals",
+        "sparkles"
+      ],
+      "actors": [
+        {
+          "id": "kid_mischief_24",
+          "sprite": "img/sprites/kid_mischief.webp",
+          "x": 24,
+          "y": 90,
+          "scale": 0.8,
+          "motion": "idle-bob"
+        },
+        {
+          "id": "prop_red_ball_48",
+          "sprite": "img/sprites/prop_red_ball.webp",
+          "x": 48,
+          "y": 92,
+          "scale": 0.24,
+          "motion": "hop"
+        },
+        {
+          "id": "meera_happy_62",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 62,
+          "y": 90,
+          "scale": 0.82,
+          "motion": "hop"
+        },
+        {
+          "id": "friend_ananya_80",
+          "sprite": "img/sprites/friend_ananya.webp",
+          "x": 80,
+          "y": 90,
+          "scale": 0.82,
+          "motion": "wave",
+          "flip": true
+        }
+      ],
+      "words": [
+        {
+          "word": "everyone",
+          "startMs": 240,
+          "endMs": 1360,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "Ball",
+          "startMs": 1420,
+          "endMs": 2340,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ಚೆಂಡು",
+          "translit": "Chendu"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s44",
+      "title": "Cool Water Break",
+      "bg": "img/bg/park_sunny",
+      "alt": "Cool Water Break in the sunny park story",
+      "audio_key": "good_friends/s44",
+      "duration_ms": 4780,
+      "narration": "Aunty shares cool water under the shade tree. Dhanyavaada, Aunty!",
+      "camera": {
+        "preset": "gentle-drift",
+        "startScale": 1.05,
+        "endScale": 1.09,
+        "startX": -1,
+        "startY": 0.5,
+        "endX": 1,
+        "endY": -0.5,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5980
+      },
+      "mood": "warm-gold",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [],
+      "actors": [
+        {
+          "id": "aunty_neighbor_30",
+          "sprite": "img/sprites/aunty_neighbor.webp",
+          "x": 30,
+          "y": 90,
+          "scale": 0.94,
+          "motion": "wave"
+        },
+        {
+          "id": "prop_water_glass_48",
+          "sprite": "img/sprites/prop_water_glass.webp",
+          "x": 48,
+          "y": 91,
+          "scale": 0.28,
+          "motion": "idle-bob"
+        },
+        {
+          "id": "meera_namaste_66",
+          "sprite": "img/sprites/meera_namaste.webp",
+          "x": 66,
+          "y": 90,
+          "scale": 0.82,
+          "motion": "idle-bob",
+          "flip": true
+        }
+      ],
+      "words": [
+        {
+          "word": "water",
+          "startMs": 1010,
+          "endMs": 2040,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "under",
+          "startMs": 2080,
+          "endMs": 3000,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "Water",
+          "startMs": 1010,
+          "endMs": 2040,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ನೀರು",
+          "translit": "Neeru"
+        },
+        {
+          "word": "Tree",
+          "startMs": 2520,
+          "endMs": 3440,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ಮರ",
+          "translit": "Mara"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s45",
+      "title": "Golden Sunset",
+      "bg": "img/bg/park_sunset",
+      "alt": "Golden Sunset in the sunny park story",
+      "audio_key": "good_friends/s45",
+      "duration_ms": 4488,
+      "narration": "Soon the sky turns warm orange and gold. It is time to walk home!",
+      "camera": {
+        "preset": "zoom-out",
+        "startScale": 1.09,
+        "endScale": 1.02,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5688
+      },
+      "mood": "sunset",
+      "transition": "crossfade",
+      "atmosphere": "gold_fireflies",
+      "effects": [
+        "sunbeams",
+        "sparkles"
+      ],
+      "actors": [
+        {
+          "id": "amma_warm_32",
+          "sprite": "img/sprites/amma_warm.webp",
+          "x": 32,
+          "y": 90,
+          "scale": 0.94,
+          "motion": "idle-bob"
+        },
+        {
+          "id": "meera_happy_54",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 54,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "wave"
+        }
+      ],
+      "words": [
+        {
+          "word": "sky",
+          "startMs": 510,
+          "endMs": 1430,
+          "mode": "cvc",
+          "slot": "top-right",
+          "phonemes": [
+            "s",
+            "k",
+            "y"
+          ]
+        },
+        {
+          "word": "warm",
+          "startMs": 1170,
+          "endMs": 2090,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "gold",
+          "startMs": 2310,
+          "endMs": 3230,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Sky",
+          "startMs": 510,
+          "endMs": 1430,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಆಕಾಶ",
+          "translit": "Aakaasha"
+        },
+        {
+          "word": "Warm",
+          "startMs": 1470,
+          "endMs": 2390,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಬೆಚ್ಚಗಿನ",
+          "translit": "Bechchagina"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s46",
+      "title": "Picking Up Toys",
+      "bg": "img/bg/park_sunset",
+      "alt": "Picking Up Toys in the sunny park story",
+      "audio_key": "good_friends/s46",
+      "duration_ms": 3716,
+      "narration": "Meera picks up her red ball so nothing gets lost on the grass.",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 4916
+      },
+      "mood": "sunset",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [],
+      "actors": [
+        {
+          "id": "meera_happy_44",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 44,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "hop"
+        },
+        {
+          "id": "prop_red_ball_62",
+          "sprite": "img/sprites/prop_red_ball.webp",
+          "x": 62,
+          "y": 92,
+          "scale": 0.24,
+          "motion": "bounce"
+        }
+      ],
+      "words": [
+        {
+          "word": "red",
+          "startMs": 1150,
+          "endMs": 2070,
+          "mode": "cvc",
+          "slot": "top-left",
+          "phonemes": [
+            "r",
+            "e",
+            "d"
+          ]
+        },
+        {
+          "word": "the",
+          "startMs": 3110,
+          "endMs": 3716,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Red",
+          "startMs": 1150,
+          "endMs": 2070,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಕೆಂಪು",
+          "translit": "Kempu"
+        },
+        {
+          "word": "Ball",
+          "startMs": 2110,
+          "endMs": 3030,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಚೆಂಡು",
+          "translit": "Chendu"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s47",
+      "title": "Goodbye Friends",
+      "bg": "img/bg/park_sunset",
+      "alt": "Goodbye Friends in the sunny park story",
+      "audio_key": "good_friends/s47",
+      "duration_ms": 6269,
+      "narration": "Bye, Ananya! Bye, Aunty! Namaskara! See you tomorrow!",
+      "camera": {
+        "preset": "gentle-drift",
+        "startScale": 1.05,
+        "endScale": 1.09,
+        "startX": -1,
+        "startY": 0.5,
+        "endX": 1,
+        "endY": -0.5,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 7469
+      },
+      "mood": "sunset",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "hearts"
+      ],
+      "actors": [
+        {
+          "id": "meera_happy_28",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 28,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "wave"
+        },
+        {
+          "id": "friend_ananya_56",
+          "sprite": "img/sprites/friend_ananya.webp",
+          "x": 56,
+          "y": 90,
+          "scale": 0.82,
+          "motion": "wave",
+          "flip": true
+        },
+        {
+          "id": "aunty_neighbor_78",
+          "sprite": "img/sprites/aunty_neighbor.webp",
+          "x": 78,
+          "y": 90,
+          "scale": 0.94,
+          "motion": "wave"
+        }
+      ],
+      "words": [
+        {
+          "word": "see",
+          "startMs": 4780,
+          "endMs": 5700,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "you",
+          "startMs": 5740,
+          "endMs": 6269,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "Hello",
+          "startMs": 3100,
+          "endMs": 4840,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ನಮಸ್ಕಾರ",
+          "translit": "Namaskara"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s48",
+      "title": "Walking Home Happy",
+      "bg": "img/bg/park_sunset",
+      "alt": "Walking Home Happy in the sunny park story",
+      "audio_key": "good_friends/s48",
+      "duration_ms": 3046,
+      "narration": "Meera skips beside Amma with a warm, happy heart.",
+      "camera": {
+        "preset": "pan-right",
+        "startScale": 1.08,
+        "endScale": 1.08,
+        "startX": -2.5,
+        "startY": 0,
+        "endX": 2.5,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 4246
+      },
+      "mood": "warm-gold",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "petals"
+      ],
+      "actors": [
+        {
+          "id": "amma_warm_36",
+          "sprite": "img/sprites/amma_warm.webp",
+          "x": 36,
+          "y": 90,
+          "scale": 0.94,
+          "motion": "idle-bob"
+        },
+        {
+          "id": "meera_happy_60",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 60,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "hop"
+        }
+      ],
+      "words": [
+        {
+          "word": "with",
+          "startMs": 1400,
+          "endMs": 2320,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "warm",
+          "startMs": 2360,
+          "endMs": 3046,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "Mom",
+          "startMs": 1100,
+          "endMs": 2020,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ಅಮ್ಮ",
+          "translit": "Amma"
+        },
+        {
+          "word": "Warm",
+          "startMs": 2060,
+          "endMs": 2980,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಬೆಚ್ಚಗಿನ",
+          "translit": "Bechchagina"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s49",
+      "title": "Remember: Greet Warmly",
+      "bg": "img/bg/park_sunset",
+      "alt": "Remember: Greet Warmly in the sunny park story",
+      "audio_key": "good_friends/s49",
+      "duration_ms": 3686,
+      "narration": "When good friends or neighbors say hello, smile and greet them back!",
+      "camera": {
+        "preset": "zoom-in",
+        "startScale": 1,
+        "endScale": 1.07,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 4886
+      },
+      "mood": "joy",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "sparkles"
+      ],
+      "actors": [
+        {
+          "id": "meera_namaste_50",
+          "sprite": "img/sprites/meera_namaste.webp",
+          "x": 50,
+          "y": 90,
+          "scale": 0.92,
+          "motion": "bounce",
+          "glow": "gold"
+        }
+      ],
+      "words": [
+        {
+          "word": "say",
+          "startMs": 1470,
+          "endMs": 2390,
+          "mode": "cvc",
+          "slot": "top-left",
+          "phonemes": [
+            "s",
+            "a",
+            "y"
+          ]
+        },
+        {
+          "word": "when",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "good",
+          "startMs": 1000,
+          "endMs": 1920,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "Good",
+          "startMs": 270,
+          "endMs": 1190,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಒಳ್ಳೆಯದು",
+          "translit": "Olleyadu"
+        },
+        {
+          "word": "Friends",
+          "startMs": 1230,
+          "endMs": 2150,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ಸ್ನೇಹಿತರು",
+          "translit": "Snehitaru"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s50",
+      "title": "Remember: Walk Away",
+      "bg": "img/bg/park_sunset",
+      "alt": "Remember: Walk Away in the sunny park story",
+      "audio_key": "good_friends/s50",
+      "duration_ms": 4162,
+      "narration": "If someone teases, throws trash, or says to lie, walk away calmly!",
+      "camera": {
+        "preset": "hold",
+        "startScale": 1.02,
+        "endScale": 1.03,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5362
+      },
+      "mood": "warm-gold",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "sunbeams"
+      ],
+      "actors": [
+        {
+          "id": "meera_happy_50",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 50,
+          "y": 90,
+          "scale": 0.92,
+          "motion": "wave"
+        }
+      ],
+      "words": [
+        {
+          "word": "walk",
+          "startMs": 3010,
+          "endMs": 3930,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Walk",
+          "startMs": 3010,
+          "endMs": 3930,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ನಡೆ",
+          "translit": "Nade"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s51",
+      "title": "Good Company",
+      "bg": "img/bg/park_sunset",
+      "alt": "Good Company in the sunny park story",
+      "audio_key": "good_friends/s51",
+      "duration_ms": 3090,
+      "narration": "Choose kind friends who share, help, and make you feel safe!",
+      "camera": {
+        "preset": "zoom-out",
+        "startScale": 1.09,
+        "endScale": 1.02,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 4290
+      },
+      "mood": "joy",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "hearts",
+        "sparkles"
+      ],
+      "actors": [
+        {
+          "id": "meera_happy_36",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 36,
+          "y": 90,
+          "scale": 0.86,
+          "motion": "hop"
+        },
+        {
+          "id": "friend_ananya_64",
+          "sprite": "img/sprites/friend_ananya.webp",
+          "x": 64,
+          "y": 90,
+          "scale": 0.86,
+          "motion": "hop",
+          "flip": true
+        }
+      ],
+      "words": [
+        {
+          "word": "kind",
+          "startMs": 290,
+          "endMs": 1210,
+          "mode": "sight",
+          "slot": "top-right"
+        },
+        {
+          "word": "friends",
+          "startMs": 1250,
+          "endMs": 2170,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "Kind",
+          "startMs": 290,
+          "endMs": 1210,
+          "mode": "kannada",
+          "slot": "top-center",
+          "kannada": "ದಯೆ",
+          "translit": "Daye"
+        },
+        {
+          "word": "Friends",
+          "startMs": 1250,
+          "endMs": 2170,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಸ್ನೇಹಿತರು",
+          "translit": "Snehitaru"
+        }
+      ],
+      "hotspots": []
+    },
+    {
+      "id": "s52",
+      "title": "Yay for Kind Friends!",
+      "bg": "img/bg/park_sunset",
+      "alt": "Yay for Kind Friends! in the sunny park story",
+      "audio_key": "good_friends/s52",
+      "duration_ms": 4097,
+      "narration": "Thank you for playing in the sunny park! You are a super good friend!",
+      "camera": {
+        "preset": "zoom-out",
+        "startScale": 1.09,
+        "endScale": 1.02,
+        "startX": 0,
+        "startY": 0,
+        "endX": 0,
+        "endY": 0,
+        "focalX": 50,
+        "focalY": 50,
+        "durationMs": 5297
+      },
+      "mood": "joy",
+      "transition": "crossfade",
+      "atmosphere": "sunbreak_motes",
+      "effects": [
+        "confetti",
+        "sparkles",
+        "sunbeams"
+      ],
+      "actors": [
+        {
+          "id": "amma_warm_24",
+          "sprite": "img/sprites/amma_warm.webp",
+          "x": 24,
+          "y": 90,
+          "scale": 0.92,
+          "motion": "wave"
+        },
+        {
+          "id": "meera_happy_46",
+          "sprite": "img/sprites/meera_happy.webp",
+          "x": 46,
+          "y": 90,
+          "scale": 0.86,
+          "motion": "hop",
+          "glow": "gold"
+        },
+        {
+          "id": "friend_ananya_68",
+          "sprite": "img/sprites/friend_ananya.webp",
+          "x": 68,
+          "y": 90,
+          "scale": 0.84,
+          "motion": "wave",
+          "flip": true
+        }
+      ],
+      "words": [
+        {
+          "word": "thank",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "sight",
+          "slot": "top-left"
+        },
+        {
+          "word": "you",
+          "startMs": 1000,
+          "endMs": 1920,
+          "mode": "sight",
+          "slot": "top-center"
+        },
+        {
+          "word": "Thank you",
+          "startMs": 40,
+          "endMs": 960,
+          "mode": "kannada",
+          "slot": "top-right",
+          "kannada": "ಧನ್ಯವಾದ",
+          "translit": "Dhanyavaada"
+        },
+        {
+          "word": "Sun",
+          "startMs": 1530,
+          "endMs": 2450,
+          "mode": "kannada",
+          "slot": "top-left",
+          "kannada": "ಸೂರ್ಯ",
+          "translit": "Surya"
+        }
+      ],
+      "hotspots": []
+    }
+  ]
+}

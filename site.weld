@@ -1,4 +1,5 @@
 // Assembles the static GitHub Pages site directory and shared asset helpers.
+load("@rules_rolldown//rules:defs.weld", rolldown)
 
 // The last Safari for older iPads. Regular expressions are not translated for it.
 const OLDEST_BROWSER: str = "safari15.6"
@@ -55,7 +56,7 @@ rule site_bundle(root: Dep, redirects: Vec<str> = []) {
 }
 
 // Packages static files into one output directory while preserving package-relative paths.
-rule asset_dir(srcs: Vec<File>) {
+rule asset_dir(srcs: Vec<File>, node: Dep = "@third_party//node:node") {
     let manifest = ctx.actions.write_json(
         out: "${ctx.name}.manifest.json",
         content: {
@@ -64,13 +65,6 @@ rule asset_dir(srcs: Vec<File>) {
         },
     )
     let script = ctx.actions.write(out: "${ctx.name}.copy.mjs", content: COPY_ASSETS_SCRIPT)
-    let out = ctx.actions.run(
-        runtime: ["node"],
-        cmd: ["node", script, manifest, "$(out)"],
-        env: { "PATH": "/usr/bin:/bin", "HOME": "$(scratch)/home" },
-        inputs: [manifest, script] + srcs,
-        is_dir: true,
-        out: ctx.name,
-    )
+    let out = rolldown.run_node_script(ctx, node, script, manifest, srcs, ctx.name, is_dir: true)
     return [DefaultInfo { outputs: [out] }]
 }

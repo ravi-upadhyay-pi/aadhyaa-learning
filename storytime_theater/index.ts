@@ -21,11 +21,16 @@ export {
   pickResponsiveWidth,
   projectHotspot,
   resolveActorFrame,
+  resolveSceneAudio,
+  resolveWordPlacement,
+  resolveWordVariant,
   responsiveImageRel,
   responsiveSrcSet,
   storyAsset,
   type ProjectedHotspot,
+  type ResolvedSceneAudio,
   type ResponsiveWidth,
+  type WordPlacement,
 } from "./model/engine";
 export type {
   ActiveWordMode,
@@ -45,7 +50,10 @@ export type {
   StoryCatalog,
   StoryDef,
   StoryScene,
+  WordAnchor,
+  WordAnchorKind,
   WordLang,
   WordPopCue,
   WordPopMode,
+  WordPopVariant,
 } from "./model/types";

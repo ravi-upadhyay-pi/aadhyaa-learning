@@ -118,7 +118,6 @@ export function TheaterApp(props: TheaterAppProps): JSX.Element {
                           focalY={scene().camera.focalY}
                           onTapHotspot={ctrl.tapHotspot}
                         />
-                        <WordPopLayer cue={ctrl.activeWord()} onTap={ctrl.tapWordPop} />
                       </Show>
                       <Show when={cur().phase === "choice" && scene().choices?.length}>
                         <ChoiceOverlay
@@ -128,6 +127,14 @@ export function TheaterApp(props: TheaterAppProps): JSX.Element {
                         />
                       </Show>
                     </div>
+                    <Show when={cur().phase !== "finale" && cur().phase !== "choice"}>
+                      <WordPopLayer
+                        scene={scene()}
+                        cue={ctrl.activeWord()}
+                        playbackMs={ctrl.playbackMs()}
+                        onTap={ctrl.tapWordPop}
+                      />
+                    </Show>
                     <Show when={cur().phase !== "finale"}>
                       <div class={styles.bottomDock} data-testid="bottom-dock">
                         <Show when={compact()}>

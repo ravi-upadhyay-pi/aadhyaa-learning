@@ -17,6 +17,7 @@ import {
   prevScene,
   reachableNextIndices,
   recordHotspotDiscovery,
+  resolveSceneAudio,
   setPlaying,
   storyAsset,
   toggleAutoAdvance,
@@ -209,12 +210,18 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
       transitionTo(nextScene(latest));
     }, countdownMs());
   };
-  const startMutedDwell = (scene: StoryScene, myToken: number, elapsedMs: number): void => {
-    const dwell = props.timing?.mutedBeatDwellMs ?? scene.duration_ms;
+  const startMutedDwell = (
+    scene: StoryScene,
+    myToken: number,
+    elapsedMs: number,
+    mode: WordPopMode = wordMode(),
+  ): void => {
+    const resolved = resolveSceneAudio(scene, mode);
+    const dwell = props.timing?.mutedBeatDwellMs ?? resolved.durationMs;
     mutedStartedAt = performance.now() - elapsedMs;
     mutedTimer = globalThis.setTimeout(() => onSceneNarrationDone(myToken), Math.max(0, dwell - elapsedMs));
   };
-  const startScenePlayback = (cur: TheaterState): void => {
+  const startScenePlayback = (cur: TheaterState, mode: WordPopMode = wordMode()): void => {
     clearAdvanceTimers();
     const myToken = ++speechToken;
     setSceneFinished(false);
@@ -238,13 +245,14 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
     if (!scene || cur.phase === "paused" || cur.phase === "choice") return;
     preloadUpcomingScenes(cur.story, cur.sceneIndex, assetBase, preloadedUrls);
     if (!soundEnabled()) {
-      startMutedDwell(scene, myToken, 0);
+      startMutedDwell(scene, myToken, 0, mode);
       return;
     }
+    const resolved = resolveSceneAudio(scene, mode);
     audio.speak({
-      text: scene.narration,
+      text: resolved.narration,
       speaker: "Narrator",
-      audioKey: scene.audio_key,
+      audioKey: resolved.audioKey,
       onDone: () => onSceneNarrationDone(myToken),
     });
   };
@@ -373,8 +381,20 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
     }
   };
   const setWordMode = (mode: WordPopMode): void => {
-    setLocalPrefs((p) => (p.wordMode === mode ? p : { ...p, wordMode: mode }));
+    const prevMode = wordMode();
+    if (prevMode === mode) return;
+    setLocalPrefs((p) => ({ ...p, wordMode: mode }));
     audio.playFoley("tapPop");
+    const toggledKn = prevMode === "kannada" || mode === "kannada";
+    const cur = state();
+    const scene = cur ? cur.story.scenes[cur.sceneIndex] : null;
+    if (toggledKn && cur && scene?.audio_kn && (cur.phase === "playing" || cur.phase === "paused")) {
+      if (cur.phase === "playing") startScenePlayback(cur, mode);
+      else {
+        audio.stopSpeech();
+        setPlaybackMs(0);
+      }
+    }
   };
   const cycleWordMode = (): void => {
     const cur = wordMode();
@@ -401,16 +421,19 @@ export function useTheaterController(props: TheaterAppProps): TheaterController 
     if (completedNow) audio.playFoley("starCollect");
   };
   const tapWordPop = (cue: WordPopCue): void => {
-    const slotX = cue.slot === "top-left" ? 24 : cue.slot === "top-right" ? 76 : 50;
-    burstFn?.(slotX, 20, "star_chime");
+    burstFn?.(50, 24, "star_chime");
     audio.playFoley("starBell");
     if (!soundEnabled()) return;
     if (advanceTimer !== null) scheduleAutoAdvance(speechToken);
+    const spoken =
+      cue.mode === "kannada" && cue.meaning
+        ? `${cue.word.replace(/!+$/, "")}. ${cue.meaning}`
+        : cue.word.replace(/!+$/, "");
     audio.playOneShotClip({
-      text: cue.mode === "kannada" && cue.kannada ? cue.kannada : cue.word,
+      text: spoken,
       speaker: "Narrator",
       audioKey: cue.audioKey,
-      lang: cue.mode === "kannada" ? "kn-IN" : "en-US",
+      lang: "en-US",
     });
   };
   const tapShelfBarnaby = (): void => {

@@ -100,6 +100,14 @@ export type StageEffect =
   | "confetti";
 
 export type WordSlot = "top-left" | "top-center" | "top-right";
+export type WordAnchorKind = "speaker" | "target" | "sky" | "sfx";
+export type WordPopVariant = "tiles" | "sticker" | "bubble" | "burst";
+
+export interface WordAnchor {
+  kind: WordAnchorKind;
+  actorId?: string;
+  hotspotId?: string;
+}
 
 export interface CameraCue {
   preset?: CameraPreset;
@@ -147,9 +155,14 @@ export interface WordPopCue {
   endMs: number;
   mode: ActiveWordMode;
   phonemes?: string[];
-  kannada?: string;
-  translit?: string;
+  /** Spoken Kannada meaning caption (e.g. `means "come"`). */
+  meaning?: string;
+  /** Optional compact spoken example phrase (e.g. `Ba, Hanuman!`). */
+  phrase?: string;
+  /** Marks an action/SFX word rendered as a comic burst. */
+  isSfx?: boolean;
   audioKey?: string;
+  anchor?: WordAnchor;
   slot?: WordSlot;
 }
 
@@ -181,6 +194,12 @@ export interface StoryScene {
   alt: string;
   audio_key: string;
   duration_ms: number;
+  /** Optional manifest clip key for curated spoken-Kannada instructional narration. */
+  audio_kn?: string;
+  /** Duration in milliseconds of `audio_kn` when present. */
+  duration_ms_kn?: number;
+  /** Optional spoken-Kannada narration transcript for accessibility/fallback TTS. */
+  narration_kn?: string;
   /** Spoken narration text for fallback TTS/accessibility; never rendered as bottom subtitles. */
   narration: string;
   camera: CameraCue;

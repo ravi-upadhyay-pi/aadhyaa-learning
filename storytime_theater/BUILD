@@ -54,6 +54,7 @@ rolldown_lib(
 ASSET_SRCS = glob([
     "audio/*.json",
     "audio/**/*.mp3",
+    "audio_kn/*.mp3",
     "img/**/*.webp",
     "stories/*.json",
 ])

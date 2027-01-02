@@ -379,7 +379,7 @@ await runTest("app_popstateAfterManualLangSwitch_preservesUserWordLang", () => {
 
   // Assert: startup lang stripped and manual EN selection survived popstate
   assert(initialSearch === "", `expected startup lang stripped, got "${initialSearch}"`);
-  assert(initialLabel === "ಕನ್ನಡ", "expected kn initially");
+  assert(initialLabel === "Kannada", "expected kn initially");
   assert(screen.getByTestId("word-lang-toggle").textContent === "EN", "expected EN preserved");
 });
 

@@ -1,6 +1,6 @@
 load("@rules_rolldown//:defs.bzl", "rolldown_lib", "rolldown_test")
 
-# Shared Solid v2 component primitives, CSS tokens, and bundled Kannada font.
+# Shared Solid v2 component primitives, CSS tokens, and bundled Fredoka font.
 rolldown_lib(
     name = "ui",
     srcs = glob([

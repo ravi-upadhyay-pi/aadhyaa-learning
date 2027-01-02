@@ -44,39 +44,47 @@
         {
           "word": "big",
           "startMs": 1050,
-          "endMs": 1970,
+          "endMs": 2150,
           "mode": "cvc",
-          "slot": "top-left",
           "phonemes": [
             "b",
             "i",
             "g"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "the",
           "startMs": 2900,
           "endMs": 3820,
           "mode": "sight",
-          "slot": "top-center"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
-          "word": "Big",
-          "startMs": 1050,
-          "endMs": 1970,
+          "word": "MALE!",
+          "meaning": "means \"rain\"",
+          "phrase": "Tip-tap male!",
+          "startMs": 1760,
+          "endMs": 3660,
           "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ದೊಡ್ಡದು",
-          "translit": "Doddadu"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
-          "word": "Rain",
-          "startMs": 2010,
-          "endMs": 2970,
+          "word": "MALE!",
+          "meaning": "means \"rain\"",
+          "phrase": "Tip-tap male!",
+          "startMs": 5090,
+          "endMs": 6990,
           "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಮಳೆ",
-          "translit": "Male"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": [
@@ -89,7 +97,10 @@
           "reaction": "water_ripple",
           "foley": "waterRipple"
         }
-      ]
+      ],
+      "audio_kn": "tara_monsoon/s1_kn",
+      "duration_ms_kn": 7990,
+      "narration_kn": "Plink! Here comes the Male! Male means rain. Soft silver Male falls on the green mango leaf!"
     },
     {
       "id": "s2",
@@ -130,58 +141,48 @@
         {
           "word": "tip",
           "startMs": 40,
-          "endMs": 960,
+          "endMs": 970,
           "mode": "cvc",
-          "slot": "top-center",
           "phonemes": [
             "t",
             "i",
             "p"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "tap",
           "startMs": 1000,
-          "endMs": 1920,
+          "endMs": 2100,
           "mode": "cvc",
-          "slot": "top-right",
           "phonemes": [
             "t",
             "a",
             "p"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "soft",
           "startMs": 1980,
           "endMs": 2900,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "rain",
           "startMs": 3000,
           "endMs": 3920,
           "mode": "sight",
-          "slot": "top-center"
-        },
-        {
-          "word": "Rain",
-          "startMs": 2340,
-          "endMs": 3430,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಮಳೆ",
-          "translit": "Male"
-        },
-        {
-          "word": "Home",
-          "startMs": 4900,
-          "endMs": 5309,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಮನೆ",
-          "translit": "Mane"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -224,46 +225,34 @@
         {
           "word": "red",
           "startMs": 2820,
-          "endMs": 3740,
+          "endMs": 3881,
           "mode": "cvc",
-          "slot": "top-right",
           "phonemes": [
             "r",
             "e",
             "d"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "little",
           "startMs": 510,
           "endMs": 1430,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "bright",
           "startMs": 1720,
           "endMs": 2640,
           "mode": "sight",
-          "slot": "top-center"
-        },
-        {
-          "word": "Little",
-          "startMs": 510,
-          "endMs": 1430,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಚಿಕ್ಕದು",
-          "translit": "Chikkadu"
-        },
-        {
-          "word": "Red",
-          "startMs": 2820,
-          "endMs": 3740,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಕೆಂಪು",
-          "translit": "Kempu"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -319,32 +308,42 @@
           "startMs": 40,
           "endMs": 960,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "what",
           "startMs": 1000,
           "endMs": 1920,
           "mode": "sight",
-          "slot": "top-center"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
-          "word": "Boat",
-          "startMs": 2950,
+          "word": "DOONI",
+          "meaning": "means \"boat\"",
+          "phrase": "Star dooni!",
+          "startMs": 1970,
           "endMs": 3870,
           "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ದೋಣಿ",
-          "translit": "Doni"
+          "anchor": {
+            "kind": "target",
+            "actorId": "prop_paper_boat_60"
+          }
         },
         {
-          "word": "Gold",
-          "startMs": 3910,
-          "endMs": 4521,
+          "word": "DOONI",
+          "meaning": "means \"boat\"",
+          "phrase": "Star dooni!",
+          "startMs": 5260,
+          "endMs": 7025,
           "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಚಿನ್ನ",
-          "translit": "Chinna"
+          "anchor": {
+            "kind": "target",
+            "actorId": "prop_paper_boat_60"
+          }
         }
       ],
       "hotspots": [
@@ -357,7 +356,10 @@
           "reaction": "paper_rustle",
           "foley": "paperRustle"
         }
-      ]
+      ],
+      "audio_kn": "tara_monsoon/s4_kn",
+      "duration_ms_kn": 7025,
+      "narration_kn": "Look at Tara's little paper Dooni! Dooni means boat. A pretty coral Dooni with a gold star!"
     },
     {
       "id": "s5",
@@ -406,39 +408,25 @@
         {
           "word": "may",
           "startMs": 730,
-          "endMs": 1650,
+          "endMs": 1830,
           "mode": "cvc",
-          "slot": "top-center",
           "phonemes": [
             "m",
             "a",
             "y"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "the",
           "startMs": 2420,
           "endMs": 3340,
           "mode": "sight",
-          "slot": "top-right"
-        },
-        {
-          "word": "Mom",
-          "startMs": 40,
-          "endMs": 960,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಅಮ್ಮ",
-          "translit": "Amma"
-        },
-        {
-          "word": "Boat",
-          "startMs": 1890,
-          "endMs": 2810,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ದೋಣಿ",
-          "translit": "Doni"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -490,46 +478,34 @@
         {
           "word": "yes",
           "startMs": 40,
-          "endMs": 960,
+          "endMs": 1140,
           "mode": "cvc",
-          "slot": "top-right",
           "phonemes": [
             "y",
             "e",
             "s"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "safe",
           "startMs": 2140,
           "endMs": 3060,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "water",
           "startMs": 5100,
           "endMs": 5739,
           "mode": "sight",
-          "slot": "top-center"
-        },
-        {
-          "word": "Safe",
-          "startMs": 2140,
-          "endMs": 3060,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಸುರಕ್ಷಿತ",
-          "translit": "Surakshita"
-        },
-        {
-          "word": "Water",
-          "startMs": 5100,
-          "endMs": 5739,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ನೀರು",
-          "translit": "Neeru"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -584,32 +560,18 @@
           "startMs": 2540,
           "endMs": 3460,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "with",
           "startMs": 3840,
           "endMs": 4760,
           "mode": "sight",
-          "slot": "top-center"
-        },
-        {
-          "word": "Mom",
-          "startMs": 460,
-          "endMs": 1380,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಅಮ್ಮ",
-          "translit": "Amma"
-        },
-        {
-          "word": "Safe",
-          "startMs": 2540,
-          "endMs": 3460,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಸುರಕ್ಷಿತ",
-          "translit": "Surakshita"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -654,16 +616,9 @@
           "startMs": 2240,
           "endMs": 3160,
           "mode": "sight",
-          "slot": "top-center"
-        },
-        {
-          "word": "Green",
-          "startMs": 2850,
-          "endMs": 3770,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಹಸಿರು",
-          "translit": "Hasiru"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -717,44 +672,32 @@
           "startMs": 2610,
           "endMs": 3447,
           "mode": "cvc",
-          "slot": "top-right",
           "phonemes": [
             "w",
             "e",
             "t"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "little",
           "startMs": 660,
           "endMs": 1580,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "star",
           "startMs": 1620,
           "endMs": 2540,
           "mode": "sight",
-          "slot": "top-center"
-        },
-        {
-          "word": "Little",
-          "startMs": 660,
-          "endMs": 1580,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಚಿಕ್ಕದು",
-          "translit": "Chikkadu"
-        },
-        {
-          "word": "Star",
-          "startMs": 1620,
-          "endMs": 2540,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ನಕ್ಷತ್ರ",
-          "translit": "Nakshatra"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -810,32 +753,18 @@
           "startMs": 40,
           "endMs": 960,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "right",
           "startMs": 1820,
           "endMs": 2740,
           "mode": "sight",
-          "slot": "top-center"
-        },
-        {
-          "word": "Flower",
-          "startMs": 3020,
-          "endMs": 3940,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಹೂವು",
-          "translit": "Hoovu"
-        },
-        {
-          "word": "Green",
-          "startMs": 3980,
-          "endMs": 4640,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಹಸಿರು",
-          "translit": "Hasiru"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -896,35 +825,32 @@
           "startMs": 3510,
           "endMs": 4271,
           "mode": "cvc",
-          "slot": "top-center",
           "phonemes": [
             "w",
             "e",
             "t"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "who",
           "startMs": 1390,
           "endMs": 2310,
           "mode": "sight",
-          "slot": "top-right"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "that",
           "startMs": 2350,
           "endMs": 3270,
           "mode": "sight",
-          "slot": "top-left"
-        },
-        {
-          "word": "Little",
-          "startMs": 2450,
-          "endMs": 3370,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ಚಿಕ್ಕದು",
-          "translit": "Chikkadu"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": [
@@ -981,33 +907,44 @@
           "startMs": 3740,
           "endMs": 4196,
           "mode": "cvc",
-          "slot": "top-right",
           "phonemes": [
             "h",
             "a",
             "t"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
-          "word": "Green",
-          "startMs": 1400,
-          "endMs": 2320,
+          "word": "KAPPE",
+          "meaning": "means \"frog\"",
+          "phrase": "Hi, kappe!",
+          "startMs": 2950,
+          "endMs": 4850,
           "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಹಸಿರು",
-          "translit": "Hasiru"
+          "anchor": {
+            "kind": "target",
+            "actorId": "pippi_frog_56"
+          }
         },
         {
-          "word": "Frog",
-          "startMs": 2360,
-          "endMs": 3280,
+          "word": "KAPPE",
+          "meaning": "means \"frog\"",
+          "phrase": "Hi, kappe!",
+          "startMs": 7090,
+          "endMs": 7836,
           "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ಕಪ್ಪೆ",
-          "translit": "Kappe"
+          "anchor": {
+            "kind": "target",
+            "actorId": "pippi_frog_56"
+          }
         }
       ],
-      "hotspots": []
+      "hotspots": [],
+      "audio_kn": "tara_monsoon/s12_kn",
+      "duration_ms_kn": 7836,
+      "narration_kn": "Ribbit! Meet Pippi, a cute green Kappe! Kappe means frog. What a sweet little Kappe!"
     },
     {
       "id": "s13",
@@ -1065,35 +1002,49 @@
           "startMs": 2950,
           "endMs": 3880,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "tara_happy_30"
+          }
         },
         {
           "word": "what",
           "startMs": 4770,
           "endMs": 5690,
           "mode": "sight",
-          "slot": "top-center"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
-          "word": "Hello",
+          "word": "NAMASKARA!",
+          "meaning": "means \"hello\"",
+          "phrase": "Namaskara, Pippi!",
           "startMs": 40,
-          "endMs": 1480,
+          "endMs": 2220,
           "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ನಮಸ್ಕಾರ",
-          "translit": "Namaskara"
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "tara_happy_30"
+          }
         },
         {
-          "word": "Boat",
-          "startMs": 5650,
-          "endMs": 6158,
+          "word": "NAMASKARA!",
+          "meaning": "means \"hello\"",
+          "phrase": "Namaskara, Pippi!",
+          "startMs": 6740,
+          "endMs": 7971,
           "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ದೋಣಿ",
-          "translit": "Doni"
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "tara_happy_30"
+          }
         }
       ],
-      "hotspots": []
+      "hotspots": [],
+      "audio_kn": "tara_monsoon/s13_kn",
+      "duration_ms_kn": 7971,
+      "narration_kn": "Namaskara, Pippi! Namaskara means hello! Tara waves gently to the frog and says, Namaskara!"
     },
     {
       "id": "s14",
@@ -1141,58 +1092,49 @@
         {
           "word": "wet",
           "startMs": 810,
-          "endMs": 1730,
+          "endMs": 1910,
           "mode": "cvc",
-          "slot": "top-center",
           "phonemes": [
             "w",
             "e",
             "t"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "may",
           "startMs": 2630,
-          "endMs": 3550,
+          "endMs": 3730,
           "mode": "cvc",
-          "slot": "top-right",
           "phonemes": [
             "m",
             "a",
             "y"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "please",
           "startMs": 2040,
           "endMs": 2960,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "tara_happy_32"
+          }
         },
         {
           "word": "star",
           "startMs": 3920,
           "endMs": 4623,
           "mode": "sight",
-          "slot": "top-center"
-        },
-        {
-          "word": "Please",
-          "startMs": 2040,
-          "endMs": 2960,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ದಯವಿಟ್ಟು",
-          "translit": "Dayavittu"
-        },
-        {
-          "word": "Star",
-          "startMs": 3920,
-          "endMs": 4623,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ನಕ್ಷತ್ರ",
-          "translit": "Nakshatra"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -1243,46 +1185,34 @@
         {
           "word": "tap",
           "startMs": 3340,
-          "endMs": 4260,
+          "endMs": 4392,
           "mode": "cvc",
-          "slot": "top-right",
           "phonemes": [
             "t",
             "a",
             "p"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "share",
           "startMs": 720,
           "endMs": 1640,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "with",
           "startMs": 2010,
           "endMs": 2930,
           "mode": "sight",
-          "slot": "top-center"
-        },
-        {
-          "word": "Share",
-          "startMs": 720,
-          "endMs": 1640,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಹಂಚು",
-          "translit": "Hanchu"
-        },
-        {
-          "word": "Boat",
-          "startMs": 1680,
-          "endMs": 2600,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ದೋಣಿ",
-          "translit": "Doni"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": [],
@@ -1352,51 +1282,39 @@
         {
           "word": "sad",
           "startMs": 1310,
-          "endMs": 2230,
+          "endMs": 2410,
           "mode": "cvc",
-          "slot": "top-left",
           "phonemes": [
             "s",
             "a",
             "d"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "wet",
           "startMs": 3470,
           "endMs": 4377,
           "mode": "cvc",
-          "slot": "top-center",
           "phonemes": [
             "w",
             "e",
             "t"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "away",
           "startMs": 2170,
           "endMs": 3090,
           "mode": "sight",
-          "slot": "top-right"
-        },
-        {
-          "word": "Sad",
-          "startMs": 1310,
-          "endMs": 2230,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ದುಃಖ",
-          "translit": "Dukha"
-        },
-        {
-          "word": "Leaf",
-          "startMs": 3830,
-          "endMs": 4377,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ಎಲೆ",
-          "translit": "Ele"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": [],
@@ -1448,49 +1366,48 @@
         {
           "word": "not",
           "startMs": 1080,
-          "endMs": 2000,
+          "endMs": 2010,
           "mode": "cvc",
-          "slot": "top-center",
           "phonemes": [
             "n",
             "o",
             "t"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "fun",
           "startMs": 2040,
-          "endMs": 2960,
+          "endMs": 3140,
           "mode": "cvc",
-          "slot": "top-right",
           "phonemes": [
             "f",
             "u",
             "n"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "when",
           "startMs": 1800,
           "endMs": 2720,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "friend",
           "startMs": 2760,
           "endMs": 3315,
           "mode": "sight",
-          "slot": "top-center"
-        },
-        {
-          "word": "Friend",
-          "startMs": 2180,
-          "endMs": 3100,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಸ್ನೇಹಿತ",
-          "translit": "Snehita"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": [],
@@ -1534,46 +1451,34 @@
         {
           "word": "let",
           "startMs": 1880,
-          "endMs": 2800,
+          "endMs": 2980,
           "mode": "cvc",
-          "slot": "top-right",
           "phonemes": [
             "l",
             "e",
             "t"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "kind",
           "startMs": 40,
           "endMs": 960,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "friends",
           "startMs": 1000,
           "endMs": 1920,
           "mode": "sight",
-          "slot": "top-center"
-        },
-        {
-          "word": "Kind",
-          "startMs": 40,
-          "endMs": 960,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ದಯೆ",
-          "translit": "Daye"
-        },
-        {
-          "word": "Friends",
-          "startMs": 1000,
-          "endMs": 1920,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಸ್ನೇಹಿತರು",
-          "translit": "Snehitaru"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": [],
@@ -1637,40 +1542,65 @@
         {
           "word": "hop",
           "startMs": 960,
-          "endMs": 1880,
+          "endMs": 2060,
           "mode": "cvc",
-          "slot": "top-left",
           "phonemes": [
             "h",
             "o",
             "p"
-          ]
+          ],
+          "anchor": {
+            "kind": "target",
+            "actorId": "pippi_frog_54"
+          }
         },
         {
           "word": "right",
           "startMs": 1290,
           "endMs": 2210,
           "mode": "sight",
-          "slot": "top-center"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "there",
           "startMs": 2860,
           "endMs": 3780,
           "mode": "sight",
-          "slot": "top-right"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
-          "word": "Share",
-          "startMs": 4750,
-          "endMs": 5306,
+          "word": "BA!",
+          "meaning": "means \"come\"",
+          "phrase": "Ba, Pippi!",
+          "startMs": 40,
+          "endMs": 1940,
           "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಹಂಚು",
-          "translit": "Hanchu"
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "tara_happy_28"
+          }
+        },
+        {
+          "word": "BA!",
+          "meaning": "means \"come\"",
+          "phrase": "Ba, Pippi!",
+          "startMs": 5850,
+          "endMs": 7528,
+          "mode": "kannada",
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "tara_happy_28"
+          }
         }
       ],
-      "hotspots": []
+      "hotspots": [],
+      "audio_kn": "tara_monsoon/s19_kn",
+      "duration_ms_kn": 7528,
+      "narration_kn": "Ba, Pippi! Ba means come! Hop right into my boat, says Tara. Ba, little friend!"
     },
     {
       "id": "s20",
@@ -1723,32 +1653,19 @@
           "startMs": 60,
           "endMs": 980,
           "mode": "sight",
-          "slot": "top-center"
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "pippi_frog_52"
+          }
         },
         {
           "word": "you",
           "startMs": 1020,
           "endMs": 1940,
           "mode": "sight",
-          "slot": "top-right"
-        },
-        {
-          "word": "Thank you",
-          "startMs": 60,
-          "endMs": 980,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಧನ್ಯವಾದ",
-          "translit": "Dhanyavaada"
-        },
-        {
-          "word": "Frog",
-          "startMs": 4900,
-          "endMs": 5517,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ಕಪ್ಪೆ",
-          "translit": "Kappe"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -1809,25 +1726,9 @@
           "startMs": 3640,
           "endMs": 4560,
           "mode": "sight",
-          "slot": "top-right"
-        },
-        {
-          "word": "Boat",
-          "startMs": 2060,
-          "endMs": 2980,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ದೋಣಿ",
-          "translit": "Doni"
-        },
-        {
-          "word": "Little",
-          "startMs": 3640,
-          "endMs": 4560,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ಚಿಕ್ಕದು",
-          "translit": "Chikkadu"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -1890,32 +1791,18 @@
           "startMs": 2090,
           "endMs": 3010,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "like",
           "startMs": 3090,
           "endMs": 4010,
           "mode": "sight",
-          "slot": "top-center"
-        },
-        {
-          "word": "Rain",
-          "startMs": 2090,
-          "endMs": 3010,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಮಳೆ",
-          "translit": "Male"
-        },
-        {
-          "word": "Little",
-          "startMs": 3450,
-          "endMs": 4370,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಚಿಕ್ಕದು",
-          "translit": "Chikkadu"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -1979,25 +1866,9 @@
           "startMs": 1950,
           "endMs": 2920,
           "mode": "sight",
-          "slot": "top-center"
-        },
-        {
-          "word": "Wind",
-          "startMs": 1070,
-          "endMs": 1990,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಗಾಳಿ",
-          "translit": "Gaali"
-        },
-        {
-          "word": "Little",
-          "startMs": 2030,
-          "endMs": 2950,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಚಿಕ್ಕದು",
-          "translit": "Chikkadu"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -2052,7 +1923,9 @@
           "startMs": 2670,
           "endMs": 3590,
           "mode": "sight",
-          "slot": "top-right"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -2113,35 +1986,48 @@
           "startMs": 680,
           "endMs": 1600,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "into",
           "startMs": 2720,
           "endMs": 3640,
           "mode": "sight",
-          "slot": "top-center"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
-          "word": "Mom",
-          "startMs": 910,
-          "endMs": 1830,
+          "word": "NILLU!",
+          "meaning": "means \"stop\"",
+          "phrase": "Nillu, Tara!",
+          "startMs": 40,
+          "endMs": 1940,
           "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಅಮ್ಮ",
-          "translit": "Amma"
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "tara_happy_38"
+          }
         },
         {
-          "word": "Water",
-          "startMs": 3970,
-          "endMs": 4910,
+          "word": "NILLU!",
+          "meaning": "means \"stop\"",
+          "phrase": "Nillu, Tara!",
+          "startMs": 6230,
+          "endMs": 8130,
           "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ನೀರು",
-          "translit": "Neeru"
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "tara_happy_38"
+          }
         }
       ],
-      "hotspots": []
+      "hotspots": [],
+      "audio_kn": "tara_monsoon/s25_kn",
+      "duration_ms_kn": 8170,
+      "narration_kn": "Nillu! Nillu means stop! Never step into deep rushing water alone. Nillu right on the grass!"
     },
     {
       "id": "s26",
@@ -2189,30 +2075,25 @@
         {
           "word": "tap",
           "startMs": 2890,
-          "endMs": 3810,
+          "endMs": 3921,
           "mode": "cvc",
-          "slot": "top-center",
           "phonemes": [
             "t",
             "a",
             "p"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "what",
           "startMs": 40,
           "endMs": 960,
           "mode": "sight",
-          "slot": "top-right"
-        },
-        {
-          "word": "Boat",
-          "startMs": 2010,
-          "endMs": 2930,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ದೋಣಿ",
-          "translit": "Doni"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": [],
@@ -2274,58 +2155,48 @@
         {
           "word": "wet",
           "startMs": 770,
-          "endMs": 1690,
+          "endMs": 1870,
           "mode": "cvc",
-          "slot": "top-right",
           "phonemes": [
             "w",
             "e",
             "t"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "not",
           "startMs": 4580,
           "endMs": 5476,
           "mode": "cvc",
-          "slot": "top-left",
           "phonemes": [
             "n",
             "o",
             "t"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "water",
           "startMs": 3820,
           "endMs": 4870,
           "mode": "sight",
-          "slot": "top-center"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "safe",
           "startMs": 4910,
           "endMs": 5476,
           "mode": "sight",
-          "slot": "top-right"
-        },
-        {
-          "word": "Water",
-          "startMs": 3820,
-          "endMs": 4870,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ನೀರು",
-          "translit": "Neeru"
-        },
-        {
-          "word": "Safe",
-          "startMs": 4910,
-          "endMs": 5476,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ಸುರಕ್ಷಿತ",
-          "translit": "Surakshita"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": [],
@@ -2369,58 +2240,48 @@
         {
           "word": "can",
           "startMs": 310,
-          "endMs": 1230,
+          "endMs": 1410,
           "mode": "cvc",
-          "slot": "top-left",
           "phonemes": [
             "c",
             "a",
             "n"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "let",
           "startMs": 3900,
-          "endMs": 4820,
+          "endMs": 5000,
           "mode": "cvc",
-          "slot": "top-center",
           "phonemes": [
             "l",
             "e",
             "t"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "always",
           "startMs": 610,
           "endMs": 1560,
           "mode": "sight",
-          "slot": "top-right"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "again",
           "startMs": 1740,
           "endMs": 2660,
           "mode": "sight",
-          "slot": "top-left"
-        },
-        {
-          "word": "Boat",
-          "startMs": 90,
-          "endMs": 1010,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ದೋಣಿ",
-          "translit": "Doni"
-        },
-        {
-          "word": "Safe",
-          "startMs": 3400,
-          "endMs": 4320,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಸುರಕ್ಷಿತ",
-          "translit": "Surakshita"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": [],
@@ -2468,46 +2329,35 @@
         {
           "word": "dry",
           "startMs": 2740,
-          "endMs": 3660,
+          "endMs": 3840,
           "mode": "cvc",
-          "slot": "top-center",
           "phonemes": [
             "d",
             "r",
             "y"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
-          "word": "stop",
+          "word": "stop!",
           "startMs": 40,
           "endMs": 960,
           "mode": "sight",
-          "slot": "top-right"
+          "isSfx": true,
+          "anchor": {
+            "kind": "sfx"
+          }
         },
         {
           "word": "will",
           "startMs": 1000,
           "endMs": 1920,
           "mode": "sight",
-          "slot": "top-left"
-        },
-        {
-          "word": "Stop",
-          "startMs": 40,
-          "endMs": 960,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ನಿಲ್ಲು",
-          "translit": "Nillu"
-        },
-        {
-          "word": "Safe",
-          "startMs": 2280,
-          "endMs": 3200,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಸುರಕ್ಷಿತ",
-          "translit": "Surakshita"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -2569,35 +2419,49 @@
           "startMs": 800,
           "endMs": 1720,
           "mode": "sight",
-          "slot": "top-right"
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "amma_warm_22"
+          }
         },
         {
           "word": "come",
           "startMs": 1760,
           "endMs": 2680,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
-          "word": "Mom",
+          "word": "AMMA",
+          "meaning": "means \"mom\"",
+          "phrase": "Amma, help!",
           "startMs": 40,
-          "endMs": 960,
+          "endMs": 1940,
           "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ಅಮ್ಮ",
-          "translit": "Amma"
+          "anchor": {
+            "kind": "target",
+            "actorId": "amma_warm_22"
+          }
         },
         {
-          "word": "Please",
-          "startMs": 1000,
-          "endMs": 1920,
+          "word": "AMMA",
+          "meaning": "means \"mom\"",
+          "phrase": "Amma, help!",
+          "startMs": 4690,
+          "endMs": 6590,
           "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ದಯವಿಟ್ಟು",
-          "translit": "Dayavittu"
+          "anchor": {
+            "kind": "target",
+            "actorId": "amma_warm_22"
+          }
         }
       ],
-      "hotspots": []
+      "hotspots": [],
+      "audio_kn": "tara_monsoon/s30_kn",
+      "duration_ms_kn": 7864,
+      "narration_kn": "Amma! Please help! Amma means mom. Tara calls Amma safely from the dry mossy bank!"
     },
     {
       "id": "s31",
@@ -2649,16 +2513,9 @@
           "startMs": 3350,
           "endMs": 4270,
           "mode": "sight",
-          "slot": "top-left"
-        },
-        {
-          "word": "Boat",
-          "startMs": 2600,
-          "endMs": 3520,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ದೋಣಿ",
-          "translit": "Doni"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -2722,28 +2579,26 @@
           "startMs": 2740,
           "endMs": 3660,
           "mode": "sight",
-          "slot": "top-center"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
-          "word": "Mom",
-          "startMs": 40,
-          "endMs": 960,
+          "word": "NEERU",
+          "meaning": "means \"water\"",
+          "phrase": "Deep neeru!",
+          "startMs": 1990,
+          "endMs": 3890,
           "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಅಮ್ಮ",
-          "translit": "Amma"
-        },
-        {
-          "word": "Little",
-          "startMs": 2740,
-          "endMs": 3660,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಚಿಕ್ಕದು",
-          "translit": "Chikkadu"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
-      "hotspots": []
+      "hotspots": [],
+      "audio_kn": "tara_monsoon/s32_kn",
+      "duration_ms_kn": 6718,
+      "narration_kn": "Amma reaches gently over the Neeru! Neeru means water. She lifts the little boat back safe!"
     },
     {
       "id": "s33",
@@ -2795,46 +2650,34 @@
         {
           "word": "job",
           "startMs": 210,
-          "endMs": 1130,
+          "endMs": 1310,
           "mode": "cvc",
-          "slot": "top-right",
           "phonemes": [
             "j",
             "o",
             "b"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "good",
           "startMs": 40,
           "endMs": 960,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "safe",
           "startMs": 1780,
           "endMs": 2700,
           "mode": "sight",
-          "slot": "top-center"
-        },
-        {
-          "word": "Good",
-          "startMs": 40,
-          "endMs": 960,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಒಳ್ಳೆಯದು",
-          "translit": "Olleyadu"
-        },
-        {
-          "word": "Safe",
-          "startMs": 1780,
-          "endMs": 2700,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಸುರಕ್ಷಿತ",
-          "translit": "Surakshita"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -2895,32 +2738,19 @@
           "startMs": 40,
           "endMs": 960,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "amma_warm_26"
+          }
         },
         {
           "word": "you",
           "startMs": 1000,
           "endMs": 1920,
           "mode": "sight",
-          "slot": "top-center"
-        },
-        {
-          "word": "Thank you",
-          "startMs": 40,
-          "endMs": 960,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಧನ್ಯವಾದ",
-          "translit": "Dhanyavaada"
-        },
-        {
-          "word": "Mom",
-          "startMs": 1000,
-          "endMs": 1920,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಅಮ್ಮ",
-          "translit": "Amma"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -2968,32 +2798,18 @@
           "startMs": 40,
           "endMs": 960,
           "mode": "sight",
-          "slot": "top-center"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "away",
           "startMs": 2480,
           "endMs": 3400,
           "mode": "sight",
-          "slot": "top-right"
-        },
-        {
-          "word": "Cloud",
-          "startMs": 1530,
-          "endMs": 2450,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಮೋಡ",
-          "translit": "Moda"
-        },
-        {
-          "word": "Rain",
-          "startMs": 3270,
-          "endMs": 4172,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ಮಳೆ",
-          "translit": "Male"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -3049,32 +2865,18 @@
           "startMs": 40,
           "endMs": 960,
           "mode": "sight",
-          "slot": "top-right"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "calm",
           "startMs": 2350,
           "endMs": 3270,
           "mode": "sight",
-          "slot": "top-left"
-        },
-        {
-          "word": "Warm",
-          "startMs": 40,
-          "endMs": 960,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ಬೆಚ್ಚಗಿನ",
-          "translit": "Bechchagina"
-        },
-        {
-          "word": "Gold",
-          "startMs": 1000,
-          "endMs": 1920,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಚಿನ್ನ",
-          "translit": "Chinna"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": [
@@ -3138,61 +2940,78 @@
         {
           "word": "wow",
           "startMs": 40,
-          "endMs": 960,
+          "endMs": 1140,
           "mode": "cvc",
-          "slot": "top-left",
           "phonemes": [
             "w",
             "o",
             "w"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "big",
           "startMs": 1240,
-          "endMs": 2160,
+          "endMs": 2340,
           "mode": "cvc",
-          "slot": "top-center",
           "phonemes": [
             "b",
             "i",
             "g"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "look",
           "startMs": 580,
           "endMs": 1500,
           "mode": "sight",
-          "slot": "top-right"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "gold",
           "startMs": 2920,
           "endMs": 3840,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
-          "word": "Big",
-          "startMs": 1240,
-          "endMs": 2160,
+          "word": "NODU!",
+          "meaning": "means \"look\"",
+          "phrase": "Nodu the rainbow!",
+          "startMs": 40,
+          "endMs": 1940,
           "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ದೊಡ್ಡದು",
-          "translit": "Doddadu"
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "tara_happy_38"
+          }
         },
         {
-          "word": "Rainbow",
-          "startMs": 2200,
-          "endMs": 3120,
+          "word": "NODU!",
+          "meaning": "means \"look\"",
+          "phrase": "Nodu the rainbow!",
+          "startMs": 6740,
+          "endMs": 7457,
           "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಕಾಮನಬಿಲ್ಲು",
-          "translit": "Kaamanabillu"
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "tara_happy_38"
+          }
         }
       ],
-      "hotspots": []
+      "hotspots": [],
+      "audio_kn": "tara_monsoon/s37_kn",
+      "duration_ms_kn": 7457,
+      "narration_kn": "Nodu! Nodu means look! Look up at the big bright rainbow across the sky. Nodu!"
     },
     {
       "id": "s38",
@@ -3245,32 +3064,18 @@
           "startMs": 1190,
           "endMs": 2110,
           "mode": "sight",
-          "slot": "top-center"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "with",
           "startMs": 2150,
           "endMs": 3070,
           "mode": "sight",
-          "slot": "top-right"
-        },
-        {
-          "word": "Flowers",
-          "startMs": 840,
-          "endMs": 1760,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಹೂವುಗಳು",
-          "translit": "Hoovugalu"
-        },
-        {
-          "word": "Water",
-          "startMs": 2820,
-          "endMs": 3364,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ನೀರು",
-          "translit": "Neeru"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -3326,16 +3131,9 @@
           "startMs": 2800,
           "endMs": 3720,
           "mode": "sight",
-          "slot": "top-right"
-        },
-        {
-          "word": "Pond",
-          "startMs": 3460,
-          "endMs": 4025,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಕೊಳ",
-          "translit": "Kola"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -3398,23 +3196,18 @@
           "startMs": 40,
           "endMs": 960,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "friends",
           "startMs": 3000,
           "endMs": 4000,
           "mode": "sight",
-          "slot": "top-center"
-        },
-        {
-          "word": "Friends",
-          "startMs": 3000,
-          "endMs": 4000,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಸ್ನೇಹಿತರು",
-          "translit": "Snehitaru"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -3467,23 +3260,16 @@
         {
           "word": "pad",
           "startMs": 3170,
-          "endMs": 4090,
+          "endMs": 4270,
           "mode": "cvc",
-          "slot": "top-center",
           "phonemes": [
             "p",
             "a",
             "d"
-          ]
-        },
-        {
-          "word": "Green",
-          "startMs": 2270,
-          "endMs": 3190,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಹಸಿರು",
-          "translit": "Hasiru"
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -3538,32 +3324,18 @@
           "startMs": 40,
           "endMs": 960,
           "mode": "sight",
-          "slot": "top-right"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "you",
           "startMs": 1000,
           "endMs": 1920,
           "mode": "sight",
-          "slot": "top-left"
-        },
-        {
-          "word": "Hello",
-          "startMs": 2650,
-          "endMs": 4060,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ನಮಸ್ಕಾರ",
-          "translit": "Namaskara"
-        },
-        {
-          "word": "Little",
-          "startMs": 4100,
-          "endMs": 4741,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಚಿಕ್ಕದು",
-          "translit": "Chikkadu"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -3616,32 +3388,18 @@
           "startMs": 1240,
           "endMs": 2160,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "star",
           "startMs": 2680,
           "endMs": 3600,
           "mode": "sight",
-          "slot": "top-center"
-        },
-        {
-          "word": "Warm",
-          "startMs": 1240,
-          "endMs": 2160,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಬೆಚ್ಚಗಿನ",
-          "translit": "Bechchagina"
-        },
-        {
-          "word": "Star",
-          "startMs": 2680,
-          "endMs": 3600,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ನಕ್ಷತ್ರ",
-          "translit": "Nakshatra"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -3684,42 +3442,39 @@
         {
           "word": "wet",
           "startMs": 700,
-          "endMs": 1620,
+          "endMs": 1630,
           "mode": "cvc",
-          "slot": "top-center",
           "phonemes": [
             "w",
             "e",
             "t"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "red",
           "startMs": 1660,
-          "endMs": 2580,
+          "endMs": 2760,
           "mode": "cvc",
-          "slot": "top-right",
           "phonemes": [
             "r",
             "e",
             "d"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "the",
           "startMs": 2100,
           "endMs": 3020,
           "mode": "sight",
-          "slot": "top-left"
-        },
-        {
-          "word": "Red",
-          "startMs": 1000,
-          "endMs": 1920,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ಕೆಂಪು",
-          "translit": "Kempu"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -3775,37 +3530,23 @@
           "startMs": 3830,
           "endMs": 4322,
           "mode": "cvc",
-          "slot": "top-right",
           "phonemes": [
             "d",
             "r",
             "y"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "star",
           "startMs": 1430,
           "endMs": 2350,
           "mode": "sight",
-          "slot": "top-left"
-        },
-        {
-          "word": "Star",
-          "startMs": 1430,
-          "endMs": 2350,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ನಕ್ಷತ್ರ",
-          "translit": "Nakshatra"
-        },
-        {
-          "word": "Boat",
-          "startMs": 2390,
-          "endMs": 3310,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ದೋಣಿ",
-          "translit": "Doni"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -3867,51 +3608,40 @@
         {
           "word": "cup",
           "startMs": 2550,
-          "endMs": 3470,
+          "endMs": 3650,
           "mode": "cvc",
-          "slot": "top-left",
           "phonemes": [
             "c",
             "u",
             "p"
-          ]
+          ],
+          "anchor": {
+            "kind": "target",
+            "actorId": "prop_water_glass_74"
+          }
         },
         {
           "word": "big",
           "startMs": 3680,
           "endMs": 4535,
           "mode": "cvc",
-          "slot": "top-center",
           "phonemes": [
             "b",
             "i",
             "g"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "warm",
           "startMs": 1740,
           "endMs": 2660,
           "mode": "sight",
-          "slot": "top-right"
-        },
-        {
-          "word": "Mom",
-          "startMs": 610,
-          "endMs": 1530,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಅಮ್ಮ",
-          "translit": "Amma"
-        },
-        {
-          "word": "Hand",
-          "startMs": 1570,
-          "endMs": 2490,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ಕೈ",
-          "translit": "Kai"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -3958,32 +3688,18 @@
           "startMs": 370,
           "endMs": 1290,
           "mode": "sight",
-          "slot": "top-center"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "sweet",
           "startMs": 1330,
           "endMs": 2250,
           "mode": "sight",
-          "slot": "top-right"
-        },
-        {
-          "word": "Warm",
-          "startMs": 370,
-          "endMs": 1290,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಬೆಚ್ಚಗಿನ",
-          "translit": "Bechchagina"
-        },
-        {
-          "word": "Sweet",
-          "startMs": 1330,
-          "endMs": 2250,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ಸಿಹಿ",
-          "translit": "Sihi"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -4037,37 +3753,34 @@
         {
           "word": "day",
           "startMs": 2200,
-          "endMs": 3120,
+          "endMs": 3300,
           "mode": "cvc",
-          "slot": "top-right",
           "phonemes": [
             "d",
             "a",
             "y"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "with",
           "startMs": 810,
           "endMs": 1730,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "into",
           "startMs": 2390,
           "endMs": 3310,
           "mode": "sight",
-          "slot": "top-center"
-        },
-        {
-          "word": "Boat",
-          "startMs": 640,
-          "endMs": 1560,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ದೋಣಿ",
-          "translit": "Doni"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -4122,46 +3835,34 @@
         {
           "word": "dry",
           "startMs": 2320,
-          "endMs": 3240,
+          "endMs": 3420,
           "mode": "cvc",
-          "slot": "top-left",
           "phonemes": [
             "d",
             "r",
             "y"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "water",
           "startMs": 1330,
           "endMs": 2250,
           "mode": "sight",
-          "slot": "top-center"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "happy",
           "startMs": 2600,
           "endMs": 3520,
           "mode": "sight",
-          "slot": "top-right"
-        },
-        {
-          "word": "Water",
-          "startMs": 1330,
-          "endMs": 2250,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ನೀರು",
-          "translit": "Neeru"
-        },
-        {
-          "word": "Happy",
-          "startMs": 2600,
-          "endMs": 3520,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ಸಂತೋಷ",
-          "translit": "Santosha"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -4210,25 +3911,9 @@
           "startMs": 3090,
           "endMs": 3919,
           "mode": "sight",
-          "slot": "top-center"
-        },
-        {
-          "word": "Cloud",
-          "startMs": 860,
-          "endMs": 1780,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಮೋಡ",
-          "translit": "Moda"
-        },
-        {
-          "word": "Flowers",
-          "startMs": 1900,
-          "endMs": 2820,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಹೂವುಗಳು",
-          "translit": "Hoovugalu"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -4284,32 +3969,18 @@
           "startMs": 1490,
           "endMs": 2410,
           "mode": "sight",
-          "slot": "top-right"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "friends",
           "startMs": 2450,
           "endMs": 3370,
           "mode": "sight",
-          "slot": "top-left"
-        },
-        {
-          "word": "Good",
-          "startMs": 1490,
-          "endMs": 2410,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ಒಳ್ಳೆಯದು",
-          "translit": "Olleyadu"
-        },
-        {
-          "word": "Friends",
-          "startMs": 2450,
-          "endMs": 3370,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಸ್ನೇಹಿತರು",
-          "translit": "Snehitaru"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -4383,32 +4054,19 @@
           "startMs": 50,
           "endMs": 970,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "amma_warm_24"
+          }
         },
         {
           "word": "you",
           "startMs": 1010,
           "endMs": 1930,
           "mode": "sight",
-          "slot": "top-center"
-        },
-        {
-          "word": "Thank you",
-          "startMs": 50,
-          "endMs": 970,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಧನ್ಯವಾದ",
-          "translit": "Dhanyavaada"
-        },
-        {
-          "word": "Kind",
-          "startMs": 3830,
-          "endMs": 4750,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ದಯೆ",
-          "translit": "Daye"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []

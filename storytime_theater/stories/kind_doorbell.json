@@ -53,46 +53,35 @@
         {
           "word": "sun",
           "startMs": 1800,
-          "endMs": 2720,
+          "endMs": 2900,
           "mode": "cvc",
-          "slot": "top-left",
           "phonemes": [
             "s",
             "u",
             "n"
-          ]
+          ],
+          "anchor": {
+            "kind": "target",
+            "hotspotId": "window"
+          }
         },
         {
           "word": "good",
           "startMs": 40,
           "endMs": 960,
           "mode": "sight",
-          "slot": "top-center"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "warm",
           "startMs": 1380,
           "endMs": 2300,
           "mode": "sight",
-          "slot": "top-right"
-        },
-        {
-          "word": "Good",
-          "startMs": 40,
-          "endMs": 960,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಒಳ್ಳೆಯದು",
-          "translit": "Olleyadu"
-        },
-        {
-          "word": "Morning",
-          "startMs": 1000,
-          "endMs": 1920,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ಬೆಳಿಗ್ಗೆ",
-          "translit": "Beligge"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": [
@@ -155,42 +144,39 @@
         {
           "word": "rug",
           "startMs": 1200,
-          "endMs": 2120,
+          "endMs": 2300,
           "mode": "cvc",
-          "slot": "top-center",
           "phonemes": [
             "r",
             "u",
             "g"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "red",
           "startMs": 2370,
           "endMs": 3077,
           "mode": "cvc",
-          "slot": "top-right",
           "phonemes": [
             "r",
             "e",
             "d"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "soft",
           "startMs": 940,
           "endMs": 1860,
           "mode": "sight",
-          "slot": "top-left"
-        },
-        {
-          "word": "Red",
-          "startMs": 2370,
-          "endMs": 3077,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ಕೆಂಪು",
-          "translit": "Kempu"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -235,47 +221,50 @@
           "startMs": 2560,
           "endMs": 3341,
           "mode": "cvc",
-          "slot": "top-right",
           "phonemes": [
             "c",
             "u",
             "p"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "warm",
           "startMs": 1780,
           "endMs": 2700,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "sweet",
           "startMs": 2740,
           "endMs": 3341,
           "mode": "sight",
-          "slot": "top-center"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
-          "word": "Mom",
-          "startMs": 40,
-          "endMs": 960,
+          "word": "AMMA",
+          "meaning": "means \"mom\"",
+          "phrase": "Dear Amma!",
+          "startMs": 580,
+          "endMs": 2480,
           "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಅಮ್ಮ",
-          "translit": "Amma"
-        },
-        {
-          "word": "Warm",
-          "startMs": 1780,
-          "endMs": 2700,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಬೆಚ್ಚಗಿನ",
-          "translit": "Bechchagina"
+          "anchor": {
+            "kind": "target",
+            "actorId": "amma_warm_56"
+          }
         }
       ],
-      "hotspots": []
+      "hotspots": [],
+      "audio_kn": "kind_doorbell/s3_kn",
+      "duration_ms_kn": 6563,
+      "narration_kn": "Here is Amma in the cozy kitchen! Amma means mom. She is making a warm cup of tea!"
     },
     {
       "id": "s4",
@@ -323,49 +312,64 @@
         {
           "word": "big",
           "startMs": 1740,
-          "endMs": 2660,
+          "endMs": 2840,
           "mode": "cvc",
-          "slot": "top-left",
           "phonemes": [
             "b",
             "i",
             "g"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "right",
           "startMs": 580,
           "endMs": 1500,
           "mode": "sight",
-          "slot": "top-center"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "with",
           "startMs": 1540,
           "endMs": 2460,
           "mode": "sight",
-          "slot": "top-right"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
-          "word": "Dad",
-          "startMs": 40,
-          "endMs": 960,
+          "word": "APPA",
+          "meaning": "means \"dad\"",
+          "phrase": "Dear Appa!",
+          "startMs": 840,
+          "endMs": 2740,
           "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಅಪ್ಪ",
-          "translit": "Appa"
+          "anchor": {
+            "kind": "target",
+            "actorId": "appa_warm_64"
+          }
         },
         {
-          "word": "Big",
-          "startMs": 1740,
-          "endMs": 2660,
+          "word": "APPA",
+          "meaning": "means \"dad\"",
+          "phrase": "Dear Appa!",
+          "startMs": 4040,
+          "endMs": 5940,
           "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ದೊಡ್ಡದು",
-          "translit": "Doddadu"
+          "anchor": {
+            "kind": "target",
+            "actorId": "appa_warm_64"
+          }
         }
       ],
-      "hotspots": []
+      "hotspots": [],
+      "audio_kn": "kind_doorbell/s4_kn",
+      "duration_ms_kn": 6299,
+      "narration_kn": "And here is Appa right beside her! Appa means dad. Appa has a big, warm smile!"
     },
     {
       "id": "s5",
@@ -401,25 +405,9 @@
           "startMs": 340,
           "endMs": 1260,
           "mode": "sight",
-          "slot": "top-center"
-        },
-        {
-          "word": "Sun",
-          "startMs": 500,
-          "endMs": 1420,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಸೂರ್ಯ",
-          "translit": "Surya"
-        },
-        {
-          "word": "Flowers",
-          "startMs": 2320,
-          "endMs": 3270,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಹೂವುಗಳು",
-          "translit": "Hoovugalu"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -462,46 +450,34 @@
         {
           "word": "tap",
           "startMs": 40,
-          "endMs": 960,
+          "endMs": 1140,
           "mode": "cvc",
-          "slot": "top-right",
           "phonemes": [
             "t",
             "a",
             "p"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "kind",
           "startMs": 1510,
           "endMs": 2430,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "door",
           "startMs": 3830,
           "endMs": 4305,
           "mode": "sight",
-          "slot": "top-center"
-        },
-        {
-          "word": "Kind",
-          "startMs": 1510,
-          "endMs": 2430,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ದಯೆ",
-          "translit": "Daye"
-        },
-        {
-          "word": "Door",
-          "startMs": 3830,
-          "endMs": 4305,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಬಾಗಿಲು",
-          "translit": "Baagilu"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -546,58 +522,49 @@
         {
           "word": "big",
           "startMs": 1480,
-          "endMs": 2400,
+          "endMs": 2410,
           "mode": "cvc",
-          "slot": "top-left",
           "phonemes": [
             "b",
             "i",
             "g"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "box",
           "startMs": 2440,
-          "endMs": 3360,
+          "endMs": 3540,
           "mode": "cvc",
-          "slot": "top-center",
           "phonemes": [
             "b",
             "o",
             "x"
-          ]
+          ],
+          "anchor": {
+            "kind": "target",
+            "hotspotId": "box"
+          }
         },
         {
           "word": "look",
           "startMs": 40,
           "endMs": 960,
           "mode": "sight",
-          "slot": "top-right"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "with",
           "startMs": 2910,
           "endMs": 3830,
           "mode": "sight",
-          "slot": "top-left"
-        },
-        {
-          "word": "Big",
-          "startMs": 1480,
-          "endMs": 2400,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ದೊಡ್ಡದು",
-          "translit": "Doddadu"
-        },
-        {
-          "word": "Box",
-          "startMs": 2440,
-          "endMs": 3360,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಪೆಟ್ಟಿಗೆ",
-          "translit": "Pettige"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": [
@@ -650,20 +617,14 @@
       ],
       "words": [
         {
-          "word": "the",
-          "startMs": 2760,
-          "endMs": 3680,
+          "word": "knock!",
+          "startMs": 650,
+          "endMs": 1850,
           "mode": "sight",
-          "slot": "top-center"
-        },
-        {
-          "word": "Door",
-          "startMs": 2990,
-          "endMs": 4110,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಬಾಗಿಲು",
-          "translit": "Baagilu"
+          "isSfx": true,
+          "anchor": {
+            "kind": "sfx"
+          }
         }
       ],
       "hotspots": []
@@ -708,16 +669,9 @@
           "startMs": 4100,
           "endMs": 4591,
           "mode": "sight",
-          "slot": "top-right"
-        },
-        {
-          "word": "Door",
-          "startMs": 4100,
-          "endMs": 4591,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಬಾಗಿಲು",
-          "translit": "Baagilu"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -760,51 +714,39 @@
         {
           "word": "fun",
           "startMs": 820,
-          "endMs": 1740,
+          "endMs": 1750,
           "mode": "cvc",
-          "slot": "top-left",
           "phonemes": [
             "f",
             "u",
             "n"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "box",
           "startMs": 1780,
-          "endMs": 2700,
+          "endMs": 2880,
           "mode": "cvc",
-          "slot": "top-center",
           "phonemes": [
             "b",
             "o",
             "x"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "could",
           "startMs": 40,
           "endMs": 960,
           "mode": "sight",
-          "slot": "top-right"
-        },
-        {
-          "word": "Gift",
-          "startMs": 970,
-          "endMs": 1890,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಉಡುಗೊರೆ",
-          "translit": "Udugore"
-        },
-        {
-          "word": "Box",
-          "startMs": 1930,
-          "endMs": 2850,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ಪೆಟ್ಟಿಗೆ",
-          "translit": "Pettige"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -847,46 +789,34 @@
         {
           "word": "big",
           "startMs": 1420,
-          "endMs": 2340,
+          "endMs": 2520,
           "mode": "cvc",
-          "slot": "top-center",
           "phonemes": [
             "b",
             "i",
             "g"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "close",
           "startMs": 720,
           "endMs": 1640,
           "mode": "sight",
-          "slot": "top-right"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "door",
           "startMs": 2170,
           "endMs": 3090,
           "mode": "sight",
-          "slot": "top-left"
-        },
-        {
-          "word": "Big",
-          "startMs": 1420,
-          "endMs": 2340,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ದೊಡ್ಡದು",
-          "translit": "Doddadu"
-        },
-        {
-          "word": "Door",
-          "startMs": 2380,
-          "endMs": 3300,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಬಾಗಿಲು",
-          "translit": "Baagilu"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -937,61 +867,79 @@
         {
           "word": "can",
           "startMs": 2690,
-          "endMs": 3610,
+          "endMs": 3620,
           "mode": "cvc",
-          "slot": "top-right",
           "phonemes": [
             "c",
             "a",
             "n"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "kid",
           "startMs": 3650,
-          "endMs": 4570,
+          "endMs": 4750,
           "mode": "cvc",
-          "slot": "top-left",
           "phonemes": [
             "k",
             "i",
             "d"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "wait",
           "startMs": 40,
           "endMs": 960,
           "mode": "sight",
-          "slot": "top-center"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
-          "word": "stop",
+          "word": "stop!",
           "startMs": 1000,
           "endMs": 1920,
           "mode": "sight",
-          "slot": "top-right"
+          "isSfx": true,
+          "anchor": {
+            "kind": "sfx"
+          }
         },
         {
-          "word": "Wait",
+          "word": "NILLU!",
+          "meaning": "means \"stop\"",
+          "phrase": "Nillu, Meera!",
           "startMs": 40,
-          "endMs": 960,
+          "endMs": 1940,
           "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಕಾಯಿ",
-          "translit": "Kaayi"
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "meera_happy_64"
+          }
         },
         {
-          "word": "Stop",
-          "startMs": 1000,
-          "endMs": 1920,
+          "word": "NILLU!",
+          "meaning": "means \"stop\"",
+          "phrase": "Nillu, Meera!",
+          "startMs": 3390,
+          "endMs": 5290,
           "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ನಿಲ್ಲು",
-          "translit": "Nillu"
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "meera_happy_64"
+          }
         }
       ],
-      "hotspots": []
+      "hotspots": [],
+      "audio_kn": "kind_doorbell/s12_kn",
+      "duration_ms_kn": 7134,
+      "narration_kn": "Nillu! Nillu means stop! Meera says Nillu, because kids never open the door alone!"
     },
     {
       "id": "s13",
@@ -1031,37 +979,34 @@
         {
           "word": "tap",
           "startMs": 1950,
-          "endMs": 2870,
+          "endMs": 3050,
           "mode": "cvc",
-          "slot": "top-left",
           "phonemes": [
             "t",
             "a",
             "p"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "what",
           "startMs": 40,
           "endMs": 960,
           "mode": "sight",
-          "slot": "top-center"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "right",
           "startMs": 1210,
           "endMs": 2130,
           "mode": "sight",
-          "slot": "top-right"
-        },
-        {
-          "word": "Help",
-          "startMs": 2430,
-          "endMs": 3350,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಸಹಾಯ",
-          "translit": "Sahaaya"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": [],
@@ -1123,30 +1068,25 @@
         {
           "word": "bit",
           "startMs": 2410,
-          "endMs": 3330,
+          "endMs": 3510,
           "mode": "cvc",
-          "slot": "top-center",
           "phonemes": [
             "b",
             "i",
             "t"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "door",
           "startMs": 1620,
           "endMs": 2540,
           "mode": "sight",
-          "slot": "top-right"
-        },
-        {
-          "word": "Door",
-          "startMs": 1620,
-          "endMs": 2540,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಬಾಗಿಲು",
-          "translit": "Baagilu"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": [],
@@ -1199,46 +1139,34 @@
         {
           "word": "hug",
           "startMs": 1660,
-          "endMs": 2580,
+          "endMs": 2760,
           "mode": "cvc",
-          "slot": "top-right",
           "phonemes": [
             "h",
             "u",
             "g"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "over",
           "startMs": 700,
           "endMs": 1620,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "with",
           "startMs": 1660,
           "endMs": 2580,
           "mode": "sight",
-          "slot": "top-center"
-        },
-        {
-          "word": "Mom",
-          "startMs": 40,
-          "endMs": 960,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಅಮ್ಮ",
-          "translit": "Amma"
-        },
-        {
-          "word": "Door",
-          "startMs": 3520,
-          "endMs": 4440,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಬಾಗಿಲು",
-          "translit": "Baagilu"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": [],
@@ -1291,58 +1219,50 @@
         {
           "word": "mom",
           "startMs": 470,
-          "endMs": 1390,
+          "endMs": 1400,
           "mode": "cvc",
-          "slot": "top-left",
           "phonemes": [
             "m",
             "o",
             "m"
-          ]
+          ],
+          "anchor": {
+            "kind": "target",
+            "actorId": "amma_warm_40"
+          }
         },
         {
           "word": "dad",
           "startMs": 1430,
-          "endMs": 2350,
+          "endMs": 2530,
           "mode": "cvc",
-          "slot": "top-center",
           "phonemes": [
             "d",
             "a",
             "d"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "mom",
           "startMs": 470,
           "endMs": 1390,
           "mode": "sight",
-          "slot": "top-right"
+          "anchor": {
+            "kind": "target",
+            "actorId": "amma_warm_40"
+          }
         },
         {
           "word": "dad",
           "startMs": 1430,
           "endMs": 2350,
           "mode": "sight",
-          "slot": "top-left"
-        },
-        {
-          "word": "Mom",
-          "startMs": 470,
-          "endMs": 1390,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ಅಮ್ಮ",
-          "translit": "Amma"
-        },
-        {
-          "word": "Dad",
-          "startMs": 1430,
-          "endMs": 2350,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಅಪ್ಪ",
-          "translit": "Appa"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": [],
@@ -1398,46 +1318,34 @@
         {
           "word": "not",
           "startMs": 1090,
-          "endMs": 2010,
+          "endMs": 2190,
           "mode": "cvc",
-          "slot": "top-center",
           "phonemes": [
             "n",
             "o",
             "t"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "open",
           "startMs": 1400,
           "endMs": 2320,
           "mode": "sight",
-          "slot": "top-right"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "door",
           "startMs": 2360,
           "endMs": 3280,
           "mode": "sight",
-          "slot": "top-left"
-        },
-        {
-          "word": "Door",
-          "startMs": 2010,
-          "endMs": 2930,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ಬಾಗಿಲು",
-          "translit": "Baagilu"
-        },
-        {
-          "word": "Brave",
-          "startMs": 3420,
-          "endMs": 4340,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಧೈರ್ಯ",
-          "translit": "Dhairya"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -1498,35 +1406,48 @@
           "startMs": 1640,
           "endMs": 2560,
           "mode": "sight",
-          "slot": "top-right"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "door",
           "startMs": 4180,
           "endMs": 5100,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
-          "word": "Mom",
-          "startMs": 40,
-          "endMs": 960,
+          "word": "BA!",
+          "meaning": "means \"come\"",
+          "phrase": "Amma, ba!",
+          "startMs": 1740,
+          "endMs": 3640,
           "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ಅಮ್ಮ",
-          "translit": "Amma"
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "meera_happy_26"
+          }
         },
         {
-          "word": "Dad",
-          "startMs": 1000,
-          "endMs": 1920,
+          "word": "BA!",
+          "meaning": "means \"come\"",
+          "phrase": "Amma, ba!",
+          "startMs": 6830,
+          "endMs": 8730,
           "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಅಪ್ಪ",
-          "translit": "Appa"
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "meera_happy_26"
+          }
         }
       ],
-      "hotspots": []
+      "hotspots": [],
+      "audio_kn": "kind_doorbell/s18_kn",
+      "duration_ms_kn": 8916,
+      "narration_kn": "Amma! Appa! Ba! Ba means come! Meera calls her parents by saying, Ba, someone is here!"
     },
     {
       "id": "s19",
@@ -1576,46 +1497,35 @@
         {
           "word": "job",
           "startMs": 240,
-          "endMs": 1160,
+          "endMs": 1340,
           "mode": "cvc",
-          "slot": "top-left",
           "phonemes": [
             "j",
             "o",
             "b"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "good",
           "startMs": 40,
           "endMs": 960,
           "mode": "sight",
-          "slot": "top-center"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "thank",
           "startMs": 2380,
           "endMs": 3300,
           "mode": "sight",
-          "slot": "top-right"
-        },
-        {
-          "word": "Good",
-          "startMs": 40,
-          "endMs": 960,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಒಳ್ಳೆಯದು",
-          "translit": "Olleyadu"
-        },
-        {
-          "word": "Dad",
-          "startMs": 1690,
-          "endMs": 2610,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ಅಪ್ಪ",
-          "translit": "Appa"
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "appa_warm_58"
+          }
         }
       ],
       "hotspots": []
@@ -1669,32 +1579,18 @@
           "startMs": 1630,
           "endMs": 2550,
           "mode": "sight",
-          "slot": "top-center"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "walk",
           "startMs": 2590,
           "endMs": 3451,
           "mode": "sight",
-          "slot": "top-right"
-        },
-        {
-          "word": "Mom",
-          "startMs": 40,
-          "endMs": 960,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಅಮ್ಮ",
-          "translit": "Amma"
-        },
-        {
-          "word": "Hand",
-          "startMs": 1000,
-          "endMs": 1920,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ಕೈ",
-          "translit": "Kai"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -1747,32 +1643,19 @@
           "startMs": 1320,
           "endMs": 2240,
           "mode": "sight",
-          "slot": "top-right"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "please",
           "startMs": 2280,
           "endMs": 3200,
           "mode": "sight",
-          "slot": "top-left"
-        },
-        {
-          "word": "Mom",
-          "startMs": 40,
-          "endMs": 960,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ಅಮ್ಮ",
-          "translit": "Amma"
-        },
-        {
-          "word": "Please",
-          "startMs": 2090,
-          "endMs": 3010,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ದಯವಿಟ್ಟು",
-          "translit": "Dayavittu"
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "amma_warm_44"
+          }
         }
       ],
       "hotspots": []
@@ -1835,44 +1718,32 @@
           "startMs": 3910,
           "endMs": 4385,
           "mode": "cvc",
-          "slot": "top-left",
           "phonemes": [
             "s",
             "u",
             "n"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "door",
           "startMs": 2300,
           "endMs": 3220,
           "mode": "sight",
-          "slot": "top-center"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "into",
           "startMs": 3260,
           "endMs": 4180,
           "mode": "sight",
-          "slot": "top-right"
-        },
-        {
-          "word": "Mom",
-          "startMs": 800,
-          "endMs": 1720,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಅಮ್ಮ",
-          "translit": "Amma"
-        },
-        {
-          "word": "Door",
-          "startMs": 2300,
-          "endMs": 3220,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ಬಾಗಿಲು",
-          "translit": "Baagilu"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -1923,46 +1794,34 @@
         {
           "word": "box",
           "startMs": 4350,
-          "endMs": 5270,
+          "endMs": 5379,
           "mode": "cvc",
-          "slot": "top-center",
           "phonemes": [
             "b",
             "o",
             "x"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "good",
           "startMs": 2650,
           "endMs": 3570,
           "mode": "sight",
-          "slot": "top-right"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "have",
           "startMs": 3960,
           "endMs": 4880,
           "mode": "sight",
-          "slot": "top-left"
-        },
-        {
-          "word": "Smile",
-          "startMs": 1480,
-          "endMs": 2400,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ನಗು",
-          "translit": "Nagu"
-        },
-        {
-          "word": "Good",
-          "startMs": 2650,
-          "endMs": 3570,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಒಳ್ಳೆಯದು",
-          "translit": "Olleyadu"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -2007,51 +1866,39 @@
         {
           "word": "way",
           "startMs": 840,
-          "endMs": 1760,
+          "endMs": 1770,
           "mode": "cvc",
-          "slot": "top-right",
           "phonemes": [
             "w",
             "a",
             "y"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "hot",
           "startMs": 1800,
-          "endMs": 2720,
+          "endMs": 2900,
           "mode": "cvc",
-          "slot": "top-left",
           "phonemes": [
             "h",
             "o",
             "t"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "safe",
           "startMs": 2860,
           "endMs": 3757,
           "mode": "sight",
-          "slot": "top-center"
-        },
-        {
-          "word": "Sun",
-          "startMs": 1570,
-          "endMs": 2490,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಸೂರ್ಯ",
-          "translit": "Surya"
-        },
-        {
-          "word": "Box",
-          "startMs": 2530,
-          "endMs": 3450,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಪೆಟ್ಟಿಗೆ",
-          "translit": "Pettige"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -2104,32 +1951,18 @@
           "startMs": 760,
           "endMs": 1680,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "what",
           "startMs": 2060,
           "endMs": 2980,
           "mode": "sight",
-          "slot": "top-center"
-        },
-        {
-          "word": "Hand",
-          "startMs": 370,
-          "endMs": 1310,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಕೈ",
-          "translit": "Kai"
-        },
-        {
-          "word": "Box",
-          "startMs": 1350,
-          "endMs": 2270,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಪೆಟ್ಟಿಗೆ",
-          "translit": "Pettige"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": [],
@@ -2199,58 +2032,48 @@
         {
           "word": "box",
           "startMs": 1400,
-          "endMs": 2320,
+          "endMs": 2500,
           "mode": "cvc",
-          "slot": "top-center",
           "phonemes": [
             "b",
             "o",
             "x"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "sad",
           "startMs": 4220,
           "endMs": 4788,
           "mode": "cvc",
-          "slot": "top-right",
           "phonemes": [
             "s",
             "a",
             "d"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "smile",
           "startMs": 2340,
           "endMs": 3260,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "little",
           "startMs": 3870,
           "endMs": 4788,
           "mode": "sight",
-          "slot": "top-center"
-        },
-        {
-          "word": "Box",
-          "startMs": 1400,
-          "endMs": 2320,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಪೆಟ್ಟಿಗೆ",
-          "translit": "Pettige"
-        },
-        {
-          "word": "Smile",
-          "startMs": 2360,
-          "endMs": 3280,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ನಗು",
-          "translit": "Nagu"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": [],
@@ -2294,49 +2117,49 @@
         {
           "word": "day",
           "startMs": 2450,
-          "endMs": 3370,
+          "endMs": 3380,
           "mode": "cvc",
-          "slot": "top-right",
           "phonemes": [
             "d",
             "a",
             "y"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "let",
           "startMs": 3410,
-          "endMs": 4330,
+          "endMs": 4510,
           "mode": "cvc",
-          "slot": "top-left",
           "phonemes": [
             "l",
             "e",
             "t"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "thank",
           "startMs": 500,
           "endMs": 1420,
           "mode": "sight",
-          "slot": "top-center"
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "meera_sad_50"
+          }
         },
         {
           "word": "you",
           "startMs": 1460,
           "endMs": 2380,
           "mode": "sight",
-          "slot": "top-right"
-        },
-        {
-          "word": "Thank you",
-          "startMs": 500,
-          "endMs": 1420,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಧನ್ಯವಾದ",
-          "translit": "Dhanyavaada"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": [],
@@ -2417,35 +2240,48 @@
           "startMs": 1100,
           "endMs": 2020,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "together",
           "startMs": 2060,
           "endMs": 2980,
           "mode": "sight",
-          "slot": "top-center"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
-          "word": "Little",
-          "startMs": 1100,
-          "endMs": 2020,
+          "word": "NAMASKARA!",
+          "meaning": "means \"hello\"",
+          "phrase": "Namaskara, Uncle!",
+          "startMs": 40,
+          "endMs": 2190,
           "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಚಿಕ್ಕದು",
-          "translit": "Chikkadu"
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "meera_happy_44"
+          }
         },
         {
-          "word": "Hand",
-          "startMs": 2060,
-          "endMs": 2980,
+          "word": "NAMASKARA!",
+          "meaning": "means \"hello\"",
+          "phrase": "Namaskara, Uncle!",
+          "startMs": 6670,
+          "endMs": 7882,
           "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಕೈ",
-          "translit": "Kai"
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "meera_happy_44"
+          }
         }
       ],
-      "hotspots": []
+      "hotspots": [],
+      "audio_kn": "kind_doorbell/s28_kn",
+      "duration_ms_kn": 7882,
+      "narration_kn": "Namaskara, Uncle! Namaskara means hello! Meera folds her hands politely and says, Namaskara!"
     },
     {
       "id": "s29",
@@ -2501,46 +2337,36 @@
         {
           "word": "box",
           "startMs": 1510,
-          "endMs": 2430,
+          "endMs": 2610,
           "mode": "cvc",
-          "slot": "top-center",
           "phonemes": [
             "b",
             "o",
             "x"
-          ]
+          ],
+          "anchor": {
+            "kind": "target",
+            "actorId": "prop_parcel_box_50"
+          }
         },
         {
           "word": "with",
           "startMs": 1930,
           "endMs": 2850,
           "mode": "sight",
-          "slot": "top-right"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "thank",
           "startMs": 3250,
           "endMs": 4008,
           "mode": "sight",
-          "slot": "top-left"
-        },
-        {
-          "word": "Mom",
-          "startMs": 40,
-          "endMs": 960,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ಅಮ್ಮ",
-          "translit": "Amma"
-        },
-        {
-          "word": "Box",
-          "startMs": 1510,
-          "endMs": 2430,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಪೆಟ್ಟಿಗೆ",
-          "translit": "Pettige"
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "amma_warm_32"
+          }
         }
       ],
       "hotspots": []
@@ -2597,35 +2423,49 @@
           "startMs": 60,
           "endMs": 980,
           "mode": "sight",
-          "slot": "top-right"
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "meera_namaste_38"
+          }
         },
         {
           "word": "you",
           "startMs": 1020,
           "endMs": 1940,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
-          "word": "Thank you",
-          "startMs": 60,
-          "endMs": 980,
+          "word": "DHANYAVAADA!",
+          "meaning": "means \"thank you\"",
+          "phrase": "Dhanyavaada!",
+          "startMs": 40,
+          "endMs": 2240,
           "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ಧನ್ಯವಾದ",
-          "translit": "Dhanyavaada"
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "meera_namaste_38"
+          }
         },
         {
-          "word": "Smile",
-          "startMs": 4610,
-          "endMs": 5175,
+          "word": "DHANYAVAADA!",
+          "meaning": "means \"thank you\"",
+          "phrase": "Dhanyavaada!",
+          "startMs": 4530,
+          "endMs": 6740,
           "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ನಗು",
-          "translit": "Nagu"
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "meera_namaste_38"
+          }
         }
       ],
-      "hotspots": []
+      "hotspots": [],
+      "audio_kn": "kind_doorbell/s30_kn",
+      "duration_ms_kn": 6940,
+      "narration_kn": "Dhanyavaada, Uncle! Dhanyavaada means thank you! Saying Dhanyavaada makes everyone smile!"
     },
     {
       "id": "s31",
@@ -2669,32 +2509,18 @@
           "startMs": 40,
           "endMs": 960,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "sweet",
           "startMs": 1050,
           "endMs": 1970,
           "mode": "sight",
-          "slot": "top-center"
-        },
-        {
-          "word": "Sweet",
-          "startMs": 1050,
-          "endMs": 1970,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಸಿಹಿ",
-          "translit": "Sihi"
-        },
-        {
-          "word": "Thank you",
-          "startMs": 2960,
-          "endMs": 3880,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಧನ್ಯವಾದ",
-          "translit": "Dhanyavaada"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -2746,42 +2572,39 @@
         {
           "word": "hot",
           "startMs": 600,
-          "endMs": 1520,
+          "endMs": 1700,
           "mode": "cvc",
-          "slot": "top-center",
           "phonemes": [
             "h",
             "o",
             "t"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "may",
           "startMs": 2920,
-          "endMs": 3840,
+          "endMs": 4020,
           "mode": "cvc",
-          "slot": "top-right",
           "phonemes": [
             "m",
             "a",
             "y"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "water",
           "startMs": 4410,
           "endMs": 5109,
           "mode": "sight",
-          "slot": "top-left"
-        },
-        {
-          "word": "Water",
-          "startMs": 4410,
-          "endMs": 5109,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ನೀರು",
-          "translit": "Neeru"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -2832,39 +2655,50 @@
         {
           "word": "yes",
           "startMs": 40,
-          "endMs": 960,
+          "endMs": 1140,
           "mode": "cvc",
-          "slot": "top-right",
           "phonemes": [
             "y",
             "e",
             "s"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "water",
           "startMs": 3330,
           "endMs": 4290,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "target",
+            "actorId": "prop_water_glass_64"
+          }
         },
         {
-          "word": "Dad",
-          "startMs": 730,
-          "endMs": 1650,
+          "word": "NEERU",
+          "meaning": "means \"water\"",
+          "phrase": "Cool neeru!",
+          "startMs": 2210,
+          "endMs": 4110,
           "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ಅಪ್ಪ",
-          "translit": "Appa"
+          "anchor": {
+            "kind": "target",
+            "actorId": "prop_water_glass_64"
+          }
         },
         {
-          "word": "Glass",
-          "startMs": 2770,
-          "endMs": 3690,
+          "word": "NEERU",
+          "meaning": "means \"water\"",
+          "phrase": "Cool neeru!",
+          "startMs": 5460,
+          "endMs": 7000,
           "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಲೋಟ",
-          "translit": "Lota"
+          "anchor": {
+            "kind": "target",
+            "actorId": "prop_water_glass_64"
+          }
         }
       ],
       "hotspots": [
@@ -2877,7 +2711,10 @@
           "reaction": "water_ripple",
           "foley": "teacupClink"
         }
-      ]
+      ],
+      "audio_kn": "kind_doorbell/s33_kn",
+      "duration_ms_kn": 7000,
+      "narration_kn": "Appa brings a sparkling glass of Neeru! Neeru means water. Cool, fresh Neeru on a hot day!"
     },
     {
       "id": "s34",
@@ -2946,32 +2783,18 @@
           "startMs": 40,
           "endMs": 1060,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "with",
           "startMs": 1100,
           "endMs": 2020,
           "mode": "sight",
-          "slot": "top-center"
-        },
-        {
-          "word": "Dad",
-          "startMs": 740,
-          "endMs": 1660,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಅಪ್ಪ",
-          "translit": "Appa"
-        },
-        {
-          "word": "Water",
-          "startMs": 2530,
-          "endMs": 3450,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ನೀರು",
-          "translit": "Neeru"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -3034,32 +2857,19 @@
           "startMs": 50,
           "endMs": 970,
           "mode": "sight",
-          "slot": "top-center"
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "meera_namaste_38"
+          }
         },
         {
           "word": "have",
           "startMs": 1010,
           "endMs": 1930,
           "mode": "sight",
-          "slot": "top-right"
-        },
-        {
-          "word": "Please",
-          "startMs": 50,
-          "endMs": 970,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ದಯವಿಟ್ಟು",
-          "translit": "Dayavittu"
-        },
-        {
-          "word": "Water",
-          "startMs": 1010,
-          "endMs": 1930,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ನೀರು",
-          "translit": "Neeru"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -3104,46 +2914,34 @@
         {
           "word": "sip",
           "startMs": 40,
-          "endMs": 960,
+          "endMs": 1140,
           "mode": "cvc",
-          "slot": "top-right",
           "phonemes": [
             "s",
             "i",
             "p"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "that",
           "startMs": 1580,
           "endMs": 2500,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "water",
           "startMs": 2540,
           "endMs": 3460,
           "mode": "sight",
-          "slot": "top-center"
-        },
-        {
-          "word": "Water",
-          "startMs": 1800,
-          "endMs": 2890,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ನೀರು",
-          "translit": "Neeru"
-        },
-        {
-          "word": "Thank you",
-          "startMs": 4210,
-          "endMs": 5494,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಧನ್ಯವಾದ",
-          "translit": "Dhanyavaada"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -3204,46 +3002,34 @@
         {
           "word": "day",
           "startMs": 1220,
-          "endMs": 2140,
+          "endMs": 2320,
           "mode": "cvc",
-          "slot": "top-left",
           "phonemes": [
             "d",
             "a",
             "y"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "have",
           "startMs": 40,
           "endMs": 960,
           "mode": "sight",
-          "slot": "top-center"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "safe",
           "startMs": 1000,
           "endMs": 1920,
           "mode": "sight",
-          "slot": "top-right"
-        },
-        {
-          "word": "Safe",
-          "startMs": 330,
-          "endMs": 1250,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಸುರಕ್ಷಿತ",
-          "translit": "Surakshita"
-        },
-        {
-          "word": "Happy",
-          "startMs": 1290,
-          "endMs": 2210,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ಸಂತೋಷ",
-          "translit": "Santosha"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -3291,32 +3077,18 @@
           "startMs": 1750,
           "endMs": 2670,
           "mode": "sight",
-          "slot": "top-center"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "smile",
           "startMs": 2710,
           "endMs": 3570,
           "mode": "sight",
-          "slot": "top-right"
-        },
-        {
-          "word": "Sun",
-          "startMs": 1110,
-          "endMs": 2030,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಸೂರ್ಯ",
-          "translit": "Surya"
-        },
-        {
-          "word": "Smile",
-          "startMs": 2390,
-          "endMs": 3310,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ನಗು",
-          "translit": "Nagu"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -3378,32 +3150,18 @@
           "startMs": 2770,
           "endMs": 3690,
           "mode": "sight",
-          "slot": "top-right"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "keep",
           "startMs": 3730,
           "endMs": 4650,
           "mode": "sight",
-          "slot": "top-left"
-        },
-        {
-          "word": "Mom",
-          "startMs": 750,
-          "endMs": 1670,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ಅಮ್ಮ",
-          "translit": "Amma"
-        },
-        {
-          "word": "Door",
-          "startMs": 2770,
-          "endMs": 3690,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಬಾಗಿಲು",
-          "translit": "Baagilu"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -3465,51 +3223,40 @@
         {
           "word": "let",
           "startMs": 240,
-          "endMs": 1160,
+          "endMs": 1340,
           "mode": "cvc",
-          "slot": "top-left",
           "phonemes": [
             "l",
             "e",
             "t"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "box",
           "startMs": 2600,
-          "endMs": 3520,
+          "endMs": 3700,
           "mode": "cvc",
-          "slot": "top-center",
           "phonemes": [
             "b",
             "o",
             "x"
-          ]
+          ],
+          "anchor": {
+            "kind": "target",
+            "actorId": "prop_parcel_box_54"
+          }
         },
         {
           "word": "see",
           "startMs": 770,
           "endMs": 1690,
           "mode": "sight",
-          "slot": "top-right"
-        },
-        {
-          "word": "Dad",
-          "startMs": 1290,
-          "endMs": 2210,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಅಪ್ಪ",
-          "translit": "Appa"
-        },
-        {
-          "word": "Box",
-          "startMs": 2600,
-          "endMs": 3520,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ಪೆಟ್ಟಿಗೆ",
-          "translit": "Pettige"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -3571,16 +3318,9 @@
           "startMs": 2570,
           "endMs": 3490,
           "mode": "sight",
-          "slot": "top-center"
-        },
-        {
-          "word": "Dad",
-          "startMs": 1610,
-          "endMs": 2550,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಅಪ್ಪ",
-          "translit": "Appa"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -3644,49 +3384,64 @@
         {
           "word": "pop",
           "startMs": 40,
-          "endMs": 960,
+          "endMs": 1140,
           "mode": "cvc",
-          "slot": "top-right",
           "phonemes": [
             "p",
             "o",
             "p"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "look",
           "startMs": 760,
           "endMs": 1680,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "bright",
           "startMs": 2030,
           "endMs": 2950,
           "mode": "sight",
-          "slot": "top-center"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
-          "word": "Sweet",
-          "startMs": 3230,
-          "endMs": 4150,
+          "word": "CHENNAGIDE!",
+          "meaning": "means \"nice\"",
+          "phrase": "So chennagide!",
+          "startMs": 380,
+          "endMs": 2680,
           "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಸಿಹಿ",
-          "translit": "Sihi"
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "meera_happy_26"
+          }
         },
         {
-          "word": "Gold",
-          "startMs": 4190,
-          "endMs": 5110,
+          "word": "CHENNAGIDE!",
+          "meaning": "means \"nice\"",
+          "phrase": "So chennagide!",
+          "startMs": 6580,
+          "endMs": 7845,
           "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಚಿನ್ನ",
-          "translit": "Chinna"
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "meera_happy_26"
+          }
         }
       ],
-      "hotspots": []
+      "hotspots": [],
+      "audio_kn": "kind_doorbell/s42_kn",
+      "duration_ms_kn": 7845,
+      "narration_kn": "Wow, Chennagide! Chennagide means nice! Sweet golden mangoes and a book, how Chennagide!"
     },
     {
       "id": "s43",
@@ -3746,32 +3501,18 @@
           "startMs": 510,
           "endMs": 1430,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "sweet",
           "startMs": 2620,
           "endMs": 3540,
           "mode": "sight",
-          "slot": "top-center"
-        },
-        {
-          "word": "Gift",
-          "startMs": 90,
-          "endMs": 1010,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಉಡುಗೊರೆ",
-          "translit": "Udugore"
-        },
-        {
-          "word": "Sweet",
-          "startMs": 2620,
-          "endMs": 3540,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಸಿಹಿ",
-          "translit": "Sihi"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -3822,39 +3563,26 @@
         {
           "word": "box",
           "startMs": 1630,
-          "endMs": 2550,
+          "endMs": 2730,
           "mode": "cvc",
-          "slot": "top-center",
           "phonemes": [
             "b",
             "o",
             "x"
-          ]
+          ],
+          "anchor": {
+            "kind": "target",
+            "actorId": "prop_parcel_box_62"
+          }
         },
         {
           "word": "little",
           "startMs": 890,
           "endMs": 1810,
           "mode": "sight",
-          "slot": "top-right"
-        },
-        {
-          "word": "Little",
-          "startMs": 890,
-          "endMs": 1810,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಚಿಕ್ಕದು",
-          "translit": "Chikkadu"
-        },
-        {
-          "word": "Box",
-          "startMs": 1850,
-          "endMs": 2770,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ಪೆಟ್ಟಿಗೆ",
-          "translit": "Pettige"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -3910,32 +3638,18 @@
           "startMs": 870,
           "endMs": 1790,
           "mode": "sight",
-          "slot": "top-right"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "keep",
           "startMs": 2410,
           "endMs": 3330,
           "mode": "sight",
-          "slot": "top-left"
-        },
-        {
-          "word": "Mom",
-          "startMs": 1460,
-          "endMs": 2380,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ಅಮ್ಮ",
-          "translit": "Amma"
-        },
-        {
-          "word": "Dad",
-          "startMs": 2420,
-          "endMs": 3340,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಅಪ್ಪ",
-          "translit": "Appa"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -3988,32 +3702,18 @@
           "startMs": 740,
           "endMs": 1660,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "with",
           "startMs": 2750,
           "endMs": 3670,
           "mode": "sight",
-          "slot": "top-center"
-        },
-        {
-          "word": "Sweet",
-          "startMs": 740,
-          "endMs": 1660,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಸಿಹಿ",
-          "translit": "Sihi"
-        },
-        {
-          "word": "Fruit",
-          "startMs": 1700,
-          "endMs": 2620,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಹಣ್ಣು",
-          "translit": "Hannu"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -4084,40 +3784,40 @@
           "startMs": 4560,
           "endMs": 5071,
           "mode": "cvc",
-          "slot": "top-center",
           "phonemes": [
             "f",
             "u",
             "n"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "here",
           "startMs": 50,
           "endMs": 970,
           "mode": "sight",
-          "slot": "top-right"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
-          "word": "Mom",
-          "startMs": 1110,
-          "endMs": 2030,
+          "word": "MANE",
+          "meaning": "means \"home\"",
+          "phrase": "Happy mane!",
+          "startMs": 4590,
+          "endMs": 6490,
           "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಅಮ್ಮ",
-          "translit": "Amma"
-        },
-        {
-          "word": "Dad",
-          "startMs": 2160,
-          "endMs": 3080,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ಅಪ್ಪ",
-          "translit": "Appa"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
-      "hotspots": []
+      "hotspots": [],
+      "audio_kn": "kind_doorbell/s47_kn",
+      "duration_ms_kn": 7037,
+      "narration_kn": "Kind words make our home so happy! In Kannada, home is called Mane. Sweet, cozy Mane!"
     },
     {
       "id": "s48",
@@ -4168,46 +3868,34 @@
         {
           "word": "let",
           "startMs": 40,
-          "endMs": 960,
+          "endMs": 1140,
           "mode": "cvc",
-          "slot": "top-right",
           "phonemes": [
             "l",
             "e",
             "t"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "open",
           "startMs": 2310,
           "endMs": 3230,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "door",
           "startMs": 3270,
           "endMs": 4190,
           "mode": "sight",
-          "slot": "top-center"
-        },
-        {
-          "word": "Door",
-          "startMs": 2770,
-          "endMs": 3690,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಬಾಗಿಲು",
-          "translit": "Baagilu"
-        },
-        {
-          "word": "Mom",
-          "startMs": 4720,
-          "endMs": 5640,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಅಮ್ಮ",
-          "translit": "Amma"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -4253,46 +3941,35 @@
         {
           "word": "say",
           "startMs": 40,
-          "endMs": 960,
+          "endMs": 1140,
           "mode": "cvc",
-          "slot": "top-left",
           "phonemes": [
             "s",
             "a",
             "y"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "say",
           "startMs": 40,
           "endMs": 960,
           "mode": "sight",
-          "slot": "top-center"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "hello",
           "startMs": 1000,
           "endMs": 1920,
           "mode": "sight",
-          "slot": "top-right"
-        },
-        {
-          "word": "Hello",
-          "startMs": 240,
-          "endMs": 1160,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ನಮಸ್ಕಾರ",
-          "translit": "Namaskara"
-        },
-        {
-          "word": "Warm",
-          "startMs": 2110,
-          "endMs": 3030,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ಬೆಚ್ಚಗಿನ",
-          "translit": "Bechchagina"
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "meera_namaste_50"
+          }
         }
       ],
       "hotspots": []
@@ -4338,58 +4015,48 @@
         {
           "word": "say",
           "startMs": 380,
-          "endMs": 1300,
+          "endMs": 1480,
           "mode": "cvc",
-          "slot": "top-center",
           "phonemes": [
             "s",
             "a",
             "y"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "can",
           "startMs": 3930,
           "endMs": 4433,
           "mode": "cvc",
-          "slot": "top-right",
           "phonemes": [
             "c",
             "a",
             "n"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "always",
           "startMs": 40,
           "endMs": 960,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "say",
           "startMs": 1000,
           "endMs": 1920,
           "mode": "sight",
-          "slot": "top-center"
-        },
-        {
-          "word": "Thank you",
-          "startMs": 520,
-          "endMs": 1440,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಧನ್ಯವಾದ",
-          "translit": "Dhanyavaada"
-        },
-        {
-          "word": "Share",
-          "startMs": 2450,
-          "endMs": 3370,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಹಂಚು",
-          "translit": "Hanchu"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -4451,58 +4118,48 @@
         {
           "word": "big",
           "startMs": 1840,
-          "endMs": 2760,
+          "endMs": 2770,
           "mode": "cvc",
-          "slot": "top-right",
           "phonemes": [
             "b",
             "i",
             "g"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "hug",
           "startMs": 2800,
-          "endMs": 3720,
+          "endMs": 3900,
           "mode": "cvc",
-          "slot": "top-left",
           "phonemes": [
             "h",
             "u",
             "g"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "give",
           "startMs": 950,
           "endMs": 1870,
           "mode": "sight",
-          "slot": "top-center"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "warm",
           "startMs": 2020,
           "endMs": 2940,
           "mode": "sight",
-          "slot": "top-right"
-        },
-        {
-          "word": "Mom",
-          "startMs": 40,
-          "endMs": 960,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಅಮ್ಮ",
-          "translit": "Amma"
-        },
-        {
-          "word": "Dad",
-          "startMs": 1000,
-          "endMs": 1920,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ಅಪ್ಪ",
-          "translit": "Appa"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -4568,32 +4225,19 @@
           "startMs": 60,
           "endMs": 980,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "amma_warm_28"
+          }
         },
         {
           "word": "you",
           "startMs": 1020,
           "endMs": 1940,
           "mode": "sight",
-          "slot": "top-center"
-        },
-        {
-          "word": "Thank you",
-          "startMs": 60,
-          "endMs": 980,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಧನ್ಯವಾದ",
-          "translit": "Dhanyavaada"
-        },
-        {
-          "word": "Safe",
-          "startMs": 3920,
-          "endMs": 4840,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಸುರಕ್ಷಿತ",
-          "translit": "Surakshita"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []

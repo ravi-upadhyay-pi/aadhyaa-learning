@@ -55,46 +55,34 @@
         {
           "word": "sun",
           "startMs": 1640,
-          "endMs": 2560,
+          "endMs": 2740,
           "mode": "cvc",
-          "slot": "top-left",
           "phonemes": [
             "s",
             "u",
             "n"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "good",
           "startMs": 40,
           "endMs": 960,
           "mode": "sight",
-          "slot": "top-center"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "bright",
           "startMs": 1350,
           "endMs": 2270,
           "mode": "sight",
-          "slot": "top-right"
-        },
-        {
-          "word": "Good",
-          "startMs": 40,
-          "endMs": 960,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಒಳ್ಳೆಯದು",
-          "translit": "Olleyadu"
-        },
-        {
-          "word": "Morning",
-          "startMs": 1000,
-          "endMs": 1920,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ಬೆಳಿಗ್ಗೆ",
-          "translit": "Beligge"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": [
@@ -150,58 +138,49 @@
         {
           "word": "ram",
           "startMs": 1290,
-          "endMs": 2210,
+          "endMs": 2390,
           "mode": "cvc",
-          "slot": "top-center",
           "phonemes": [
             "r",
             "a",
             "m"
-          ]
+          ],
+          "anchor": {
+            "kind": "target",
+            "actorId": "ram_hero_46"
+          }
         },
         {
           "word": "big",
           "startMs": 2460,
-          "endMs": 3380,
+          "endMs": 3560,
           "mode": "cvc",
-          "slot": "top-right",
           "phonemes": [
             "b",
             "i",
             "g"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "here",
           "startMs": 50,
           "endMs": 970,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "warm",
           "startMs": 2840,
           "endMs": 3683,
           "mode": "sight",
-          "slot": "top-center"
-        },
-        {
-          "word": "Big",
-          "startMs": 2460,
-          "endMs": 3380,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ದೊಡ್ಡದು",
-          "translit": "Doddadu"
-        },
-        {
-          "word": "Warm",
-          "startMs": 3420,
-          "endMs": 3683,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಬೆಚ್ಚಗಿನ",
-          "translit": "Bechchagina"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -248,58 +227,50 @@
         {
           "word": "ram",
           "startMs": 40,
-          "endMs": 960,
+          "endMs": 1140,
           "mode": "cvc",
-          "slot": "top-right",
           "phonemes": [
             "r",
             "a",
             "m"
-          ]
+          ],
+          "anchor": {
+            "kind": "target",
+            "actorId": "ram_hero_50"
+          }
         },
         {
           "word": "bow",
           "startMs": 1510,
-          "endMs": 2430,
+          "endMs": 2610,
           "mode": "cvc",
-          "slot": "top-left",
           "phonemes": [
             "b",
             "o",
             "w"
-          ]
+          ],
+          "anchor": {
+            "kind": "target",
+            "actorId": "ram_hero_50"
+          }
         },
         {
           "word": "calm",
           "startMs": 2280,
           "endMs": 3200,
           "mode": "sight",
-          "slot": "top-center"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "kind",
           "startMs": 3240,
           "endMs": 4073,
           "mode": "sight",
-          "slot": "top-right"
-        },
-        {
-          "word": "Gold",
-          "startMs": 970,
-          "endMs": 1930,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಚಿನ್ನ",
-          "translit": "Chinna"
-        },
-        {
-          "word": "Bow",
-          "startMs": 1970,
-          "endMs": 2890,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ಬಿಲ್ಲು",
-          "translit": "Billu"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -353,49 +324,65 @@
         {
           "word": "hop",
           "startMs": 40,
-          "endMs": 960,
+          "endMs": 1140,
           "mode": "cvc",
-          "slot": "top-left",
           "phonemes": [
             "h",
             "o",
             "p"
-          ]
+          ],
+          "anchor": {
+            "kind": "target",
+            "actorId": "hanuman_happy_66"
+          }
         },
         {
           "word": "friend",
           "startMs": 2530,
           "endMs": 3450,
           "mode": "sight",
-          "slot": "top-center"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "little",
           "startMs": 3490,
           "endMs": 4268,
           "mode": "sight",
-          "slot": "top-right"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
-          "word": "Friend",
-          "startMs": 2530,
-          "endMs": 3450,
+          "word": "BA!",
+          "meaning": "means \"come\"",
+          "phrase": "Ba, Hanuman!",
+          "startMs": 40,
+          "endMs": 1940,
           "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಸ್ನೇಹಿತ",
-          "translit": "Snehita"
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "ram_hero_36"
+          }
         },
         {
-          "word": "Little",
-          "startMs": 3490,
-          "endMs": 4268,
+          "word": "BA!",
+          "meaning": "means \"come\"",
+          "phrase": "Ba, Hanuman!",
+          "startMs": 6090,
+          "endMs": 7586,
           "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ಚಿಕ್ಕದು",
-          "translit": "Chikkadu"
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "ram_hero_36"
+          }
         }
       ],
-      "hotspots": []
+      "hotspots": [],
+      "audio_kn": "ram_hanuman/s4_kn",
+      "duration_ms_kn": 7586,
+      "narration_kn": "Ba, Hanuman! Ba means come! Ram smiles wide and calls his friend by saying, Ba, Hanuman!"
     },
     {
       "id": "s5",
@@ -460,54 +447,70 @@
         {
           "word": "ram",
           "startMs": 1160,
-          "endMs": 2080,
+          "endMs": 2260,
           "mode": "cvc",
-          "slot": "top-center",
           "phonemes": [
             "r",
             "a",
             "m"
-          ]
+          ],
+          "anchor": {
+            "kind": "target",
+            "actorId": "ram_hero_38"
+          }
         },
         {
           "word": "fun",
           "startMs": 3470,
-          "endMs": 4390,
+          "endMs": 4570,
           "mode": "cvc",
-          "slot": "top-right",
           "phonemes": [
             "f",
             "u",
             "n"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "walk",
           "startMs": 4060,
           "endMs": 4577,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
-          "word": "Hello",
+          "word": "NAMASKARA!",
+          "meaning": "means \"hello\"",
+          "phrase": "Namaskara, Ram!",
           "startMs": 40,
-          "endMs": 1400,
+          "endMs": 2150,
           "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ನಮಸ್ಕಾರ",
-          "translit": "Namaskara"
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "hanuman_happy_64"
+          }
         },
         {
-          "word": "Walk",
-          "startMs": 4060,
-          "endMs": 4577,
+          "word": "NAMASKARA!",
+          "meaning": "means \"hello\"",
+          "phrase": "Namaskara, Ram!",
+          "startMs": 7010,
+          "endMs": 8169,
           "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ನಡೆ",
-          "translit": "Nade"
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "hanuman_happy_64"
+          }
         }
       ],
-      "hotspots": []
+      "hotspots": [],
+      "audio_kn": "ram_hanuman/s5_kn",
+      "duration_ms_kn": 8169,
+      "narration_kn": "Namaskara, Ram! Namaskara means hello! Little Hanuman greets his friend warmly and says, Namaskara!"
     },
     {
       "id": "s6",
@@ -559,58 +562,59 @@
         {
           "word": "sun",
           "startMs": 2130,
-          "endMs": 3050,
+          "endMs": 3180,
           "mode": "cvc",
-          "slot": "top-right",
           "phonemes": [
             "s",
             "u",
             "n"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "big",
           "startMs": 3210,
           "endMs": 3881,
           "mode": "cvc",
-          "slot": "top-left",
           "phonemes": [
             "b",
             "i",
             "g"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "they",
           "startMs": 40,
           "endMs": 960,
           "mode": "sight",
-          "slot": "top-center"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "walk",
           "startMs": 1000,
           "endMs": 1920,
           "mode": "sight",
-          "slot": "top-right"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
-          "word": "Walk",
-          "startMs": 120,
-          "endMs": 1040,
+          "word": "MARA",
+          "meaning": "means \"tree\"",
+          "phrase": "Big shady mara",
+          "startMs": 4380,
+          "endMs": 6280,
           "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ನಡೆ",
-          "translit": "Nade"
-        },
-        {
-          "word": "Green",
-          "startMs": 1080,
-          "endMs": 2000,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ಹಸಿರು",
-          "translit": "Hasiru"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": [
@@ -623,7 +627,10 @@
           "reaction": "petal_burst",
           "foley": "windWhoosh"
         }
-      ]
+      ],
+      "audio_kn": "ram_hanuman/s6_kn",
+      "duration_ms_kn": 7121,
+      "narration_kn": "Look up at the tall green tree! In Kannada, a tree is called Mara. What a big, shady Mara!"
     },
     {
       "id": "s7",
@@ -685,32 +692,18 @@
           "startMs": 40,
           "endMs": 960,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "soft",
           "startMs": 1000,
           "endMs": 1920,
           "mode": "sight",
-          "slot": "top-center"
-        },
-        {
-          "word": "Flowers",
-          "startMs": 1020,
-          "endMs": 2010,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಹೂವುಗಳು",
-          "translit": "Hoovugalu"
-        },
-        {
-          "word": "Happy",
-          "startMs": 2380,
-          "endMs": 3310,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಸಂತೋಷ",
-          "translit": "Santosha"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -765,46 +758,35 @@
         {
           "word": "ram",
           "startMs": 40,
-          "endMs": 960,
+          "endMs": 1140,
           "mode": "cvc",
-          "slot": "top-center",
           "phonemes": [
             "r",
             "a",
             "m"
-          ]
+          ],
+          "anchor": {
+            "kind": "target",
+            "actorId": "ram_hero_42"
+          }
         },
         {
           "word": "always",
           "startMs": 670,
           "endMs": 1590,
           "mode": "sight",
-          "slot": "top-right"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "with",
           "startMs": 1630,
           "endMs": 2550,
           "mode": "sight",
-          "slot": "top-left"
-        },
-        {
-          "word": "Good",
-          "startMs": 1370,
-          "endMs": 2290,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ಒಳ್ಳೆಯದು",
-          "translit": "Olleyadu"
-        },
-        {
-          "word": "Friends",
-          "startMs": 2330,
-          "endMs": 3079,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಸ್ನೇಹಿತರು",
-          "translit": "Snehitaru"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -857,46 +839,34 @@
         {
           "word": "big",
           "startMs": 2580,
-          "endMs": 3500,
+          "endMs": 3680,
           "mode": "cvc",
-          "slot": "top-right",
           "phonemes": [
             "b",
             "i",
             "g"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "what",
           "startMs": 670,
           "endMs": 1590,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "sweet",
           "startMs": 1710,
           "endMs": 2630,
           "mode": "sight",
-          "slot": "top-center"
-        },
-        {
-          "word": "Sweet",
-          "startMs": 1710,
-          "endMs": 2630,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಸಿಹಿ",
-          "translit": "Sihi"
-        },
-        {
-          "word": "Big",
-          "startMs": 2670,
-          "endMs": 3590,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ದೊಡ್ಡದು",
-          "translit": "Doddadu"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -952,32 +922,30 @@
           "startMs": 40,
           "endMs": 960,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "that",
           "startMs": 1000,
           "endMs": 1920,
           "mode": "sight",
-          "slot": "top-center"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
-          "word": "Sweet",
-          "startMs": 2440,
-          "endMs": 3360,
+          "word": "HANNU",
+          "meaning": "means \"fruit\"",
+          "phrase": "Sweet hannu!",
+          "startMs": 4890,
+          "endMs": 6790,
           "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಸಿಹಿ",
-          "translit": "Sihi"
-        },
-        {
-          "word": "Gold",
-          "startMs": 3400,
-          "endMs": 3900,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಚಿನ್ನ",
-          "translit": "Chinna"
+          "anchor": {
+            "kind": "target",
+            "actorId": "prop_mango_basket_64"
+          }
         }
       ],
       "hotspots": [
@@ -990,7 +958,10 @@
           "reaction": "dough_bounce",
           "foley": "starBell"
         }
-      ]
+      ],
+      "audio_kn": "ram_hanuman/s10_kn",
+      "duration_ms_kn": 6860,
+      "narration_kn": "Mmm, look at those sweet golden mangoes! In Kannada, fruit is called Hannu. Yummy Hannu!"
     },
     {
       "id": "s11",
@@ -1042,44 +1013,32 @@
           "startMs": 4200,
           "endMs": 4695,
           "mode": "cvc",
-          "slot": "top-center",
           "phonemes": [
             "h",
             "u",
             "t"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "tree",
           "startMs": 610,
           "endMs": 1530,
           "mode": "sight",
-          "slot": "top-right"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "kind",
           "startMs": 1960,
           "endMs": 2880,
           "mode": "sight",
-          "slot": "top-left"
-        },
-        {
-          "word": "Mango",
-          "startMs": 210,
-          "endMs": 1130,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ಮಾವಿನಹಣ್ಣು",
-          "translit": "Maavinahannu"
-        },
-        {
-          "word": "Tree",
-          "startMs": 1170,
-          "endMs": 2090,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಮರ",
-          "translit": "Mara"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -1140,23 +1099,18 @@
           "startMs": 2930,
           "endMs": 3850,
           "mode": "sight",
-          "slot": "top-right"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "with",
           "startMs": 3890,
           "endMs": 4776,
           "mode": "sight",
-          "slot": "top-left"
-        },
-        {
-          "word": "Little",
-          "startMs": 2930,
-          "endMs": 3850,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ಚಿಕ್ಕದು",
-          "translit": "Chikkadu"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -1218,42 +1172,39 @@
         {
           "word": "let",
           "startMs": 1730,
-          "endMs": 2650,
+          "endMs": 2830,
           "mode": "cvc",
-          "slot": "top-left",
           "phonemes": [
             "l",
             "e",
             "t"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "run",
           "startMs": 3420,
-          "endMs": 4340,
+          "endMs": 4503,
           "mode": "cvc",
-          "slot": "top-center",
           "phonemes": [
             "r",
             "u",
             "n"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "away",
           "startMs": 3670,
           "endMs": 4503,
           "mode": "sight",
-          "slot": "top-right"
-        },
-        {
-          "word": "Fruit",
-          "startMs": 2850,
-          "endMs": 3770,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಹಣ್ಣು",
-          "translit": "Hannu"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -1307,21 +1258,25 @@
         {
           "word": "can",
           "startMs": 1170,
-          "endMs": 2090,
+          "endMs": 2270,
           "mode": "cvc",
-          "slot": "top-center",
           "phonemes": [
             "c",
             "a",
             "n"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "tell",
           "startMs": 1340,
           "endMs": 2260,
           "mode": "sight",
-          "slot": "top-right"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -1371,39 +1326,53 @@
       ],
       "words": [
         {
-          "word": "stop",
+          "word": "stop!",
           "startMs": 40,
           "endMs": 960,
           "mode": "sight",
-          "slot": "top-right"
+          "isSfx": true,
+          "anchor": {
+            "kind": "sfx"
+          }
         },
         {
           "word": "wait",
           "startMs": 1000,
           "endMs": 1920,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
-          "word": "Stop",
+          "word": "NILLU!",
+          "meaning": "means \"stop\"",
+          "phrase": "Nillu and think!",
           "startMs": 40,
-          "endMs": 960,
+          "endMs": 1940,
           "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ನಿಲ್ಲು",
-          "translit": "Nillu"
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "hanuman_happy_50"
+          }
         },
         {
-          "word": "Wait",
-          "startMs": 1000,
-          "endMs": 1920,
+          "word": "NILLU!",
+          "meaning": "means \"stop\"",
+          "phrase": "Nillu and think!",
+          "startMs": 3620,
+          "endMs": 5520,
           "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಕಾಯಿ",
-          "translit": "Kaayi"
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "hanuman_happy_50"
+          }
         }
       ],
-      "hotspots": []
+      "hotspots": [],
+      "audio_kn": "ram_hanuman/s15_kn",
+      "duration_ms_kn": 7049,
+      "narration_kn": "Nillu! Nillu means stop! Hanuman says Nillu, and stops to think inside his heart."
     },
     {
       "id": "s16",
@@ -1451,37 +1420,34 @@
         {
           "word": "tap",
           "startMs": 1760,
-          "endMs": 2680,
+          "endMs": 2860,
           "mode": "cvc",
-          "slot": "top-left",
           "phonemes": [
             "t",
             "a",
             "p"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "what",
           "startMs": 40,
           "endMs": 960,
           "mode": "sight",
-          "slot": "top-center"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "help",
           "startMs": 2240,
           "endMs": 3160,
           "mode": "sight",
-          "slot": "top-right"
-        },
-        {
-          "word": "Help",
-          "startMs": 2240,
-          "endMs": 3160,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಸಹಾಯ",
-          "translit": "Sahaaya"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": [],
@@ -1554,23 +1520,18 @@
           "startMs": 2580,
           "endMs": 3500,
           "mode": "sight",
-          "slot": "top-center"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "with",
           "startMs": 3540,
           "endMs": 4460,
           "mode": "sight",
-          "slot": "top-right"
-        },
-        {
-          "word": "Tree",
-          "startMs": 2580,
-          "endMs": 3500,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಮರ",
-          "translit": "Mara"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": [],
@@ -1616,51 +1577,39 @@
         {
           "word": "not",
           "startMs": 870,
-          "endMs": 1790,
+          "endMs": 1970,
           "mode": "cvc",
-          "slot": "top-right",
           "phonemes": [
             "n",
             "o",
             "t"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "sad",
           "startMs": 3170,
-          "endMs": 4090,
+          "endMs": 4270,
           "mode": "cvc",
-          "slot": "top-left",
           "phonemes": [
             "s",
             "a",
             "d"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "sweet",
           "startMs": 1530,
           "endMs": 2450,
           "mode": "sight",
-          "slot": "top-center"
-        },
-        {
-          "word": "Mango",
-          "startMs": 210,
-          "endMs": 1130,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಮಾವಿನಹಣ್ಣು",
-          "translit": "Maavinahannu"
-        },
-        {
-          "word": "Sweet",
-          "startMs": 1530,
-          "endMs": 2450,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಸಿಹಿ",
-          "translit": "Sihi"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": [],
@@ -1704,42 +1653,39 @@
         {
           "word": "bad",
           "startMs": 840,
-          "endMs": 1760,
+          "endMs": 1940,
           "mode": "cvc",
-          "slot": "top-left",
           "phonemes": [
             "b",
             "a",
             "d"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "let",
           "startMs": 2670,
-          "endMs": 3590,
+          "endMs": 3770,
           "mode": "cvc",
-          "slot": "top-center",
           "phonemes": [
             "l",
             "e",
             "t"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "the",
           "startMs": 3340,
           "endMs": 4260,
           "mode": "sight",
-          "slot": "top-right"
-        },
-        {
-          "word": "Truth",
-          "startMs": 3580,
-          "endMs": 4428,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಸತ್ಯ",
-          "translit": "Satya"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": [],
@@ -1795,28 +1741,34 @@
         {
           "word": "not",
           "startMs": 3160,
-          "endMs": 4080,
+          "endMs": 4260,
           "mode": "cvc",
-          "slot": "top-center",
           "phonemes": [
             "n",
             "o",
             "t"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "that",
           "startMs": 1390,
           "endMs": 2310,
           "mode": "sight",
-          "slot": "top-right"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "wrong",
           "startMs": 2350,
           "endMs": 3270,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -1869,28 +1821,34 @@
         {
           "word": "bad",
           "startMs": 2170,
-          "endMs": 3090,
+          "endMs": 3270,
           "mode": "cvc",
-          "slot": "top-right",
           "phonemes": [
             "b",
             "a",
             "d"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "away",
           "startMs": 1450,
           "endMs": 2370,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "from",
           "startMs": 2410,
           "endMs": 3330,
           "mode": "sight",
-          "slot": "top-center"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -1959,42 +1917,40 @@
         {
           "word": "say",
           "startMs": 2910,
-          "endMs": 3830,
+          "endMs": 3840,
           "mode": "cvc",
-          "slot": "top-left",
           "phonemes": [
             "s",
             "a",
             "y"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "ram",
           "startMs": 3870,
-          "endMs": 4790,
+          "endMs": 4970,
           "mode": "cvc",
-          "slot": "top-center",
           "phonemes": [
             "r",
             "a",
             "m"
-          ]
+          ],
+          "anchor": {
+            "kind": "target",
+            "actorId": "ram_hero_24"
+          }
         },
         {
           "word": "say",
           "startMs": 2910,
           "endMs": 3830,
           "mode": "sight",
-          "slot": "top-right"
-        },
-        {
-          "word": "Hello",
-          "startMs": 1610,
-          "endMs": 3080,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ನಮಸ್ಕಾರ",
-          "translit": "Namaskara"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -2047,46 +2003,35 @@
         {
           "word": "may",
           "startMs": 1160,
-          "endMs": 2080,
+          "endMs": 2260,
           "mode": "cvc",
-          "slot": "top-center",
           "phonemes": [
             "m",
             "a",
             "y"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "please",
           "startMs": 50,
           "endMs": 970,
           "mode": "sight",
-          "slot": "top-right"
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "hanuman_happy_38"
+          }
         },
         {
           "word": "kind",
           "startMs": 1010,
           "endMs": 1930,
           "mode": "sight",
-          "slot": "top-left"
-        },
-        {
-          "word": "Please",
-          "startMs": 50,
-          "endMs": 970,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ದಯವಿಟ್ಟು",
-          "translit": "Dayavittu"
-        },
-        {
-          "word": "Kind",
-          "startMs": 1010,
-          "endMs": 1930,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ದಯೆ",
-          "translit": "Daye"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -2149,49 +2094,52 @@
         {
           "word": "big",
           "startMs": 1050,
-          "endMs": 1970,
+          "endMs": 2150,
           "mode": "cvc",
-          "slot": "top-right",
           "phonemes": [
             "b",
             "i",
             "g"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "you",
           "startMs": 1730,
           "endMs": 2650,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "with",
           "startMs": 2690,
           "endMs": 3610,
           "mode": "sight",
-          "slot": "top-center"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
-          "word": "Smile",
-          "startMs": 480,
-          "endMs": 1460,
+          "word": "GELEYA",
+          "meaning": "means \"friend\"",
+          "phrase": "Kind geleya!",
+          "startMs": 880,
+          "endMs": 2810,
           "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ನಗು",
-          "translit": "Nagu"
-        },
-        {
-          "word": "Big",
-          "startMs": 1500,
-          "endMs": 2420,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ದೊಡ್ಡದು",
-          "translit": "Doddadu"
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "sage_elder_68"
+          }
         }
       ],
-      "hotspots": []
+      "hotspots": [],
+      "audio_kn": "ram_hanuman/s24_kn",
+      "duration_ms_kn": 6662,
+      "narration_kn": "You are a kind Geleya! Geleya means friend. The wise sage smiles and shares sweet fruit!"
     },
     {
       "id": "s25",
@@ -2250,49 +2198,65 @@
         {
           "word": "say",
           "startMs": 2420,
-          "endMs": 3340,
+          "endMs": 3520,
           "mode": "cvc",
-          "slot": "top-left",
           "phonemes": [
             "s",
             "a",
             "y"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "thank",
           "startMs": 60,
           "endMs": 980,
           "mode": "sight",
-          "slot": "top-center"
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "ram_hero_28"
+          }
         },
         {
           "word": "you",
           "startMs": 1020,
           "endMs": 1940,
           "mode": "sight",
-          "slot": "top-right"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
-          "word": "Thank you",
-          "startMs": 60,
-          "endMs": 980,
+          "word": "DHANYAVAADA!",
+          "meaning": "means \"thank you\"",
+          "phrase": "Dhanyavaada!",
+          "startMs": 40,
+          "endMs": 2250,
           "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಧನ್ಯವಾದ",
-          "translit": "Dhanyavaada"
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "ram_hero_28"
+          }
         },
         {
-          "word": "Friends",
-          "startMs": 2840,
-          "endMs": 3930,
+          "word": "DHANYAVAADA!",
+          "meaning": "means \"thank you\"",
+          "phrase": "Dhanyavaada!",
+          "startMs": 5930,
+          "endMs": 7175,
           "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ಸ್ನೇಹಿತರು",
-          "translit": "Snehitaru"
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "ram_hero_28"
+          }
         }
       ],
-      "hotspots": []
+      "hotspots": [],
+      "audio_kn": "ram_hanuman/s25_kn",
+      "duration_ms_kn": 7175,
+      "narration_kn": "Dhanyavaada! Dhanyavaada means thank you! Ram and Hanuman smile and say, Dhanyavaada!"
     },
     {
       "id": "s26",
@@ -2337,32 +2301,18 @@
           "startMs": 290,
           "endMs": 1210,
           "mode": "sight",
-          "slot": "top-center"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "good",
           "startMs": 1250,
           "endMs": 2170,
           "mode": "sight",
-          "slot": "top-right"
-        },
-        {
-          "word": "Good",
-          "startMs": 470,
-          "endMs": 1390,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಒಳ್ಳೆಯದು",
-          "translit": "Olleyadu"
-        },
-        {
-          "word": "Friends",
-          "startMs": 1430,
-          "endMs": 2350,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ಸ್ನೇಹಿತರು",
-          "translit": "Snehitaru"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -2416,39 +2366,26 @@
         {
           "word": "ram",
           "startMs": 510,
-          "endMs": 1430,
+          "endMs": 1610,
           "mode": "cvc",
-          "slot": "top-right",
           "phonemes": [
             "r",
             "a",
             "m"
-          ]
+          ],
+          "anchor": {
+            "kind": "target",
+            "actorId": "ram_hero_26"
+          }
         },
         {
           "word": "walk",
           "startMs": 1580,
           "endMs": 2500,
           "mode": "sight",
-          "slot": "top-left"
-        },
-        {
-          "word": "Walk",
-          "startMs": 1580,
-          "endMs": 2500,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ನಡೆ",
-          "translit": "Nade"
-        },
-        {
-          "word": "Blue",
-          "startMs": 2960,
-          "endMs": 3731,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ನೀಲಿ",
-          "translit": "Neeli"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -2507,37 +2444,34 @@
         {
           "word": "wet",
           "startMs": 3500,
-          "endMs": 4420,
+          "endMs": 4437,
           "mode": "cvc",
-          "slot": "top-left",
           "phonemes": [
             "w",
             "e",
             "t"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "from",
           "startMs": 1830,
           "endMs": 2750,
           "mode": "sight",
-          "slot": "top-center"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "water",
           "startMs": 3710,
           "endMs": 4437,
           "mode": "sight",
-          "slot": "top-right"
-        },
-        {
-          "word": "Water",
-          "startMs": 3710,
-          "endMs": 4437,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ನೀರು",
-          "translit": "Neeru"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -2580,51 +2514,39 @@
         {
           "word": "hop",
           "startMs": 2640,
-          "endMs": 3560,
+          "endMs": 3570,
           "mode": "cvc",
-          "slot": "top-center",
           "phonemes": [
             "h",
             "o",
             "p"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "mud",
           "startMs": 3600,
           "endMs": 4094,
           "mode": "cvc",
-          "slot": "top-right",
           "phonemes": [
             "m",
             "u",
             "d"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "little",
           "startMs": 430,
           "endMs": 1350,
           "mode": "sight",
-          "slot": "top-left"
-        },
-        {
-          "word": "Little",
-          "startMs": 430,
-          "endMs": 1350,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ಚಿಕ್ಕದು",
-          "translit": "Chikkadu"
-        },
-        {
-          "word": "Deer",
-          "startMs": 1390,
-          "endMs": 2310,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಜಿಂಕೆ",
-          "translit": "Jinke"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": [
@@ -2690,16 +2612,9 @@
           "startMs": 4090,
           "endMs": 5010,
           "mode": "sight",
-          "slot": "top-right"
-        },
-        {
-          "word": "Little",
-          "startMs": 4090,
-          "endMs": 5010,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಚಿಕ್ಕದು",
-          "translit": "Chikkadu"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -2753,40 +2668,48 @@
         {
           "word": "mud",
           "startMs": 550,
-          "endMs": 1470,
+          "endMs": 1650,
           "mode": "cvc",
-          "slot": "top-left",
           "phonemes": [
             "m",
             "u",
             "d"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "not",
           "startMs": 2430,
-          "endMs": 3350,
+          "endMs": 3530,
           "mode": "cvc",
-          "slot": "top-center",
           "phonemes": [
             "n",
             "o",
             "t"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "come",
           "startMs": 40,
           "endMs": 960,
           "mode": "sight",
-          "slot": "top-right"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "with",
           "startMs": 1000,
           "endMs": 1920,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -2839,32 +2762,18 @@
           "startMs": 1620,
           "endMs": 2540,
           "mode": "sight",
-          "slot": "top-center"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "with",
           "startMs": 2580,
           "endMs": 3357,
           "mode": "sight",
-          "slot": "top-right"
-        },
-        {
-          "word": "Deer",
-          "startMs": 1150,
-          "endMs": 2070,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಜಿಂಕೆ",
-          "translit": "Jinke"
-        },
-        {
-          "word": "Play",
-          "startMs": 2110,
-          "endMs": 3030,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ಆಟ",
-          "translit": "Aata"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": [],
@@ -2926,51 +2835,39 @@
         {
           "word": "sad",
           "startMs": 1320,
-          "endMs": 2240,
+          "endMs": 2420,
           "mode": "cvc",
-          "slot": "top-right",
           "phonemes": [
             "s",
             "a",
             "d"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "not",
           "startMs": 3890,
           "endMs": 4633,
           "mode": "cvc",
-          "slot": "top-left",
           "phonemes": [
             "n",
             "o",
             "t"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "kind",
           "startMs": 4130,
           "endMs": 4633,
           "mode": "sight",
-          "slot": "top-center"
-        },
-        {
-          "word": "Deer",
-          "startMs": 600,
-          "endMs": 1520,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಜಿಂಕೆ",
-          "translit": "Jinke"
-        },
-        {
-          "word": "Sad",
-          "startMs": 1560,
-          "endMs": 2480,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ದುಃಖ",
-          "translit": "Dukha"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": [],
@@ -3014,58 +2911,48 @@
         {
           "word": "mud",
           "startMs": 450,
-          "endMs": 1370,
+          "endMs": 1550,
           "mode": "cvc",
-          "slot": "top-left",
           "phonemes": [
             "m",
             "u",
             "d"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "sad",
           "startMs": 2700,
-          "endMs": 3620,
+          "endMs": 3800,
           "mode": "cvc",
-          "slot": "top-center",
           "phonemes": [
             "s",
             "a",
             "d"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "everyone",
           "startMs": 1940,
           "endMs": 3120,
           "mode": "sight",
-          "slot": "top-right"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "help",
           "startMs": 4400,
           "endMs": 5042,
           "mode": "sight",
-          "slot": "top-left"
-        },
-        {
-          "word": "Sad",
-          "startMs": 2700,
-          "endMs": 3620,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ದುಃಖ",
-          "translit": "Dukha"
-        },
-        {
-          "word": "Help",
-          "startMs": 4400,
-          "endMs": 5042,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಸಹಾಯ",
-          "translit": "Sahaaya"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": [],
@@ -3131,44 +3018,33 @@
           "startMs": 3830,
           "endMs": 4365,
           "mode": "cvc",
-          "slot": "top-center",
           "phonemes": [
             "s",
             "a",
             "d"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
-          "word": "stop",
+          "word": "stop!",
           "startMs": 40,
           "endMs": 960,
           "mode": "sight",
-          "slot": "top-right"
+          "isSfx": true,
+          "anchor": {
+            "kind": "sfx"
+          }
         },
         {
           "word": "kind",
           "startMs": 1290,
           "endMs": 2210,
           "mode": "sight",
-          "slot": "top-left"
-        },
-        {
-          "word": "Stop",
-          "startMs": 40,
-          "endMs": 960,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ನಿಲ್ಲು",
-          "translit": "Nillu"
-        },
-        {
-          "word": "Kind",
-          "startMs": 1290,
-          "endMs": 2210,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ದಯೆ",
-          "translit": "Daye"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -3240,58 +3116,50 @@
         {
           "word": "ram",
           "startMs": 40,
-          "endMs": 960,
+          "endMs": 1140,
           "mode": "cvc",
-          "slot": "top-right",
           "phonemes": [
             "r",
             "a",
             "m"
-          ]
+          ],
+          "anchor": {
+            "kind": "target",
+            "actorId": "ram_hero_34"
+          }
         },
         {
           "word": "bow",
           "startMs": 1460,
-          "endMs": 2380,
+          "endMs": 2560,
           "mode": "cvc",
-          "slot": "top-left",
           "phonemes": [
             "b",
             "o",
             "w"
-          ]
+          ],
+          "anchor": {
+            "kind": "target",
+            "actorId": "ram_hero_34"
+          }
         },
         {
           "word": "shine",
           "startMs": 2320,
           "endMs": 3240,
           "mode": "sight",
-          "slot": "top-center"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "bright",
           "startMs": 3280,
           "endMs": 4200,
           "mode": "sight",
-          "slot": "top-right"
-        },
-        {
-          "word": "Gold",
-          "startMs": 960,
-          "endMs": 1890,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಚಿನ್ನ",
-          "translit": "Chinna"
-        },
-        {
-          "word": "Bow",
-          "startMs": 1930,
-          "endMs": 2850,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ಬಿಲ್ಲು",
-          "translit": "Billu"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -3338,61 +3206,76 @@
         {
           "word": "ram",
           "startMs": 660,
-          "endMs": 1580,
+          "endMs": 1760,
           "mode": "cvc",
-          "slot": "top-left",
           "phonemes": [
             "r",
             "a",
             "m"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "sky",
           "startMs": 3930,
           "endMs": 4332,
           "mode": "cvc",
-          "slot": "top-center",
           "phonemes": [
             "s",
             "k",
             "y"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "look",
           "startMs": 40,
           "endMs": 960,
           "mode": "sight",
-          "slot": "top-right"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "into",
           "startMs": 2900,
           "endMs": 3820,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
-          "word": "Gold",
-          "startMs": 2000,
-          "endMs": 3020,
+          "word": "NODU!",
+          "meaning": "means \"look\"",
+          "phrase": "Nodu the sky!",
+          "startMs": 40,
+          "endMs": 1940,
           "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ಚಿನ್ನ",
-          "translit": "Chinna"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
-          "word": "Arrow",
-          "startMs": 3060,
-          "endMs": 3980,
+          "word": "NODU!",
+          "meaning": "means \"look\"",
+          "phrase": "Nodu the sky!",
+          "startMs": 7030,
+          "endMs": 7780,
           "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಬಾಣ",
-          "translit": "Baana"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
-      "hotspots": []
+      "hotspots": [],
+      "audio_kn": "ram_hanuman/s37_kn",
+      "duration_ms_kn": 7780,
+      "narration_kn": "Nodu! Nodu means look! Look up at the bright sky as the golden arrow shines. Nodu!"
     },
     {
       "id": "s38",
@@ -3435,29 +3318,14 @@
       ],
       "words": [
         {
-          "word": "soft",
-          "startMs": 3180,
-          "endMs": 4150,
+          "word": "whoosh!",
+          "startMs": 40,
+          "endMs": 1150,
           "mode": "sight",
-          "slot": "top-center"
-        },
-        {
-          "word": "Gold",
-          "startMs": 970,
-          "endMs": 2030,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಚಿನ್ನ",
-          "translit": "Chinna"
-        },
-        {
-          "word": "Arrow",
-          "startMs": 2070,
-          "endMs": 2990,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಬಾಣ",
-          "translit": "Baana"
+          "isSfx": true,
+          "anchor": {
+            "kind": "sfx"
+          }
         }
       ],
       "hotspots": []
@@ -3507,44 +3375,32 @@
           "startMs": 2790,
           "endMs": 3205,
           "mode": "cvc",
-          "slot": "top-right",
           "phonemes": [
             "s",
             "k",
             "y"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "warm",
           "startMs": 530,
           "endMs": 1450,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "gold",
           "startMs": 1490,
           "endMs": 2410,
           "mode": "sight",
-          "slot": "top-center"
-        },
-        {
-          "word": "Leaf",
-          "startMs": 100,
-          "endMs": 1020,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಎಲೆ",
-          "translit": "Ele"
-        },
-        {
-          "word": "Warm",
-          "startMs": 1060,
-          "endMs": 1980,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಬೆಚ್ಚಗಿನ",
-          "translit": "Bechchagina"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -3601,46 +3457,34 @@
         {
           "word": "sky",
           "startMs": 3270,
-          "endMs": 4190,
+          "endMs": 4214,
           "mode": "cvc",
-          "slot": "top-left",
           "phonemes": [
             "s",
             "k",
             "y"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "brave",
           "startMs": 1220,
           "endMs": 2140,
           "mode": "sight",
-          "slot": "top-center"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "right",
           "startMs": 2440,
           "endMs": 3360,
           "mode": "sight",
-          "slot": "top-right"
-        },
-        {
-          "word": "Brave",
-          "startMs": 1220,
-          "endMs": 2140,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಧೈರ್ಯ",
-          "translit": "Dhairya"
-        },
-        {
-          "word": "Sky",
-          "startMs": 3270,
-          "endMs": 4190,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ಆಕಾಶ",
-          "translit": "Aakaasha"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -3698,32 +3542,18 @@
           "startMs": 490,
           "endMs": 1410,
           "mode": "sight",
-          "slot": "top-center"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "happy",
           "startMs": 1450,
           "endMs": 2370,
           "mode": "sight",
-          "slot": "top-right"
-        },
-        {
-          "word": "Happy",
-          "startMs": 940,
-          "endMs": 1860,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಸಂತೋಷ",
-          "translit": "Santosha"
-        },
-        {
-          "word": "Bird",
-          "startMs": 1900,
-          "endMs": 2820,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ಹಕ್ಕಿ",
-          "translit": "Hakki"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -3787,46 +3617,34 @@
         {
           "word": "wet",
           "startMs": 1390,
-          "endMs": 2310,
+          "endMs": 2490,
           "mode": "cvc",
-          "slot": "top-right",
           "phonemes": [
             "w",
             "e",
             "t"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "light",
           "startMs": 690,
           "endMs": 1610,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "safe",
           "startMs": 2520,
           "endMs": 3440,
           "mode": "sight",
-          "slot": "top-center"
-        },
-        {
-          "word": "Gold",
-          "startMs": 180,
-          "endMs": 1120,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಚಿನ್ನ",
-          "translit": "Chinna"
-        },
-        {
-          "word": "Light",
-          "startMs": 1160,
-          "endMs": 2080,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಬೆಳಕು",
-          "translit": "Belaku"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -3879,46 +3697,34 @@
         {
           "word": "not",
           "startMs": 250,
-          "endMs": 1170,
+          "endMs": 1350,
           "mode": "cvc",
-          "slot": "top-left",
           "phonemes": [
             "n",
             "o",
             "t"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "little",
           "startMs": 1050,
           "endMs": 1970,
           "mode": "sight",
-          "slot": "top-center"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "friend",
           "startMs": 2010,
           "endMs": 2930,
           "mode": "sight",
-          "slot": "top-right"
-        },
-        {
-          "word": "Little",
-          "startMs": 1050,
-          "endMs": 1970,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಚಿಕ್ಕದು",
-          "translit": "Chikkadu"
-        },
-        {
-          "word": "Friend",
-          "startMs": 2010,
-          "endMs": 2930,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ಸ್ನೇಹಿತ",
-          "translit": "Snehita"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -3981,58 +3787,49 @@
         {
           "word": "hop",
           "startMs": 1070,
-          "endMs": 1990,
+          "endMs": 2170,
           "mode": "cvc",
-          "slot": "top-center",
           "phonemes": [
             "h",
             "o",
             "p"
-          ]
+          ],
+          "anchor": {
+            "kind": "target",
+            "actorId": "hanuman_happy_70"
+          }
         },
         {
           "word": "dry",
           "startMs": 3940,
           "endMs": 4417,
           "mode": "cvc",
-          "slot": "top-right",
           "phonemes": [
             "d",
             "r",
             "y"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "little",
           "startMs": 1710,
           "endMs": 2650,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "safe",
           "startMs": 3460,
           "endMs": 4380,
           "mode": "sight",
-          "slot": "top-center"
-        },
-        {
-          "word": "Little",
-          "startMs": 1710,
-          "endMs": 2650,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಚಿಕ್ಕದು",
-          "translit": "Chikkadu"
-        },
-        {
-          "word": "Deer",
-          "startMs": 2690,
-          "endMs": 3610,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಜಿಂಕೆ",
-          "translit": "Jinke"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -4095,58 +3892,49 @@
         {
           "word": "ram",
           "startMs": 2390,
-          "endMs": 3310,
+          "endMs": 3490,
           "mode": "cvc",
-          "slot": "top-right",
           "phonemes": [
             "r",
             "a",
             "m"
-          ]
+          ],
+          "anchor": {
+            "kind": "target",
+            "actorId": "ram_hero_30"
+          }
         },
         {
           "word": "joy",
           "startMs": 4010,
           "endMs": 4465,
           "mode": "cvc",
-          "slot": "top-left",
           "phonemes": [
             "j",
             "o",
             "y"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "happy",
           "startMs": 810,
           "endMs": 1730,
           "mode": "sight",
-          "slot": "top-center"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "with",
           "startMs": 3790,
           "endMs": 4465,
           "mode": "sight",
-          "slot": "top-right"
-        },
-        {
-          "word": "Happy",
-          "startMs": 810,
-          "endMs": 1730,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಸಂತೋಷ",
-          "translit": "Santosha"
-        },
-        {
-          "word": "Deer",
-          "startMs": 1770,
-          "endMs": 2690,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ಜಿಂಕೆ",
-          "translit": "Jinke"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -4208,32 +3996,19 @@
           "startMs": 2790,
           "endMs": 3730,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "monkey_tricky_26"
+          }
         },
         {
           "word": "kind",
           "startMs": 5260,
           "endMs": 6014,
           "mode": "sight",
-          "slot": "top-center"
-        },
-        {
-          "word": "Sorry",
-          "startMs": 2790,
-          "endMs": 3730,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಕ್ಷಮಿಸಿ",
-          "translit": "Kshamisi"
-        },
-        {
-          "word": "Kind",
-          "startMs": 5260,
-          "endMs": 6014,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ದಯೆ",
-          "translit": "Daye"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -4297,61 +4072,79 @@
         {
           "word": "ram",
           "startMs": 40,
-          "endMs": 960,
+          "endMs": 1140,
           "mode": "cvc",
-          "slot": "top-center",
           "phonemes": [
             "r",
             "a",
             "m"
-          ]
+          ],
+          "anchor": {
+            "kind": "target",
+            "actorId": "ram_hero_46"
+          }
         },
         {
           "word": "can",
           "startMs": 2170,
-          "endMs": 3090,
+          "endMs": 3270,
           "mode": "cvc",
-          "slot": "top-right",
           "phonemes": [
             "c",
             "a",
             "n"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "truth",
           "startMs": 2750,
           "endMs": 3670,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "good",
           "startMs": 3970,
           "endMs": 4890,
           "mode": "sight",
-          "slot": "top-center"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
-          "word": "Smile",
-          "startMs": 330,
-          "endMs": 1250,
+          "word": "SATYA",
+          "meaning": "means \"truth\"",
+          "phrase": "Tell the satya!",
+          "startMs": 3920,
+          "endMs": 5820,
           "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ನಗು",
-          "translit": "Nagu"
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "ram_hero_46"
+          }
         },
         {
-          "word": "Truth",
-          "startMs": 2750,
-          "endMs": 3670,
+          "word": "SATYA",
+          "meaning": "means \"truth\"",
+          "phrase": "Tell the satya!",
+          "startMs": 6150,
+          "endMs": 6902,
           "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಸತ್ಯ",
-          "translit": "Satya"
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "ram_hero_46"
+          }
         }
       ],
-      "hotspots": []
+      "hotspots": [],
+      "audio_kn": "ram_hanuman/s47_kn",
+      "duration_ms_kn": 6902,
+      "narration_kn": "Always tell the truth! In Kannada, truth is called Satya. Ram smiles and loves Satya!"
     },
     {
       "id": "s48",
@@ -4404,39 +4197,25 @@
         {
           "word": "sun",
           "startMs": 350,
-          "endMs": 1270,
+          "endMs": 1450,
           "mode": "cvc",
-          "slot": "top-right",
           "phonemes": [
             "s",
             "u",
             "n"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "shine",
           "startMs": 1950,
           "endMs": 2870,
           "mode": "sight",
-          "slot": "top-left"
-        },
-        {
-          "word": "Sun",
-          "startMs": 350,
-          "endMs": 1270,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ಸೂರ್ಯ",
-          "translit": "Surya"
-        },
-        {
-          "word": "Lamp",
-          "startMs": 1440,
-          "endMs": 2440,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ದೀಪ",
-          "translit": "Deepa"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -4510,32 +4289,18 @@
           "startMs": 120,
           "endMs": 1040,
           "mode": "sight",
-          "slot": "top-left"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "sweet",
           "startMs": 1080,
           "endMs": 2000,
           "mode": "sight",
-          "slot": "top-center"
-        },
-        {
-          "word": "Kind",
-          "startMs": 120,
-          "endMs": 1040,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ದಯೆ",
-          "translit": "Daye"
-        },
-        {
-          "word": "Sweet",
-          "startMs": 1080,
-          "endMs": 2000,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಸಿಹಿ",
-          "translit": "Sihi"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -4594,32 +4359,18 @@
           "startMs": 40,
           "endMs": 960,
           "mode": "sight",
-          "slot": "top-center"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "tell",
           "startMs": 1000,
           "endMs": 1920,
           "mode": "sight",
-          "slot": "top-right"
-        },
-        {
-          "word": "Truth",
-          "startMs": 840,
-          "endMs": 1760,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ಸತ್ಯ",
-          "translit": "Satya"
-        },
-        {
-          "word": "Walk",
-          "startMs": 2960,
-          "endMs": 3880,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ನಡೆ",
-          "translit": "Nade"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -4684,32 +4435,18 @@
           "startMs": 40,
           "endMs": 960,
           "mode": "sight",
-          "slot": "top-right"
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "friends",
           "startMs": 1000,
           "endMs": 1920,
           "mode": "sight",
-          "slot": "top-left"
-        },
-        {
-          "word": "Good",
-          "startMs": 40,
-          "endMs": 960,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ಒಳ್ಳೆಯದು",
-          "translit": "Olleyadu"
-        },
-        {
-          "word": "Friends",
-          "startMs": 1000,
-          "endMs": 1920,
-          "mode": "kannada",
-          "slot": "top-right",
-          "kannada": "ಸ್ನೇಹಿತರು",
-          "translit": "Snehitaru"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
@@ -4778,44 +4515,33 @@
           "startMs": 4500,
           "endMs": 4839,
           "mode": "cvc",
-          "slot": "top-left",
           "phonemes": [
             "d",
             "a",
             "y"
-          ]
+          ],
+          "anchor": {
+            "kind": "sky"
+          }
         },
         {
           "word": "thank",
           "startMs": 1230,
           "endMs": 2150,
           "mode": "sight",
-          "slot": "top-center"
+          "anchor": {
+            "kind": "speaker",
+            "actorId": "ram_bless_36"
+          }
         },
         {
           "word": "you",
           "startMs": 2190,
           "endMs": 3110,
           "mode": "sight",
-          "slot": "top-right"
-        },
-        {
-          "word": "Hello",
-          "startMs": 40,
-          "endMs": 1400,
-          "mode": "kannada",
-          "slot": "top-left",
-          "kannada": "ನಮಸ್ಕಾರ",
-          "translit": "Namaskara"
-        },
-        {
-          "word": "Thank you",
-          "startMs": 1440,
-          "endMs": 2360,
-          "mode": "kannada",
-          "slot": "top-center",
-          "kannada": "ಧನ್ಯವಾದ",
-          "translit": "Dhanyavaada"
+          "anchor": {
+            "kind": "sky"
+          }
         }
       ],
       "hotspots": []
